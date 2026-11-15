@@ -1,0 +1,31 @@
+/* Malformed: missing return operand after an operator. */ fn bad() { return 1 + }
+/* Malformed: missing break operand after an operator. */ fn bad() { loop { break 1 + } }
+/* Malformed: missing statement semicolon after a return value. */ fn bad() { return 1 let next = 2; }
+/* Malformed: missing statement semicolon after a break value. */ fn bad() { loop { break 1 let next = 2; } }
+/* Valid Rust syntax; unsupported bare return tail. */ fn limit() { return }
+/* Valid Rust syntax; unsupported bare break tail. */ fn limit() { loop { break } }
+/* Valid Rust syntax; unsupported return in an initializer. */ fn limit() { let _ = return; }
+/* Valid Rust syntax; unsupported if expression as a return value. */ fn limit(flag: bool) -> usize { return if flag { 1 } else { 2 } }
+/* Valid Rust syntax; unsupported if expression as a break value. */ fn limit(flag: bool) -> usize { loop { break if flag { 1 } else { 2 } } }
+/* Malformed: missing associated constant name. */ trait Bad { const : usize; }
+/* Malformed: missing associated constant type. */ trait Bad { const PATH:; }
+/* Malformed: missing associated constant colon. */ trait Bad { const PATH usize; }
+/* Malformed: missing associated constant initializer. */ trait Bad { const DEFAULT: usize =; }
+/* Malformed: missing associated constant semicolon. */ trait Bad { const PATH: &'static str }
+/* Valid Rust syntax; unsupported associated constant block initializer. */ trait Limit { const DEFAULT: usize = { 1 }; }
+/* Malformed: missing const generic parameter name. */ struct Bad<const : usize>;
+/* Malformed: missing const generic parameter colon. */ struct Bad<const N usize>;
+/* Malformed: missing const generic parameter type. */ struct Bad<const N:>;
+/* Valid Rust syntax; unsupported const generic default. */ struct Limit<const N: usize = 2>;
+/* Valid Rust syntax; unsupported integer const argument. */ fn limit(value: Bytes<2>) {}
+/* Malformed: missing array length. */ type Bad = [u8;];
+/* Malformed: missing array length separator. */ type Bad = [u8 COUNT];
+/* Valid Rust syntax; unsupported qualified array length. */ type Limit = [u8; lengths::COUNT];
+/* Valid Rust syntax; unsupported array length expression. */ type Limit = [u8; COUNT + 1];
+/* Valid Rust syntax; unsupported array length block. */ type Limit = [u8; { COUNT }];
+/* Malformed: missing tuple-struct pattern close. */ fn bad() { let ReadHeaderFailed(.. = value; }
+/* Malformed: missing inclusive range endpoint. */ fn bad(value: Error) { let ReadHeaderFailed(..=) = value; }
+/* Valid Rust syntax; unsupported tuple-struct rest with a trailing comma. */ fn limit(value: Error) { let ReadHeaderFailed(..,) = value; }
+/* Valid Rust syntax; unsupported tuple-struct rest with another field. */ fn limit(value: Error) { let ReadHeaderFailed(first, ..) = value; }
+/* Valid Rust syntax; unsupported ordinary tuple rest. */ fn limit(value: (u8, u8)) { let (first, ..) = value; }
+/* Valid Rust syntax; unsupported slice rest. */ fn limit(value: &[u8]) { let [first, ..] = value else { return; }; }

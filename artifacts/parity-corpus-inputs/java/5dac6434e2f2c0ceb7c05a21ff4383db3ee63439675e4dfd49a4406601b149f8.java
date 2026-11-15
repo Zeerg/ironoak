@@ -1,0 +1,3 @@
+
+record R() implements I {}
+

@@ -1,0 +1,5 @@
+
+@injectable()
+export class Foo {
+}
+

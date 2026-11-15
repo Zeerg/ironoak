@@ -1,0 +1,102 @@
+    Finished `release` profile [optimized] target(s) in 0.09s
+     Running tests/coverage_cpp.rs (target/release/deps/coverage_cpp-8155f9ad5f6394a2)
+
+running 1 test
+control "void plain(int value) { use(value); }" bytes=37 errors=0 nodes=79 first=[]
+control "void attributed([[maybe_unused]] int value) { use(value); }" bytes=59 errors=0 nodes=106 first=[]
+control "template<class T> void ref(const T& value) { use(value); }" bytes=58 errors=0 nodes=92 first=[]
+control "template<class T> void attributed([[maybe_unused]] const T& value) { use(value); }" bytes=82 errors=0 nodes=119 first=[]
+control "template<class... T> void pack(const T&... rest) { use(rest...); }" bytes=66 errors=0 nodes=95 first=[]
+control "template<class... T> void attributed([[maybe_unused]] const T&... rest) { use(rest...); }" bytes=89 errors=0 nodes=122 first=[]
+control "void Remote::Nested::Run() { check(); }" bytes=39 errors=0 nodes=57 first=[]
+control "void run() { CHECK_(fd == -1) << \"failed\"; }" bytes=44 errors=0 nodes=93 first=[]
+control "void run() { addrinfo hints; addrinfo* p = nullptr; }" bytes=53 errors=0 nodes=62 first=[]
+control "void run() { for (addrinfo* p = head; p != nullptr; p = p->next) use(p); }" bytes=74 errors=0 nodes=175 first=[]
+control "void run() { for (size_t i = 0; i < count; ++i) use(i); }" bytes=57 errors=0 nodes=163 first=[]
+control "void run() { for (addrinfo* p = head; p; ++p) use(p); }" bytes=55 errors=0 nodes=152 first=[]
+control "struct Item { Item() : first_(0), PUSH_(4355) second_(this), POP_() third_(0) {} };" bytes=83 errors=0 nodes=141 first=[]
+control "struct Item { Item() : first_(0)," bytes=81 errors=0 nodes=139 first=[]
+control "struct Item { Item() : first_(0)" bytes=57 errors=0 nodes=83 first=[]
+control "Entry* get() { return current; }" bytes=32 errors=0 nodes=48 first=[]
+control "API_ Entry* get() { return current; }" bytes=37 errors=0 nodes=53 first=[]
+control "void run() { Entry* const p = current; }" bytes=40 errors=0 nodes=53 first=[]
+control "void run() { static Entry* const p = current; }" bytes=47 errors=0 nodes=55 first=[]
+control "Entry* get() { static Entry* const p = current; return p; }" bytes=59 errors=0 nodes=85 first=[]
+control "Owner<int>::Owner() { ping(); }" bytes=31 errors=0 nodes=57 first=[]
+control "template<class T> struct Box; template<> struct Box<int> { Box(); ~Box(); }; Box<int>::Box() { ping(); } Box<int>::~Box() { done(); }" bytes=133 errors=0 nodes=173 first=[]
+control "template<class T> ATTR_A ATTR_B static void run(T value) { use(value); }" bytes=72 errors=0 nodes=97 first=[]
+control "template<class T> ATTR_A ATTR_B ATTR_C ATTR_D static void run(T value) { use(value); }" bytes=86 errors=0 nodes=104 first=[]
+control "void run() { if (a) { first(); }" bytes=61 errors=0 nodes=123 first=[]
+control "void run() { if (a) { first(); }" bytes=89 errors=0 nodes=185 first=[]
+control "void run() { AutoHandle handle(::OpenProcess(flag, false, pid)); use(handle); }" bytes=79 errors=0 nodes=173 first=[]
+control "struct AutoHandle; void run() { AutoHandle handle(::OpenProcess(flag, false, pid)); use(handle); }" bytes=98 errors=0 nodes=185 first=[]
+core 11:315 original
+control "#if defined(FMT_IMPORT_STD) && !defined(FMT_MODULE)" bytes=8346 errors=485 nodes=3025 first=[(Point { row: 174, column: 34 }, 5025..5040, "__EDG_VERSION__"), (Point { row: 174, column: 50 }, 5041..5043, ">="), (Point { row: 174, column: 53 }, 5044..5047, "520"), (Point { row: 174, column: 56 }, 5047..5048, ")"), (Point { row: 174, column: 57 }, 5048..5049, "\n"), (Point { row: 175, column: 0 }, 5049..5058, "#  define")]
+core 319:337 original
+control "template <bool B, typename T = void>" bytes=852 errors=0 nodes=499 first=[]
+core 339:347 original
+control "#if (FMT_GCC_VERSION && FMT_GCC_VERSION < 500) || FMT_MSC_VERSION" bytes=346 errors=0 nodes=195 first=[]
+core 349:351 original
+control "struct monostate {" bytes=49 errors=0 nodes=27 first=[]
+core 362:370 original
+control "template <typename T> constexpr auto min_of(T a, T b) -> T {" bytes=301 errors=0 nodes=325 first=[]
+core 376:392 original
+control "template <typename... T> FMT_CONSTEXPR void ignore_unused(const T&...) {}" bytes=674 errors=0 nodes=487 first=[]
+core 428:435 original
+control "template <typename Int>" bytes=328 errors=0 nodes=305 first=[]
+core 439:445 original
+control "template <typename T, typename Enable = void>" bytes=382 errors=46 nodes=149 first=[(Point { row: 3, column: 60 }, 176..177, "("), (Point { row: 3, column: 61 }, 177..178, ")"), (Point { row: 3, column: 62 }, 178..179, "."), (Point { row: 3, column: 63 }, 179..192, "find_first_of"), (Point { row: 3, column: 76 }, 192..193, "("), (Point { row: 4, column: 33 }, 227..235, "typename")]
+core 448:456 original
+control "enum { is_utf8_enabled = \"\\u00A7\"[1] == '\\xA7' };" bytes=259 errors=0 nodes=194 first=[]
+core 458:471 original
+control "template <typename T> constexpr auto narrow(T*) -> char* { return nullptr; }" bytes=459 errors=0 nodes=668 first=[]
+gmock 13897:14002 start bytes=4320
+gmock 13897:14002 original=512003..516323 bytes=4320 errors=0 nodes=1787 first=[]
+prior range 13897:14002 expected=1787 current=1787
+prior range 13897:14002 exact=true
+gmock 13380:14225 start bytes=31393
+gmock 13380:14225 original=493254..524647 bytes=31393 errors=0 nodes=18447 first=[]
+prior range 13380:14225 expected=18447 current=18447
+prior range 13380:14225 exact=true
+gmock 10417:11732 start bytes=43800
+gmock 10417:11732 original=389998..433798 bytes=43800 errors=0 nodes=32101 first=[]
+prior range 10417:11732 expected=32101 current=32101
+prior range 10417:11732 exact=true
+gmock 7001:8140 start bytes=43587
+gmock 7001:8140 original=261195..304782 bytes=43587 errors=0 nodes=26717 first=[]
+prior range 7001:8140 expected=26717 current=26717
+prior range 7001:8140 exact=true
+gmock 8319:9875 start bytes=59345
+gmock 8319:9875 original=310515..369860 bytes=59345 errors=0 nodes=38013 first=[]
+prior range 8319:9875 expected=38013 current=38013
+prior range 8319:9875 exact=true
+gmock 2715:3132 start bytes=13847
+gmock 2715:3132 original=103573..117420 bytes=13847 errors=0 nodes=12907 first=[]
+prior range 2715:3132 expected=12907 current=12907
+prior range 2715:3132 exact=true
+gmock 4623:6531 start bytes=71161
+gmock 4623:6531 original=172148..243309 bytes=71161 errors=0 nodes=62332 first=[]
+prior range 4623:6531 expected=62332 current=62332
+prior range 4623:6531 exact=true
+gmock 3688:3943 start bytes=8486
+gmock 3688:3943 original=138304..146790 bytes=8486 errors=0 nodes=5904 first=[]
+prior range 3688:3943 expected=5904 current=5904
+prior range 3688:3943 exact=true
+gmock 8141:8236 start bytes=3196
+gmock 8141:8236 original=304782..307978 bytes=3196 errors=0 nodes=2397 first=[]
+prior range 8141:8236 expected=2397 current=2397
+prior range 8141:8236 exact=true
+
+thread 'gmock_original_lines_probe' (7111301) panicked at crates/asast/tests/coverage_cpp.rs:3473:5:
+assertion failed: !failed
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test gmock_original_lines_probe ... FAILED
+
+failures:
+
+failures:
+    gmock_original_lines_probe
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 196 filtered out; finished in 1.48s
+
+error: test failed, to rerun pass `-p asast --test coverage_cpp`

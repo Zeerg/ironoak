@@ -1,0 +1,21 @@
+{
+    "name": "golden-examples/symfony-catalog",
+    "description": "An in-memory product catalog built with the Symfony HttpKernel.",
+    "type": "project",
+    "require": {
+        "php": ">=8.2",
+        "symfony/event-dispatcher": "^7.2",
+        "symfony/http-foundation": "^7.2",
+        "symfony/http-kernel": "^7.2",
+        "symfony/routing": "^7.2"
+    },
+    "autoload": {
+        "psr-4": {
+            "Golden\\Catalog\\": "src/"
+        }
+    },
+    "config": {
+        "allow-plugins": false,
+        "sort-packages": true
+    }
+}

@@ -1,0 +1,58 @@
+[workspace]
+members = [
+    "crates/abi",
+    "crates/grammar",
+    "crates/asast",
+    "grammars/json",
+    "grammars/bash",
+    "grammars/bash/extension",
+    "grammars/python",
+    "grammars/python/extension",
+    "grammars/rust",
+    "grammars/rust/extension",
+    "grammars/php",
+    "grammars/php/extension",
+    "grammars/typescript",
+    "grammars/typescript/extension",
+    "grammars/java",
+    "grammars/cpp",
+    "grammars/csharp",
+    "grammars/go",
+    "grammars/go/extension",
+    "grammars/c",
+    "grammars/c/extension",
+    "grammars/sql",
+    "grammars/sql/extension",
+    "grammars/html",
+    "grammars/html/extension",
+    "grammars/toml",
+    "grammars/toml/extension",
+]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+
+[workspace.dependencies]
+asast-abi = { path = "crates/abi" }
+asast-grammar = { path = "crates/grammar" }
+asast-json = { path = "grammars/json" }
+asast-bash = { path = "grammars/bash" }
+asast-python = { path = "grammars/python" }
+asast-rust = { path = "grammars/rust" }
+asast-php = { path = "grammars/php" }
+asast-typescript = { path = "grammars/typescript" }
+asast-java = { path = "grammars/java" }
+asast-cpp = { path = "grammars/cpp" }
+asast-csharp = { path = "grammars/csharp" }
+asast-go = { path = "grammars/go" }
+asast-c = { path = "grammars/c" }
+asast-sql = { path = "grammars/sql" }
+asast-html = { path = "grammars/html" }
+asast-toml = { path = "grammars/toml" }
+
+[profile.release]
+lto = true
+codegen-units = 1

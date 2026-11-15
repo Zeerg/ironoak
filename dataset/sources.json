@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "projects": [
+    {"id":"fastapi","language":"python","kind":"framework","repository":"https://github.com/fastapi/fastapi.git","ref":"0.115.6"},
+    {"id":"flask","language":"python","kind":"framework","repository":"https://github.com/pallets/flask.git","ref":"3.1.0"},
+    {"id":"gin","language":"go","kind":"framework","repository":"https://github.com/gin-gonic/gin.git","ref":"v1.10.0"},
+    {"id":"echo","language":"go","kind":"framework","repository":"https://github.com/labstack/echo.git","ref":"v4.13.3"},
+    {"id":"axum","language":"rust","kind":"framework","repository":"https://github.com/tokio-rs/axum.git","revision":"86aa6153e47b7862737acdcfe3a0eb3a162b939a","local":"artifacts/framework-axum"},
+    {"id":"actix-web","language":"rust","kind":"framework","repository":"https://github.com/actix/actix-web.git","ref":"web-v4.9.0"},
+    {"id":"nestjs","language":"typescript","kind":"framework","repository":"https://github.com/nestjs/nest.git","revision":"4f5d894b478331b322f87cc32fb6642fe8d49026","local":"artifacts/framework-nest"},
+    {"id":"hono","language":"typescript","kind":"framework","repository":"https://github.com/honojs/hono.git","ref":"v4.6.14"},
+    {"id":"laravel","language":"php","kind":"framework","repository":"https://github.com/laravel/framework.git","revision":"d794ce96ed2f08906e88619de1ae4b22746f2a0e","local":"artifacts/framework-laravel"},
+    {"id":"symfony","language":"php","kind":"framework","repository":"https://github.com/symfony/symfony.git","ref":"v7.2.0"},
+    {"id":"cjson","language":"c","kind":"library","repository":"https://github.com/DaveGamble/cJSON.git","revision":"6d9f2443ab071f86e5d9b43025a40929ec41c46c","local":"artifacts/coverage-c-cjson"},
+    {"id":"libevent","language":"c","kind":"framework","repository":"https://github.com/libevent/libevent.git","ref":"release-2.1.12-stable"},
+    {"id":"bash-it","language":"bash","kind":"framework","repository":"https://github.com/Bash-it/bash-it.git","revision":"ee8396b5a049ae648b9a75575507984d27a119bb","local":"artifacts/framework-bash-it"},
+    {"id":"oh-my-bash","language":"bash","kind":"framework","repository":"https://github.com/ohmybash/oh-my-bash.git","ref":"master"},
+    {"id":"json-testsuite","language":"json","kind":"conformance","repository":"https://github.com/nst/JSONTestSuite.git","revision":"1ef36fa01286573e846ac449e8683f8833c5b26a","local":"artifacts/json-testsuite"},
+    {"id":"json-schema-tests","language":"json","kind":"conformance","repository":"https://github.com/json-schema-org/JSON-Schema-Test-Suite.git","ref":"main"},
+    {"id":"toml-test","language":"toml","kind":"conformance","repository":"https://github.com/toml-lang/toml-test.git","revision":"96fd088448ec0f4d9f061c730ed7854399c46faf","local":"artifacts/toml-test"},
+    {"id":"html5-boilerplate","language":"html","kind":"starter","repository":"https://github.com/h5bp/html5-boilerplate.git","revision":"b6597338e695dc4a8165c5abcb2bfffa586c3ee5","local":"artifacts/coverage-html-boilerplate"},
+    {"id":"bootstrap","language":"html","kind":"framework","repository":"https://github.com/twbs/bootstrap.git","ref":"v5.3.3"},
+    {"id":"chinook","language":"sql","kind":"sample-database","repository":"https://github.com/lerocha/chinook-database.git","revision":"7f67772503d71ba90f19283c38e93923addb43fa","local":"artifacts/coverage-sql-chinook"},
+    {"id":"express","language":"javascript","kind":"framework","repository":"https://github.com/expressjs/express.git","revision":"1c6f1b0fe4000977b9a7b4f34097e4d527dd9824"},
+    {"id":"junit4","language":"java","kind":"framework","repository":"https://github.com/junit-team/junit4.git","revision":"890f3c972647de378f25e7271d8fbbd9d3456b79"},
+    {"id":"fmt","language":"cpp","kind":"library","repository":"https://github.com/fmtlib/fmt.git","revision":"09a606d17a2c5c2a7a295f873f67d626264d2181"},
+    {"id":"dapper","language":"csharp","kind":"library","repository":"https://github.com/DapperLib/Dapper.git","revision":"eb47546a408bbf6c178bda4f04dc205bc51ffbfe"}
+  ]
+}

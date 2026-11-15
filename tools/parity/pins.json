@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "grammars": [
+    {"language":"python","repository":"https://github.com/tree-sitter/tree-sitter-python.git","tag":"v0.25.0"},
+    {"language":"go","repository":"https://github.com/tree-sitter/tree-sitter-go.git","tag":"v0.25.0"},
+    {"language":"c","repository":"https://github.com/tree-sitter/tree-sitter-c.git","tag":"v0.24.2"},
+    {"language":"html","repository":"https://github.com/tree-sitter/tree-sitter-html.git","tag":"v0.23.2"},
+    {"language":"javascript","repository":"https://github.com/tree-sitter/tree-sitter-javascript.git","tag":"v0.25.0"},
+    {"language":"bash","repository":"https://github.com/tree-sitter/tree-sitter-bash.git","tag":"v0.25.1"},
+    {"language":"rust","repository":"https://github.com/tree-sitter/tree-sitter-rust.git","tag":"v0.24.2"},
+    {"language":"php","repository":"https://github.com/tree-sitter/tree-sitter-php.git","tag":"v0.25.1"},
+    {"language":"typescript","repository":"https://github.com/tree-sitter/tree-sitter-typescript.git","tag":"v0.23.2"},
+    {"language":"java","repository":"https://github.com/tree-sitter/tree-sitter-java.git","tag":"v0.23.5"},
+    {"language":"cpp","repository":"https://github.com/tree-sitter/tree-sitter-cpp.git","tag":"v0.23.4"},
+    {"language":"csharp","repository":"https://github.com/tree-sitter/tree-sitter-c-sharp.git","tag":"v0.23.5"}
+  ]
+}

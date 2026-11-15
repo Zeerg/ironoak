@@ -1,0 +1,488 @@
+variable_declaration	const interceptor = new (FileInterceptor('avatar'))();
+variable_declarators	interceptor = new (FileInterceptor('avatar'))()
+variable_declarator	interceptor = new (FileInterceptor('avatar'))()
+binding_pattern	interceptor
+identifier_name	interceptor
+identifier	interceptor
+identifier_token	interceptor
+optional_type	
+optional_initializer	= new (FileInterceptor('avatar'))()
+const	const
+=	=
+;	;
+expression	new (FileInterceptor('avatar'))()
+assignment_expression	new (FileInterceptor('avatar'))()
+logical_or_expression	new (FileInterceptor('avatar'))()
+logical_and_expression	new (FileInterceptor('avatar'))()
+equality_expression	new (FileInterceptor('avatar'))()
+comparison_expression	new (FileInterceptor('avatar'))()
+relational_expression	new (FileInterceptor('avatar'))()
+additive_expression	new (FileInterceptor('avatar'))()
+multiplicative_expression	new (FileInterceptor('avatar'))()
+unary_expression	new (FileInterceptor('avatar'))()
+postfix_expression	new (FileInterceptor('avatar'))()
+primary_expression	new (FileInterceptor('avatar'))()
+new	new
+(	(
+parenthesized_assignment_expression	FileInterceptor('avatar')
+parenthesized_logical_or_expression	FileInterceptor('avatar')
+parenthesized_logical_and_expression	FileInterceptor('avatar')
+parenthesized_equality_expression	FileInterceptor('avatar')
+parenthesized_comparison_expression	FileInterceptor('avatar')
+parenthesized_relational_expression	FileInterceptor('avatar')
+parenthesized_additive_expression	FileInterceptor('avatar')
+parenthesized_multiplicative_expression	FileInterceptor('avatar')
+parenthesized_unary_expression	FileInterceptor('avatar')
+parenthesized_postfix_expression	FileInterceptor('avatar')
+call_expression	FileInterceptor('avatar')
+postfix_expression	FileInterceptor
+primary_expression	FileInterceptor
+identifier_name	FileInterceptor
+identifier	FileInterceptor
+identifier_token	FileInterceptor
+arguments	('avatar')
+argument_list	'avatar'
+argument	'avatar'
+expression	'avatar'
+assignment_expression	'avatar'
+logical_or_expression	'avatar'
+logical_and_expression	'avatar'
+equality_expression	'avatar'
+comparison_expression	'avatar'
+relational_expression	'avatar'
+additive_expression	'avatar'
+multiplicative_expression	'avatar'
+unary_expression	'avatar'
+postfix_expression	'avatar'
+primary_expression	'avatar'
+string	'avatar'
+)	)
+arguments	()
+primary_expression	new (createChatGateway('text'))()
+parenthesized_assignment_expression	createChatGateway('text')
+parenthesized_postfix_expression	createChatGateway('text')
+call_expression	createChatGateway('text')
+postfix_expression	createChatGateway
+primary_expression	createChatGateway
+identifier_name	createChatGateway
+identifier	createChatGateway
+identifier_token	createChatGateway
+arguments	('text')
+argument_list	'text'
+argument	'text'
+expression	'text'
+primary_expression	'text'
+string	'text'
+statement	new (StatementFactory(value))(value, ...rest,);
+matched_statement	new (StatementFactory(value))(value, ...rest,);
+non_if_statement	new (StatementFactory(value))(value, ...rest,);
+statement_expression	new (StatementFactory(value))(value, ...rest,)
+statement_assignment	new (StatementFactory(value))(value, ...rest,)
+statement_logical_or	new (StatementFactory(value))(value, ...rest,)
+statement_logical_and	new (StatementFactory(value))(value, ...rest,)
+statement_equality	new (StatementFactory(value))(value, ...rest,)
+statement_compare	new (StatementFactory(value))(value, ...rest,)
+statement_relational	new (StatementFactory(value))(value, ...rest,)
+statement_additive	new (StatementFactory(value))(value, ...rest,)
+statement_multiply	new (StatementFactory(value))(value, ...rest,)
+statement_unary	new (StatementFactory(value))(value, ...rest,)
+statement_postfix_expression	new (StatementFactory(value))(value, ...rest,)
+statement_primary	new (StatementFactory(value))(value, ...rest,)
+parenthesized_assignment_expression	StatementFactory(value)
+parenthesized_logical_or_expression	StatementFactory(value)
+parenthesized_logical_and_expression	StatementFactory(value)
+parenthesized_equality_expression	StatementFactory(value)
+parenthesized_comparison_expression	StatementFactory(value)
+parenthesized_relational_expression	StatementFactory(value)
+parenthesized_additive_expression	StatementFactory(value)
+parenthesized_multiplicative_expression	StatementFactory(value)
+parenthesized_unary_expression	StatementFactory(value)
+parenthesized_postfix_expression	StatementFactory(value)
+call_expression	StatementFactory(value)
+postfix_expression	StatementFactory
+primary_expression	StatementFactory
+identifier_name	StatementFactory
+identifier	StatementFactory
+identifier_token	StatementFactory
+arguments	(value, ...rest,)
+trailing_argument_list	value, ...rest,
+argument_list	value, ...rest
+argument_list	value
+argument	value
+expression	value
+assignment_expression	value
+logical_or_expression	value
+logical_and_expression	value
+equality_expression	value
+comparison_expression	value
+relational_expression	value
+additive_expression	value
+multiplicative_expression	value
+unary_expression	value
+postfix_expression	value
+primary_expression	value
+identifier_name	value
+identifier	value
+identifier_token	value
+,	,
+argument	...rest
+spread_element	...rest
+.	.
+assignment_expression	rest
+logical_or_expression	rest
+logical_and_expression	rest
+equality_expression	rest
+comparison_expression	rest
+relational_expression	rest
+additive_expression	rest
+multiplicative_expression	rest
+unary_expression	rest
+postfix_expression	rest
+primary_expression	rest
+identifier_name	rest
+identifier	rest
+identifier_token	rest
+expression	(new (GroupedFactory(value))(value))
+primary_expression	(new (GroupedFactory(value))(value))
+parenthesized_assignment_expression	new (GroupedFactory(value))(value)
+parenthesized_logical_or_expression	new (GroupedFactory(value))(value)
+parenthesized_logical_and_expression	new (GroupedFactory(value))(value)
+parenthesized_equality_expression	new (GroupedFactory(value))(value)
+parenthesized_comparison_expression	new (GroupedFactory(value))(value)
+parenthesized_relational_expression	new (GroupedFactory(value))(value)
+parenthesized_additive_expression	new (GroupedFactory(value))(value)
+parenthesized_multiplicative_expression	new (GroupedFactory(value))(value)
+parenthesized_unary_expression	new (GroupedFactory(value))(value)
+parenthesized_postfix_expression	new (GroupedFactory(value))(value)
+parenthesized_primary_expression	new (GroupedFactory(value))(value)
+parenthesized_assignment_expression	GroupedFactory(value)
+parenthesized_logical_or_expression	GroupedFactory(value)
+parenthesized_logical_and_expression	GroupedFactory(value)
+parenthesized_equality_expression	GroupedFactory(value)
+parenthesized_comparison_expression	GroupedFactory(value)
+parenthesized_relational_expression	GroupedFactory(value)
+parenthesized_additive_expression	GroupedFactory(value)
+parenthesized_multiplicative_expression	GroupedFactory(value)
+parenthesized_unary_expression	GroupedFactory(value)
+parenthesized_postfix_expression	GroupedFactory(value)
+call_expression	GroupedFactory(value)
+postfix_expression	GroupedFactory
+primary_expression	GroupedFactory
+identifier_name	GroupedFactory
+identifier	GroupedFactory
+identifier_token	GroupedFactory
+arguments	(value)
+expression	[new (ArrayFactory(value))(value),]
+primary_expression	[new (ArrayFactory(value))(value),]
+noncandidate_array	[new (ArrayFactory(value))(value),]
+[	[
+noncandidate_array_elements	new (ArrayFactory(value))(value),
+array_value_expression	new (ArrayFactory(value))(value)
+array_value_assignment_expression	new (ArrayFactory(value))(value)
+array_value_logical_or_expression	new (ArrayFactory(value))(value)
+array_value_logical_and_expression	new (ArrayFactory(value))(value)
+array_value_equality_expression	new (ArrayFactory(value))(value)
+array_value_comparison_expression	new (ArrayFactory(value))(value)
+array_value_relational_expression	new (ArrayFactory(value))(value)
+array_value_additive_expression	new (ArrayFactory(value))(value)
+array_value_multiplicative_expression	new (ArrayFactory(value))(value)
+array_value_unary_expression	new (ArrayFactory(value))(value)
+array_value_postfix_expression	new (ArrayFactory(value))(value)
+array_value_primary_expression	new (ArrayFactory(value))(value)
+parenthesized_assignment_expression	ArrayFactory(value)
+parenthesized_logical_or_expression	ArrayFactory(value)
+parenthesized_logical_and_expression	ArrayFactory(value)
+parenthesized_equality_expression	ArrayFactory(value)
+parenthesized_comparison_expression	ArrayFactory(value)
+parenthesized_relational_expression	ArrayFactory(value)
+parenthesized_additive_expression	ArrayFactory(value)
+parenthesized_multiplicative_expression	ArrayFactory(value)
+parenthesized_unary_expression	ArrayFactory(value)
+parenthesized_postfix_expression	ArrayFactory(value)
+call_expression	ArrayFactory(value)
+postfix_expression	ArrayFactory
+primary_expression	ArrayFactory
+identifier_name	ArrayFactory
+identifier	ArrayFactory
+identifier_token	ArrayFactory
+array_element_tail	,
+array_elements	
+]	]
+expression	new (C())()[x]
+assignment_expression	new (C())()[x]
+logical_or_expression	new (C())()[x]
+logical_and_expression	new (C())()[x]
+equality_expression	new (C())()[x]
+comparison_expression	new (C())()[x]
+relational_expression	new (C())()[x]
+additive_expression	new (C())()[x]
+multiplicative_expression	new (C())()[x]
+unary_expression	new (C())()[x]
+postfix_expression	new (C())()[x]
+postfix_expression	new (C())()
+primary_expression	new (C())()
+parenthesized_assignment_expression	C()
+parenthesized_logical_or_expression	C()
+parenthesized_logical_and_expression	C()
+parenthesized_equality_expression	C()
+parenthesized_comparison_expression	C()
+parenthesized_relational_expression	C()
+parenthesized_additive_expression	C()
+parenthesized_multiplicative_expression	C()
+parenthesized_unary_expression	C()
+parenthesized_postfix_expression	C()
+call_expression	C()
+postfix_expression	C
+primary_expression	C
+identifier_name	C
+identifier	C
+identifier_token	C
+expression	x
+assignment_expression	x
+logical_or_expression	x
+logical_and_expression	x
+equality_expression	x
+comparison_expression	x
+relational_expression	x
+additive_expression	x
+multiplicative_expression	x
+unary_expression	x
+postfix_expression	x
+primary_expression	x
+identifier_name	x
+identifier	x
+identifier_token	x
+expression	new (C[x])()
+postfix_expression	new (C[x])()
+primary_expression	new (C[x])()
+parenthesized_assignment_expression	C[x]
+parenthesized_logical_or_expression	C[x]
+parenthesized_logical_and_expression	C[x]
+parenthesized_equality_expression	C[x]
+parenthesized_comparison_expression	C[x]
+parenthesized_relational_expression	C[x]
+parenthesized_additive_expression	C[x]
+parenthesized_multiplicative_expression	C[x]
+parenthesized_unary_expression	C[x]
+parenthesized_postfix_expression	C[x]
+expression	new (C())()(value)
+assignment_expression	new (C())()(value)
+logical_or_expression	new (C())()(value)
+logical_and_expression	new (C())()(value)
+equality_expression	new (C())()(value)
+comparison_expression	new (C())()(value)
+relational_expression	new (C())()(value)
+additive_expression	new (C())()(value)
+multiplicative_expression	new (C())()(value)
+unary_expression	new (C())()(value)
+postfix_expression	new (C())()(value)
+call_expression	new (C())()(value)
+expression	new (C())().items[x](value)
+postfix_expression	new (C())().items[x](value)
+call_expression	new (C())().items[x](value)
+postfix_expression	new (C())().items[x]
+postfix_expression	new (C())().items
+property_name	items
+identifier_name	items
+identifier	items
+identifier_token	items
+expression	new (class extends Server { listen = make(); close() { return value; } })()
+assignment_expression	new (class extends Server { listen = make(); close() { return value; } })()
+logical_or_expression	new (class extends Server { listen = make(); close() { return value; } })()
+logical_and_expression	new (class extends Server { listen = make(); close() { return value; } })()
+equality_expression	new (class extends Server { listen = make(); close() { return value; } })()
+comparison_expression	new (class extends Server { listen = make(); close() { return value; } })()
+relational_expression	new (class extends Server { listen = make(); close() { return value; } })()
+additive_expression	new (class extends Server { listen = make(); close() { return value; } })()
+multiplicative_expression	new (class extends Server { listen = make(); close() { return value; } })()
+unary_expression	new (class extends Server { listen = make(); close() { return value; } })()
+postfix_expression	new (class extends Server { listen = make(); close() { return value; } })()
+primary_expression	new (class extends Server { listen = make(); close() { return value; } })()
+parenthesized_assignment_expression	class extends Server { listen = make(); close() { return value; } }
+parenthesized_logical_or_expression	class extends Server { listen = make(); close() { return value; } }
+parenthesized_logical_and_expression	class extends Server { listen = make(); close() { return value; } }
+parenthesized_equality_expression	class extends Server { listen = make(); close() { return value; } }
+parenthesized_comparison_expression	class extends Server { listen = make(); close() { return value; } }
+parenthesized_relational_expression	class extends Server { listen = make(); close() { return value; } }
+parenthesized_additive_expression	class extends Server { listen = make(); close() { return value; } }
+parenthesized_multiplicative_expression	class extends Server { listen = make(); close() { return value; } }
+parenthesized_unary_expression	class extends Server { listen = make(); close() { return value; } }
+parenthesized_postfix_expression	class extends Server { listen = make(); close() { return value; } }
+parenthesized_primary_expression	class extends Server { listen = make(); close() { return value; } }
+class_expression	class extends Server { listen = make(); close() { return value; } }
+class	class
+class_expression_extends	extends Server
+extends	extends
+type	Server
+union_type	Server
+intersection_type	Server
+type_postfix	Server
+type_atom	Server
+type_qualified_name	Server
+type_identifier_name	Server
+type_identifier	Server
+identifier_token	Server
+{	{
+class_members	listen = make(); close() { return value; }
+class_members	listen = make();
+class_members	
+class_member	listen = make();
+member_modifiers	
+identifier	listen
+identifier_token	listen
+expression	make()
+assignment_expression	make()
+logical_or_expression	make()
+logical_and_expression	make()
+equality_expression	make()
+comparison_expression	make()
+relational_expression	make()
+additive_expression	make()
+multiplicative_expression	make()
+unary_expression	make()
+postfix_expression	make()
+call_expression	make()
+postfix_expression	make
+primary_expression	make
+identifier_name	make
+identifier	make
+identifier_token	make
+class_member	close() { return value; }
+identifier	close
+identifier_token	close
+runtime_parameters	
+optional_return_type	
+statement_block	{ return value; }
+statements	return value;
+statement	return value;
+matched_statement	return value;
+non_if_statement	return value;
+return_statement	return value;
+return	return
+}	}
+expression	new ((NestedFactory(value)))()
+primary_expression	new ((NestedFactory(value)))()
+parenthesized_assignment_expression	(NestedFactory(value))
+parenthesized_logical_or_expression	(NestedFactory(value))
+parenthesized_logical_and_expression	(NestedFactory(value))
+parenthesized_equality_expression	(NestedFactory(value))
+parenthesized_comparison_expression	(NestedFactory(value))
+parenthesized_relational_expression	(NestedFactory(value))
+parenthesized_additive_expression	(NestedFactory(value))
+parenthesized_multiplicative_expression	(NestedFactory(value))
+parenthesized_unary_expression	(NestedFactory(value))
+parenthesized_postfix_expression	(NestedFactory(value))
+parenthesized_primary_expression	(NestedFactory(value))
+parenthesized_assignment_expression	NestedFactory(value)
+parenthesized_logical_or_expression	NestedFactory(value)
+parenthesized_logical_and_expression	NestedFactory(value)
+parenthesized_equality_expression	NestedFactory(value)
+parenthesized_comparison_expression	NestedFactory(value)
+parenthesized_relational_expression	NestedFactory(value)
+parenthesized_additive_expression	NestedFactory(value)
+parenthesized_multiplicative_expression	NestedFactory(value)
+parenthesized_unary_expression	NestedFactory(value)
+parenthesized_postfix_expression	NestedFactory(value)
+call_expression	NestedFactory(value)
+postfix_expression	NestedFactory
+primary_expression	NestedFactory
+identifier_name	NestedFactory
+identifier	NestedFactory
+identifier_token	NestedFactory
+primary_expression	new (make()[x])()
+parenthesized_assignment_expression	make()[x]
+parenthesized_postfix_expression	make()[x]
+primary_expression	new (registry.Factory)(value)
+parenthesized_assignment_expression	registry.Factory
+parenthesized_postfix_expression	registry.Factory
+postfix_expression	registry
+primary_expression	registry
+identifier_name	registry
+identifier	registry
+identifier_token	registry
+property_name	Factory
+identifier_name	Factory
+identifier	Factory
+identifier_token	Factory
+primary_expression	new (ready ? First : Second)(value)
+parenthesized_assignment_expression	ready ? First : Second
+parenthesized_conditional_expression	ready ? First : Second
+parenthesized_identifier_expression	ready
+expression	First
+assignment_expression	Second
+?	?
+:	:
+argument	new (ArgumentFactory(value))(value)
+expression	new (ArgumentFactory(value))(value)
+primary_expression	new (ArgumentFactory(value))(value)
+parenthesized_assignment_expression	ArgumentFactory(value)
+return_statement	return new (ReturnFactory(value))();
+expression	new (ReturnFactory(value))()
+primary_expression	new (ReturnFactory(value))()
+parenthesized_assignment_expression	ReturnFactory(value)
+arrow_function	item => new (ArrowFactory(item))()
+arrow_body	new (ArrowFactory(item))()
+statement_assignment	new (ArrowFactory(item))()
+statement_logical_or	new (ArrowFactory(item))()
+statement_logical_and	new (ArrowFactory(item))()
+statement_equality	new (ArrowFactory(item))()
+statement_compare	new (ArrowFactory(item))()
+statement_relational	new (ArrowFactory(item))()
+statement_additive	new (ArrowFactory(item))()
+statement_multiply	new (ArrowFactory(item))()
+statement_unary	new (ArrowFactory(item))()
+statement_postfix_expression	new (ArrowFactory(item))()
+statement_primary	new (ArrowFactory(item))()
+parenthesized_assignment_expression	ArrowFactory(item)
+nonshorthand_property	target: new (PropertyFactory())()
+expression	new (PropertyFactory())()
+primary_expression	new (PropertyFactory())()
+parenthesized_assignment_expression	PropertyFactory()
+primary_expression	new C()
+qualified_name	C
+primary_expression	new api.Factory(value)
+qualified_name	api.Factory
+qualified_name	api
+identifier_name	api
+identifier	api
+identifier_token	api
+primary_expression	new Registry[x](value)
+indexed_constructor_target	Registry[x]
+qualified_name	Registry
+identifier_name	Registry
+identifier	Registry
+identifier_token	Registry
+primary_expression	new api.Box<Item>(value,)
+qualified_name	api.Box
+identifier	Box
+identifier_token	Box
+type_arguments	<Item>
+type_list	Item
+type	Item
+type_atom	Item
+type_qualified_name	Item
+type_identifier_name	Item
+type_identifier	Item
+identifier_token	Item
+statement_primary	new StatementOld<Item>(value)
+qualified_name	StatementOld
+parenthesized_primary_expression	new GroupedOld<Item>(value)
+qualified_name	GroupedOld
+array_value_primary_expression	new ArrayOld<Item>(value)
+qualified_name	ArrayOld
+postfix_expression	new C()[x]
+primary_expression	(C)
+parenthesized_identifier	(C)
+parenthesized_identifier_expression	C
+primary_expression	(C())
+comparison_expression	left < right
+relational_expression	left < right
+relational_expression	left
+additive_expression	right
+<	<
+statement_compare	left < right
+statement_relational	left < right
+statement_relational	left
+comparison_expression	left > right
+relational_expression	left > right
+>	>

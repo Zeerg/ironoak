@@ -1,0 +1,6 @@
+{
+  "engine": "asast",
+  "assembly": true,
+  "grammars": ["Rust", null, 1.0],
+  "nested": {"ready": true}
+}

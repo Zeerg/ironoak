@@ -1,0 +1,163 @@
+# grammar_image	csharp	f26f990c56ad2693
+# file	path	bytes	expected	result	first_error_byte
+file	upstream/dapper/Dapper/CommandDefinition.cs	8865	unspecified	syntax_error	596
+file	upstream/dapper/Dapper/CommandFlags.cs	660	unspecified	syntax_error	654
+file	upstream/dapper/Dapper/CompiledRegex.cs	2637	unspecified	syntax_error	100
+file	upstream/dapper/Dapper/CustomPropertyTypeMap.cs	2530	unspecified	syntax_error	392
+file	upstream/dapper/Dapper/DataTableHandler.cs	454	unspecified	clean	
+file	upstream/dapper/Dapper/DbString.cs	3615	unspecified	syntax_error	1859
+file	upstream/dapper/Dapper/DefaultTypeMap.cs	11959	unspecified	syntax_error	635
+file	upstream/dapper/Dapper/DynamicParameters.CachedOutputSetters.cs	533	unspecified	clean	
+file	upstream/dapper/Dapper/DynamicParameters.ParamInfo.cs	833	unspecified	syntax_error	208
+file	upstream/dapper/Dapper/DynamicParameters.cs	22177	unspecified	syntax_error	587
+file	upstream/dapper/Dapper/ExplicitConstructorAttribute.cs	502	unspecified	clean	
+file	upstream/dapper/Dapper/Extensions.cs	1598	unspecified	syntax_error	370
+file	upstream/dapper/Dapper/FeatureSupport.cs	1269	unspecified	clean	
+file	upstream/dapper/Dapper/Global.cs	117	unspecified	syntax_error	43
+file	upstream/dapper/Dapper/NRT.cs	679	unspecified	syntax_error	3
+file	upstream/dapper/Dapper/Properties/AssemblyInfo.cs	833	unspecified	syntax_error	10
+file	upstream/dapper/Dapper/SimpleMemberMap.cs	2550	unspecified	syntax_error	650
+file	upstream/dapper/Dapper/SqlDataRecordHandler.cs	544	unspecified	syntax_error	180
+file	upstream/dapper/Dapper/SqlDataRecordListTVPParameter.cs	4970	unspecified	syntax_error	473
+file	upstream/dapper/Dapper/SqlMapper.Async.cs	92926	unspecified	syntax_error	1042
+file	upstream/dapper/Dapper/SqlMapper.CacheInfo.cs	669	unspecified	syntax_error	302
+file	upstream/dapper/Dapper/SqlMapper.DapperRow.Descriptor.cs	5592	unspecified	syntax_error	164
+file	upstream/dapper/Dapper/SqlMapper.DapperRow.cs	9032	unspecified	syntax_error	261
+file	upstream/dapper/Dapper/SqlMapper.DapperRowMetaObject.cs	4282	unspecified	syntax_error	304
+file	upstream/dapper/Dapper/SqlMapper.DapperTable.cs	1949	unspecified	syntax_error	260
+file	upstream/dapper/Dapper/SqlMapper.DeserializerState.cs	495	unspecified	syntax_error	271
+file	upstream/dapper/Dapper/SqlMapper.DontMap.cs	251	unspecified	clean	
+file	upstream/dapper/Dapper/SqlMapper.GridReader.Async.cs	14246	unspecified	syntax_error	702
+file	upstream/dapper/Dapper/SqlMapper.GridReader.cs	26144	unspecified	syntax_error	698
+file	upstream/dapper/Dapper/SqlMapper.ICustomQueryParameter.cs	651	unspecified	clean	
+file	upstream/dapper/Dapper/SqlMapper.IDataReader.cs	9861	unspecified	syntax_error	570
+file	upstream/dapper/Dapper/SqlMapper.IDynamicParameters.cs	690	unspecified	clean	
+file	upstream/dapper/Dapper/SqlMapper.IMemberMap.cs	990	unspecified	clean	
+file	upstream/dapper/Dapper/SqlMapper.IParameterCallbacks.cs	473	unspecified	clean	
+file	upstream/dapper/Dapper/SqlMapper.IParameterLookup.cs	568	unspecified	syntax_error	519
+file	upstream/dapper/Dapper/SqlMapper.ITypeHandler.cs	1054	unspecified	clean	
+file	upstream/dapper/Dapper/SqlMapper.ITypeMap.cs	1859	unspecified	clean	
+file	upstream/dapper/Dapper/SqlMapper.Identity.cs	13378	unspecified	syntax_error	430
+file	upstream/dapper/Dapper/SqlMapper.Link.cs	2511	unspecified	syntax_error	664
+file	upstream/dapper/Dapper/SqlMapper.LiteralToken.cs	952	unspecified	syntax_error	878
+file	upstream/dapper/Dapper/SqlMapper.Settings.cs	7643	unspecified	syntax_error	485
+file	upstream/dapper/Dapper/SqlMapper.TypeDeserializerCache.cs	6599	unspecified	syntax_error	442
+file	upstream/dapper/Dapper/SqlMapper.TypeHandler.cs	3271	unspecified	syntax_error	1046
+file	upstream/dapper/Dapper/SqlMapper.TypeHandlerCache.cs	1485	unspecified	syntax_error	314
+file	upstream/dapper/Dapper/SqlMapper.cs	221360	unspecified	syntax_error	950
+file	upstream/dapper/Dapper/TableValuedParameter.cs	1921	unspecified	syntax_error	595
+file	upstream/dapper/Dapper/TypeExtensions.cs	519	unspecified	syntax_error	164
+file	upstream/dapper/Dapper/UdtTypeHandler.cs	1450	unspecified	syntax_error	964
+file	upstream/dapper/Dapper/WrappedDataReader.cs	560	unspecified	clean	
+file	upstream/dapper/Dapper/WrappedReader.cs	17456	unspecified	syntax_error	421
+file	upstream/dapper/Dapper/XmlHandlers.cs	1208	unspecified	syntax_error	695
+file	upstream/dapper/Dapper.EntityFramework/DbGeographyHandler.cs	2087	unspecified	syntax_error	1122
+file	upstream/dapper/Dapper.EntityFramework/DbGeometryHandler.cs	2059	unspecified	syntax_error	1116
+file	upstream/dapper/Dapper.EntityFramework/Handlers.cs	488	unspecified	clean	
+file	upstream/dapper/Dapper.ProviderTools/BulkCopy.cs	6379	unspecified	syntax_error	701
+file	upstream/dapper/Dapper.ProviderTools/DbConnectionExtensions.cs	5112	unspecified	syntax_error	511
+file	upstream/dapper/Dapper.ProviderTools/DbExceptionExtensions.cs	2405	unspecified	syntax_error	526
+file	upstream/dapper/Dapper.ProviderTools/Internal/DynamicBulkCopy.cs	2234	unspecified	syntax_error	121
+file	upstream/dapper/Dapper.Rainbow/Database.Async.cs	13716	unspecified	syntax_error	221
+file	upstream/dapper/Dapper.Rainbow/Database.cs	24072	unspecified	syntax_error	534
+file	upstream/dapper/Dapper.Rainbow/IgnorePropertyAttribute.cs	750	unspecified	clean	
+file	upstream/dapper/Dapper.Rainbow/Snapshotter.cs	8879	unspecified	syntax_error	649
+file	upstream/dapper/Dapper.Rainbow/SqlCompactDatabase.cs	2667	unspecified	syntax_error	393
+file	upstream/dapper/Dapper.SqlBuilder/SqlBuilder.cs	6476	unspecified	syntax_error	231
+file	upstream/dapper/benchmarks/Dapper.Tests.Performance/Benchmarks.Belgrade.cs	1881	unspecified	syntax_error	339
+file	upstream/dapper/benchmarks/Dapper.Tests.Performance/Benchmarks.Dapper.cs	2162	unspecified	syntax_error	258
+file	upstream/dapper/benchmarks/Dapper.Tests.Performance/Benchmarks.Dashing.cs	1107	unspecified	syntax_error	3
+file	upstream/dapper/benchmarks/Dapper.Tests.Performance/Benchmarks.EntityFramework.cs	1052	unspecified	syntax_error	273
+file	upstream/dapper/benchmarks/Dapper.Tests.Performance/Benchmarks.EntityFrameworkCore.cs	1494	unspecified	syntax_error	401
+file	upstream/dapper/benchmarks/Dapper.Tests.Performance/Benchmarks.HandCoded.cs	3301	unspecified	syntax_error	398
+file	upstream/dapper/benchmarks/Dapper.Tests.Performance/Benchmarks.Linq2DB.cs	1427	unspecified	syntax_error	451
+file	upstream/dapper/benchmarks/Dapper.Tests.Performance/Benchmarks.Linq2Sql.cs	1451	unspecified	syntax_error	3
+file	upstream/dapper/benchmarks/Dapper.Tests.Performance/Benchmarks.Massive.cs	710	unspecified	syntax_error	282
+file	upstream/dapper/benchmarks/Dapper.Tests.Performance/Benchmarks.Mighty.cs	1912	unspecified	syntax_error	256
+file	upstream/dapper/benchmarks/Dapper.Tests.Performance/Benchmarks.NHibernate.cs	1963	unspecified	syntax_error	411
+file	upstream/dapper/benchmarks/Dapper.Tests.Performance/Benchmarks.Norm.cs	1576	unspecified	syntax_error	3
+file	upstream/dapper/benchmarks/Dapper.Tests.Performance/Benchmarks.PetaPoco.cs	3705	unspecified	syntax_error	175
+file	upstream/dapper/benchmarks/Dapper.Tests.Performance/Benchmarks.RepoDB.cs	2079	unspecified	syntax_error	323
+file	upstream/dapper/benchmarks/Dapper.Tests.Performance/Benchmarks.ServiceStack.cs	717	unspecified	syntax_error	303
+file	upstream/dapper/benchmarks/Dapper.Tests.Performance/Benchmarks.SqlMarshal.cs	623	unspecified	syntax_error	220
+file	upstream/dapper/benchmarks/Dapper.Tests.Performance/Benchmarks.Susanoo.cs	2295	unspecified	syntax_error	3
+file	upstream/dapper/benchmarks/Dapper.Tests.Performance/Benchmarks.XPO.cs	1850	unspecified	syntax_error	342
+file	upstream/dapper/benchmarks/Dapper.Tests.Performance/Benchmarks.cs	1113	unspecified	syntax_error	427
+file	upstream/dapper/benchmarks/Dapper.Tests.Performance/Config.cs	1522	unspecified	syntax_error	1471
+file	upstream/dapper/benchmarks/Dapper.Tests.Performance/DapperCacheImpact.cs	2117	unspecified	syntax_error	241
+file	upstream/dapper/benchmarks/Dapper.Tests.Performance/Dashing/DashingConfiguration.cs	245	unspecified	syntax_error	220
+file	upstream/dapper/benchmarks/Dapper.Tests.Performance/Dashing/Post.cs	688	unspecified	clean	
+file	upstream/dapper/benchmarks/Dapper.Tests.Performance/EntityFramework/EFContext.cs	340	unspecified	syntax_error	231
+file	upstream/dapper/benchmarks/Dapper.Tests.Performance/EntityFrameworkCore/EFCoreContext.cs	533	unspecified	syntax_error	423
+file	upstream/dapper/benchmarks/Dapper.Tests.Performance/Helpers/ORMColum.cs	1343	unspecified	syntax_error	273
+file	upstream/dapper/benchmarks/Dapper.Tests.Performance/Helpers/ReturnColum.cs	1216	unspecified	syntax_error	220
+file	upstream/dapper/benchmarks/Dapper.Tests.Performance/LegacyTests.cs	21475	unspecified	syntax_error	684
+file	upstream/dapper/benchmarks/Dapper.Tests.Performance/Linq2DB/ConnectionStringSettings.cs	355	unspecified	syntax_error	336
+file	upstream/dapper/benchmarks/Dapper.Tests.Performance/Linq2DB/Linq2DBContext.cs	211	unspecified	syntax_error	161
+file	upstream/dapper/benchmarks/Dapper.Tests.Performance/Linq2DB/Linq2DbSettings.cs	1056	unspecified	syntax_error	277
+file	upstream/dapper/benchmarks/Dapper.Tests.Performance/Linq2Sql/DataClasses.designer.cs	14039	unspecified	syntax_error	3
+file	upstream/dapper/benchmarks/Dapper.Tests.Performance/Massive/Massive.cs	18908	unspecified	syntax_error	204
+file	upstream/dapper/benchmarks/Dapper.Tests.Performance/NHibernate/NHibernateHelper.cs	975	unspecified	clean	
+file	upstream/dapper/benchmarks/Dapper.Tests.Performance/PetaPoco/PetaPoco.cs	54622	unspecified	syntax_error	267
+file	upstream/dapper/benchmarks/Dapper.Tests.Performance/Post.cs	1585	unspecified	syntax_error	194
+file	upstream/dapper/benchmarks/Dapper.Tests.Performance/Program.cs	3567	unspecified	syntax_error	109
+file	upstream/dapper/benchmarks/Dapper.Tests.Performance/SqlDataReaderHelper.cs	904	unspecified	syntax_error	192
+file	upstream/dapper/benchmarks/Dapper.Tests.Performance/XPO/Post.cs	829	unspecified	syntax_error	166
+file	upstream/dapper/tests/Dapper.Tests/AsyncTests.cs	45397	unspecified	syntax_error	412
+file	upstream/dapper/tests/Dapper.Tests/ConstructorTests.cs	11098	unspecified	syntax_error	224
+file	upstream/dapper/tests/Dapper.Tests/DataReaderTests.cs	13647	unspecified	syntax_error	268
+file	upstream/dapper/tests/Dapper.Tests/DateTimeOnlyTests.cs	4947	unspecified	syntax_error	65
+file	upstream/dapper/tests/Dapper.Tests/DecimalTests.cs	4566	unspecified	syntax_error	232
+file	upstream/dapper/tests/Dapper.Tests/EnumTests.cs	4505	unspecified	syntax_error	208
+file	upstream/dapper/tests/Dapper.Tests/Helpers/Attributes.cs	3782	unspecified	syntax_error	1732
+file	upstream/dapper/tests/Dapper.Tests/Helpers/Common.cs	2768	unspecified	syntax_error	188
+file	upstream/dapper/tests/Dapper.Tests/Helpers/IsExternalInit.cs	125	unspecified	syntax_error	44
+file	upstream/dapper/tests/Dapper.Tests/Helpers/SqlServerTypesLoader.cs	2244	unspecified	syntax_error	396
+file	upstream/dapper/tests/Dapper.Tests/Helpers/TransactedConnection.cs	1795	unspecified	syntax_error	483
+file	upstream/dapper/tests/Dapper.Tests/Helpers/XunitSkippable.cs	8173	unspecified	syntax_error	327
+file	upstream/dapper/tests/Dapper.Tests/LiteralTests.cs	4308	unspecified	syntax_error	197
+file	upstream/dapper/tests/Dapper.Tests/MiscTests.cs	54087	unspecified	syntax_error	263
+file	upstream/dapper/tests/Dapper.Tests/MultiMapTests.cs	27449	unspecified	syntax_error	270
+file	upstream/dapper/tests/Dapper.Tests/NullTests.cs	2970	unspecified	syntax_error	201
+file	upstream/dapper/tests/Dapper.Tests/ParameterTests.cs	72605	unspecified	syntax_error	340
+file	upstream/dapper/tests/Dapper.Tests/PreferTypeHandlersForEnumsTests.cs	4093	unspecified	syntax_error	279
+file	upstream/dapper/tests/Dapper.Tests/ProcedureTests.cs	13685	unspecified	syntax_error	269
+file	upstream/dapper/tests/Dapper.Tests/ProviderTests.cs	3771	unspecified	syntax_error	164
+file	upstream/dapper/tests/Dapper.Tests/Providers/DuckDBTests.cs	2071	unspecified	syntax_error	221
+file	upstream/dapper/tests/Dapper.Tests/Providers/EntityFrameworkTests.cs	2652	unspecified	syntax_error	3
+file	upstream/dapper/tests/Dapper.Tests/Providers/FirebirdTests.cs	2285	unspecified	syntax_error	601
+file	upstream/dapper/tests/Dapper.Tests/Providers/Linq2SqlTests.cs	2223	unspecified	syntax_error	3
+file	upstream/dapper/tests/Dapper.Tests/Providers/MySQLTests.cs	9263	unspecified	syntax_error	620
+file	upstream/dapper/tests/Dapper.Tests/Providers/OLDEBTests.cs	9606	unspecified	syntax_error	3
+file	upstream/dapper/tests/Dapper.Tests/Providers/PostgresqlTests.cs	7266	unspecified	syntax_error	620
+file	upstream/dapper/tests/Dapper.Tests/Providers/SnowflakeTests.cs	2747	unspecified	syntax_error	3
+file	upstream/dapper/tests/Dapper.Tests/Providers/SqliteTests.cs	5868	unspecified	syntax_error	303
+file	upstream/dapper/tests/Dapper.Tests/QueryMultipleTests.cs	10072	unspecified	syntax_error	285
+file	upstream/dapper/tests/Dapper.Tests/SharedTypes/Address.cs	246	unspecified	clean	
+file	upstream/dapper/tests/Dapper.Tests/SharedTypes/Bar1.cs	140	unspecified	clean	
+file	upstream/dapper/tests/Dapper.Tests/SharedTypes/Category.cs	204	unspecified	clean	
+file	upstream/dapper/tests/Dapper.Tests/SharedTypes/Comment.cs	160	unspecified	clean	
+file	upstream/dapper/tests/Dapper.Tests/SharedTypes/Dog.cs	294	unspecified	syntax_error	277
+file	upstream/dapper/tests/Dapper.Tests/SharedTypes/Enums.cs	189	unspecified	syntax_error	133
+file	upstream/dapper/tests/Dapper.Tests/SharedTypes/Foo1.cs	134	unspecified	clean	
+file	upstream/dapper/tests/Dapper.Tests/SharedTypes/HazNameId.cs	155	unspecified	clean	
+file	upstream/dapper/tests/Dapper.Tests/SharedTypes/Index.cs	112	unspecified	clean	
+file	upstream/dapper/tests/Dapper.Tests/SharedTypes/Person.cs	300	unspecified	syntax_error	189
+file	upstream/dapper/tests/Dapper.Tests/SharedTypes/Post.cs	242	unspecified	clean	
+file	upstream/dapper/tests/Dapper.Tests/SharedTypes/Product.cs	202	unspecified	clean	
+file	upstream/dapper/tests/Dapper.Tests/SharedTypes/ReviewBoard.cs	535	unspecified	clean	
+file	upstream/dapper/tests/Dapper.Tests/SharedTypes/ShortEnum.cs	212	unspecified	syntax_error	56
+file	upstream/dapper/tests/Dapper.Tests/SharedTypes/SomeType.cs	150	unspecified	clean	
+file	upstream/dapper/tests/Dapper.Tests/SharedTypes/User.cs	150	unspecified	clean	
+file	upstream/dapper/tests/Dapper.Tests/SingleRowTests.cs	6121	unspecified	syntax_error	267
+file	upstream/dapper/tests/Dapper.Tests/SqlBuilderTests.cs	3229	unspecified	syntax_error	221
+file	upstream/dapper/tests/Dapper.Tests/TestBase.cs	5333	unspecified	syntax_error	214
+file	upstream/dapper/tests/Dapper.Tests/TransactionTests.cs	2979	unspecified	syntax_error	310
+file	upstream/dapper/tests/Dapper.Tests/TupleTests.cs	8281	unspecified	syntax_error	186
+file	upstream/dapper/tests/Dapper.Tests/TypeHandlerTests.cs	37398	unspecified	syntax_error	343
+file	upstream/dapper/tests/Dapper.Tests/WrappedReaderTests.cs	9037	unspecified	syntax_error	143
+file	upstream/dapper/tests/Dapper.Tests/XmlTests.cs	1337	unspecified	syntax_error	208
+# summary	expected	files	bytes	clean_files	clean_bytes	syntax_errors	invalid_utf8	runtime_errors
+summary	valid	0	0	0	0	0	0	0
+summary	invalid	0	0	0	0	0	0	0
+summary	unspecified	157	1172850	28	14617	129	0	0

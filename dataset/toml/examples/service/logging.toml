@@ -1,0 +1,30 @@
+version = 1
+disable_existing_loggers = false
+
+[formatters.compact]
+format = "%(levelname)s %(name)s %(message)s"
+
+[formatters.audit]
+format = "%(asctime)s %(levelname)s %(message)s"
+datefmt = "%Y-%m-%dT%H:%M:%S%z"
+
+[handlers.console]
+class = "logging.StreamHandler"
+level = "INFO"
+formatter = "compact"
+stream = "ext://sys.stderr"
+
+[handlers.audit]
+class = "logging.StreamHandler"
+level = "INFO"
+formatter = "audit"
+stream = "ext://sys.stdout"
+
+[loggers."harbor.audit"]
+level = "INFO"
+handlers = ["audit"]
+propagate = false
+
+[root]
+level = "WARNING"
+handlers = ["console"]

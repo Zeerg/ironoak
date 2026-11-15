@@ -1,0 +1,150 @@
+statement_expression	Object.is(left, right)
+statement_assignment	Object.is(left, right)
+statement_logical_or	Object.is(left, right)
+statement_logical_and	Object.is(left, right)
+statement_equality	Object.is(left, right)
+statement_compare	Object.is(left, right)
+statement_relational	Object.is(left, right)
+statement_additive	Object.is(left, right)
+statement_multiply	Object.is(left, right)
+statement_unary	Object.is(left, right)
+statement_postfix_expression	Object.is(left, right)
+statement_call_expression	Object.is(left, right)
+statement_postfix_expression	Object.is
+statement_postfix_expression	Object
+statement_primary	Object
+identifier_name	Object
+identifier	Object
+identifier_token	Object
+property_name	is
+property_keyword_identifier_name	is
+property_keyword_identifier	is
+is	is
+.	.
+arguments	(left, right)
+expression	Object.is(left, right)
+assignment_expression	Object.is(left, right)
+logical_or_expression	Object.is(left, right)
+logical_and_expression	Object.is(left, right)
+equality_expression	Object.is(left, right)
+comparison_expression	Object.is(left, right)
+relational_expression	Object.is(left, right)
+additive_expression	Object.is(left, right)
+multiplicative_expression	Object.is(left, right)
+unary_expression	Object.is(left, right)
+postfix_expression	Object.is(left, right)
+call_expression	Object.is(left, right)
+postfix_expression	Object.is
+postfix_expression	Object
+primary_expression	Object
+postfix_expression	client.is
+postfix_expression	client
+primary_expression	client
+identifier_name	client
+identifier	client
+identifier_token	client
+postfix_expression	client?.is?.(left, right)
+postfix_expression	client?.is
+?.	?.
+object_literal	{ is: value, nested: { is: fallback } }
+noncandidate_object	{ is: value, nested: { is: fallback } }
+noncandidate_object_properties	is: value, nested: { is: fallback }
+nonshorthand_property	is: value
+object_property_tail	, nested: { is: fallback }
+object_property	nested: { is: fallback }
+nonshorthand_property	nested: { is: fallback }
+object_literal	{ is: fallback }
+noncandidate_object	{ is: fallback }
+noncandidate_object_properties	is: fallback
+nonshorthand_property	is: fallback
+object_property_tail	
+nonshorthand_property	is(value: Item): Item { return value; }
+object_method	is(value: Item): Item { return value; }
+(	(
+)	)
+:	:
+;	;
+optional_return_type	: Item
+object_binding_pattern	{ is: renamed, other: { is: nested = fallback } }
+binding_properties	is: renamed, other: { is: nested = fallback }
+binding_properties	is: renamed
+binding_property	is: renamed
+const	const
+=	=
+{	{
+}	}
+binding_property	is: nested = fallback
+binding_property	other: { is: nested = fallback }
+object_binding_pattern	{ is: nested = fallback }
+property_signature	readonly is?: Item;
+optional_type	: Item
+computed_type_property	[Symbol.is]
+computed_type_expression	Symbol.is
+computed_type_assignment_expression	Symbol.is
+computed_type_logical_or_expression	Symbol.is
+computed_type_logical_and_expression	Symbol.is
+computed_type_equality_expression	Symbol.is
+computed_type_comparison_expression	Symbol.is
+computed_type_relational_expression	Symbol.is
+computed_type_additive_expression	Symbol.is
+computed_type_multiplicative_expression	Symbol.is
+computed_type_unary_expression	Symbol.is
+computed_type_postfix_expression	Symbol.is
+computed_type_base_postfix_expression	Symbol
+computed_type_primary_expression	Symbol
+identifier_name	Symbol
+identifier	Symbol
+identifier_token	Symbol
+method_signature	is?(value: Item): Item;
+final_property_signature	is(value: Item): Item
+final_method_signature	is(value: Item): Item
+type	api.is
+union_type	api.is
+intersection_type	api.is
+type_postfix	api.is
+type_atom	api.is
+type_qualified_name	api.is
+type_qualified_name	api
+type_identifier_name	api
+type_identifier	api
+identifier_token	api
+type_atom	typeof api.is
+qualified_name	api.is
+typeof	typeof
+readonly	readonly
+?	?
+primary_expression	new api.is()
+,	,
+enum_member	is = 1
+class_member	is?: Item = value;
+member_modifiers	
+class_member	is(value: Item): Item { return value; }
+get_accessor	get is(): Item { return value; }
+set_accessor	set is(value: Item) {}
+setter_parameter	value: Item
+expression	({ is: true })
+assignment_expression	({ is: true })
+logical_or_expression	({ is: true })
+logical_and_expression	({ is: true })
+equality_expression	({ is: true })
+comparison_expression	({ is: true })
+relational_expression	({ is: true })
+additive_expression	({ is: true })
+multiplicative_expression	({ is: true })
+unary_expression	({ is: true })
+postfix_expression	({ is: true })
+primary_expression	({ is: true })
+parenthesized_assignment_expression	{ is: true }
+parenthesized_logical_or_expression	{ is: true }
+parenthesized_logical_and_expression	{ is: true }
+parenthesized_equality_expression	{ is: true }
+parenthesized_comparison_expression	{ is: true }
+parenthesized_relational_expression	{ is: true }
+parenthesized_additive_expression	{ is: true }
+parenthesized_multiplicative_expression	{ is: true }
+parenthesized_unary_expression	{ is: true }
+parenthesized_postfix_expression	{ is: true }
+parenthesized_primary_expression	{ is: true }
+type_predicate	value is Item
+optional_return_type	: value is Item
+arrow_function	(value: unknown): value is Item => Object.is(value, sample)

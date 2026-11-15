@@ -1,0 +1,30 @@
+project_id = "prj_harbor"
+release_name = "Harbor 1.0"
+freeze_at = 2026-11-03T17:00:00Z
+review_at = 2026-11-04T09:30:00-05:00
+release_date = 2026-11-06
+office_opens = 09:00:00
+local_rehearsal = 2026-11-05T14:30:00
+
+[message]
+subject = "Harbor release review"
+body = """
+Review the release notes before the freeze.
+Record keyboard navigation results in task_102.
+Maya owns task_101. Theo owns task_102.
+"""
+checklist = '''
+- Read the migration plan.
+- Check the backup report.
+- Approve the release window.
+'''
+
+[[milestones]]
+name = "Release notes"
+task_id = "task_101"
+due_date = 2026-11-04
+
+[[milestones]]
+name = "Keyboard review"
+task_id = "task_102"
+due_date = 2026-11-05

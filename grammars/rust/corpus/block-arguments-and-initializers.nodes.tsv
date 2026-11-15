@@ -1,0 +1,334 @@
+function_item	fn call_only() { consume({ 2 }); }
+block	{ consume({ 2 }); }
+statements	consume({ 2 });
+statement	consume({ 2 });
+statement_expression	consume({ 2 })
+statement_assignment_expression	consume({ 2 })
+statement_logical_or_expression	consume({ 2 })
+statement_logical_and_expression	consume({ 2 })
+statement_comparison_expression	consume({ 2 })
+statement_nonrange_comparison_expression	consume({ 2 })
+statement_bitwise_or_expression	consume({ 2 })
+statement_bitwise_xor_expression	consume({ 2 })
+statement_bitwise_and_expression	consume({ 2 })
+statement_additive_expression	consume({ 2 })
+statement_multiplicative_expression	consume({ 2 })
+statement_cast_expression	consume({ 2 })
+statement_unary_expression	consume({ 2 })
+statement_postfix_expression	consume({ 2 })
+statement_postfix_expression	consume
+statement_primary_expression	consume
+path	consume
+identifier	consume
+arguments	({ 2 })
+argument_list	{ 2 }
+block_argument	{ 2 }
+block	{ 2 }
+block_tail	2
+statement_expression	2
+statement_assignment_expression	2
+statement_logical_or_expression	2
+statement_logical_and_expression	2
+statement_comparison_expression	2
+statement_nonrange_comparison_expression	2
+statement_bitwise_or_expression	2
+statement_bitwise_xor_expression	2
+statement_bitwise_and_expression	2
+statement_additive_expression	2
+statement_multiplicative_expression	2
+statement_cast_expression	2
+statement_unary_expression	2
+statement_postfix_expression	2
+statement_primary_expression	2
+integer	2
+(	(
+)	)
+{	{
+}	}
+;	;
+arguments	({ 3 }, 4)
+argument_list	{ 3 }, 4
+argument_list	{ 3 }
+block_argument	{ 3 }
+block	{ 3 }
+expression	4
+arguments	(5, { 6 }, 7)
+argument_list	5, { 6 }, 7
+argument_list	5, { 6 }
+argument_list	5
+block_argument	{ 6 }
+block	{ 6 }
+expression	5
+expression	7
+arguments	(8, { 9 })
+argument_list	8, { 9 }
+block_argument	{ 9 }
+block	{ 9 }
+arguments	({ 10 }, 11, { 12 },)
+argument_list	{ 10 }, 11, { 12 },
+argument_list	{ 10 }, 11, { 12 }
+argument_list	{ 10 }, 11
+argument_list	{ 10 }
+block_argument	{ 10 }
+block_argument	{ 12 }
+,	,
+arguments	({ 13 }, { 14 },)
+argument_list	{ 13 }, { 14 },
+argument_list	{ 13 }, { 14 }
+argument_list	{ 13 }
+block_argument	{ 13 }
+block_argument	{ 14 }
+arguments	({})
+block_argument	{}
+block	{}
+arguments	({ let inner = 15; inner })
+block_argument	{ let inner = 15; inner }
+block	{ let inner = 15; inner }
+statements	let inner = 15;
+statement	let inner = 15;
+let_statement	let inner = 15
+local_initializer	15
+expression	15
+assignment_expression	15
+logical_or_expression	15
+logical_and_expression	15
+comparison_expression	15
+nonrange_comparison_expression	15
+bitwise_or_expression	15
+bitwise_xor_expression	15
+bitwise_and_expression	15
+additive_expression	15
+multiplicative_expression	15
+cast_expression	15
+unary_expression	15
+postfix_expression	15
+primary_expression	15
+integer	15
+block_tail	inner
+statement_expression	inner
+statement_postfix_expression	service.call({ 16 },)
+statement_postfix_expression	service.call
+statement_postfix_expression	service
+statement_primary_expression	service
+arguments	({ 16 },)
+argument_list	{ 16 },
+block_argument	{ 16 }
+.	.
+statement_postfix_expression	service.call::<usize>({ 17 })
+type_arguments	<usize>
+arguments	({ 17 })
+block_argument	{ 17 }
+statement_postfix_expression	path::consume({ 18 })
+statement_primary_expression	path::consume
+path	path::consume
+arguments	({ 18 })
+block_argument	{ 18 }
+statement_postfix_expression	<Service as Factory>::make({ 19 })
+statement_primary_expression	<Service as Factory>::make
+qualified_expression	<Service as Factory>::make
+type	Service
+type_path	Factory
+path	make
+arguments	({ 19 })
+block_argument	{ 19 }
+statement_postfix_expression	consume({ nested({ 20 }) })
+arguments	({ nested({ 20 }) })
+block_argument	{ nested({ 20 }) }
+block	{ nested({ 20 }) }
+block_tail	nested({ 20 })
+statement_postfix_expression	nested({ 20 })
+arguments	({ 20 })
+block_argument	{ 20 }
+function_item	fn local_untyped() { let plain = { 21 }; }
+block	{ let plain = { 21 }; }
+statements	let plain = { 21 };
+statement	let plain = { 21 };
+let_statement	let plain = { 21 }
+pattern	plain
+path	plain
+identifier	plain
+keyword_let	let
+=	=
+block_initializer	{ 21 }
+block	{ 21 }
+block_tail	21
+statement_expression	21
+statement_assignment_expression	21
+statement_logical_or_expression	21
+statement_logical_and_expression	21
+statement_comparison_expression	21
+statement_nonrange_comparison_expression	21
+statement_bitwise_or_expression	21
+statement_bitwise_xor_expression	21
+statement_bitwise_and_expression	21
+statement_additive_expression	21
+statement_multiplicative_expression	21
+statement_cast_expression	21
+statement_unary_expression	21
+statement_postfix_expression	21
+statement_primary_expression	21
+integer	21
+let_statement	let typed: usize = { 22 }
+statement	let typed: usize = { 22 };
+pattern	typed
+type	usize
+type_path	usize
+type_path_segment	usize
+identifier	usize
+:	:
+block_initializer	{ 22 }
+block	{ 22 }
+block_tail	22
+let_statement	let unit = {}
+block_initializer	{}
+let_statement	let scoped = { let seed = 23; seed }
+block_initializer	{ let seed = 23; seed }
+block	{ let seed = 23; seed }
+statements	let seed = 23;
+statement	let seed = 23;
+let_statement	let seed = 23
+local_initializer	23
+block_tail	seed
+attributed_statement	#[cfg(feature = "block")] let marked = { 24 };
+statement_attributes	#[cfg(feature = "block")]
+outer_attribute	#[cfg(feature = "block")]
+let_statement	let marked = { 24 }
+block_initializer	{ 24 }
+block	{ 24 }
+attributed_statement	#[cfg(feature = "block")] let marked_typed: usize = { 25 };
+let_statement	let marked_typed: usize = { 25 }
+block_initializer	{ 25 }
+block	{ 25 }
+let_statement	let outer = { let inner = { 26 }; inner }
+block_initializer	{ let inner = { 26 }; inner }
+block	{ let inner = { 26 }; inner }
+statement	let inner = { 26 };
+let_statement	let inner = { 26 }
+block_initializer	{ 26 }
+block	{ 26 }
+block_tail	26
+let_statement	let (left, right) = { (value, value) }
+pattern	(left, right)
+tuple_pattern	(left, right)
+block_initializer	{ (value, value) }
+block	{ (value, value) }
+block_tail	(value, value)
+tuple_expression	(value, value)
+let_statement	let answer = consume({ 27 })
+local_initializer	consume({ 27 })
+expression	consume({ 27 })
+assignment_expression	consume({ 27 })
+logical_or_expression	consume({ 27 })
+logical_and_expression	consume({ 27 })
+comparison_expression	consume({ 27 })
+nonrange_comparison_expression	consume({ 27 })
+bitwise_or_expression	consume({ 27 })
+bitwise_xor_expression	consume({ 27 })
+bitwise_and_expression	consume({ 27 })
+additive_expression	consume({ 27 })
+multiplicative_expression	consume({ 27 })
+cast_expression	consume({ 27 })
+unary_expression	consume({ 27 })
+postfix_expression	consume({ 27 })
+postfix_expression	consume
+primary_expression	consume
+arguments	({ 27 })
+block_argument	{ 27 }
+if_statement	if consume({ 28 }) {}
+condition_expression	consume({ 28 })
+condition_assignment_expression	consume({ 28 })
+condition_logical_or_expression	consume({ 28 })
+condition_logical_and_expression	consume({ 28 })
+condition_comparison_expression	consume({ 28 })
+condition_nonrange_comparison_expression	consume({ 28 })
+condition_bitwise_or_expression	consume({ 28 })
+condition_bitwise_xor_expression	consume({ 28 })
+condition_bitwise_and_expression	consume({ 28 })
+condition_additive_expression	consume({ 28 })
+condition_multiplicative_expression	consume({ 28 })
+condition_cast_expression	consume({ 28 })
+condition_unary_expression	consume({ 28 })
+condition_postfix_expression	consume({ 28 })
+condition_postfix_expression	consume
+condition_primary_expression	consume
+arguments	({ 28 })
+block_argument	{ 28 }
+condition_primary_expression	[{ 29 }]
+argument_list	{ 29 }
+block_argument	{ 29 }
+statement	[{ 30 }, 31, { 32 },];
+statement_primary_expression	[{ 30 }, 31, { 32 },]
+argument_list	{ 30 }, 31, { 32 },
+argument_list	{ 30 }, 31, { 32 }
+block_argument	{ 30 }
+block_argument	{ 32 }
+let_statement	let values = [{ 33 }, 34, { 35 },]
+primary_expression	[{ 33 }, 34, { 35 },]
+argument_list	{ 33 }, 34, { 35 },
+block_argument	{ 33 }
+block_argument	{ 35 }
+let_statement	let plain = || { 36 }
+local_initializer	|| { 36 }
+expression	|| { 36 }
+assignment_expression	|| { 36 }
+closure_expression	|| { 36 }
+block	{ 36 }
+let_statement	let typed = move |value: usize| -> usize { value }
+closure_expression	move |value: usize| -> usize { value }
+closure_parameters	value: usize
+arguments	(|| { 37 }, { 38 }, |value| { value },)
+argument_list	|| { 37 }, { 38 }, |value| { value },
+closure_expression	|| { 37 }
+block	{ 37 }
+block_argument	{ 38 }
+closure_expression	|value| { value }
+bare_match_expression	match value { 0 => { 39 } _ => { 40 }, }
+bare_match_assignment_expression	match value { 0 => { 39 } _ => { 40 }, }
+bare_match_logical_or_expression	match value { 0 => { 39 } _ => { 40 }, }
+bare_match_logical_and_expression	match value { 0 => { 39 } _ => { 40 }, }
+bare_match_comparison_expression	match value { 0 => { 39 } _ => { 40 }, }
+bare_match_bitwise_or_expression	match value { 0 => { 39 } _ => { 40 }, }
+bare_match_bitwise_xor_expression	match value { 0 => { 39 } _ => { 40 }, }
+bare_match_bitwise_and_expression	match value { 0 => { 39 } _ => { 40 }, }
+bare_match_additive_expression	match value { 0 => { 39 } _ => { 40 }, }
+bare_match_multiplicative_expression	match value { 0 => { 39 } _ => { 40 }, }
+bare_match_cast_expression	match value { 0 => { 39 } _ => { 40 }, }
+bare_match_unary_expression	match value { 0 => { 39 } _ => { 40 }, }
+bare_match_postfix_expression	match value { 0 => { 39 } _ => { 40 }, }
+bare_match_primary_expression	match value { 0 => { 39 } _ => { 40 }, }
+match_expression	match value { 0 => { 39 } _ => { 40 }, }
+block_match_arm	0 => { 39 }
+block_match_arm	_ => { 40 }
+block	{ 39 }
+block	{ 40 }
+let_statement	let next = { 41 }
+block_initializer	{ 41 }
+const_item	const OLD_BLOCK: usize = { let old = 1; old };
+block	{ let old = 1; old }
+let_statement	let old = 1
+local_initializer	1
+block_tail	old
+const_item	const OLD_LOCAL: usize = { let old_local = 42; old_local };
+statement	const OLD_LOCAL: usize = { let old_local = 42; old_local };
+block	{ let old_local = 42; old_local }
+let_statement	let old_local = 42
+local_initializer	42
+block_tail	old_local
+let_statement	let expression = 43
+local_initializer	43
+let_statement	let conditional = if flag { 44 } else { 45 }
+local_initializer	if flag { 44 } else { 45 }
+if_expression	if flag { 44 } else { 45 }
+let_statement	let Some(selected) = value else { return; }
+local_initializer	value
+block	{ return; }
+statement	return;
+block_tail	consume({ 46 })
+statement_expression	consume({ 46 })
+arguments	({ 46 })
+block_argument	{ 46 }
+let_statement	let branch = { if flag { 47 } else { 48 } }
+block_initializer	{ if flag { 47 } else { 48 } }
+block	{ if flag { 47 } else { 48 } }
+block_tail	if flag { 47 } else { 48 }
+if_expression	if flag { 47 } else { 48 }

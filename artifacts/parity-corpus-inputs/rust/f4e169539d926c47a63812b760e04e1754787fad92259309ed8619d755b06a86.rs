@@ -1,0 +1,3 @@
+
+impl !Send for Foo {}
+

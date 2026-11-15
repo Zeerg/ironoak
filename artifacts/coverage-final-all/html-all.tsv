@@ -1,0 +1,122 @@
+# grammar_image	html	d7201fec9aa94e13
+# file	path	bytes	expected	result	first_error_byte
+file	examples/admin/settings.html	3307	unspecified	clean	
+file	examples/bookstore/catalog.html	2546	unspecified	clean	
+file	examples/bookstore/order.html	2405	unspecified	clean	
+file	examples/docs/accessibility.html	2675	unspecified	clean	
+file	examples/docs/api-guide.html	3407	unspecified	clean	
+file	examples/index.html	2387	unspecified	clean	
+file	examples/taskboard/board.html	3466	unspecified	clean	
+file	examples/taskboard/new-task.html	2854	unspecified	clean	
+file	examples/taskboard/task-detail.html	2484	unspecified	clean	
+file	upstream/bootstrap/js/tests/integration/index.html	4274	unspecified	clean	
+file	upstream/bootstrap/js/tests/visual/alert.html	2189	unspecified	clean	
+file	upstream/bootstrap/js/tests/visual/button.html	2964	unspecified	clean	
+file	upstream/bootstrap/js/tests/visual/carousel.html	2860	unspecified	clean	
+file	upstream/bootstrap/js/tests/visual/collapse.html	5326	unspecified	clean	
+file	upstream/bootstrap/js/tests/visual/dropdown.html	9958	unspecified	clean	
+file	upstream/bootstrap/js/tests/visual/input.html	1821	unspecified	clean	
+file	upstream/bootstrap/js/tests/visual/modal.html	15791	unspecified	clean	
+file	upstream/bootstrap/js/tests/visual/popover.html	1853	unspecified	clean	
+file	upstream/bootstrap/js/tests/visual/scrollspy.html	21906	unspecified	clean	
+file	upstream/bootstrap/js/tests/visual/tab.html	32244	unspecified	clean	
+file	upstream/bootstrap/js/tests/visual/toast.html	2589	unspecified	clean	
+file	upstream/bootstrap/js/tests/visual/tooltip.html	6318	unspecified	clean	
+file	upstream/bootstrap/site/content/docs/5.3/_index.html	99	unspecified	clean	
+file	upstream/bootstrap/site/content/docs/5.3/examples/album/index.html	10860	unspecified	syntax_error	10774
+file	upstream/bootstrap/site/content/docs/5.3/examples/album-rtl/index.html	11703	unspecified	syntax_error	11617
+file	upstream/bootstrap/site/content/docs/5.3/examples/badges/index.html	9109	unspecified	clean	
+file	upstream/bootstrap/site/content/docs/5.3/examples/blog/index.html	17000	unspecified	syntax_error	17000
+file	upstream/bootstrap/site/content/docs/5.3/examples/blog-rtl/index.html	23668	unspecified	syntax_error	23668
+file	upstream/bootstrap/site/content/docs/5.3/examples/breadcrumbs/index.html	2954	unspecified	clean	
+file	upstream/bootstrap/site/content/docs/5.3/examples/buttons/index.html	3825	unspecified	clean	
+file	upstream/bootstrap/site/content/docs/5.3/examples/carousel/index.html	7908	unspecified	syntax_error	7908
+file	upstream/bootstrap/site/content/docs/5.3/examples/carousel-rtl/index.html	10819	unspecified	syntax_error	10819
+file	upstream/bootstrap/site/content/docs/5.3/examples/cheatsheet/index.html	80506	unspecified	syntax_error	551
+file	upstream/bootstrap/site/content/docs/5.3/examples/cheatsheet-rtl/index.html	99159	unspecified	syntax_error	612
+file	upstream/bootstrap/site/content/docs/5.3/examples/checkout/index.html	9508	unspecified	syntax_error	9508
+file	upstream/bootstrap/site/content/docs/5.3/examples/checkout-rtl/index.html	10477	unspecified	syntax_error	10477
+file	upstream/bootstrap/site/content/docs/5.3/examples/cover/index.html	1243	unspecified	clean	
+file	upstream/bootstrap/site/content/docs/5.3/examples/dashboard/index.html	18288	unspecified	clean	
+file	upstream/bootstrap/site/content/docs/5.3/examples/dashboard-rtl/index.html	18758	unspecified	clean	
+file	upstream/bootstrap/site/content/docs/5.3/examples/dropdowns/index.html	23056	unspecified	clean	
+file	upstream/bootstrap/site/content/docs/5.3/examples/features/index.html	22558	unspecified	clean	
+file	upstream/bootstrap/site/content/docs/5.3/examples/footers/index.html	12129	unspecified	syntax_error	12129
+file	upstream/bootstrap/site/content/docs/5.3/examples/grid/index.html	9689	unspecified	clean	
+file	upstream/bootstrap/site/content/docs/5.3/examples/headers/index.html	15933	unspecified	clean	
+file	upstream/bootstrap/site/content/docs/5.3/examples/heroes/index.html	6737	unspecified	clean	
+file	upstream/bootstrap/site/content/docs/5.3/examples/jumbotron/index.html	2959	unspecified	syntax_error	2959
+file	upstream/bootstrap/site/content/docs/5.3/examples/jumbotrons/index.html	4398	unspecified	clean	
+file	upstream/bootstrap/site/content/docs/5.3/examples/list-groups/index.html	11380	unspecified	clean	
+file	upstream/bootstrap/site/content/docs/5.3/examples/masonry/index.html	4558	unspecified	syntax_error	4558
+file	upstream/bootstrap/site/content/docs/5.3/examples/modals/index.html	8579	unspecified	clean	
+file	upstream/bootstrap/site/content/docs/5.3/examples/navbar-bottom/index.html	1717	unspecified	syntax_error	322
+file	upstream/bootstrap/site/content/docs/5.3/examples/navbar-fixed/index.html	1633	unspecified	syntax_error	1548
+file	upstream/bootstrap/site/content/docs/5.3/examples/navbar-static/index.html	1644	unspecified	syntax_error	1559
+file	upstream/bootstrap/site/content/docs/5.3/examples/navbars/index.html	20616	unspecified	syntax_error	20137
+file	upstream/bootstrap/site/content/docs/5.3/examples/navbars-offcanvas/index.html	7288	unspecified	syntax_error	6732
+file	upstream/bootstrap/site/content/docs/5.3/examples/offcanvas-navbar/index.html	6041	unspecified	syntax_error	6041
+file	upstream/bootstrap/site/content/docs/5.3/examples/pricing/index.html	9406	unspecified	syntax_error	9406
+file	upstream/bootstrap/site/content/docs/5.3/examples/product/index.html	9740	unspecified	syntax_error	9740
+file	upstream/bootstrap/site/content/docs/5.3/examples/sidebars/index.html	20560	unspecified	clean	
+file	upstream/bootstrap/site/content/docs/5.3/examples/sign-in/index.html	1179	unspecified	syntax_error	1179
+file	upstream/bootstrap/site/content/docs/5.3/examples/starter-template/index.html	5568	unspecified	syntax_error	2067
+file	upstream/bootstrap/site/content/docs/5.3/examples/sticky-footer/index.html	720	unspecified	syntax_error	424
+file	upstream/bootstrap/site/content/docs/5.3/examples/sticky-footer-navbar/index.html	2090	unspecified	syntax_error	1812
+file	upstream/bootstrap/site/content/docs/_index.html	99	unspecified	clean	
+file	upstream/bootstrap/site/layouts/_default/404.html	183	unspecified	syntax_error	183
+file	upstream/bootstrap/site/layouts/_default/_markup/render-heading.html	321	unspecified	syntax_error	1
+file	upstream/bootstrap/site/layouts/_default/baseof.html	401	unspecified	clean	
+file	upstream/bootstrap/site/layouts/_default/docs.html	3417	unspecified	syntax_error	29
+file	upstream/bootstrap/site/layouts/_default/examples.html	7818	unspecified	syntax_error	54
+file	upstream/bootstrap/site/layouts/_default/home.html	455	unspecified	clean	
+file	upstream/bootstrap/site/layouts/_default/redirect.html	58	unspecified	clean	
+file	upstream/bootstrap/site/layouts/_default/single.html	2882	unspecified	clean	
+file	upstream/bootstrap/site/layouts/alias.html	36	unspecified	clean	
+file	upstream/bootstrap/site/layouts/partials/ads.html	126	unspecified	clean	
+file	upstream/bootstrap/site/layouts/partials/analytics.html	378	unspecified	clean	
+file	upstream/bootstrap/site/layouts/partials/docs-navbar.html	7037	unspecified	syntax_error	2027
+file	upstream/bootstrap/site/layouts/partials/docs-sidebar.html	2071	unspecified	clean	
+file	upstream/bootstrap/site/layouts/partials/docs-versions.html	2748	unspecified	clean	
+file	upstream/bootstrap/site/layouts/partials/favicons.html	799	unspecified	clean	
+file	upstream/bootstrap/site/layouts/partials/footer.html	4198	unspecified	clean	
+file	upstream/bootstrap/site/layouts/partials/header.html	1129	unspecified	clean	
+file	upstream/bootstrap/site/layouts/partials/home/components-utilities.html	5590	unspecified	clean	
+file	upstream/bootstrap/site/layouts/partials/home/css-variables.html	2368	unspecified	clean	
+file	upstream/bootstrap/site/layouts/partials/home/customize.html	2505	unspecified	clean	
+file	upstream/bootstrap/site/layouts/partials/home/get-started.html	4413	unspecified	clean	
+file	upstream/bootstrap/site/layouts/partials/home/icons.html	1549	unspecified	clean	
+file	upstream/bootstrap/site/layouts/partials/home/masthead.html	2203	unspecified	clean	
+file	upstream/bootstrap/site/layouts/partials/home/plugins.html	3548	unspecified	clean	
+file	upstream/bootstrap/site/layouts/partials/home/themes.html	1513	unspecified	clean	
+file	upstream/bootstrap/site/layouts/partials/icons.html	13203	unspecified	clean	
+file	upstream/bootstrap/site/layouts/partials/redirect.html	329	unspecified	clean	
+file	upstream/bootstrap/site/layouts/partials/scripts.html	2832	unspecified	syntax_error	139
+file	upstream/bootstrap/site/layouts/partials/skippy.html	335	unspecified	clean	
+file	upstream/bootstrap/site/layouts/partials/social.html	1412	unspecified	clean	
+file	upstream/bootstrap/site/layouts/partials/stylesheet.html	1350	unspecified	syntax_error	272
+file	upstream/bootstrap/site/layouts/partials/table-content.html	524	unspecified	clean	
+file	upstream/bootstrap/site/layouts/shortcodes/added-in.html	275	unspecified	clean	
+file	upstream/bootstrap/site/layouts/shortcodes/bs-table.html	399	unspecified	clean	
+file	upstream/bootstrap/site/layouts/shortcodes/callout-deprecated-dark-variants.html	467	unspecified	clean	
+file	upstream/bootstrap/site/layouts/shortcodes/callout.html	234	unspecified	clean	
+file	upstream/bootstrap/site/layouts/shortcodes/deprecated-in.html	279	unspecified	clean	
+file	upstream/bootstrap/site/layouts/shortcodes/docsref.html	83	unspecified	clean	
+file	upstream/bootstrap/site/layouts/shortcodes/example.html	2396	unspecified	syntax_error	936
+file	upstream/bootstrap/site/layouts/shortcodes/js-dismiss.html	561	unspecified	clean	
+file	upstream/bootstrap/site/layouts/shortcodes/js-docs.html	2664	unspecified	syntax_error	1590
+file	upstream/bootstrap/site/layouts/shortcodes/markdown.html	29	unspecified	clean	
+file	upstream/bootstrap/site/layouts/shortcodes/param.html	596	unspecified	clean	
+file	upstream/bootstrap/site/layouts/shortcodes/partial.html	25	unspecified	clean	
+file	upstream/bootstrap/site/layouts/shortcodes/placeholder.html	2920	unspecified	syntax_error	2052
+file	upstream/bootstrap/site/layouts/shortcodes/scss-docs.html	3189	unspecified	syntax_error	2114
+file	upstream/bootstrap/site/layouts/shortcodes/table.html	844	unspecified	syntax_error	611
+file	upstream/bootstrap/site/layouts/shortcodes/year.html	66	unspecified	clean	
+file	upstream/html5-boilerplate/dist/404.html	1037	unspecified	clean	
+file	upstream/html5-boilerplate/dist/index.html	851	unspecified	clean	
+file	upstream/html5-boilerplate/src/404.html	1037	unspecified	clean	
+file	upstream/html5-boilerplate/src/index.html	851	unspecified	clean	
+# summary	expected	files	bytes	clean_files	clean_bytes	syntax_errors	invalid_utf8	runtime_errors
+summary	valid	0	0	0	0	0	0	0
+summary	invalid	0	0	0	0	0	0	0
+summary	unspecified	116	778319	79	374452	37	0	0

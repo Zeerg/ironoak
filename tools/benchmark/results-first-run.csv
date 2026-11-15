@@ -1,0 +1,9 @@
+# Apple M5 Pro; release; nine samples; medians from the first successful run.
+# Reference: tree-sitter 0.27.1 and tree-sitter-bash 0.25.1.
+test,bytes,asast_median_us,asast_min_us,asast_max_us,ts_median_us,ts_min_us,ts_max_us,ts_over_asast,asast_MiB_s,ts_MiB_s
+shared_commands_separately,35055,455.045,441.135,551.119,2378.219,2342.869,2451.944,5.226,73.468,14.057
+shared_command_script,36035,365.333,361.954,410.664,2343.818,2307.015,2895.404,6.416,94.067,14.662
+shared_command_script_x16,576560,5844.305,5787.097,6174.264,39549.958,38605.319,41127.861,6.767,94.083,13.903
+edit_start,36035,366.591,359.842,383.571,966.706,947.733,1135.619,2.637,93.744,35.549
+edit_middle,36035,347.260,345.073,366.034,1019.751,972.194,1054.374,2.937,98.962,33.700
+edit_end,36035,334.875,334.009,340.178,967.535,958.665,992.226,2.889,102.622,35.519

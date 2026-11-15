@@ -1,0 +1,389 @@
+declaration	function assertPluginRegistered(req: MultipartRequest,): asserts req is Required<MultipartRequest> {}
+function_declaration	function assertPluginRegistered(req: MultipartRequest,): asserts req is Required<MultipartRequest> {}
+function	function
+identifier	assertPluginRegistered
+identifier_token	assertPluginRegistered
+(	(
+runtime_parameters	req: MultipartRequest,
+trailing_runtime_parameter_list	req: MultipartRequest,
+runtime_parameter_list	req: MultipartRequest
+runtime_parameter	req: MultipartRequest
+parameter	req: MultipartRequest
+identifier_name	req
+identifier	req
+identifier_token	req
+optional_type	: MultipartRequest
+:	:
+type	MultipartRequest
+union_type	MultipartRequest
+intersection_type	MultipartRequest
+type_postfix	MultipartRequest
+type_atom	MultipartRequest
+type_qualified_name	MultipartRequest
+type_identifier_name	MultipartRequest
+type_identifier	MultipartRequest
+identifier_token	MultipartRequest
+optional_initializer	
+,	,
+)	)
+optional_return_type	: asserts req is Required<MultipartRequest>
+assertion_predicate	asserts req is Required<MultipartRequest>
+asserts_token	asserts
+assertion_type_predicate	req is Required<MultipartRequest>
+assertion_parameter_name	req
+assertion_parameter_identifier	req
+assertion_parameter_token	req
+is	is
+type	Required<MultipartRequest>
+union_type	Required<MultipartRequest>
+intersection_type	Required<MultipartRequest>
+type_postfix	Required<MultipartRequest>
+type_atom	Required<MultipartRequest>
+type_atom	Required
+type_qualified_name	Required
+type_identifier_name	Required
+type_identifier	Required
+identifier_token	Required
+type_arguments	<MultipartRequest>
+<	<
+type_list	MultipartRequest
+>	>
+statement_block	{}
+{	{
+statements	
+}	}
+function_declaration	function assertPresent(value: unknown): asserts value {}
+optional_return_type	: asserts value
+assertion_predicate	asserts value
+assertion_parameter_name	value
+assertion_parameter_identifier	value
+assertion_parameter_token	value
+function_declaration	function assertSameName(asserts: unknown): asserts asserts is Item {}
+parameter	asserts: unknown
+identifier_name	asserts
+identifier	asserts
+assertion_predicate	asserts asserts is Item
+assertion_type_predicate	asserts is Item
+assertion_parameter_name	asserts
+assertion_parameter_identifier	asserts
+assertion_parameter_token	asserts
+optional_return_type	: asserts /* guard */ value is Item
+assertion_predicate	asserts /* guard */ value is Item
+assertion_type_predicate	value is Item
+optional_return_type	: asserts /***/ /* a**b */ value
+assertion_predicate	asserts /***/ /* a**b */ value
+optional_return_type	: asserts	value is Item
+assertion_predicate	asserts	value is Item
+assertion_predicate	asserts value is Required<Box<api.Item[]>> & { state: 'ready'; pair: [Item, number]; }
+assertion_type_predicate	value is Required<Box<api.Item[]>> & { state: 'ready'; pair: [Item, number]; }
+type	Required<Box<api.Item[]>> & { state: 'ready'; pair: [Item, number]; }
+union_type	Required<Box<api.Item[]>> & { state: 'ready'; pair: [Item, number]; }
+intersection_type	Required<Box<api.Item[]>> & { state: 'ready'; pair: [Item, number]; }
+intersection_type	Required<Box<api.Item[]>>
+type_postfix	Required<Box<api.Item[]>>
+type_atom	Required<Box<api.Item[]>>
+type_arguments	<Box<api.Item[]>>
+type_list	Box<api.Item[]>
+type	Box<api.Item[]>
+union_type	Box<api.Item[]>
+intersection_type	Box<api.Item[]>
+type_postfix	Box<api.Item[]>
+type_atom	Box<api.Item[]>
+type_atom	Box
+type_qualified_name	Box
+type_identifier_name	Box
+type_identifier	Box
+identifier_token	Box
+type_arguments	<api.Item[]>
+type_list	api.Item[]
+type	api.Item[]
+union_type	api.Item[]
+intersection_type	api.Item[]
+type_postfix	api.Item[]
+type_postfix	api.Item
+type_atom	api.Item
+type_qualified_name	api.Item
+type_qualified_name	api
+type_identifier_name	api
+type_identifier	api
+identifier_token	api
+.	.
+identifier	Item
+identifier_token	Item
+[	[
+]	]
+&	&
+type_postfix	{ state: 'ready'; pair: [Item, number]; }
+type_atom	{ state: 'ready'; pair: [Item, number]; }
+interface_members	state: 'ready'; pair: [Item, number];
+interface_member_list	state: 'ready'; pair: [Item, number];
+interface_member_list	state: 'ready';
+property_signature	state: 'ready';
+property_signature	pair: [Item, number];
+identifier_name	state
+identifier	state
+identifier_token	state
+type	'ready'
+union_type	'ready'
+intersection_type	'ready'
+type_postfix	'ready'
+type_atom	'ready'
+string	'ready'
+identifier_name	pair
+identifier	pair
+identifier_token	pair
+type	[Item, number]
+union_type	[Item, number]
+intersection_type	[Item, number]
+type_postfix	[Item, number]
+type_atom	[Item, number]
+tuple_type	[Item, number]
+tuple_elements	Item, number
+tuple_elements	Item
+tuple_element	Item
+type	Item
+union_type	Item
+intersection_type	Item
+type_postfix	Item
+type_atom	Item
+type_qualified_name	Item
+type_identifier_name	Item
+type_identifier	Item
+tuple_element	number
+type	number
+union_type	number
+intersection_type	number
+type_postfix	number
+type_atom	number
+type_qualified_name	number
+type_identifier_name	number
+type_identifier	number
+identifier_token	number
+assertion_predicate	asserts value is (input: Item) => Box<Item | Other>
+assertion_type_predicate	value is (input: Item) => Box<Item | Other>
+type	(input: Item) => Box<Item | Other>
+function_type	(input: Item) => Box<Item | Other>
+parameters	input: Item
+parameter_list	input: Item
+parameter	input: Item
+identifier_name	input
+identifier	input
+identifier_token	input
+optional_type	: Item
+=>	=>
+type	Box<Item | Other>
+union_type	Box<Item | Other>
+intersection_type	Box<Item | Other>
+type_postfix	Box<Item | Other>
+type_atom	Box<Item | Other>
+type_arguments	<Item | Other>
+type_list	Item | Other
+type	Item | Other
+union_type	Item | Other
+union_type	Item
+|	|
+intersection_type	Other
+type_postfix	Other
+type_atom	Other
+type_qualified_name	Other
+type_identifier_name	Other
+type_identifier	Other
+identifier_token	Other
+function_expression	function(value: unknown): asserts value is Item {}
+function_expression	function check(value: unknown): asserts value {}
+class_member	require(value: unknown): asserts value is Item {}
+class_member	ready(): asserts this is Ready {}
+optional_return_type	: asserts this is Ready
+assertion_predicate	asserts this is Ready
+assertion_type_predicate	this is Ready
+assertion_parameter_name	this
+assertion_parameter_identifier	this
+assertion_parameter_token	this
+type	Ready
+union_type	Ready
+intersection_type	Ready
+type_postfix	Ready
+type_atom	Ready
+type_qualified_name	Ready
+type_identifier_name	Ready
+type_identifier	Ready
+identifier_token	Ready
+class_member	present(): asserts this {}
+assertion_predicate	asserts this
+class_member	signature(value: unknown): asserts value is Item;
+object_method	require(value: unknown): asserts value is Item {}
+object_method	present(value: unknown): asserts value {}
+function_declaration	function requireItem(value: unknown): asserts value is Item;
+function_declaration	function requireItem(value: unknown): asserts value is Item {}
+arrow_function	(value: unknown): asserts value is Item => {}
+arrow_function	(value: unknown): asserts value => {}
+arrow_function	<T>(value: unknown): asserts value is Box<T> => {}
+typed_arrow_parameters	value: unknown
+typed_arrow_parameter	value: unknown
+parenthesized_identifier_expression	value
+generic_parameters	<T>
+generic_parameter_list	T
+generic_parameter	T
+identifier	T
+identifier_token	T
+arrow_body	{}
+optional_return_type	: asserts value is Box<T>
+assertion_predicate	asserts value is Box<T>
+assertion_type_predicate	value is Box<T>
+type	Box<T>
+union_type	Box<T>
+intersection_type	Box<T>
+type_postfix	Box<T>
+type_atom	Box<T>
+type_arguments	<T>
+type_list	T
+type	T
+union_type	T
+intersection_type	T
+type_postfix	T
+type_atom	T
+type_qualified_name	T
+type_identifier_name	T
+type_identifier	T
+function_declaration	function isItem(value: unknown): value is Item { return true; }
+optional_return_type	: value is Item
+type_predicate	value is Item
+type_predicate	asserts is Item
+return_statement	return true;
+arrow_function	(value: unknown): value is Item => true
+binding_pattern	asserts
+variable_declarator	asserts: Item = value
+object_binding_pattern	{ asserts: renamed }
+binding_property	asserts: renamed
+binding_pattern	renamed
+array_binding_pattern	[asserts]
+array_binding_contents	asserts
+binding_element	asserts
+array_binding_tail	
+function_declaration	function asserts(value: Item): Item { return value; }
+function_expression	function asserts(value: Item): Item { return value; }
+class_declaration	class asserts { asserts: Item; method(): asserts { return value; } }
+class_member	asserts: Item;
+interface_declaration	interface asserts { asserts: asserts; method(): asserts; }
+property_signature	asserts: asserts;
+property_name	asserts
+type_alias_declaration	type asserts<T> = Box<T>;
+type	asserts<Item> | asserts.Member | api.asserts<Item>
+union_type	asserts<Item> | asserts.Member | api.asserts<Item>
+type_postfix	asserts<Item>
+type_atom	asserts<Item>
+type_atom	asserts
+type_qualified_name	asserts
+type_identifier_name	asserts
+type_identifier	asserts
+type_postfix	asserts.Member
+type_atom	asserts.Member
+type_qualified_name	asserts.Member
+identifier	Member
+identifier_token	Member
+type_postfix	api.asserts<Item>
+type_atom	api.asserts<Item>
+type_atom	api.asserts
+type_qualified_name	api.asserts
+object_literal	{ asserts, asserts: value, asserts(value: Item): Item { return value; } }
+shorthand_property	asserts
+nonshorthand_property	asserts: value
+object_method	asserts(value: Item): Item { return value; }
+postfix_expression	api.asserts
+postfix_expression	api
+primary_expression	api
+function_declaration	function plainReturn(): asserts {}
+optional_return_type	: asserts
+type	asserts
+union_type	asserts
+intersection_type	asserts
+type_postfix	asserts
+function_declaration	function genericReturn(): asserts<Item> { return value; }
+optional_return_type	: asserts<Item>
+function_declaration	function qualifiedReturn(): asserts.Member { return value; }
+optional_return_type	: asserts.Member
+expression	asserts / divisor
+assignment_expression	asserts / divisor
+logical_or_expression	asserts / divisor
+logical_and_expression	asserts / divisor
+equality_expression	asserts / divisor
+comparison_expression	asserts / divisor
+relational_expression	asserts / divisor
+additive_expression	asserts / divisor
+multiplicative_expression	asserts / divisor
+multiplicative_expression	asserts
+unary_expression	asserts
+postfix_expression	asserts
+primary_expression	asserts
+/	/
+expression	(asserts / divisor)
+parenthesized_assignment_expression	asserts / divisor
+parenthesized_logical_or_expression	asserts / divisor
+parenthesized_logical_and_expression	asserts / divisor
+parenthesized_equality_expression	asserts / divisor
+parenthesized_comparison_expression	asserts / divisor
+parenthesized_relational_expression	asserts / divisor
+parenthesized_additive_expression	asserts / divisor
+parenthesized_multiplicative_expression	asserts / divisor
+compound_assignment_operator	/=
+/=	/=
+call_expression	asserts(/plain/)
+arguments	(/plain/)
+argument_list	/plain/
+argument	/plain/
+expression	/plain/
+assignment_expression	/plain/
+logical_or_expression	/plain/
+logical_and_expression	/plain/
+equality_expression	/plain/
+comparison_expression	/plain/
+relational_expression	/plain/
+additive_expression	/plain/
+multiplicative_expression	/plain/
+unary_expression	/plain/
+postfix_expression	/plain/
+primary_expression	/plain/
+regular_expression	/plain/
+general_regular_expression_start	/
+regular_expression_body	plain
+regular_expression_item	plain
+regular_expression_character	plain
+regular_expression_initial_text	plain
+regular_expression_end	/
+tagged_template_expression	asserts`plain`
+taggable_postfix_expression	asserts
+template_string	`plain`
+template_text	plain
+nonshorthand_property	asserts: /plain/
+expression	[asserts, value]
+candidate_array	[asserts, value]
+candidate_array_elements	asserts, value
+candidate_array_tail	, value
+candidate_array_elements	value
+candidate_array_tail	
+array_identifier_expression	asserts
+array_identifier_assignment_expression	asserts
+array_identifier_logical_or_expression	asserts
+array_identifier_logical_and_expression	asserts
+array_identifier_equality_expression	asserts
+array_identifier_comparison_expression	asserts
+array_identifier_relational_expression	asserts
+array_identifier_additive_expression	asserts
+array_identifier_multiplicative_expression	asserts
+array_identifier_unary_expression	asserts
+array_identifier_postfix_expression	asserts
+array_identifier_primary_expression	asserts
+for_statement	for (asserts of values) { consume(asserts); }
+of	of
+statement_call_expression	consume(asserts)
+template_string	`${({ asserts: { value: asserts } })}`
+template_substitution	${({ asserts: { value: asserts } })}
+noncandidate_object	{ asserts: { value: asserts } }
+nonshorthand_property	asserts: { value: asserts }
+noncandidate_object	{ value: asserts }
+nonshorthand_property	value: asserts
+template_string	`${asserts}`
+template_substitution	${asserts}
+template_string	`${function asserts(): asserts { return value; }}`
+template_substitution	${function asserts(): asserts { return value; }}
+function_expression	function asserts(): asserts { return value; }

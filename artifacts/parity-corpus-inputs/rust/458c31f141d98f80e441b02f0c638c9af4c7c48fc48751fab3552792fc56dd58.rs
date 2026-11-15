@@ -1,0 +1,3 @@
+
+type A = (i32, String);
+

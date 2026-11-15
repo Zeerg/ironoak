@@ -1,0 +1,11 @@
+{
+  "specversion": "1.0",
+  "id": "evt_042",
+  "source": "/projects/prj_harbor",
+  "type": "example.task.status-changed.v1",
+  "subject": "tasks/task_101",
+  "time": "2026-11-01T10:00:00Z",
+  "datacontenttype": "application/json",
+  "sequence": 42,
+  "data": {"task_id": "task_101", "actor_id": "usr_maya", "previous_status": "todo", "status": "in_progress", "version": 2}
+}

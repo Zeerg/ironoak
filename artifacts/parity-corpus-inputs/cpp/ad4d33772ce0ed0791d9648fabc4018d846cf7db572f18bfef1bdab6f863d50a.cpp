@@ -1,0 +1,3 @@
+
+x.template operator()<int>();
+

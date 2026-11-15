@@ -1,0 +1,20 @@
+/* Malformed: missing variable type */ declare const invalid:;
+/* Malformed: missing binding name */ declare let : Item;
+/* Malformed: missing initializer */ declare var invalid = ;
+/* Malformed: missing type before initializer */ declare const invalid: = source;
+/* Malformed: repeated declarator comma */ declare let first: Item,, second: Item;
+/* Malformed: missing later variable type */ declare var first: Item, second:;
+/* Malformed: missing exported variable type */ export declare const invalid:;
+/* Malformed: missing definite-assignment type */ declare let invalid!:;
+/* Malformed: unclosed object binding */ declare const { key: renamed;
+/* Malformed: unclosed array binding */ declare var [head, ...tail: Item[];
+/* Malformed: missing function return type */ declare let invalid: (value: Item) => ;
+/* Malformed: incomplete type query */ declare const invalid: typeof ;
+/* ValidTS unsupported: empty ambient variable declaration */ declare var ;
+/* ValidTS unsupported: ambient function */ declare function unsupported(value: Item): Item;
+/* ValidTS unsupported: exported generic ambient function */ export declare function unsupported<T>(value: T): T;
+/* ValidTS unsupported: ambient namespace */ declare namespace Unsupported { const value: Item; }
+/* ValidTS unsupported: ambient module */ declare module "unsupported" { export const value: Item; }
+/* ValidTS unsupported: import-equals declaration */ import Unsupported = require("unsupported");
+/* ValidTS unsupported: using declaration */ using unsupported = resource;
+/* ValidTS unsupported: exported ambient namespace */ export declare namespace Unsupported { function read(): Item; }

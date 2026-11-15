@@ -1,0 +1,150 @@
+variable_declaration	const issues: readonly StandardSchemaV1.Issue[] = source;
+variable_declarator	issues: readonly StandardSchemaV1.Issue[] = source
+optional_type	: readonly StandardSchemaV1.Issue[]
+readonly_type	readonly StandardSchemaV1.Issue[]
+type_postfix	StandardSchemaV1.Issue[]
+type_postfix	StandardSchemaV1.Issue
+type_atom	StandardSchemaV1.Issue
+type_qualified_name	StandardSchemaV1.Issue
+type_qualified_name	StandardSchemaV1
+type_identifier_name	StandardSchemaV1
+type_identifier	StandardSchemaV1
+identifier_token	StandardSchemaV1
+optional_initializer	= source
+:	:
+readonly	readonly
+[	[
+]	]
+;	;
+optional_type	: readonly api.Store[Key]
+readonly_type	readonly api.Store[Key]
+type_postfix	api.Store[Key]
+type_postfix	api.Store
+type	Key
+union_type	Key
+intersection_type	Key
+optional_type	: readonly api.Box<Item>[][Key][]
+readonly_type	readonly api.Box<Item>[][Key][]
+type_postfix	api.Box<Item>[][Key][]
+type_postfix	api.Box<Item>[][Key]
+type_postfix	api.Box<Item>[]
+type_postfix	api.Box<Item>
+type_atom	api.Box<Item>
+type_atom	api.Box
+type_qualified_name	api.Box
+type_arguments	<Item>
+type_list	Item
+optional_type	: readonly Box<Entry>
+readonly_type	readonly Box<Entry>
+type_postfix	Box<Entry>
+type_arguments	<Entry>
+type_list	Entry
+optional_type	: readonly [Entry, number]
+readonly_type	readonly [Entry, number]
+type_postfix	[Entry, number]
+tuple_type	[Entry, number]
+tuple_elements	Entry, number
+tuple_element	number
+optional_type	: readonly [Item][Key][]
+readonly_type	readonly [Item][Key][]
+type_postfix	[Item][Key][]
+type_postfix	[Item][Key]
+type_postfix	[Item]
+variable_declarator	{ value: local, ...remaining }: readonly Shape[] = source
+binding_pattern	{ value: local, ...remaining }
+object_binding_pattern	{ value: local, ...remaining }
+binding_property	value: local
+rest_binding	...remaining
+optional_type	: readonly Shape[]
+readonly_type	readonly Shape[]
+type_postfix	Shape[]
+variable_declarator	[first, , ...tail]: readonly Row[][] = source
+array_binding_pattern	[first, , ...tail]
+array_binding_contents	first, , ...tail
+array_rest_binding	...tail
+optional_type	: readonly Row[][]
+readonly_type	readonly Row[][]
+type_postfix	Row[][]
+type_postfix	Row[]
+class_declaration	class SchemaError { constructor(public readonly issues: readonly StandardSchemaV1.Issue[]) {} }
+class_member	constructor(public readonly issues: readonly StandardSchemaV1.Issue[]) {}
+runtime_parameter	public readonly issues: readonly StandardSchemaV1.Issue[]
+parameter	public readonly issues: readonly StandardSchemaV1.Issue[]
+nonempty_parameter_modifiers	public readonly
+class_member	constructor(@Inject(TOKEN) public values?: readonly InjectedEntry[]) {}
+runtime_parameter	@Inject(TOKEN) public values?: readonly InjectedEntry[]
+parameter	@Inject(TOKEN) public values?: readonly InjectedEntry[]
+parameter_modifiers	public
+optional_type	: readonly InjectedEntry[]
+readonly_type	readonly InjectedEntry[]
+type_postfix	InjectedEntry[]
+runtime_parameter	@Inject(TOKEN) { value: picked }: readonly BoundEntry[] = source
+decorators	@Inject(TOKEN)
+decorator	@Inject(TOKEN)
+object_binding_pattern	{ value: picked }
+optional_type	: readonly BoundEntry[]
+readonly_type	readonly BoundEntry[]
+type_postfix	BoundEntry[]
+runtime_parameters	values: readonly ParamEntry[], optional?: readonly OptionalEntry[]
+optional_type	: readonly ParamEntry[]
+readonly_type	readonly ParamEntry[]
+type_postfix	ParamEntry[]
+parameter	optional?: readonly OptionalEntry[]
+optional_type	: readonly OptionalEntry[]
+readonly_type	readonly OptionalEntry[]
+type_postfix	OptionalEntry[]
+parameter	...values: readonly RestEntry[]
+optional_type	: readonly RestEntry[]
+readonly_type	readonly RestEntry[]
+type_postfix	RestEntry[]
+.	.
+runtime_parameter	{ item }: readonly ObjectEntry[]
+optional_type	: readonly ObjectEntry[]
+readonly_type	readonly ObjectEntry[]
+type_postfix	ObjectEntry[]
+runtime_parameter	[head]: readonly ArrayEntry[]
+optional_type	: readonly ArrayEntry[]
+readonly_type	readonly ArrayEntry[]
+type_postfix	ArrayEntry[]
+function_type	(value: readonly CallbackEntry[], ...tail: readonly TailEntry[]) => Result
+parameter	value: readonly CallbackEntry[]
+optional_type	: readonly CallbackEntry[]
+readonly_type	readonly CallbackEntry[]
+type_postfix	CallbackEntry[]
+optional_type	: readonly TailEntry[]
+readonly_type	readonly TailEntry[]
+type_postfix	TailEntry[]
+property_signature	readonly items?: readonly PropertyEntry[];
+optional_type	: readonly PropertyEntry[]
+readonly_type	readonly PropertyEntry[]
+type_postfix	PropertyEntry[]
+property_signature	"rows": readonly [Row, number];
+optional_type	: readonly [Row, number]
+readonly_type	readonly [Row, number]
+type_postfix	[Row, number]
+final_property_signature	last: Item
+get_accessor	get values(): readonly GetterEntry[] { return source; }
+optional_type	: readonly GetterEntry[]
+readonly_type	readonly GetterEntry[]
+type_postfix	GetterEntry[]
+set_accessor	set values(value: readonly SetterEntry[]) {}
+setter_parameter	value: readonly SetterEntry[]
+optional_type	: readonly SetterEntry[]
+readonly_type	readonly SetterEntry[]
+type_postfix	SetterEntry[]
+optional_type	: readonly (First | Second)[]
+readonly_type	readonly (First | Second)[]
+type_postfix	(First | Second)[]
+type_postfix	(First | Second)
+parenthesized_type	(First | Second)
+parenthesized_union	First | Second
+union_type	Missing | readonly LaterEntry[]
+readonly_intersection_type	readonly LaterEntry[]
+readonly_type	readonly LaterEntry[]
+nonempty_parameter_modifiers	readonly
+parameter	readonly items: Item[]
+class_member	readonly field: Item[];
+optional_type	
+optional_initializer	
+optional_return_type	
+statements	

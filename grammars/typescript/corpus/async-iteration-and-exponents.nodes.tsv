@@ -1,0 +1,533 @@
+statement	for await (const status of source) {}
+matched_statement	for await (const status of source) {}
+for_statement	for await (const status of source) {}
+for	for
+await	await
+(	(
+const	const
+binding_pattern	status
+identifier_name	status
+identifier	status
+identifier_token	status
+of	of
+expression	source
+assignment_expression	source
+logical_or_expression	source
+logical_and_expression	source
+equality_expression	source
+comparison_expression	source
+relational_expression	source
+additive_expression	source
+multiplicative_expression	source
+unary_expression	source
+postfix_expression	source
+primary_expression	source
+identifier_name	source
+identifier	source
+identifier_token	source
+)	)
+matched_statement	{}
+non_if_statement	{}
+statement_block	{}
+{	{
+statements	
+}	}
+for_statement	for await (let chunk of source) use(chunk);
+let	let
+binding_pattern	chunk
+identifier_name	chunk
+identifier	chunk
+identifier_token	chunk
+matched_statement	use(chunk);
+non_if_statement	use(chunk);
+statement_expression	use(chunk)
+statement_assignment	use(chunk)
+statement_logical_or	use(chunk)
+statement_logical_and	use(chunk)
+statement_equality	use(chunk)
+statement_compare	use(chunk)
+statement_relational	use(chunk)
+statement_additive	use(chunk)
+statement_multiply	use(chunk)
+statement_unary	use(chunk)
+statement_postfix_expression	use(chunk)
+statement_call_expression	use(chunk)
+statement_postfix_expression	use
+statement_primary	use
+identifier_name	use
+identifier	use
+identifier_token	use
+arguments	(chunk)
+argument_list	chunk
+argument	chunk
+expression	chunk
+assignment_expression	chunk
+logical_or_expression	chunk
+logical_and_expression	chunk
+equality_expression	chunk
+comparison_expression	chunk
+relational_expression	chunk
+additive_expression	chunk
+multiplicative_expression	chunk
+unary_expression	chunk
+postfix_expression	chunk
+primary_expression	chunk
+identifier_name	chunk
+identifier	chunk
+identifier_token	chunk
+;	;
+for_statement	for await (var entry of source) { use(entry); }
+var	var
+binding_pattern	entry
+identifier_name	entry
+identifier	entry
+identifier_token	entry
+statement_block	{ use(entry); }
+statements	use(entry);
+statement	use(entry);
+for_statement	for await (const {value: item = 1e3, nested: [first], ...rest} of source) use(item);
+binding_pattern	{value: item = 1e3, nested: [first], ...rest}
+object_binding_pattern	{value: item = 1e3, nested: [first], ...rest}
+binding_properties	value: item = 1e3, nested: [first]
+binding_properties	value: item = 1e3
+binding_property	value: item = 1e3
+identifier_name	value
+identifier	value
+identifier_token	value
+:	:
+binding_pattern	item
+identifier_name	item
+identifier	item
+identifier_token	item
+=	=
+expression	1e3
+assignment_expression	1e3
+logical_or_expression	1e3
+logical_and_expression	1e3
+equality_expression	1e3
+comparison_expression	1e3
+relational_expression	1e3
+additive_expression	1e3
+multiplicative_expression	1e3
+unary_expression	1e3
+postfix_expression	1e3
+primary_expression	1e3
+number	1e3
+,	,
+binding_property	nested: [first]
+identifier_name	nested
+identifier	nested
+identifier_token	nested
+binding_pattern	[first]
+array_binding_pattern	[first]
+[	[
+array_binding_contents	first
+binding_element	first
+binding_pattern	first
+identifier_name	first
+identifier	first
+identifier_token	first
+optional_initializer	
+array_binding_tail	
+]	]
+rest_binding	...rest
+.	.
+identifier_name	rest
+identifier	rest
+identifier_token	rest
+for_statement	for await (let [head = 2E-3, , {value}, ...tail] of source) use(head);
+binding_pattern	[head = 2E-3, , {value}, ...tail]
+array_binding_pattern	[head = 2E-3, , {value}, ...tail]
+array_binding_contents	head = 2E-3, , {value}, ...tail
+binding_element	head = 2E-3
+binding_pattern	head
+identifier_name	head
+identifier	head
+identifier_token	head
+optional_initializer	= 2E-3
+expression	2E-3
+assignment_expression	2E-3
+logical_or_expression	2E-3
+logical_and_expression	2E-3
+equality_expression	2E-3
+comparison_expression	2E-3
+relational_expression	2E-3
+additive_expression	2E-3
+multiplicative_expression	2E-3
+unary_expression	2E-3
+postfix_expression	2E-3
+primary_expression	2E-3
+number	2E-3
+array_binding_tail	, , {value}, ...tail
+array_binding_contents	, {value}, ...tail
+array_binding_contents	{value}, ...tail
+binding_element	{value}
+binding_pattern	{value}
+object_binding_pattern	{value}
+binding_properties	value
+binding_property	value
+array_binding_tail	, ...tail
+array_binding_contents	...tail
+array_rest_binding	...tail
+binding_pattern	tail
+identifier_name	tail
+identifier	tail
+identifier_token	tail
+for_statement	for await (var {value} of source) use(value);
+statement	if (outer) for await (const status of source) if (inner) use(status); else other(status); else finish();
+matched_statement	if (outer) for await (const status of source) if (inner) use(status); else other(status); else finish();
+if_statement	if (outer) for await (const status of source) if (inner) use(status); else other(status); else finish();
+matched_statement	for await (const status of source) if (inner) use(status); else other(status);
+for_statement	for await (const status of source) if (inner) use(status); else other(status);
+matched_statement	if (inner) use(status); else other(status);
+if_statement	if (inner) use(status); else other(status);
+if	if
+expression	outer
+expression	inner
+optional_else	else other(status);
+optional_else	else finish();
+else	else
+statement	if (outer) for await (let chunk of source) if (inner) use(chunk);
+unmatched_statement	if (outer) for await (let chunk of source) if (inner) use(chunk);
+unmatched_if_statement	if (outer) for await (let chunk of source) if (inner) use(chunk);
+control_statement	for await (let chunk of source) if (inner) use(chunk);
+unmatched_statement	for await (let chunk of source) if (inner) use(chunk);
+unmatched_for_statement	for await (let chunk of source) if (inner) use(chunk);
+unmatched_statement	if (inner) use(chunk);
+unmatched_if_statement	if (inner) use(chunk);
+control_statement	use(chunk);
+empty_optional_else	
+unmatched_for_statement	for await (var entry of source) if (ok) use(entry);
+unmatched_if_statement	if (ok) use(entry);
+for_statement	for await (const status of source) for await (let chunk of status) use(chunk);
+matched_statement	for await (let chunk of status) use(chunk);
+for_statement	for await (let chunk of status) use(chunk);
+expression	status
+unmatched_for_statement	for await (const status of source) for await (var entry of status) if (ok) use(entry);
+unmatched_statement	for await (var entry of status) if (ok) use(entry);
+unmatched_for_statement	for await (var entry of status) if (ok) use(entry);
+while_statement	while (ready) for await (const status of source) use(status);
+while	while
+for_statement	for await (const status of source) use(status);
+for_statement	for (const old of source) use(old);
+binding_pattern	old
+for_statement	for (let {value} in source) use(value);
+in	in
+for_statement	for (var [entry] of source) use(entry);
+binding_pattern	[entry]
+array_binding_pattern	[entry]
+for_statement	for (entry of source) use(entry);
+for_statement	for (let index = 0; index < source.length; index++) use(index);
+variable_declarators	index = 0
+variable_declarator	index = 0
+binding_pattern	index
+optional_type	
+optional_initializer	= 0
+expression	index < source.length
+expression	index++
+++	++
+for_statement	for (index = 0; index < source.length; index++) use(index);
+expression	index = 0
+return_statement	return 123e-5;
+return	return
+function_declaration	function syntaxOnly(source: Source) { for await (const status of source) {} }
+variable_declaration	const measured = 123e-5;
+variable_declarators	measured = 123e-5
+variable_declarator	measured = 123e-5
+binding_pattern	measured
+identifier_name	measured
+identifier	measured
+identifier_token	measured
+optional_initializer	= 123e-5
+expression	123e-5
+assignment_expression	123e-5
+logical_or_expression	123e-5
+logical_and_expression	123e-5
+equality_expression	123e-5
+comparison_expression	123e-5
+relational_expression	123e-5
+additive_expression	123e-5
+multiplicative_expression	123e-5
+unary_expression	123e-5
+postfix_expression	123e-5
+primary_expression	123e-5
+number	123e-5
+number	1.25E+2
+number	0e0
+number	1e1_0
+number	1E+1_0
+number	1.25e-1_0
+number	1_000e2
+statement_expression	123e-5
+statement_assignment	123e-5
+statement_logical_or	123e-5
+statement_logical_and	123e-5
+statement_equality	123e-5
+statement_compare	123e-5
+statement_relational	123e-5
+statement_additive	123e-5
+statement_multiply	123e-5
+statement_unary	123e-5
+statement_postfix_expression	123e-5
+statement_primary	123e-5
+statement_expression	1_000
+statement_assignment	1_000
+statement_logical_or	1_000
+statement_logical_and	1_000
+statement_equality	1_000
+statement_compare	1_000
+statement_relational	1_000
+statement_additive	1_000
+statement_multiply	1_000
+statement_unary	1_000
+statement_postfix_expression	1_000
+statement_primary	1_000
+number	1_000
+primary_expression	(2E+4)
+parenthesized_assignment_expression	2E+4
+parenthesized_logical_or_expression	2E+4
+parenthesized_logical_and_expression	2E+4
+parenthesized_equality_expression	2E+4
+parenthesized_comparison_expression	2E+4
+parenthesized_relational_expression	2E+4
+parenthesized_additive_expression	2E+4
+parenthesized_multiplicative_expression	2E+4
+parenthesized_unary_expression	2E+4
+parenthesized_postfix_expression	2E+4
+parenthesized_primary_expression	2E+4
+number	2E+4
+primary_expression	(42)
+parenthesized_assignment_expression	42
+parenthesized_logical_or_expression	42
+parenthesized_logical_and_expression	42
+parenthesized_equality_expression	42
+parenthesized_comparison_expression	42
+parenthesized_relational_expression	42
+parenthesized_additive_expression	42
+parenthesized_multiplicative_expression	42
+parenthesized_unary_expression	42
+parenthesized_postfix_expression	42
+parenthesized_primary_expression	42
+number	42
+noncandidate_array	[3e2, 4E-2, 5_000e+1_0, 6, 7.25, 8_000, 0xA_B]
+noncandidate_array_elements	3e2, 4E-2, 5_000e+1_0, 6, 7.25, 8_000, 0xA_B
+array_value_expression	3e2
+array_value_assignment_expression	3e2
+array_value_logical_or_expression	3e2
+array_value_logical_and_expression	3e2
+array_value_equality_expression	3e2
+array_value_comparison_expression	3e2
+array_value_relational_expression	3e2
+array_value_additive_expression	3e2
+array_value_multiplicative_expression	3e2
+array_value_unary_expression	3e2
+array_value_postfix_expression	3e2
+array_value_primary_expression	3e2
+number	3e2
+array_element_tail	, 4E-2, 5_000e+1_0, 6, 7.25, 8_000, 0xA_B
+array_elements	4E-2, 5_000e+1_0, 6, 7.25, 8_000, 0xA_B
+array_value_expression	4E-2
+array_value_assignment_expression	4E-2
+array_value_logical_or_expression	4E-2
+array_value_logical_and_expression	4E-2
+array_value_equality_expression	4E-2
+array_value_comparison_expression	4E-2
+array_value_relational_expression	4E-2
+array_value_additive_expression	4E-2
+array_value_multiplicative_expression	4E-2
+array_value_unary_expression	4E-2
+array_value_postfix_expression	4E-2
+array_value_primary_expression	4E-2
+number	4E-2
+number	5_000e+1_0
+array_value_expression	0
+array_value_assignment_expression	0
+array_value_logical_or_expression	0
+array_value_logical_and_expression	0
+array_value_equality_expression	0
+array_value_comparison_expression	0
+array_value_relational_expression	0
+array_value_additive_expression	0
+array_value_multiplicative_expression	0
+array_value_unary_expression	0
+array_value_postfix_expression	0
+array_value_primary_expression	0
+number	0
+number	6
+number	7.25
+number	8_000
+number	0xA_B
+number	12.5
+number	0x1e2
+number	0XCA_FE
+type_alias_declaration	type DecimalLiteral = 9e3;
+type	9e3
+union_type	9e3
+intersection_type	9e3
+type_postfix	9e3
+type_atom	9e3
+number	9e3
+type_alias_declaration	type NegativeLiteral = -1.25E+2;
+type	-1.25E+2
+union_type	-1.25E+2
+intersection_type	-1.25E+2
+type_postfix	-1.25E+2
+type_atom	-1.25E+2
+-	-
+type_alias_declaration	type IntegerLiteral = 42;
+type	42
+union_type	42
+intersection_type	42
+type_postfix	42
+type_atom	42
+property_signature	amount: 1e3;
+property_signature	ordinary: 42;
+property_signature	pair: [2E-2, 3];
+tuple_type	[2E-2, 3]
+tuple_elements	2E-2, 3
+tuple_elements	2E-2
+tuple_element	2E-2
+type	2E-2
+union_type	2E-2
+intersection_type	2E-2
+type_postfix	2E-2
+type_atom	2E-2
+number	2E-2
+tuple_element	3
+type	3
+number	3
+expression	1e2+3E-1*4e+2
+additive_expression	1e2+3E-1*4e+2
+additive_expression	1e2
+multiplicative_expression	3E-1*4e+2
+multiplicative_expression	3E-1
+unary_expression	4e+2
+number	1e2
+number	3E-1
+number	4e+2
++	+
+*	*
+relational_expression	1e2 in source
+relational_expression	1e2 instanceof Number
+instanceof	instanceof
+call_expression	1e2.toString()
+postfix_expression	1e2.toString
+postfix_expression	1e2
+primary_expression	1e2
+.	.
+property_name	toString
+identifier_name	toString
+identifier	toString
+identifier_token	toString
+arguments	()
+call_expression	1.25.toString()
+postfix_expression	1.25.toString
+postfix_expression	1.25
+primary_expression	1.25
+number	1.25
+call_expression	1_000 .toString()
+postfix_expression	1_000 .toString
+postfix_expression	1_000
+primary_expression	1_000
+call_expression	0xFF.toString()
+postfix_expression	0xFF.toString
+postfix_expression	0xFF
+primary_expression	0xFF
+number	0xFF
+conditional_expression	/123e-5/.test("123e-5") ? 1e2 : 2
+regular_expression	/123e-5/
+general_regular_expression_start	/
+regular_expression_body	123e-5
+regular_expression_body	
+regular_expression_item	123e-5
+regular_expression_character	123e-5
+regular_expression_initial_text	123e-5
+regular_expression_end	/
+property_name	test
+call_expression	combine(1e2, /3E+4/)
+arguments	(1e2, /3E+4/)
+argument_list	1e2, /3E+4/
+argument_list	1e2
+argument	1e2
+argument	/3E+4/
+regular_expression	/3E+4/
+regular_expression_body	3E+4
+regular_expression_item	3E+4
+regular_expression_character	3E+4
+regular_expression_initial_text	3E+4
+template_string	`ordinary:${42}; exponent:${1e2}; nested:${`value:${2E-3}`}`
+`	`
+template_parts	ordinary:${42}; exponent:${1e2}; nested:${`value:${2E-3}`}
+template_parts	ordinary:${42}; exponent:${1e2}; nested:
+template_parts	ordinary:${42}; exponent:${1e2}
+template_parts	ordinary:${42}; exponent:
+template_parts	ordinary:${42}
+template_parts	ordinary:
+template_parts	
+template_text	ordinary:
+template_text	; exponent:
+template_text	; nested:
+template_substitution	${42}
+${	${
+template_substitution	${1e2}
+expression	42
+assignment_expression	42
+logical_or_expression	42
+logical_and_expression	42
+equality_expression	42
+comparison_expression	42
+relational_expression	42
+additive_expression	42
+multiplicative_expression	42
+unary_expression	42
+postfix_expression	42
+primary_expression	42
+expression	1e2
+assignment_expression	1e2
+logical_or_expression	1e2
+logical_and_expression	1e2
+equality_expression	1e2
+comparison_expression	1e2
+relational_expression	1e2
+additive_expression	1e2
+multiplicative_expression	1e2
+unary_expression	1e2
+postfix_expression	1e2
+primary_expression	1e2
+template_substitution	${`value:${2E-3}`}
+template_string	`value:${2E-3}`
+template_parts	value:${2E-3}
+template_parts	value:
+template_text	value:
+template_substitution	${2E-3}
+array_value_primary_expression	`value:${4E+5}`
+template_string	`value:${4E+5}`
+template_substitution	${4E+5}
+number	4E+5
+array_value_primary_expression	/^5e6$/
+regular_expression	/^5e6$/
+regular_expression_start	/^
+regular_expression_body	5e6$
+regular_expression_item	5e6$
+regular_expression_character	5e6$
+regular_expression_text	5e6$
+arrow_function	() => 7e8
+arrow_body	7e8
+statement_assignment	7e8
+statement_logical_or	7e8
+statement_logical_and	7e8
+statement_equality	7e8
+statement_compare	7e8
+statement_relational	7e8
+statement_additive	7e8
+statement_multiply	7e8
+statement_unary	7e8
+statement_postfix_expression	7e8
+statement_primary	7e8
+number	7e8
+primary_expression	([8E-9, 10])
+parenthesized_primary_expression	[8E-9, 10]
+noncandidate_array	[8E-9, 10]
+array_value_primary_expression	8E-9
+number	8E-9
+number	10

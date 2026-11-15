@@ -1,0 +1,150 @@
+variable_declaration	const pair = ([moduleA], [moduleB]) => moduleA;
+variable_declarators	pair = ([moduleA], [moduleB]) => moduleA
+variable_declarator	pair = ([moduleA], [moduleB]) => moduleA
+binding_pattern	pair
+optional_type	
+optional_initializer	= ([moduleA], [moduleB]) => moduleA
+expression	([moduleA], [moduleB]) => moduleA
+assignment_expression	([moduleA], [moduleB]) => moduleA
+arrow_function	([moduleA], [moduleB]) => moduleA
+(	(
+object_candidate_expression	[moduleA]
+object_candidate_assignment_expression	[moduleA]
+object_candidate_logical_or_expression	[moduleA]
+object_candidate_logical_and_expression	[moduleA]
+object_candidate_equality_expression	[moduleA]
+object_candidate_comparison_expression	[moduleA]
+object_candidate_relational_expression	[moduleA]
+object_candidate_additive_expression	[moduleA]
+object_candidate_multiplicative_expression	[moduleA]
+object_candidate_unary_expression	[moduleA]
+object_candidate_postfix_expression	[moduleA]
+object_candidate_primary_expression	[moduleA]
+candidate_array	[moduleA]
+[	[
+candidate_array_elements	moduleA
+array_identifier_expression	moduleA
+array_identifier_assignment_expression	moduleA
+array_identifier_logical_or_expression	moduleA
+array_identifier_logical_and_expression	moduleA
+array_identifier_equality_expression	moduleA
+array_identifier_comparison_expression	moduleA
+array_identifier_relational_expression	moduleA
+array_identifier_additive_expression	moduleA
+array_identifier_multiplicative_expression	moduleA
+array_identifier_unary_expression	moduleA
+array_identifier_postfix_expression	moduleA
+array_identifier_primary_expression	moduleA
+identifier_name	moduleA
+identifier	moduleA
+identifier_token	moduleA
+candidate_array_tail	
+]	]
+,	,
+candidate_expression_list	[moduleB]
+object_candidate_expression	[moduleB]
+object_candidate_assignment_expression	[moduleB]
+object_candidate_logical_or_expression	[moduleB]
+object_candidate_logical_and_expression	[moduleB]
+object_candidate_equality_expression	[moduleB]
+object_candidate_comparison_expression	[moduleB]
+object_candidate_relational_expression	[moduleB]
+object_candidate_additive_expression	[moduleB]
+object_candidate_multiplicative_expression	[moduleB]
+object_candidate_unary_expression	[moduleB]
+object_candidate_postfix_expression	[moduleB]
+object_candidate_primary_expression	[moduleB]
+candidate_array	[moduleB]
+candidate_array_elements	moduleB
+)	)
+optional_return_type	
+=>	=>
+arrow_body	moduleA
+statement_assignment	moduleA
+statement_logical_or	moduleA
+statement_logical_and	moduleA
+statement_equality	moduleA
+statement_compare	moduleA
+statement_relational	moduleA
+statement_additive	moduleA
+statement_multiply	moduleA
+statement_unary	moduleA
+statement_postfix_expression	moduleA
+statement_primary	moduleA
+;	;
+const	const
+=	=
+arrow_function	async ([left], [right]) => { return right; }
+arrow_function	([item], {tag}) => tag
+arrow_function	({head}, [tail]) => head
+arrow_function	({name}, {value}) => value
+arrow_function	async ([entry], {context}) => entry
+arrow_function	async ({context}, [entry]) => entry
+arrow_function	async ({source}, {target}) => target
+arrow_function	([first], [second], [third]) => third
+arrow_function	async ({first}, [second], {third}) => { return third; }
+arrow_function	([], [,,]) => fallback
+arrow_function	([,picked,,], [other,]) => picked
+arrow_function	([of,type], {from,get}) => get
+arrow_function	async /* head */ ([entry, /* gap */ other], /* next */ {value,}) => value
+arrow_function	([row], [rows]): Box<Item | Other[]> => row
+arrow_function	([value], {guard}): value is Item => true
+arrow_function	([base], {config}) => class Generated extends Base {}
+arrow_function	([single]) => single
+arrow_function	({only}) => only
+arrow_function	([typed]: Item[]) => typed
+object_candidate_expression	{tag}
+object_candidate_assignment_expression	{tag}
+object_candidate_logical_or_expression	{tag}
+object_candidate_logical_and_expression	{tag}
+object_candidate_equality_expression	{tag}
+object_candidate_comparison_expression	{tag}
+object_candidate_relational_expression	{tag}
+object_candidate_additive_expression	{tag}
+object_candidate_multiplicative_expression	{tag}
+object_candidate_unary_expression	{tag}
+object_candidate_postfix_expression	{tag}
+object_candidate_primary_expression	{tag}
+candidate_object	{tag}
+candidate_object_properties	tag
+shorthand_property	tag
+{	{
+}	}
+candidate_expression_list	{tag}
+candidate_expression_list	[tail]
+candidate_expression_list	{value}
+candidate_expression_list	[second], [third]
+candidate_expression_list	[second]
+candidate_expression_list	[second], {third}
+candidate_expression_list	[,,]
+candidate_array	[]
+candidate_array	[,,]
+candidate_array_elements	,,
+candidate_array_elements	,
+candidate_array_elements	
+candidate_array	[,picked,,]
+candidate_array_tail	,,
+candidate_array	[other,]
+candidate_array_tail	,
+array_identifier_expression	of
+array_identifier_expression	type
+shorthand_property	from
+shorthand_property	get
+candidate_expression_list	{value,}
+candidate_object_properties	value,
+async	async
+arrow_body	{ return right; }
+statement_block	{ return right; }
+return_statement	return right;
+arrow_body	class Generated extends Base {}
+class_expression	class Generated extends Base {}
+optional_return_type	: Box<Item | Other[]>
+type	Box<Item | Other[]>
+type_arguments	<Item | Other[]>
+type_postfix	Other[]
+type_predicate	value is Item
+parenthesized_object_candidate	([single])
+parenthesized_object_candidate	({only})
+parenthesized_object_candidate	([grouped])
+typed_arrow_parameter	[typed]: Item[]
+type	Item[]

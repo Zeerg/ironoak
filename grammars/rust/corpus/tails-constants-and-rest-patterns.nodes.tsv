@@ -1,0 +1,183 @@
+associated_constant	const PATH: &'static str;
+trait_member	const PATH: &'static str;
+keyword_const	const
+identifier	PATH
+:	:
+type	&'static str
+&	&
+lifetime	'static
+type	str
+type_path	str
+type_path_segment	str
+identifier	str
+;	;
+associated_constant	const DEFAULT: usize = 1;
+trait_member	const DEFAULT: usize = 1;
+identifier	DEFAULT
+type	usize
+type_path	usize
+type_path_segment	usize
+=	=
+expression	1
+assignment_expression	1
+logical_or_expression	1
+logical_and_expression	1
+comparison_expression	1
+nonrange_comparison_expression	1
+bitwise_or_expression	1
+bitwise_xor_expression	1
+bitwise_and_expression	1
+additive_expression	1
+multiplicative_expression	1
+cast_expression	1
+unary_expression	1
+postfix_expression	1
+primary_expression	1
+integer	1
+trait_member	#[cfg(feature = "routes")] const MARKED: usize = 2;
+statement_attributes	#[cfg(feature = "routes")]
+outer_attribute	#[cfg(feature = "routes")]
+associated_constant	const MARKED: usize = 2;
+associated_constant	const BYTES: [u8; N];
+const_item	const COUNT: usize = 2;
+type_alias	type NamedArray = [u8; COUNT];
+type	[u8; COUNT]
+array_length	COUNT
+identifier	COUNT
+type	u8
+type_path	u8
+type_path_segment	u8
+[	[
+]	]
+type_alias	type IntegerArray = [u8; 2];
+type	[u8; 2]
+integer	2
+type_alias	type NamedFactory = fn() -> [u8; COUNT];
+function_pointer_type	fn() -> [u8; COUNT]
+type_no_bounds	[u8; COUNT]
+type_alias	type IntegerFactory = fn() -> [u8; 2];
+function_pointer_type	fn() -> [u8; 2]
+type_no_bounds	[u8; 2]
+generic_parameter_list	const N: usize
+generic_parameter	const N: usize
+const_generic_parameter	const N: usize
+identifier	N
+generic_parameter_list	'a, T, const N: usize
+generic_parameter	'a
+generic_parameter	T
+type	[u8; N]
+array_length	N
+type	&'static [u8; N]
+impl_item	impl<const N: usize> IntoResponse for &'static [u8; N] { fn into_response(self) -> Response { make_response(self) } }
+keyword_impl	impl
+<	<
+>	>
+keyword_for	for
+type_path	IntoResponse
+block_tail_return_expression	return Self::PATH
+block_tail	return Self::PATH
+expression	Self::PATH
+path	Self::PATH
+path	Self
+keyword_Self	Self
+::	::
+statement	return 1;
+block_tail_return_expression	return value as u64
+block_tail	return value as u64
+block	{ return value as u64 }
+keyword_return	return
+expression	value as u64
+assignment_expression	value as u64
+logical_or_expression	value as u64
+logical_and_expression	value as u64
+comparison_expression	value as u64
+nonrange_comparison_expression_trailing_cast	value as u64
+bitwise_or_expression_trailing_cast	value as u64
+bitwise_xor_expression_trailing_cast	value as u64
+bitwise_and_expression_trailing_cast	value as u64
+additive_expression_trailing_cast	value as u64
+multiplicative_expression_trailing_cast	value as u64
+cast_expression_trailing_cast	value as u64
+unary_expression	value
+postfix_expression	value
+primary_expression	value
+path	value
+identifier	value
+keyword_as	as
+cast_type	u64
+type_path	u64
+type_path_segment	u64
+identifier	u64
+block_tail_return_expression	return (value, "route").into_response()
+expression	(value, "route").into_response()
+tuple_expression	(value, "route")
+arguments	()
+block_tail_return_expression	return match value { _ => value }
+expression	match value { _ => value }
+match_expression	match value { _ => value }
+block_tail_return_expression	return value
+bare_match_continuation	return value
+bare_match_expression	match value { _ => () }
+bare_match_cast_expression	match value { _ => () }
+block_tail_break_expression	break size
+block_tail	break size
+block	{ break size }
+keyword_break	break
+expression	size
+assignment_expression	size
+logical_or_expression	size
+logical_and_expression	size
+comparison_expression	size
+nonrange_comparison_expression	size
+bitwise_or_expression	size
+bitwise_xor_expression	size
+bitwise_and_expression	size
+additive_expression	size
+multiplicative_expression	size
+cast_expression	size
+unary_expression	size
+postfix_expression	size
+primary_expression	size
+path	size
+identifier	size
+statement	break size;
+bare_match_continuation	break size
+block_tail_break_expression	break size as u64
+block_tail_return_expression	return 0
+condition_cast_expression_trailing_cast	value as u64
+statement	return value;
+statement	break;
+let_statement	let pending: usize
+local_initializer	value as usize
+statement	value as u64;
+statement_cast_expression_trailing_cast	value as u64
+let_statement	let next = value
+statement_cast_expression_trailing_cast	match value { _ => value }.count() as u64
+pattern	ReadHeaderFailed(..)
+tuple_struct_pattern	ReadHeaderFailed(..)
+path	ReadHeaderFailed
+identifier	ReadHeaderFailed
+tuple_struct_rest	..
+..	..
+(	(
+)	)
+parameter	ReadHeaderFailed(..): Error
+let_statement	let ReadHeaderFailed(..) = value else { return; }
+if_statement	if let ReadHeaderFailed(..) = value {}
+while_expression	while let ReadHeaderFailed(..) = value { break; }
+for_expression	for ReadHeaderFailed(..) in values {}
+closure_parameters	ReadHeaderFailed(..)
+tuple_struct_pattern	Some(ReadHeaderFailed(..))
+tuple_pattern_tail	ReadHeaderFailed(..)
+match_pattern	Error::ReadHeaderFailed(..)
+tuple_struct_pattern	Error::ReadHeaderFailed(..)
+path	Error::ReadHeaderFailed
+match_pattern_alternatives	Error::ReadHeaderFailed(..) | Other
+|	|
+tuple_struct_pattern	Empty()
+tuple_struct_pattern	Pair(left, right,)
+tuple_pattern_tail	left, right,
+pattern_list	left, right
+tuple_pattern	(first, second)
+slice_pattern	[first, second,]
+pattern_list	first, second

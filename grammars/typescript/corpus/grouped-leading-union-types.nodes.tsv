@@ -1,0 +1,150 @@
+type_alias_declaration	type Single = (| Solo);
+type_keyword	type
+identifier	Single
+identifier_token	Single
+=	=
+;	;
+type	(| Solo)
+union_type	(| Solo)
+intersection_type	(| Solo)
+type_postfix	(| Solo)
+type_atom	(| Solo)
+parenthesized_type	(| Solo)
+(	(
+leading_union_type	| Solo
+|	|
+union_type	Solo
+intersection_type	Solo
+type_postfix	Solo
+type_atom	Solo
+type_qualified_name	Solo
+type_identifier_name	Solo
+type_identifier	Solo
+identifier_token	Solo
+)	)
+parenthesized_type	(| First | Second | Third)
+leading_union_type	| First | Second | Third
+union_type	First | Second | Third
+union_type	First | Second
+union_type	First
+intersection_type	Second
+intersection_type	Third
+parenthesized_type	(| Left & Middle | Right)
+leading_union_type	| Left & Middle | Right
+union_type	Left & Middle | Right
+union_type	Left & Middle
+intersection_type	Left & Middle
+intersection_type	Left
+type_postfix	Middle
+type_postfix	Right
+&	&
+type	Base & (| Header | Uri | Media | Custom)
+union_type	Base & (| Header | Uri | Media | Custom)
+intersection_type	Base & (| Header | Uri | Media | Custom)
+intersection_type	Base
+type_postfix	(| Header | Uri | Media | Custom)
+type_atom	(| Header | Uri | Media | Custom)
+parenthesized_type	(| Header | Uri | Media | Custom)
+leading_union_type	| Header | Uri | Media | Custom
+union_type	Header | Uri | Media | Custom
+type	(| ArrayLeft | ArrayRight)[]
+type_postfix	(| ArrayLeft | ArrayRight)[]
+type_postfix	(| ArrayLeft | ArrayRight)
+parenthesized_type	(| ArrayLeft | ArrayRight)
+leading_union_type	| ArrayLeft | ArrayRight
+[	[
+]	]
+type_postfix	(| IndexedLeft | IndexedRight)[Key]
+parenthesized_type	(| IndexedLeft | IndexedRight)
+leading_union_type	| IndexedLeft | IndexedRight
+type	Key
+type_qualified_name	Key
+type_atom	Box<(| GenericLeft | GenericRight), Other>
+type_atom	Box
+type_arguments	<(| GenericLeft | GenericRight), Other>
+type_list	(| GenericLeft | GenericRight), Other
+type_list	(| GenericLeft | GenericRight)
+type	(| GenericLeft | GenericRight)
+leading_union_type	| GenericLeft | GenericRight
+type	Other
+<	<
+>	>
+,	,
+type	keyof (| KeyLeft | KeyRight)
+union_type	keyof (| KeyLeft | KeyRight)
+intersection_type	keyof (| KeyLeft | KeyRight)
+keyof_type	keyof (| KeyLeft | KeyRight)
+keyof	keyof
+type_postfix	(| KeyLeft | KeyRight)
+parenthesized_type	(| KeyLeft | KeyRight)
+tuple_type	[(| TupleLeft | TupleRight), (| OptionalLeft | OptionalRight)?, ...(| RestLeft | RestRight)[]]
+tuple_element	(| TupleLeft | TupleRight)
+optional_tuple_type	(| OptionalLeft | OptionalRight)?
+type_postfix	(| OptionalLeft | OptionalRight)
+rest_tuple_type	...(| RestLeft | RestRight)[]
+type	(| RestLeft | RestRight)[]
+?	?
+.	.
+generic_parameters	<T = (| DefaultLeft | DefaultRight)>
+generic_parameter_list	T = (| DefaultLeft | DefaultRight)
+generic_parameter	T = (| DefaultLeft | DefaultRight)
+type	(| DefaultLeft | DefaultRight)
+generic_parameter	T extends (| BoundLeft | BoundRight) = (| BoundDefault)
+extends	extends
+type	(| BoundLeft | BoundRight)
+leading_union_type	| BoundLeft | BoundRight
+type	(| BoundDefault)
+leading_union_type	| BoundDefault
+function_declaration	function accept(value: (| ParameterLeft | ParameterRight)): (| ReturnLeft | ReturnRight) { return value; }
+runtime_parameters	value: (| ParameterLeft | ParameterRight)
+runtime_parameter_list	value: (| ParameterLeft | ParameterRight)
+runtime_parameter	value: (| ParameterLeft | ParameterRight)
+parameter	value: (| ParameterLeft | ParameterRight)
+optional_type	: (| ParameterLeft | ParameterRight)
+optional_initializer	
+optional_return_type	: (| ReturnLeft | ReturnRight)
+type	(| ReturnLeft | ReturnRight)
+:	:
+arrow_function	(value: (| ArrowLeft | ArrowRight)): (| ArrowResult | ArrowFallback) => value
+typed_arrow_parameters	value: (| ArrowLeft | ArrowRight)
+typed_arrow_parameter	value: (| ArrowLeft | ArrowRight)
+optional_return_type	: (| ArrowResult | ArrowFallback)
+=>	=>
+class_member	field: (| FieldLeft | FieldRight);
+member_modifiers	
+class_member	method(value: (| MethodLeft | MethodRight)): (| MethodResult | MethodFallback) { return value; }
+optional_return_type	: (| MethodResult | MethodFallback)
+class_members	
+return_statement	return value;
+{	{
+}	}
+function_type	(value: (| FunctionLeft | FunctionRight)) => (| FunctionResult | FunctionFallback)
+parameters	value: (| FunctionLeft | FunctionRight)
+parameter_list	value: (| FunctionLeft | FunctionRight)
+optional_type	: (| FunctionLeft | FunctionRight)
+type	(| FunctionResult | FunctionFallback)
+satisfies_expression	value satisfies (| SatisfiedLeft | SatisfiedRight)
+asserted_comparison_expression	value satisfies (| SatisfiedLeft | SatisfiedRight)
+type	(| SatisfiedLeft | SatisfiedRight)
+satisfies_token	satisfies
+optional_type	
+parenthesized_type	(/* open */ | /* first */ CommentLeft /* gap */ | /* second */ CommentRight)
+leading_union_type	| /* first */ CommentLeft /* gap */ | /* second */ CommentRight
+union_type	CommentLeft /* gap */ | /* second */ CommentRight
+parenthesized_type	(| (| NestedLeft | NestedRight) | Tail)
+leading_union_type	| (| NestedLeft | NestedRight) | Tail
+union_type	(| NestedLeft | NestedRight) | Tail
+type_postfix	(| NestedLeft | NestedRight)
+parenthesized_type	(| NestedLeft | NestedRight)
+leading_union_type	| NestedLeft | NestedRight
+parenthesized_type	(OldLeft | OldRight)
+parenthesized_union	OldLeft | OldRight
+parenthesized_type	(OldBase & OldExtra)
+parenthesized_nontrivial_intersection	OldBase & OldExtra
+type	| OldFirst | OldSecond
+leading_union_type	| OldFirst | OldSecond
+union_type	OldFirst | OldSecond
+function	function
+return	return
+class	class
+const	const

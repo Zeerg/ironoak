@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Harbor Books order 201</title>
+  <link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header>
+    <p>Harbor Books</p>
+    <nav aria-label="Primary"><ul>
+      <li><a href="../index.html">Home</a></li>
+      <li><a href="catalog.html">Books</a></li>
+      <li><a href="order.html" aria-current="page">Sample order</a></li>
+      <li><a href="../docs/accessibility.html">Accessibility guide</a></li>
+    </ul></nav>
+  </header>
+  <main id="main" tabindex="-1">
+    <h1>Order 201</h1>
+    <dl>
+      <dt>Customer</dt><dd>Maya Chen</dd>
+      <dt>Status</dt><dd>Paid</dd>
+      <dt>Created</dt><dd><time datetime="2026-11-01T11:00:00Z">1 November 2026, 11:00 UTC</time></dd>
+      <dt>Delivery</dt><dd>Local pickup</dd>
+    </dl>
+    <div class="table-wrap">
+      <table>
+        <caption>Original order prices in USD</caption>
+        <thead><tr><th scope="col">Book</th><th scope="col" class="number">Quantity</th><th scope="col" class="number">Unit price</th><th scope="col" class="number">Line total</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Practical SQLite</th><td class="number">2</td><td class="number">$32.00</td><td class="number">$64.00</td></tr>
+          <tr><th scope="row">Accessible Interfaces</th><td class="number">1</td><td class="number">$24.00</td><td class="number">$24.00</td></tr>
+        </tbody>
+        <tfoot><tr><th scope="row">Total</th><td class="number">3</td><td>USD</td><td class="number">$88.00</td></tr></tfoot>
+      </table>
+    </div>
+    <section aria-labelledby="pickup-heading">
+      <h2 id="pickup-heading">Pickup instructions</h2>
+      <p>Bring the order number to the Harbor Books desk. No payment details are shown on this page.</p>
+      <p>The example total has no tax or delivery charge. A real checkout must state applicable charges.</p>
+    </section>
+    <details>
+      <summary>What happens when a price changes?</summary>
+      <p>The order remains $88.00. Catalog price changes do not rewrite historical order lines.</p>
+    </details>
+    <p><a href="catalog.html">Return to the catalog</a></p>
+  </main>
+  <footer><p>Static receipt example. No payment or shipping request is sent.</p></footer>
+</body>
+</html>

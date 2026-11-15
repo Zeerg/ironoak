@@ -1,0 +1,500 @@
+class_member	private readonly [INSTANCE_METADATA_SYMBOL]: InstanceMetadataStore = {};
+member_modifiers	private readonly
+member_modifiers	private
+member_modifiers	
+private	private
+readonly	readonly
+computed_property	[INSTANCE_METADATA_SYMBOL]
+[	[
+]	]
+expression	INSTANCE_METADATA_SYMBOL
+assignment_expression	INSTANCE_METADATA_SYMBOL
+logical_or_expression	INSTANCE_METADATA_SYMBOL
+logical_and_expression	INSTANCE_METADATA_SYMBOL
+equality_expression	INSTANCE_METADATA_SYMBOL
+comparison_expression	INSTANCE_METADATA_SYMBOL
+relational_expression	INSTANCE_METADATA_SYMBOL
+additive_expression	INSTANCE_METADATA_SYMBOL
+multiplicative_expression	INSTANCE_METADATA_SYMBOL
+unary_expression	INSTANCE_METADATA_SYMBOL
+postfix_expression	INSTANCE_METADATA_SYMBOL
+primary_expression	INSTANCE_METADATA_SYMBOL
+identifier_name	INSTANCE_METADATA_SYMBOL
+identifier	INSTANCE_METADATA_SYMBOL
+identifier_token	INSTANCE_METADATA_SYMBOL
+:	:
+type	InstanceMetadataStore
+union_type	InstanceMetadataStore
+intersection_type	InstanceMetadataStore
+type_postfix	InstanceMetadataStore
+type_atom	InstanceMetadataStore
+type_qualified_name	InstanceMetadataStore
+type_identifier_name	InstanceMetadataStore
+type_identifier	InstanceMetadataStore
+identifier_token	InstanceMetadataStore
+=	=
+expression	{}
+assignment_expression	{}
+logical_or_expression	{}
+logical_and_expression	{}
+equality_expression	{}
+comparison_expression	{}
+relational_expression	{}
+additive_expression	{}
+multiplicative_expression	{}
+unary_expression	{}
+postfix_expression	{}
+primary_expression	{}
+object_literal	{}
+noncandidate_object	{}
+{	{
+}	}
+;	;
+class_member	[INSTANCE_ID_SYMBOL]: string;
+computed_property	[INSTANCE_ID_SYMBOL]
+expression	INSTANCE_ID_SYMBOL
+assignment_expression	INSTANCE_ID_SYMBOL
+logical_or_expression	INSTANCE_ID_SYMBOL
+logical_and_expression	INSTANCE_ID_SYMBOL
+equality_expression	INSTANCE_ID_SYMBOL
+comparison_expression	INSTANCE_ID_SYMBOL
+relational_expression	INSTANCE_ID_SYMBOL
+additive_expression	INSTANCE_ID_SYMBOL
+multiplicative_expression	INSTANCE_ID_SYMBOL
+unary_expression	INSTANCE_ID_SYMBOL
+postfix_expression	INSTANCE_ID_SYMBOL
+primary_expression	INSTANCE_ID_SYMBOL
+identifier_name	INSTANCE_ID_SYMBOL
+identifier	INSTANCE_ID_SYMBOL
+identifier_token	INSTANCE_ID_SYMBOL
+type	string
+union_type	string
+intersection_type	string
+type_postfix	string
+type_atom	string
+type_qualified_name	string
+type_identifier_name	string
+type_identifier	string
+identifier_token	string
+class_member	[keys.optional]?: Item;
+computed_property	[keys.optional]
+expression	keys.optional
+assignment_expression	keys.optional
+logical_or_expression	keys.optional
+logical_and_expression	keys.optional
+equality_expression	keys.optional
+comparison_expression	keys.optional
+relational_expression	keys.optional
+additive_expression	keys.optional
+multiplicative_expression	keys.optional
+unary_expression	keys.optional
+postfix_expression	keys.optional
+postfix_expression	keys
+primary_expression	keys
+identifier_name	keys
+identifier	keys
+identifier_token	keys
+.	.
+property_name	optional
+identifier_name	optional
+identifier	optional
+identifier_token	optional
+?	?
+type	Item
+union_type	Item
+intersection_type	Item
+type_postfix	Item
+type_atom	Item
+type_qualified_name	Item
+type_identifier_name	Item
+type_identifier	Item
+identifier_token	Item
+class_member	[key]?: Item = value;
+computed_property	[key]
+expression	key
+assignment_expression	key
+logical_or_expression	key
+logical_and_expression	key
+equality_expression	key
+comparison_expression	key
+relational_expression	key
+additive_expression	key
+multiplicative_expression	key
+unary_expression	key
+postfix_expression	key
+primary_expression	key
+identifier_name	key
+identifier	key
+identifier_token	key
+expression	value
+assignment_expression	value
+logical_or_expression	value
+logical_and_expression	value
+equality_expression	value
+comparison_expression	value
+relational_expression	value
+additive_expression	value
+multiplicative_expression	value
+unary_expression	value
+postfix_expression	value
+primary_expression	value
+identifier_name	value
+identifier	value
+identifier_token	value
+class_member	[key] = value;
+class_member	@Field() protected [key]: Item;
+decorators	@Field()
+decorator	@Field()
+@	@
+qualified_name	Field
+identifier_name	Field
+identifier	Field
+identifier_token	Field
+arguments	()
+(	(
+)	)
+member_modifiers	protected
+protected	protected
+class_member	@Field() protected [key]: Item = value;
+class_member	@Field() protected [key]?: Item;
+class_member	@Field() protected [key]?: Item = value;
+class_member	@Field() protected [key] = value;
+class_member	declare readonly [key]: Item;
+declare	declare
+member_modifiers	readonly
+class_member	[keys.prefix + suffix]: Item;
+computed_property	[keys.prefix + suffix]
+expression	keys.prefix + suffix
+assignment_expression	keys.prefix + suffix
+logical_or_expression	keys.prefix + suffix
+logical_and_expression	keys.prefix + suffix
+equality_expression	keys.prefix + suffix
+comparison_expression	keys.prefix + suffix
+relational_expression	keys.prefix + suffix
+additive_expression	keys.prefix + suffix
+additive_expression	keys.prefix
+multiplicative_expression	keys.prefix
+unary_expression	keys.prefix
+postfix_expression	keys.prefix
+property_name	prefix
+identifier_name	prefix
+identifier	prefix
+identifier_token	prefix
++	+
+multiplicative_expression	suffix
+unary_expression	suffix
+postfix_expression	suffix
+primary_expression	suffix
+identifier_name	suffix
+identifier	suffix
+identifier_token	suffix
+class_member	readonly type: string;
+contextual_field_identifier	type
+type_keyword	type
+class_member	of: Item = value;
+contextual_field_identifier	of
+of	of
+class_member	from?: Item;
+contextual_field_identifier	from
+from	from
+class_member	meta?: Item = value;
+contextual_field_identifier	meta
+meta	meta
+class_member	type = value;
+class_member	@Field() public of: Item;
+member_modifiers	public
+public	public
+class_member	@Field() public from: Item = value;
+class_member	@Field() public meta?: Item;
+class_member	@Field() public type?: Item = value;
+class_member	@Field() public of = value;
+class_member	declare readonly from: Item;
+class_member	field: Item;
+identifier	field
+identifier_token	field
+class_member	optional?: Item = value;
+class_member	@Field() public decorated?: Item = value;
+identifier	decorated
+identifier_token	decorated
+class_member	async?: boolean = true;
+async_field_identifier	async
+async	async
+type	boolean
+union_type	boolean
+intersection_type	boolean
+type_postfix	boolean
+type_atom	boolean
+type_qualified_name	boolean
+type_identifier_name	boolean
+type_identifier	boolean
+identifier_token	boolean
+expression	true
+assignment_expression	true
+logical_or_expression	true
+logical_and_expression	true
+equality_expression	true
+comparison_expression	true
+relational_expression	true
+additive_expression	true
+multiplicative_expression	true
+unary_expression	true
+postfix_expression	true
+primary_expression	true
+true	true
+class_member	void?: Item = value;
+void_type_identifier	void
+void	void
+class_member	switch?: Item = value;
+property_keyword_identifier	switch
+switch	switch
+class_member	get: Item;
+identifier	get
+get	get
+class_member	set = value;
+identifier	set
+set	set
+class_member	override: Item;
+identifier	override
+override	override
+class_member	keyof: Item;
+identifier	keyof
+keyof	keyof
+class_member	method(value: Item): Item { return value; }
+identifier	method
+identifier_token	method
+runtime_parameters	value: Item
+runtime_parameter_list	value: Item
+runtime_parameter	value: Item
+parameter	value: Item
+optional_type	: Item
+optional_initializer	
+optional_return_type	: Item
+statement_block	{ return value; }
+statements	return value;
+statements	
+statement	return value;
+matched_statement	return value;
+non_if_statement	return value;
+return_statement	return value;
+return	return
+class_member	get state(): Item { return value; }
+get_accessor	get state(): Item { return value; }
+property_name	state
+identifier_name	state
+identifier	state
+identifier_token	state
+class_member	set state(value: Item) { record(value); }
+set_accessor	set state(value: Item) { record(value); }
+setter_parameter	value: Item
+binding_pattern	value
+statement_block	{ record(value); }
+statement_expression	record(value)
+statement_assignment	record(value)
+statement_logical_or	record(value)
+statement_logical_and	record(value)
+statement_equality	record(value)
+statement_compare	record(value)
+statement_relational	record(value)
+statement_additive	record(value)
+statement_multiply	record(value)
+statement_unary	record(value)
+statement_postfix_expression	record(value)
+statement_call_expression	record(value)
+statement_postfix_expression	record
+statement_primary	record
+identifier_name	record
+identifier	record
+identifier_token	record
+arguments	(value)
+argument_list	value
+argument	value
+class_member	@Field() [keys.method](value: Item): Item { return value; }
+computed_property	[keys.method]
+expression	keys.method
+assignment_expression	keys.method
+logical_or_expression	keys.method
+logical_and_expression	keys.method
+equality_expression	keys.method
+comparison_expression	keys.method
+relational_expression	keys.method
+additive_expression	keys.method
+multiplicative_expression	keys.method
+unary_expression	keys.method
+postfix_expression	keys.method
+property_name	method
+identifier_name	method
+class_modifiers	
+class_extends	
+implements_list	
+class_members	
+variable_declaration	const ordinary = <T>(value: T): T => value;
+variable_declarators	ordinary = <T>(value: T): T => value
+variable_declarator	ordinary = <T>(value: T): T => value
+binding_pattern	ordinary
+identifier_name	ordinary
+identifier	ordinary
+identifier_token	ordinary
+optional_type	
+optional_initializer	= <T>(value: T): T => value
+expression	<T>(value: T): T => value
+assignment_expression	<T>(value: T): T => value
+arrow_function	<T>(value: T): T => value
+generic_parameters	<T>
+<	<
+>	>
+generic_parameter_list	T
+generic_parameter	T
+identifier	T
+identifier_token	T
+typed_arrow_parameters	value: T
+typed_arrow_parameter	value: T
+parenthesized_identifier_expression	value
+type	T
+union_type	T
+intersection_type	T
+type_postfix	T
+type_atom	T
+type_qualified_name	T
+type_identifier_name	T
+type_identifier	T
+optional_return_type	: T
+=>	=>
+arrow_body	value
+statement_assignment	value
+statement_logical_or	value
+statement_logical_and	value
+statement_equality	value
+statement_compare	value
+statement_relational	value
+statement_additive	value
+statement_multiply	value
+statement_unary	value
+statement_postfix_expression	value
+statement_primary	value
+arrow_function	async (value: Item): Promise<Item> => value
+optional_return_type	: Promise<Item>
+type	Promise<Item>
+union_type	Promise<Item>
+intersection_type	Promise<Item>
+type_postfix	Promise<Item>
+type_atom	Promise<Item>
+type_atom	Promise
+type_qualified_name	Promise
+type_identifier_name	Promise
+type_identifier	Promise
+identifier_token	Promise
+type_arguments	<Item>
+type_list	Item
+arrow_function	async <T>(value: T): Promise<T> => value
+expression	async <T>(value: T): Promise<T> => value
+assignment_expression	async <T>(value: T): Promise<T> => value
+optional_initializer	= async <T>(value: T): Promise<T> => value
+optional_return_type	: Promise<T>
+type	Promise<T>
+union_type	Promise<T>
+intersection_type	Promise<T>
+type_postfix	Promise<T>
+type_atom	Promise<T>
+type_arguments	<T>
+type_list	T
+arrow_function	async <T>(value: T) => value
+expression	async <T>(value: T) => value
+assignment_expression	async <T>(value: T) => value
+optional_return_type	
+arrow_function	async <TRequest, TResponse>(req: TRequest, res: TResponse, next: () => void): Promise<TResponse> => { return res; }
+generic_parameters	<TRequest, TResponse>
+generic_parameter_list	TRequest, TResponse
+generic_parameter_list	TRequest
+generic_parameter	TRequest
+generic_parameter	TResponse
+identifier	TRequest
+identifier_token	TRequest
+identifier	TResponse
+identifier_token	TResponse
+,	,
+typed_arrow_parameters	req: TRequest, res: TResponse, next: () => void
+typed_arrow_parameter	req: TRequest
+parenthesized_identifier_expression	req
+identifier_name	req
+identifier	req
+identifier_token	req
+type	TRequest
+union_type	TRequest
+intersection_type	TRequest
+type_postfix	TRequest
+type_atom	TRequest
+type_qualified_name	TRequest
+type_identifier_name	TRequest
+type_identifier	TRequest
+untyped_arrow_tail	res: TResponse, next: () => void
+untyped_arrow_parameter	res: TResponse
+typed_arrow_parameter	res: TResponse
+parenthesized_identifier_expression	res
+identifier_name	res
+identifier	res
+identifier_token	res
+type	TResponse
+union_type	TResponse
+intersection_type	TResponse
+type_postfix	TResponse
+type_atom	TResponse
+type_qualified_name	TResponse
+type_identifier_name	TResponse
+type_identifier	TResponse
+untyped_arrow_tail	next: () => void
+untyped_arrow_parameter	next: () => void
+typed_arrow_parameter	next: () => void
+parenthesized_identifier_expression	next
+identifier_name	next
+identifier	next
+identifier_token	next
+type	() => void
+function_type	() => void
+parameters	
+type	void
+union_type	void
+intersection_type	void
+type_postfix	void
+type_atom	void
+void_type_qualified_name	void
+void_type_identifier_name	void
+optional_return_type	: Promise<TResponse>
+type	Promise<TResponse>
+union_type	Promise<TResponse>
+intersection_type	Promise<TResponse>
+type_postfix	Promise<TResponse>
+type_atom	Promise<TResponse>
+type_arguments	<TResponse>
+type_list	TResponse
+arrow_body	{ return res; }
+statement_block	{ return res; }
+statements	return res;
+statement	return res;
+matched_statement	return res;
+non_if_statement	return res;
+return_statement	return res;
+expression	res
+assignment_expression	res
+logical_or_expression	res
+logical_and_expression	res
+equality_expression	res
+comparison_expression	res
+relational_expression	res
+additive_expression	res
+multiplicative_expression	res
+unary_expression	res
+postfix_expression	res
+primary_expression	res
+arrow_function	async <T extends Item = Item,>(value: T,): Promise<T> => value
+generic_parameters	<T extends Item = Item,>
+trailing_generic_parameter_list	T extends Item = Item,
+generic_parameter_list	T extends Item = Item
+generic_parameter	T extends Item = Item
+extends	extends
+typed_arrow_parameters	value: T,
+statement_call_expression	consume(async <T>(value: T): Promise<T> => value)
+arguments	(async <T>(value: T): Promise<T> => value)
+argument_list	async <T>(value: T): Promise<T> => value
+argument	async <T>(value: T): Promise<T> => value
+statement_expression	async <T>(value: T) => value
+statement_assignment	async <T>(value: T) => value

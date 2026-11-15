@@ -1,0 +1,20 @@
+Object.is(, value);
+Object.is(value,, other);
+const invalid = client?.;
+const invalid = { is: };
+const invalid = { is(value: Item) { return value; };
+const { is: } = source;
+interface Invalid { is: ; }
+interface Invalid { is?(value: Item): ; }
+type Invalid = api.is.;
+class Invalid { is?: Item = ; }
+function invalid(value: unknown): value is ;
+const invalid = ({ is: true };
+const is = value;
+const shorthand = { is };
+const { is } = source;
+function unsupported(is: Item) {}
+type Unsupported = is;
+interface Unsupported { is<T>(value: T): T; }
+const unsupported = { is<T>(value: T): T { return value; } };
+class Unsupported { is; }

@@ -1,0 +1,157 @@
+arrow_function	([output]) => output
+arrow_function	([,,options]) => options
+arrow_function	([,sent]) => sent
+arrow_function	([first,second,]) => { return first + second; }
+arrow_function	([first,,third,,]) => third
+arrow_function	([]) => value
+arrow_function	([,,]) => value
+arrow_function	([get,set,override,from,type,of,meta,$value,_value]) => get
+arrow_function	({message,callback}) => callback(message)
+parenthesized_object_candidate	([output])
+parenthesized_object_candidate	([,,options])
+parenthesized_object_candidate	([,sent])
+parenthesized_object_candidate	([])
+parenthesized_object_candidate	([,,])
+object_candidate_expression	[output]
+object_candidate_assignment_expression	[output]
+object_candidate_logical_or_expression	[output]
+object_candidate_logical_and_expression	[output]
+object_candidate_equality_expression	[output]
+object_candidate_comparison_expression	[output]
+object_candidate_relational_expression	[output]
+object_candidate_additive_expression	[output]
+object_candidate_multiplicative_expression	[output]
+object_candidate_unary_expression	[output]
+object_candidate_postfix_expression	[output]
+object_candidate_primary_expression	[output]
+candidate_array	[output]
+candidate_array	[,,options]
+candidate_array	[,sent]
+candidate_array	[first,second,]
+candidate_array	[first,,third,,]
+candidate_array	[]
+candidate_array	[,,]
+candidate_array_elements	,,options
+candidate_array_elements	,options
+candidate_array_elements	options
+candidate_array_tail	,second,
+candidate_array_tail	,
+array_identifier_expression	output
+array_identifier_assignment_expression	output
+array_identifier_logical_or_expression	output
+array_identifier_logical_and_expression	output
+array_identifier_equality_expression	output
+array_identifier_comparison_expression	output
+array_identifier_relational_expression	output
+array_identifier_additive_expression	output
+array_identifier_multiplicative_expression	output
+array_identifier_unary_expression	output
+array_identifier_postfix_expression	output
+array_identifier_primary_expression	output
+identifier_name	output
+identifier	output
+identifier_token	output
+array_identifier_expression	get
+array_identifier_expression	set
+array_identifier_expression	override
+array_identifier_expression	from
+array_identifier_expression	type
+array_identifier_expression	of
+array_identifier_expression	meta
+array_identifier_expression	$value
+array_identifier_expression	_value
+primary_expression	[first,second,]
+candidate_array_elements	first,second,
+primary_expression	[,first,,second,,]
+candidate_array_elements	,first,,second,,
+noncandidate_array	[1]
+noncandidate_array	[x.y]
+noncandidate_array	[x+y]
+noncandidate_array	[f()]
+noncandidate_array	[x?y:z]
+noncandidate_array	[x=1]
+noncandidate_array	[{x}]
+noncandidate_array	[{x}+y]
+noncandidate_array	[[x], [1], []]
+noncandidate_array	[(x)]
+noncandidate_array	[...source]
+noncandidate_array_elements	1
+array_value_expression	1
+array_value_assignment_expression	1
+array_value_logical_or_expression	1
+array_value_logical_and_expression	1
+array_value_equality_expression	1
+array_value_comparison_expression	1
+array_value_relational_expression	1
+array_value_additive_expression	1
+array_value_multiplicative_expression	1
+array_value_unary_expression	1
+array_value_postfix_expression	1
+array_value_primary_expression	1
+number	1
+array_value_postfix_expression	x.y
+array_value_additive_expression	x+y
+array_value_postfix_expression	f()
+call_expression	f()
+array_value_conditional_expression	x?y:z
+array_value_assignment_expression	x=1
+array_value_primary_expression	{x}
+object_literal	{x}
+candidate_object	{x}
+array_value_additive_expression	{x}+y
+array_value_primary_expression	[x]
+array_value_primary_expression	(x)
+parenthesized_identifier	(x)
+spread_element	...source
+array_value_unary_expression	void f()
+array_value_multiplicative_expression	x*y
+array_value_relational_expression	x<y
+array_value_equality_expression	x===y
+array_value_logical_and_expression	x&&y
+array_value_logical_or_expression	x||y
+nullish_expression	x??y
+array_value_assignment_expression	x??=y
+compound_assignment_operator	??=
+array_value_postfix_expression	x?.y
+array_value_postfix_expression	x?.()
+array_value_postfix_expression	x?.[key]
+array_value_postfix_expression	x[key]
+array_value_postfix_expression	x++
+array_value_postfix_expression	x--
+array_value_postfix_expression	x!
+array_value_comparison_expression	x as Item
+asserted_comparison_expression	x as Item
+array_value_primary_expression	/^x/
+regular_expression	/^x/
+array_value_primary_expression	import("module")
+dynamic_import_expression	import("module")
+array_value_assignment_expression	value=>value
+arrow_function	value=>value
+statement_primary	([first])
+parenthesized_primary_expression	([first])
+parenthesized_postfix_expression	[first].length
+parenthesized_postfix_expression	[first][index]
+call_expression	[first]()
+parenthesized_postfix_expression	[first]?.length
+parenthesized_postfix_expression	[first]?.()
+parenthesized_postfix_expression	[first]?.[index]
+non_null_expression	[first]!
+parenthesized_additive_expression	[first]+other
+parenthesized_additive_expression	[first]*other+tail
+multiplicative_expression	[first]*other
+nullish_expression	[first]??other
+parenthesized_comparison_expression	[first] as Item[]
+parenthesized_conditional_expression	[first]?left:right
+parenthesized_assignment_expression	[first]=source
+parenthesized_assignment_expression	[first]+=source
+parenthesized_primary_expression	[1]
+primary_expression	([first])
+parenthesized_object_candidate	({x})
+object_candidate_expression	{x}
+object_candidate_primary_expression	{x}
+(	(
+)	)
+[	[
+]	]
+,	,
+=>	=>

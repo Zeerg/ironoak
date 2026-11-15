@@ -1,0 +1,11 @@
+{
+  "name": "harbor-taskboard-fixtures",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local API contracts and static taskboard fixtures.",
+  "license": "UNLICENSED",
+  "files": ["api", "schemas", "events", "fixtures", "config/build.json"],
+  "scripts": {"test": "python3 -m unittest discover -s . -p test_*.py -v"},
+  "dependencies": {},
+  "devDependencies": {}
+}

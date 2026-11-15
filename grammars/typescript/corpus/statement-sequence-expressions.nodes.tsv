@@ -1,0 +1,150 @@
+statement_expression	((metatype = {}), (type = RouteParamtypes.QUERY))
+statement_assignment	((metatype = {}), (type = RouteParamtypes.QUERY))
+statement_logical_or	((metatype = {}), (type = RouteParamtypes.QUERY))
+statement_logical_and	((metatype = {}), (type = RouteParamtypes.QUERY))
+statement_equality	((metatype = {}), (type = RouteParamtypes.QUERY))
+statement_compare	((metatype = {}), (type = RouteParamtypes.QUERY))
+statement_relational	((metatype = {}), (type = RouteParamtypes.QUERY))
+statement_additive	((metatype = {}), (type = RouteParamtypes.QUERY))
+statement_multiply	((metatype = {}), (type = RouteParamtypes.QUERY))
+statement_unary	((metatype = {}), (type = RouteParamtypes.QUERY))
+statement_postfix_expression	((metatype = {}), (type = RouteParamtypes.QUERY))
+statement_primary	((metatype = {}), (type = RouteParamtypes.QUERY))
+parenthesized_sequence_expression	((metatype = {}), (type = RouteParamtypes.QUERY))
+sequence_expression	(metatype = {}), (type = RouteParamtypes.QUERY)
+parenthesized_assignment_expression	(metatype = {})
+parenthesized_logical_or_expression	(metatype = {})
+parenthesized_logical_and_expression	(metatype = {})
+parenthesized_equality_expression	(metatype = {})
+parenthesized_comparison_expression	(metatype = {})
+parenthesized_relational_expression	(metatype = {})
+parenthesized_additive_expression	(metatype = {})
+parenthesized_multiplicative_expression	(metatype = {})
+parenthesized_unary_expression	(metatype = {})
+parenthesized_postfix_expression	(metatype = {})
+parenthesized_primary_expression	(metatype = {})
+parenthesized_default_assignment	(metatype = {})
+identifier_assignment	metatype = {}
+parenthesized_identifier_expression	metatype
+identifier_name	metatype
+identifier	metatype
+identifier_token	metatype
+assignment_expression	{}
+object_literal	{}
+noncandidate_object	{}
+assignment_expression	(type = RouteParamtypes.QUERY)
+primary_expression	(type = RouteParamtypes.QUERY)
+parenthesized_default_assignment	(type = RouteParamtypes.QUERY)
+identifier_assignment	type = RouteParamtypes.QUERY
+parenthesized_identifier_expression	type
+postfix_expression	RouteParamtypes.QUERY
+postfix_expression	RouteParamtypes
+property_name	QUERY
+identifier_token	QUERY
+parenthesized_sequence_expression	(1, two)
+sequence_expression	1, two
+parenthesized_assignment_expression	1
+(	(
+)	)
+,	,
+assignment_expression	two
+logical_or_expression	two
+unary_expression	two
+postfix_expression	two
+primary_expression	two
+number	1
+identifier_name	two
+identifier_token	two
+parenthesized_sequence_expression	(start(), next = finish())
+sequence_expression	start(), next = finish()
+parenthesized_assignment_expression	start()
+parenthesized_postfix_expression	start()
+call_expression	start()
+assignment_expression	next = finish()
+assignment_expression	finish()
+call_expression	finish()
+arguments	()
+parenthesized_sequence_expression	(left + 1 * scale, done)
+sequence_expression	left + 1 * scale, done
+parenthesized_assignment_expression	left + 1 * scale
+parenthesized_additive_expression	left + 1 * scale
+multiplicative_expression	1 * scale
+additive_expression	left
+*	*
++	+
+parenthesized_sequence_expression	((slot = 1), slot += 2)
+sequence_expression	(slot = 1), slot += 2
+parenthesized_default_assignment	(slot = 1)
+=	=
+assignment_expression	slot += 2
+compound_assignment_operator	+=
++=	+=
+parenthesized_sequence_expression	(ready ? one : two, three)
+sequence_expression	ready ? one : two, three
+parenthesized_assignment_expression	ready ? one : two
+parenthesized_conditional_expression	ready ? one : two
+expression	one
+parenthesized_identifier_expression	ready
+?	?
+:	:
+parenthesized_sequence_expression	({ value: 1 }, result)
+sequence_expression	{ value: 1 }, result
+noncandidate_object	{ value: 1 }
+noncandidate_object_properties	value: 1
+nonshorthand_property	value: 1
+object_property_tail	
+runtime_parameters	
+;	;
+parenthesized_sequence_expression	(1, second, third, fourth)
+sequence_expression	1, second, third, fourth
+sequence_expression	1, second, third
+sequence_expression	1, second
+assignment_expression	third
+assignment_expression	fourth
+parenthesized_sequence_expression	(work(), target = source = fallback, last)
+sequence_expression	work(), target = source = fallback, last
+sequence_expression	work(), target = source = fallback
+assignment_expression	target = source = fallback
+assignment_expression	source = fallback
+assignment_expression	fallback
+logical_or_expression	fallback
+logical_and_expression	fallback
+equality_expression	fallback
+comparison_expression	fallback
+relational_expression	fallback
+additive_expression	fallback
+multiplicative_expression	fallback
+unary_expression	fallback
+postfix_expression	fallback
+primary_expression	fallback
+identifier_token	fallback
+parenthesized_sequence_expression	(1, fn)
+sequence_expression	1, fn
+statement_call_expression	(1, fn)()
+statement_postfix_expression	(1, fn)
+statement_postfix_expression	(1, fn)()
+parenthesized_sequence_expression	(2, holder)
+sequence_expression	2, holder
+statement_postfix_expression	(2, holder).value
+parenthesized_sequence_expression	(3, table)
+sequence_expression	3, table
+statement_postfix_expression	(3, table)[index]
+parenthesized_sequence_expression	(4, arrowResult)
+sequence_expression	4, arrowResult
+arrow_body	(4, arrowResult)
+arrow_function	() => (4, arrowResult)
+parenthesized_sequence_expression	(5, functionResult)
+sequence_expression	5, functionResult
+function_declaration	function runSequence() { (5, functionResult); }
+parenthesized_sequence_expression	(6, classResult)
+sequence_expression	6, classResult
+class_member	run() { (6, classResult); }
+parenthesized_sequence_expression	(7, branchResult)
+sequence_expression	7, branchResult
+parenthesized_sequence_expression	(8, otherResult)
+sequence_expression	8, otherResult
+if_statement	if (enabled) { (7, branchResult); } else { (8, otherResult); }
+statement_primary	(9)
+parenthesized_default_assignment	(plain = 1)
+arrow_function	(value = 0) => value
+argument_list	first, second = 2, third

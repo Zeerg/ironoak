@@ -1,0 +1,150 @@
+variable_declaration	const first = { static: true };
+variable_declarators	first = { static: true }
+variable_declarator	first = { static: true }
+binding_pattern	first
+identifier_name	first
+identifier	first
+identifier_token	first
+optional_type	
+optional_initializer	= { static: true }
+expression	{ static: true }
+assignment_expression	{ static: true }
+logical_or_expression	{ static: true }
+logical_and_expression	{ static: true }
+equality_expression	{ static: true }
+comparison_expression	{ static: true }
+relational_expression	{ static: true }
+additive_expression	{ static: true }
+multiplicative_expression	{ static: true }
+unary_expression	{ static: true }
+postfix_expression	{ static: true }
+primary_expression	{ static: true }
+object_literal	{ static: true }
+noncandidate_object	{ static: true }
+noncandidate_object_properties	static: true
+nonshorthand_property	static: true
+static	static
+:	:
+expression	true
+assignment_expression	true
+logical_or_expression	true
+logical_and_expression	true
+equality_expression	true
+comparison_expression	true
+relational_expression	true
+additive_expression	true
+multiplicative_expression	true
+unary_expression	true
+postfix_expression	true
+primary_expression	true
+true	true
+object_literal	{ name: "node", static: false }
+noncandidate_object	{ name: "node", static: false }
+noncandidate_object_properties	name: "node", static: false
+object_property_tail	, static: false
+object_property	static: false
+nonshorthand_property	static: false
+expression	{ options: { static: true } }
+object_literal	{ options: { static: true } }
+nonshorthand_property	options: { static: true }
+identifier_token	options
+nonshorthand_property	static: enabled ? primary : fallback
+expression	enabled ? primary : fallback
+conditional_expression	enabled ? primary : fallback
+expression	primary
+nonshorthand_property	static: choose(enabled, fallback)
+expression	choose(enabled, fallback)
+call_expression	choose(enabled, fallback)
+arguments	(enabled, fallback)
+argument_list	enabled, fallback
+nonshorthand_property	static: [true, false, enabled]
+expression	[true, false, enabled]
+noncandidate_array	[true, false, enabled]
+noncandidate_array_elements	true, false, enabled
+array_element_tail	, false, enabled
+object_literal	{ ...base, static: true }
+nonshorthand_property	...base
+spread_property	...base
+object_property_tail	, static: true
+object_literal	{ static: false, ...base }
+noncandidate_object_properties	static: false, ...base
+object_property_tail	, ...base
+object_property	...base
+noncandidate_object	{ ...before, static: enabled, ...after }
+spread_property	...before
+nonshorthand_property	static: enabled
+spread_property	...after
+function_declaration	function build() { return { static: true }; }
+statement_block	{ return { static: true }; }
+return_statement	return { static: true };
+runtime_parameters	
+statement_call_expression	consume({ static: false }, config)
+arguments	({ static: false }, config)
+argument	{ static: false }
+argument_list	{ static: false }, config
+arrow_function	() => ({ static: true })
+arrow_body	({ static: true })
+statement_assignment	({ static: true })
+statement_logical_or	({ static: true })
+statement_logical_and	({ static: true })
+statement_equality	({ static: true })
+statement_compare	({ static: true })
+statement_relational	({ static: true })
+statement_additive	({ static: true })
+statement_multiply	({ static: true })
+statement_unary	({ static: true })
+statement_postfix_expression	({ static: true })
+statement_primary	({ static: true })
+parenthesized_assignment_expression	{ static: true }
+parenthesized_logical_or_expression	{ static: true }
+parenthesized_logical_and_expression	{ static: true }
+parenthesized_equality_expression	{ static: true }
+parenthesized_comparison_expression	{ static: true }
+parenthesized_relational_expression	{ static: true }
+parenthesized_additive_expression	{ static: true }
+parenthesized_multiplicative_expression	{ static: true }
+parenthesized_unary_expression	{ static: true }
+parenthesized_postfix_expression	{ static: true }
+parenthesized_primary_expression	{ static: true }
+template_string	`${{ static: true }}`
+template_parts	${{ static: true }}
+template_substitution	${{ static: true }}
+export_declaration	export default { static: true, value: count + 1 };
+expression	{ static: true, value: count + 1 }
+nonshorthand_property	value: count + 1
+export	export
+nonshorthand_property	static: enabled ?? fallback
+expression	enabled ?? fallback
+nullish_expression	enabled ?? fallback
+nonshorthand_property	static: target = enabled
+assignment_expression	target = enabled
+postfix_expression	target
+nonshorthand_property	static: !enabled
+unary_expression	!enabled
+!	!
+nonshorthand_property	static: count + 1 * scale
+expression	count + 1 * scale
+additive_expression	count + 1 * scale
+multiplicative_expression	1 * scale
+*	*
+nonshorthand_property	static() { return true; }
+object_method	static() { return true; }
+property_name	static
+optional_return_type	
+statement_block	{ return true; }
+return_statement	return true;
+class_declaration	class StaticControl { static enabled: boolean = true; }
+class_member	static enabled: boolean = true;
+class_members	static enabled: boolean = true;
+member_modifiers	static
+identifier	enabled
+identifier_token	enabled
+identifier_token	StaticControl
+object_property_tail	
+const	const
+=	=
+;	;
+{	{
+}	}
+(	(
+)	)

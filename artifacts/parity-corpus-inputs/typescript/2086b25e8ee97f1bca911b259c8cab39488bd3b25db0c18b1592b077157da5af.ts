@@ -1,0 +1,4 @@
+
+export = Linter;
+export = {};
+

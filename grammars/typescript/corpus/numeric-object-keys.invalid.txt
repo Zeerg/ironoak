@@ -1,0 +1,20 @@
+const missingValue = { 1: };
+const missingColon = { 2 value };
+const doubleColon = { 3:: value };
+const missingComma = { 4: first 5: second };
+const doubleComma = { 6: first,, 7: second };
+const leadingComma = { , 8: value };
+const missingKey = { 9: value, : other };
+const unclosedObject = { 10: value;
+const unclosedNested = { 11: { 12: value };
+const unclosedArray = [{ 13: value };
+consume({ 14: value );
+const arrow = item => ({ 15: });
+type NumericType = { 1: string; };
+interface NumericInterface { 2: number; }
+class NumericField { 3: number = 0; }
+class NumericClassMethod { 4() { return 0; } }
+const numericMethod = { 5() { return 0; } };
+const numericGetter = { get 6() { return 0; } };
+const numericSetter = { set 7(value: number) {} };
+const { 8: selected } = source;

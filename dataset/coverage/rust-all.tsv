@@ -1,0 +1,626 @@
+# grammar_image	rust	e56ee634a1c47394
+# file	path	bytes	expected	result	first_error_byte
+file	examples/actix-catalog/src/error.rs	1701	unspecified	clean	
+file	examples/actix-catalog/src/handlers.rs	1981	unspecified	clean	
+file	examples/actix-catalog/src/lib.rs	2340	unspecified	clean	
+file	examples/actix-catalog/src/main.rs	381	unspecified	clean	
+file	examples/actix-catalog/src/model.rs	1019	unspecified	clean	
+file	examples/actix-catalog/src/state.rs	4071	unspecified	clean	
+file	examples/actix-catalog/tests/api.rs	10652	unspecified	clean	
+file	examples/axum-taskboard/src/error.rs	1472	unspecified	clean	
+file	examples/axum-taskboard/src/handlers.rs	2716	unspecified	clean	
+file	examples/axum-taskboard/src/lib.rs	693	unspecified	clean	
+file	examples/axum-taskboard/src/main.rs	254	unspecified	clean	
+file	examples/axum-taskboard/src/model.rs	998	unspecified	clean	
+file	examples/axum-taskboard/src/state.rs	3482	unspecified	clean	
+file	examples/axum-taskboard/tests/api.rs	9181	unspecified	clean	
+file	upstream/actix-web/actix-files/examples/guarded-listing.rs	955	unspecified	clean	
+file	upstream/actix-web/actix-files/src/chunked.rs	6312	unspecified	syntax_error	1500
+file	upstream/actix-web/actix-files/src/directory.rs	3518	unspecified	syntax_error	2348
+file	upstream/actix-web/actix-files/src/encoding.rs	1213	unspecified	clean	
+file	upstream/actix-web/actix-files/src/error.rs	1481	unspecified	clean	
+file	upstream/actix-web/actix-files/src/files.rs	14240	unspecified	syntax_error	4742
+file	upstream/actix-web/actix-files/src/lib.rs	35623	unspecified	clean	
+file	upstream/actix-web/actix-files/src/named.rs	22115	unspecified	syntax_error	5574
+file	upstream/actix-web/actix-files/src/path_buf.rs	5854	unspecified	clean	
+file	upstream/actix-web/actix-files/src/range.rs	9328	unspecified	clean	
+file	upstream/actix-web/actix-files/src/service.rs	6582	unspecified	clean	
+file	upstream/actix-web/actix-files/tests/encoding.rs	2189	unspecified	clean	
+file	upstream/actix-web/actix-files/tests/guard.rs	1030	unspecified	clean	
+file	upstream/actix-web/actix-files/tests/traversal.rs	904	unspecified	clean	
+file	upstream/actix-web/actix-http/benches/date-formatting.rs	401	unspecified	clean	
+file	upstream/actix-web/actix-http/benches/response-body-compression.rs	2833	unspecified	clean	
+file	upstream/actix-web/actix-http/examples/actix-web.rs	822	unspecified	clean	
+file	upstream/actix-web/actix-http/examples/bench.rs	928	unspecified	clean	
+file	upstream/actix-web/actix-http/examples/echo.rs	1308	unspecified	clean	
+file	upstream/actix-web/actix-http/examples/echo2.rs	987	unspecified	clean	
+file	upstream/actix-web/actix-http/examples/h2c-detect.rs	1173	unspecified	clean	
+file	upstream/actix-web/actix-http/examples/h2spec.rs	739	unspecified	clean	
+file	upstream/actix-web/actix-http/examples/hello-world.rs	1246	unspecified	syntax_error	633
+file	upstream/actix-web/actix-http/examples/streaming-error.rs	1236	unspecified	clean	
+file	upstream/actix-web/actix-http/examples/tls_rustls.rs	2234	unspecified	clean	
+file	upstream/actix-web/actix-http/examples/ws.rs	3115	unspecified	clean	
+file	upstream/actix-web/actix-http/src/body/body_stream.rs	6479	unspecified	syntax_error	1498
+file	upstream/actix-web/actix-http/src/body/boxed.rs	3387	unspecified	clean	
+file	upstream/actix-web/actix-http/src/body/either.rs	3524	unspecified	clean	
+file	upstream/actix-web/actix-http/src/body/message_body.rs	21361	unspecified	syntax_error	4551
+file	upstream/actix-web/actix-http/src/body/mod.rs	737	unspecified	clean	
+file	upstream/actix-web/actix-http/src/body/none.rs	1176	unspecified	clean	
+file	upstream/actix-web/actix-http/src/body/size.rs	1297	unspecified	clean	
+file	upstream/actix-web/actix-http/src/body/sized_stream.rs	4925	unspecified	syntax_error	1618
+file	upstream/actix-web/actix-http/src/body/utils.rs	6468	unspecified	syntax_error	2839
+file	upstream/actix-web/actix-http/src/builder.rs	8990	unspecified	clean	
+file	upstream/actix-web/actix-http/src/config.rs	7014	unspecified	syntax_error	3397
+file	upstream/actix-web/actix-http/src/date.rs	2457	unspecified	syntax_error	452
+file	upstream/actix-web/actix-http/src/encoding/decoder.rs	9587	unspecified	syntax_error	1059
+file	upstream/actix-web/actix-http/src/encoding/encoder.rs	13161	unspecified	syntax_error	8370
+file	upstream/actix-web/actix-http/src/encoding/mod.rs	715	unspecified	clean	
+file	upstream/actix-web/actix-http/src/error.rs	13460	unspecified	syntax_error	7089
+file	upstream/actix-web/actix-http/src/extensions.rs	8179	unspecified	syntax_error	6979
+file	upstream/actix-web/actix-http/src/h1/chunked.rs	13948	unspecified	syntax_error	116
+file	upstream/actix-web/actix-http/src/h1/client.rs	7003	unspecified	syntax_error	3786
+file	upstream/actix-web/actix-http/src/h1/codec.rs	6870	unspecified	syntax_error	4643
+file	upstream/actix-web/actix-http/src/h1/decoder.rs	38761	unspecified	syntax_error	2707
+file	upstream/actix-web/actix-http/src/h1/dispatcher.rs	46840	unspecified	syntax_error	7756
+file	upstream/actix-web/actix-http/src/h1/dispatcher_tests.rs	26369	unspecified	syntax_error	17182
+file	upstream/actix-web/actix-http/src/h1/encoder.rs	21308	unspecified	syntax_error	5453
+file	upstream/actix-web/actix-http/src/h1/expect.rs	878	unspecified	clean	
+file	upstream/actix-web/actix-http/src/h1/mod.rs	1764	unspecified	clean	
+file	upstream/actix-web/actix-http/src/h1/payload.rs	6912	unspecified	clean	
+file	upstream/actix-web/actix-http/src/h1/service.rs	16226	unspecified	clean	
+file	upstream/actix-web/actix-http/src/h1/timer.rs	2268	unspecified	clean	
+file	upstream/actix-web/actix-http/src/h1/upgrade.rs	892	unspecified	clean	
+file	upstream/actix-web/actix-http/src/h1/utils.rs	4108	unspecified	clean	
+file	upstream/actix-web/actix-http/src/h2/dispatcher.rs	11751	unspecified	syntax_error	5415
+file	upstream/actix-web/actix-http/src/h2/mod.rs	2817	unspecified	clean	
+file	upstream/actix-web/actix-http/src/h2/service.rs	15348	unspecified	syntax_error	13330
+file	upstream/actix-web/actix-http/src/header/as_name.rs	1522	unspecified	clean	
+file	upstream/actix-web/actix-http/src/header/common.rs	2799	unspecified	clean	
+file	upstream/actix-web/actix-http/src/header/into_pair.rs	3340	unspecified	clean	
+file	upstream/actix-web/actix-http/src/header/into_value.rs	3112	unspecified	clean	
+file	upstream/actix-web/actix-http/src/header/map.rs	38737	unspecified	clean	
+file	upstream/actix-web/actix-http/src/header/mod.rs	3527	unspecified	syntax_error	268
+file	upstream/actix-web/actix-http/src/header/shared/charset.rs	4113	unspecified	clean	
+file	upstream/actix-web/actix-http/src/header/shared/content_encoding.rs	3529	unspecified	clean	
+file	upstream/actix-web/actix-http/src/header/shared/extended.rs	7074	unspecified	clean	
+file	upstream/actix-web/actix-http/src/header/shared/http_date.rs	2300	unspecified	clean	
+file	upstream/actix-web/actix-http/src/header/shared/mod.rs	401	unspecified	clean	
+file	upstream/actix-web/actix-http/src/header/shared/quality.rs	6641	unspecified	clean	
+file	upstream/actix-web/actix-http/src/header/shared/quality_item.rs	9228	unspecified	syntax_error	9158
+file	upstream/actix-web/actix-http/src/header/utils.rs	2829	unspecified	clean	
+file	upstream/actix-web/actix-http/src/helpers.rs	6637	unspecified	clean	
+file	upstream/actix-web/actix-http/src/http_message.rs	7066	unspecified	clean	
+file	upstream/actix-web/actix-http/src/keep_alive.rs	2069	unspecified	clean	
+file	upstream/actix-web/actix-http/src/lib.rs	3332	unspecified	clean	
+file	upstream/actix-web/actix-http/src/message.rs	2680	unspecified	clean	
+file	upstream/actix-web/actix-http/src/notify_on_drop.rs	1297	unspecified	clean	
+file	upstream/actix-web/actix-http/src/payload.rs	2630	unspecified	syntax_error	1330
+file	upstream/actix-web/actix-http/src/requests/head.rs	4541	unspecified	clean	
+file	upstream/actix-web/actix-http/src/requests/mod.rs	127	unspecified	clean	
+file	upstream/actix-web/actix-http/src/requests/request.rs	6704	unspecified	clean	
+file	upstream/actix-web/actix-http/src/responses/builder.rs	13059	unspecified	clean	
+file	upstream/actix-web/actix-http/src/responses/head.rs	7862	unspecified	clean	
+file	upstream/actix-web/actix-http/src/responses/mod.rs	221	unspecified	clean	
+file	upstream/actix-web/actix-http/src/responses/response.rs	13059	unspecified	clean	
+file	upstream/actix-web/actix-http/src/service.rs	34844	unspecified	syntax_error	7758
+file	upstream/actix-web/actix-http/src/test.rs	10246	unspecified	clean	
+file	upstream/actix-web/actix-http/src/ws/codec.rs	10166	unspecified	clean	
+file	upstream/actix-web/actix-http/src/ws/dispatcher.rs	14252	unspecified	syntax_error	2106
+file	upstream/actix-web/actix-http/src/ws/frame.rs	12164	unspecified	syntax_error	646
+file	upstream/actix-web/actix-http/src/ws/mask.rs	2229	unspecified	syntax_error	886
+file	upstream/actix-web/actix-http/src/ws/mod.rs	11262	unspecified	clean	
+file	upstream/actix-web/actix-http/src/ws/proto.rs	11246	unspecified	syntax_error	7210
+file	upstream/actix-web/actix-http/tests/test_client.rs	5769	unspecified	clean	
+file	upstream/actix-web/actix-http/tests/test_h2_timer.rs	5037	unspecified	syntax_error	1584
+file	upstream/actix-web/actix-http/tests/test_openssl.rs	15223	unspecified	syntax_error	14852
+file	upstream/actix-web/actix-http/tests/test_rustls.rs	19966	unspecified	syntax_error	1147
+file	upstream/actix-web/actix-http/tests/test_server.rs	29110	unspecified	syntax_error	4898
+file	upstream/actix-web/actix-http/tests/test_ws.rs	5457	unspecified	clean	
+file	upstream/actix-web/actix-http-test/src/lib.rs	10013	unspecified	clean	
+file	upstream/actix-web/actix-multipart/examples/form.rs	998	unspecified	clean	
+file	upstream/actix-web/actix-multipart/src/error.rs	3950	unspecified	syntax_error	913
+file	upstream/actix-web/actix-multipart/src/extractor.rs	1140	unspecified	clean	
+file	upstream/actix-web/actix-multipart/src/field.rs	16641	unspecified	syntax_error	4692
+file	upstream/actix-web/actix-multipart/src/form/bytes.rs	1452	unspecified	clean	
+file	upstream/actix-web/actix-multipart/src/form/json.rs	6387	unspecified	clean	
+file	upstream/actix-web/actix-multipart/src/form/mod.rs	28211	unspecified	clean	
+file	upstream/actix-web/actix-multipart/src/form/tempfile.rs	6003	unspecified	clean	
+file	upstream/actix-web/actix-multipart/src/form/text.rs	6133	unspecified	clean	
+file	upstream/actix-web/actix-multipart/src/lib.rs	2273	unspecified	clean	
+file	upstream/actix-web/actix-multipart/src/multipart.rs	29848	unspecified	syntax_error	5755
+file	upstream/actix-web/actix-multipart/src/payload.rs	7911	unspecified	clean	
+file	upstream/actix-web/actix-multipart/src/safety.rs	1721	unspecified	clean	
+file	upstream/actix-web/actix-multipart/src/test.rs	6240	unspecified	clean	
+file	upstream/actix-web/actix-multipart-derive/src/lib.rs	9752	unspecified	clean	
+file	upstream/actix-web/actix-multipart-derive/tests/trybuild/all-required.rs	433	unspecified	clean	
+file	upstream/actix-web/actix-multipart-derive/tests/trybuild/deny-duplicates.rs	338	unspecified	clean	
+file	upstream/actix-web/actix-multipart-derive/tests/trybuild/deny-parse-fail.rs	134	unspecified	clean	
+file	upstream/actix-web/actix-multipart-derive/tests/trybuild/deny-unknown.rs	333	unspecified	clean	
+file	upstream/actix-web/actix-multipart-derive/tests/trybuild/optional-and-list.rs	396	unspecified	clean	
+file	upstream/actix-web/actix-multipart-derive/tests/trybuild/rename.rs	385	unspecified	clean	
+file	upstream/actix-web/actix-multipart-derive/tests/trybuild/size-limit-parse-fail.rs	407	unspecified	clean	
+file	upstream/actix-web/actix-multipart-derive/tests/trybuild/size-limits.rs	462	unspecified	clean	
+file	upstream/actix-web/actix-multipart-derive/tests/trybuild.rs	509	unspecified	clean	
+file	upstream/actix-web/actix-router/benches/quoter.rs	1554	unspecified	syntax_error	296
+file	upstream/actix-web/actix-router/benches/router.rs	8841	unspecified	clean	
+file	upstream/actix-web/actix-router/src/de.rs	23562	unspecified	clean	
+file	upstream/actix-web/actix-router/src/lib.rs	630	unspecified	clean	
+file	upstream/actix-web/actix-router/src/path.rs	6526	unspecified	clean	
+file	upstream/actix-web/actix-router/src/pattern.rs	2253	unspecified	syntax_error	1509
+file	upstream/actix-web/actix-router/src/quoter.rs	5490	unspecified	syntax_error	1376
+file	upstream/actix-web/actix-router/src/regex_set.rs	1893	unspecified	clean	
+file	upstream/actix-web/actix-router/src/resource.rs	63239	unspecified	syntax_error	33160
+file	upstream/actix-web/actix-router/src/resource_path.rs	725	unspecified	clean	
+file	upstream/actix-web/actix-router/src/router.rs	9790	unspecified	clean	
+file	upstream/actix-web/actix-router/src/url.rs	3992	unspecified	syntax_error	2954
+file	upstream/actix-web/actix-test/src/lib.rs	28027	unspecified	syntax_error	4325
+file	upstream/actix-web/actix-web/benches/responder.rs	2591	unspecified	clean	
+file	upstream/actix-web/actix-web/benches/server.rs	3238	unspecified	clean	
+file	upstream/actix-web/actix-web/benches/service.rs	3662	unspecified	syntax_error	3415
+file	upstream/actix-web/actix-web/examples/basic.rs	1451	unspecified	clean	
+file	upstream/actix-web/actix-web/examples/macroless.rs	596	unspecified	clean	
+file	upstream/actix-web/actix-web/examples/middleware_from_fn.rs	3657	unspecified	clean	
+file	upstream/actix-web/actix-web/examples/on-connect.rs	1817	unspecified	clean	
+file	upstream/actix-web/actix-web/examples/uds.rs	1481	unspecified	clean	
+file	upstream/actix-web/actix-web/examples/worker-cpu-pin.rs	1040	unspecified	clean	
+file	upstream/actix-web/actix-web/src/app.rs	23941	unspecified	syntax_error	5558
+file	upstream/actix-web/actix-web/src/app_service.rs	11592	unspecified	clean	
+file	upstream/actix-web/actix-web/src/config.rs	13386	unspecified	syntax_error	9405
+file	upstream/actix-web/actix-web/src/data.rs	12214	unspecified	syntax_error	3513
+file	upstream/actix-web/actix-web/src/dev.rs	1555	unspecified	clean	
+file	upstream/actix-web/actix-web/src/error/error.rs	2047	unspecified	clean	
+file	upstream/actix-web/actix-web/src/error/internal.rs	11665	unspecified	clean	
+file	upstream/actix-web/actix-web/src/error/macros.rs	4211	unspecified	syntax_error	3554
+file	upstream/actix-web/actix-web/src/error/mod.rs	8417	unspecified	clean	
+file	upstream/actix-web/actix-web/src/error/response_error.rs	4361	unspecified	syntax_error	1505
+file	upstream/actix-web/actix-web/src/extract.rs	17659	unspecified	clean	
+file	upstream/actix-web/actix-web/src/guard/acceptable.rs	3060	unspecified	syntax_error	1948
+file	upstream/actix-web/actix-web/src/guard/host.rs	6634	unspecified	clean	
+file	upstream/actix-web/actix-web/src/guard/mod.rs	15753	unspecified	clean	
+file	upstream/actix-web/actix-web/src/handler.rs	6375	unspecified	syntax_error	4730
+file	upstream/actix-web/actix-web/src/helpers.rs	721	unspecified	clean	
+file	upstream/actix-web/actix-web/src/http/header/accept.rs	9884	unspecified	clean	
+file	upstream/actix-web/actix-web/src/http/header/accept_charset.rs	2102	unspecified	clean	
+file	upstream/actix-web/actix-web/src/http/header/accept_encoding.rs	17432	unspecified	clean	
+file	upstream/actix-web/actix-web/src/http/header/accept_language.rs	7767	unspecified	clean	
+file	upstream/actix-web/actix-web/src/http/header/allow.rs	2235	unspecified	clean	
+file	upstream/actix-web/actix-web/src/http/header/any_or_some.rs	2032	unspecified	clean	
+file	upstream/actix-web/actix-web/src/http/header/cache_control.rs	6066	unspecified	clean	
+file	upstream/actix-web/actix-web/src/http/header/content_disposition.rs	40028	unspecified	syntax_error	15133
+file	upstream/actix-web/actix-web/src/http/header/content_language.rs	1726	unspecified	clean	
+file	upstream/actix-web/actix-web/src/http/header/content_length.rs	6136	unspecified	syntax_error	3904
+file	upstream/actix-web/actix-web/src/http/header/content_range.rs	6406	unspecified	syntax_error	5940
+file	upstream/actix-web/actix-web/src/http/header/content_type.rs	3307	unspecified	clean	
+file	upstream/actix-web/actix-web/src/http/header/date.rs	1111	unspecified	clean	
+file	upstream/actix-web/actix-web/src/http/header/encoding.rs	1436	unspecified	clean	
+file	upstream/actix-web/actix-web/src/http/header/entity.rs	9372	unspecified	syntax_error	320
+file	upstream/actix-web/actix-web/src/http/header/etag.rs	3733	unspecified	syntax_error	2722
+file	upstream/actix-web/actix-web/src/http/header/expires.rs	1234	unspecified	clean	
+file	upstream/actix-web/actix-web/src/http/header/if_match.rs	2492	unspecified	clean	
+file	upstream/actix-web/actix-web/src/http/header/if_modified_since.rs	1342	unspecified	clean	
+file	upstream/actix-web/actix-web/src/http/header/if_none_match.rs	3318	unspecified	clean	
+file	upstream/actix-web/actix-web/src/http/header/if_range.rs	3599	unspecified	clean	
+file	upstream/actix-web/actix-web/src/http/header/if_unmodified_since.rs	1407	unspecified	clean	
+file	upstream/actix-web/actix-web/src/http/header/last_modified.rs	1254	unspecified	clean	
+file	upstream/actix-web/actix-web/src/http/header/macros.rs	10988	unspecified	clean	
+file	upstream/actix-web/actix-web/src/http/header/mod.rs	2625	unspecified	clean	
+file	upstream/actix-web/actix-web/src/http/header/preference.rs	2106	unspecified	clean	
+file	upstream/actix-web/actix-web/src/http/header/range.rs	14378	unspecified	clean	
+file	upstream/actix-web/actix-web/src/http/mod.rs	145	unspecified	clean	
+file	upstream/actix-web/actix-web/src/info.rs	16654	unspecified	syntax_error	4916
+file	upstream/actix-web/actix-web/src/lib.rs	4671	unspecified	clean	
+file	upstream/actix-web/actix-web/src/middleware/compat.rs	6224	unspecified	clean	
+file	upstream/actix-web/actix-web/src/middleware/compress.rs	16149	unspecified	syntax_error	8194
+file	upstream/actix-web/actix-web/src/middleware/condition.rs	6581	unspecified	clean	
+file	upstream/actix-web/actix-web/src/middleware/default_headers.rs	7420	unspecified	clean	
+file	upstream/actix-web/actix-web/src/middleware/err_handlers.rs	22425	unspecified	clean	
+file	upstream/actix-web/actix-web/src/middleware/from_fn.rs	11155	unspecified	clean	
+file	upstream/actix-web/actix-web/src/middleware/identity.rs	1035	unspecified	clean	
+file	upstream/actix-web/actix-web/src/middleware/logger.rs	32292	unspecified	syntax_error	20508
+file	upstream/actix-web/actix-web/src/middleware/mod.rs	11641	unspecified	clean	
+file	upstream/actix-web/actix-web/src/middleware/normalize.rs	16957	unspecified	clean	
+file	upstream/actix-web/actix-web/src/redirect.rs	8303	unspecified	clean	
+file	upstream/actix-web/actix-web/src/request.rs	33835	unspecified	syntax_error	15863
+file	upstream/actix-web/actix-web/src/request_data.rs	5858	unspecified	syntax_error	3568
+file	upstream/actix-web/actix-web/src/resource.rs	28325	unspecified	syntax_error	24415
+file	upstream/actix-web/actix-web/src/response/builder.rs	16051	unspecified	clean	
+file	upstream/actix-web/actix-web/src/response/customize_responder.rs	8536	unspecified	clean	
+file	upstream/actix-web/actix-web/src/response/http_codes.rs	4515	unspecified	clean	
+file	upstream/actix-web/actix-web/src/response/mod.rs	263	unspecified	clean	
+file	upstream/actix-web/actix-web/src/response/responder.rs	11750	unspecified	clean	
+file	upstream/actix-web/actix-web/src/response/response.rs	12574	unspecified	syntax_error	223
+file	upstream/actix-web/actix-web/src/rmap.rs	18680	unspecified	syntax_error	18515
+file	upstream/actix-web/actix-web/src/route.rs	14929	unspecified	clean	
+file	upstream/actix-web/actix-web/src/rt.rs	2943	unspecified	clean	
+file	upstream/actix-web/actix-web/src/scope.rs	41841	unspecified	syntax_error	33556
+file	upstream/actix-web/actix-web/src/server.rs	41031	unspecified	syntax_error	19806
+file	upstream/actix-web/actix-web/src/service.rs	25190	unspecified	syntax_error	18166
+file	upstream/actix-web/actix-web/src/test/mod.rs	2565	unspecified	clean	
+file	upstream/actix-web/actix-web/src/test/test_request.rs	13945	unspecified	syntax_error	2773
+file	upstream/actix-web/actix-web/src/test/test_services.rs	1267	unspecified	clean	
+file	upstream/actix-web/actix-web/src/test/test_utils.rs	18488	unspecified	clean	
+file	upstream/actix-web/actix-web/src/thin_data.rs	3844	unspecified	clean	
+file	upstream/actix-web/actix-web/src/types/either.rs	10595	unspecified	syntax_error	6313
+file	upstream/actix-web/actix-web/src/types/form.rs	16495	unspecified	clean	
+file	upstream/actix-web/actix-web/src/types/header.rs	2543	unspecified	clean	
+file	upstream/actix-web/actix-web/src/types/html.rs	1602	unspecified	clean	
+file	upstream/actix-web/actix-web/src/types/json.rs	24611	unspecified	syntax_error	11995
+file	upstream/actix-web/actix-web/src/types/mod.rs	428	unspecified	clean	
+file	upstream/actix-web/actix-web/src/types/path.rs	9000	unspecified	clean	
+file	upstream/actix-web/actix-web/src/types/payload.rs	21371	unspecified	syntax_error	12663
+file	upstream/actix-web/actix-web/src/types/query.rs	8153	unspecified	clean	
+file	upstream/actix-web/actix-web/src/types/readlines.rs	6984	unspecified	clean	
+file	upstream/actix-web/actix-web/src/web.rs	6761	unspecified	clean	
+file	upstream/actix-web/actix-web/tests/compression.rs	9906	unspecified	clean	
+file	upstream/actix-web/actix-web/tests/test-macro-import-conflict.rs	607	unspecified	clean	
+file	upstream/actix-web/actix-web/tests/test_error_propagation.rs	2686	unspecified	clean	
+file	upstream/actix-web/actix-web/tests/test_httpserver.rs	4191	unspecified	syntax_error	109
+file	upstream/actix-web/actix-web/tests/test_server.rs	27922	unspecified	clean	
+file	upstream/actix-web/actix-web/tests/test_weird_poll.rs	881	unspecified	clean	
+file	upstream/actix-web/actix-web/tests/utils.rs	2526	unspecified	syntax_error	1276
+file	upstream/actix-web/actix-web/tests/weird_poll.rs	881	unspecified	clean	
+file	upstream/actix-web/actix-web-actors/src/context.rs	7388	unspecified	clean	
+file	upstream/actix-web/actix-web-actors/src/lib.rs	2174	unspecified	clean	
+file	upstream/actix-web/actix-web-actors/src/ws.rs	33113	unspecified	syntax_error	23906
+file	upstream/actix-web/actix-web-actors/tests/test_ws.rs	5766	unspecified	clean	
+file	upstream/actix-web/actix-web-codegen/src/lib.rs	9210	unspecified	clean	
+file	upstream/actix-web/actix-web-codegen/src/route.rs	17580	unspecified	clean	
+file	upstream/actix-web/actix-web-codegen/src/scope.rs	3557	unspecified	clean	
+file	upstream/actix-web/actix-web-codegen/tests/routes.rs	12210	unspecified	clean	
+file	upstream/actix-web/actix-web-codegen/tests/scopes.rs	6503	unspecified	clean	
+file	upstream/actix-web/actix-web-codegen/tests/trybuild/docstring-ok.rs	421	unspecified	clean	
+file	upstream/actix-web/actix-web-codegen/tests/trybuild/route-custom-lowercase.rs	477	unspecified	clean	
+file	upstream/actix-web/actix-web-codegen/tests/trybuild/route-custom-method.rs	1131	unspecified	clean	
+file	upstream/actix-web/actix-web-codegen/tests/trybuild/route-duplicate-method-fail.rs	386	unspecified	clean	
+file	upstream/actix-web/actix-web-codegen/tests/trybuild/route-malformed-path-fail.rs	596	unspecified	clean	
+file	upstream/actix-web/actix-web-codegen/tests/trybuild/route-missing-method-fail.rs	362	unspecified	clean	
+file	upstream/actix-web/actix-web-codegen/tests/trybuild/route-ok.rs	387	unspecified	clean	
+file	upstream/actix-web/actix-web-codegen/tests/trybuild/routes-missing-args-fail.rs	233	unspecified	clean	
+file	upstream/actix-web/actix-web-codegen/tests/trybuild/routes-missing-method-fail.rs	226	unspecified	clean	
+file	upstream/actix-web/actix-web-codegen/tests/trybuild/routes-ok.rs	508	unspecified	clean	
+file	upstream/actix-web/actix-web-codegen/tests/trybuild/scope-invalid-args.rs	167	unspecified	syntax_error	100
+file	upstream/actix-web/actix-web-codegen/tests/trybuild/scope-missing-args.rs	65	unspecified	clean	
+file	upstream/actix-web/actix-web-codegen/tests/trybuild/scope-on-handler.rs	118	unspecified	clean	
+file	upstream/actix-web/actix-web-codegen/tests/trybuild/scope-trailing-slash.rs	74	unspecified	clean	
+file	upstream/actix-web/actix-web-codegen/tests/trybuild/simple-fail.rs	499	unspecified	syntax_error	116
+file	upstream/actix-web/actix-web-codegen/tests/trybuild/simple.rs	393	unspecified	clean	
+file	upstream/actix-web/actix-web-codegen/tests/trybuild/test-runtime.rs	91	unspecified	clean	
+file	upstream/actix-web/actix-web-codegen/tests/trybuild.rs	1080	unspecified	clean	
+file	upstream/actix-web/awc/examples/client.rs	864	unspecified	clean	
+file	upstream/actix-web/awc/src/any_body.rs	5209	unspecified	syntax_error	2717
+file	upstream/actix-web/awc/src/builder.rs	11126	unspecified	clean	
+file	upstream/actix-web/awc/src/client/config.rs	1323	unspecified	clean	
+file	upstream/actix-web/awc/src/client/connection.rs	13738	unspecified	syntax_error	5084
+file	upstream/actix-web/awc/src/client/connector.rs	40643	unspecified	syntax_error	16059
+file	upstream/actix-web/awc/src/client/error.rs	4299	unspecified	clean	
+file	upstream/actix-web/awc/src/client/h1proto.rs	7331	unspecified	clean	
+file	upstream/actix-web/awc/src/client/h2proto.rs	5798	unspecified	syntax_error	2885
+file	upstream/actix-web/awc/src/client/mod.rs	5454	unspecified	clean	
+file	upstream/actix-web/awc/src/client/pool.rs	19277	unspecified	syntax_error	1375
+file	upstream/actix-web/awc/src/connect.rs	5961	unspecified	syntax_error	3125
+file	upstream/actix-web/awc/src/error.rs	2316	unspecified	clean	
+file	upstream/actix-web/awc/src/frozen.rs	6358	unspecified	clean	
+file	upstream/actix-web/awc/src/lib.rs	4210	unspecified	clean	
+file	upstream/actix-web/awc/src/middleware/mod.rs	1742	unspecified	clean	
+file	upstream/actix-web/awc/src/middleware/redirect.rs	24343	unspecified	syntax_error	2420
+file	upstream/actix-web/awc/src/request.rs	19226	unspecified	syntax_error	1866
+file	upstream/actix-web/awc/src/responses/json_body.rs	5901	unspecified	clean	
+file	upstream/actix-web/awc/src/responses/mod.rs	1309	unspecified	clean	
+file	upstream/actix-web/awc/src/responses/read_body.rs	1414	unspecified	clean	
+file	upstream/actix-web/awc/src/responses/response.rs	7872	unspecified	clean	
+file	upstream/actix-web/awc/src/responses/response_body.rs	4081	unspecified	clean	
+file	upstream/actix-web/awc/src/sender.rs	10148	unspecified	clean	
+file	upstream/actix-web/awc/src/test.rs	3482	unspecified	syntax_error	599
+file	upstream/actix-web/awc/src/ws.rs	16591	unspecified	syntax_error	2610
+file	upstream/actix-web/awc/tests/test_client.rs	24680	unspecified	syntax_error	21447
+file	upstream/actix-web/awc/tests/test_connector.rs	2311	unspecified	clean	
+file	upstream/actix-web/awc/tests/test_rustls_client.rs	4555	unspecified	clean	
+file	upstream/actix-web/awc/tests/test_ssl_client.rs	2849	unspecified	clean	
+file	upstream/actix-web/awc/tests/test_ws.rs	2429	unspecified	clean	
+file	upstream/actix-web/awc/tests/utils.rs	2526	unspecified	syntax_error	1276
+file	upstream/axum/axum/benches/benches.rs	6645	unspecified	clean	
+file	upstream/axum/axum/src/body/mod.rs	1430	unspecified	clean	
+file	upstream/axum/axum/src/boxed.rs	4409	unspecified	clean	
+file	upstream/axum/axum/src/error_handling/mod.rs	7343	unspecified	clean	
+file	upstream/axum/axum/src/extension.rs	6787	unspecified	clean	
+file	upstream/axum/axum/src/extract/connect_info.rs	12510	unspecified	clean	
+file	upstream/axum/axum/src/extract/matched_path.rs	13489	unspecified	clean	
+file	upstream/axum/axum/src/extract/mod.rs	2421	unspecified	clean	
+file	upstream/axum/axum/src/extract/multipart.rs	14650	unspecified	clean	
+file	upstream/axum/axum/src/extract/nested_path.rs	5963	unspecified	clean	
+file	upstream/axum/axum/src/extract/original_uri.rs	2577	unspecified	clean	
+file	upstream/axum/axum/src/extract/path/de.rs	28586	unspecified	clean	
+file	upstream/axum/axum/src/extract/path/inner_path.rs	25206	unspecified	clean	
+file	upstream/axum/axum/src/extract/path/mod.rs	33584	unspecified	clean	
+file	upstream/axum/axum/src/extract/query.rs	5250	unspecified	clean	
+file	upstream/axum/axum/src/extract/raw_form.rs	3446	unspecified	clean	
+file	upstream/axum/axum/src/extract/raw_query.rs	852	unspecified	clean	
+file	upstream/axum/axum/src/extract/rejection.rs	6649	unspecified	clean	
+file	upstream/axum/axum/src/extract/state.rs	9275	unspecified	clean	
+file	upstream/axum/axum/src/extract/ws.rs	44451	unspecified	clean	
+file	upstream/axum/axum/src/form.rs	8372	unspecified	clean	
+file	upstream/axum/axum/src/handler/future.rs	1238	unspecified	clean	
+file	upstream/axum/axum/src/handler/mod.rs	14754	unspecified	clean	
+file	upstream/axum/axum/src/handler/service.rs	5798	unspecified	clean	
+file	upstream/axum/axum/src/json.rs	11720	unspecified	clean	
+file	upstream/axum/axum/src/lib.rs	20333	unspecified	clean	
+file	upstream/axum/axum/src/macros.rs	2776	unspecified	clean	
+file	upstream/axum/axum/src/middleware/from_extractor.rs	10479	unspecified	clean	
+file	upstream/axum/axum/src/middleware/from_fn.rs	11342	unspecified	clean	
+file	upstream/axum/axum/src/middleware/map_request.rs	12264	unspecified	clean	
+file	upstream/axum/axum/src/middleware/map_response.rs	10169	unspecified	clean	
+file	upstream/axum/axum/src/middleware/mod.rs	1107	unspecified	clean	
+file	upstream/axum/axum/src/middleware/response_axum_body.rs	2051	unspecified	clean	
+file	upstream/axum/axum/src/response/mod.rs	16139	unspecified	clean	
+file	upstream/axum/axum/src/response/redirect.rs	7643	unspecified	clean	
+file	upstream/axum/axum/src/response/sse.rs	33100	unspecified	clean	
+file	upstream/axum/axum/src/routing/future.rs	134	unspecified	clean	
+file	upstream/axum/axum/src/routing/into_make_service.rs	1143	unspecified	clean	
+file	upstream/axum/axum/src/routing/method_filter.rs	5278	unspecified	clean	
+file	upstream/axum/axum/src/routing/method_routing.rs	54845	unspecified	clean	
+file	upstream/axum/axum/src/routing/mod.rs	27098	unspecified	clean	
+file	upstream/axum/axum/src/routing/not_found.rs	913	unspecified	clean	
+file	upstream/axum/axum/src/routing/path_router.rs	12971	unspecified	clean	
+file	upstream/axum/axum/src/routing/route.rs	9586	unspecified	clean	
+file	upstream/axum/axum/src/routing/strip_prefix.rs	14624	unspecified	clean	
+file	upstream/axum/axum/src/routing/tests/fallback.rs	12262	unspecified	clean	
+file	upstream/axum/axum/src/routing/tests/get_to_head.rs	2000	unspecified	clean	
+file	upstream/axum/axum/src/routing/tests/handle_error.rs	2385	unspecified	clean	
+file	upstream/axum/axum/src/routing/tests/merge.rs	12738	unspecified	clean	
+file	upstream/axum/axum/src/routing/tests/mod.rs	41234	unspecified	clean	
+file	upstream/axum/axum/src/routing/tests/nest.rs	17272	unspecified	clean	
+file	upstream/axum/axum/src/routing/url_params.rs	1911	unspecified	clean	
+file	upstream/axum/axum/src/serve/listener.rs	9308	unspecified	clean	
+file	upstream/axum/axum/src/serve/mod.rs	72207	unspecified	clean	
+file	upstream/axum/axum/src/service_ext.rs	2447	unspecified	clean	
+file	upstream/axum/axum/src/test_helpers/counting_cloneable_state.rs	1326	unspecified	clean	
+file	upstream/axum/axum/src/test_helpers/mod.rs	414	unspecified	clean	
+file	upstream/axum/axum/src/test_helpers/test_client.rs	4504	unspecified	clean	
+file	upstream/axum/axum/src/test_helpers/tracing_helpers.rs	3502	unspecified	clean	
+file	upstream/axum/axum/src/util.rs	3172	unspecified	clean	
+file	upstream/axum/axum/tests/panic_location.rs	1141	unspecified	clean	
+file	upstream/axum/axum-core/src/body/unknown.rs	1209	unspecified	clean	
+file	upstream/axum/axum-core/src/body.rs	7634	unspecified	clean	
+file	upstream/axum/axum-core/src/error.rs	757	unspecified	clean	
+file	upstream/axum/axum-core/src/ext_traits/mod.rs	1268	unspecified	clean	
+file	upstream/axum/axum-core/src/ext_traits/request.rs	13300	unspecified	clean	
+file	upstream/axum/axum-core/src/ext_traits/request_parts.rs	5553	unspecified	clean	
+file	upstream/axum/axum-core/src/extract/default_body_limit.rs	7328	unspecified	clean	
+file	upstream/axum/axum-core/src/extract/from_ref.rs	1006	unspecified	clean	
+file	upstream/axum/axum-core/src/extract/mod.rs	4140	unspecified	clean	
+file	upstream/axum/axum-core/src/extract/option.rs	2026	unspecified	clean	
+file	upstream/axum/axum-core/src/extract/rejection.rs	2577	unspecified	clean	
+file	upstream/axum/axum-core/src/extract/request_parts.rs	5097	unspecified	clean	
+file	upstream/axum/axum-core/src/extract/tuple.rs	3523	unspecified	clean	
+file	upstream/axum/axum-core/src/lib.rs	1030	unspecified	clean	
+file	upstream/axum/axum-core/src/macros.rs	10253	unspecified	clean	
+file	upstream/axum/axum-core/src/response/append_headers.rs	2021	unspecified	clean	
+file	upstream/axum/axum-core/src/response/into_response.rs	14582	unspecified	clean	
+file	upstream/axum/axum-core/src/response/into_response_parts.rs	8751	unspecified	clean	
+file	upstream/axum/axum-core/src/response/mod.rs	6162	unspecified	clean	
+file	upstream/axum/axum-extra/src/body/async_read_body.rs	2334	unspecified	clean	
+file	upstream/axum/axum-extra/src/body/mod.rs	164	unspecified	clean	
+file	upstream/axum/axum-extra/src/either.rs	8396	unspecified	clean	
+file	upstream/axum/axum-extra/src/extract/cached.rs	4638	unspecified	clean	
+file	upstream/axum/axum-extra/src/extract/cookie/mod.rs	12016	unspecified	clean	
+file	upstream/axum/axum-extra/src/extract/cookie/private.rs	9228	unspecified	clean	
+file	upstream/axum/axum-extra/src/extract/cookie/signed.rs	9931	unspecified	clean	
+file	upstream/axum/axum-extra/src/extract/form.rs	4831	unspecified	clean	
+file	upstream/axum/axum-extra/src/extract/json_deserializer.rs	15839	unspecified	clean	
+file	upstream/axum/axum-extra/src/extract/mod.rs	1408	unspecified	clean	
+file	upstream/axum/axum-extra/src/extract/multipart.rs	14996	unspecified	clean	
+file	upstream/axum/axum-extra/src/extract/query.rs	10196	unspecified	clean	
+file	upstream/axum/axum-extra/src/extract/with_rejection.rs	5285	unspecified	clean	
+file	upstream/axum/axum-extra/src/handler/mod.rs	6355	unspecified	clean	
+file	upstream/axum/axum-extra/src/handler/or.rs	4237	unspecified	clean	
+file	upstream/axum/axum-extra/src/json_lines.rs	7742	unspecified	clean	
+file	upstream/axum/axum-extra/src/lib.rs	3658	unspecified	clean	
+file	upstream/axum/axum-extra/src/middleware.rs	2353	unspecified	clean	
+file	upstream/axum/axum-extra/src/protobuf.rs	7712	unspecified	clean	
+file	upstream/axum/axum-extra/src/response/attachment.rs	5387	unspecified	clean	
+file	upstream/axum/axum-extra/src/response/content_disposition.rs	1555	unspecified	clean	
+file	upstream/axum/axum-extra/src/response/erased_json.rs	4495	unspecified	clean	
+file	upstream/axum/axum-extra/src/response/error_response.rs	1622	unspecified	clean	
+file	upstream/axum/axum-extra/src/response/file_stream.rs	22604	unspecified	clean	
+file	upstream/axum/axum-extra/src/response/mod.rs	2600	unspecified	clean	
+file	upstream/axum/axum-extra/src/response/multiple.rs	16214	unspecified	clean	
+file	upstream/axum/axum-extra/src/routing/mod.rs	18161	unspecified	clean	
+file	upstream/axum/axum-extra/src/routing/resource.rs	6544	unspecified	clean	
+file	upstream/axum/axum-extra/src/routing/typed.rs	13586	unspecified	clean	
+file	upstream/axum/axum-extra/src/typed_header.rs	7972	unspecified	clean	
+file	upstream/axum/axum-macros/src/attr_parsing.rs	2568	unspecified	clean	
+file	upstream/axum/axum-macros/src/axum_test.rs	1204	unspecified	clean	
+file	upstream/axum/axum-macros/src/debug_handler.rs	26316	unspecified	clean	
+file	upstream/axum/axum-macros/src/from_ref.rs	2598	unspecified	clean	
+file	upstream/axum/axum-macros/src/from_request/attr.rs	2516	unspecified	clean	
+file	upstream/axum/axum-macros/src/from_request/mod.rs	37258	unspecified	clean	
+file	upstream/axum/axum-macros/src/lib.rs	23030	unspecified	clean	
+file	upstream/axum/axum-macros/src/typed_path.rs	15555	unspecified	clean	
+file	upstream/axum/axum-macros/src/with_position.rs	3535	unspecified	clean	
+file	upstream/axum/axum-macros/tests/debug_handler/fail/argument_not_extractor.rs	96	unspecified	clean	
+file	upstream/axum/axum-macros/tests/debug_handler/fail/duplicate_args.rs	110	unspecified	clean	
+file	upstream/axum/axum-macros/tests/debug_handler/fail/extension_not_clone.rs	181	unspecified	clean	
+file	upstream/axum/axum-macros/tests/debug_handler/fail/extract_self_mut.rs	373	unspecified	clean	
+file	upstream/axum/axum-macros/tests/debug_handler/fail/extract_self_ref.rs	369	unspecified	clean	
+file	upstream/axum/axum-macros/tests/debug_handler/fail/generics.rs	100	unspecified	clean	
+file	upstream/axum/axum-macros/tests/debug_handler/fail/invalid_attrs.rs	91	unspecified	clean	
+file	upstream/axum/axum-macros/tests/debug_handler/fail/json_not_deserialize.rs	138	unspecified	clean	
+file	upstream/axum/axum-macros/tests/debug_handler/fail/multiple_paths.rs	143	unspecified	clean	
+file	upstream/axum/axum-macros/tests/debug_handler/fail/multiple_request_consumers.rs	266	unspecified	clean	
+file	upstream/axum/axum-macros/tests/debug_handler/fail/not_a_function.rs	74	unspecified	clean	
+file	upstream/axum/axum-macros/tests/debug_handler/fail/not_async.rs	80	unspecified	clean	
+file	upstream/axum/axum-macros/tests/debug_handler/fail/not_send.rs	143	unspecified	clean	
+file	upstream/axum/axum-macros/tests/debug_handler/fail/output_tuple_too_many.rs	1260	unspecified	clean	
+file	upstream/axum/axum-macros/tests/debug_handler/fail/returning_request_parts.rs	192	unspecified	clean	
+file	upstream/axum/axum-macros/tests/debug_handler/fail/single_wrong_return_tuple.rs	145	unspecified	syntax_error	112
+file	upstream/axum/axum-macros/tests/debug_handler/fail/too_many_extractors.rs	355	unspecified	clean	
+file	upstream/axum/axum-macros/tests/debug_handler/fail/wrong_order.rs	183	unspecified	clean	
+file	upstream/axum/axum-macros/tests/debug_handler/fail/wrong_return_tuple.rs	619	unspecified	clean	
+file	upstream/axum/axum-macros/tests/debug_handler/fail/wrong_return_type.rs	105	unspecified	clean	
+file	upstream/axum/axum-macros/tests/debug_handler/pass/associated_fn_without_self.rs	116	unspecified	clean	
+file	upstream/axum/axum-macros/tests/debug_handler/pass/deny_unreachable_code.rs	141	unspecified	clean	
+file	upstream/axum/axum-macros/tests/debug_handler/pass/impl_future.rs	147	unspecified	clean	
+file	upstream/axum/axum-macros/tests/debug_handler/pass/impl_into_response.rs	152	unspecified	clean	
+file	upstream/axum/axum-macros/tests/debug_handler/pass/infer_state.rs	525	unspecified	clean	
+file	upstream/axum/axum-macros/tests/debug_handler/pass/multiple_extractors.rs	156	unspecified	clean	
+file	upstream/axum/axum-macros/tests/debug_handler/pass/mut_extractor.rs	138	unspecified	clean	
+file	upstream/axum/axum-macros/tests/debug_handler/pass/ready.rs	141	unspecified	clean	
+file	upstream/axum/axum-macros/tests/debug_handler/pass/request_last.rs	159	unspecified	clean	
+file	upstream/axum/axum-macros/tests/debug_handler/pass/result_impl_into_response.rs	2836	unspecified	clean	
+file	upstream/axum/axum-macros/tests/debug_handler/pass/returns_self.rs	277	unspecified	clean	
+file	upstream/axum/axum-macros/tests/debug_handler/pass/self_receiver.rs	661	unspecified	clean	
+file	upstream/axum/axum-macros/tests/debug_handler/pass/set_state.rs	437	unspecified	clean	
+file	upstream/axum/axum-macros/tests/debug_handler/pass/state_and_body.rs	215	unspecified	clean	
+file	upstream/axum/axum-macros/tests/debug_middleware/fail/doesnt_take_next.rs	235	unspecified	clean	
+file	upstream/axum/axum-macros/tests/debug_middleware/fail/next_not_last.rs	218	unspecified	clean	
+file	upstream/axum/axum-macros/tests/debug_middleware/fail/takes_next_twice.rs	250	unspecified	clean	
+file	upstream/axum/axum-macros/tests/debug_middleware/pass/basic.rs	218	unspecified	clean	
+file	upstream/axum/axum-macros/tests/from_ref/fail/generics.rs	104	unspecified	clean	
+file	upstream/axum/axum-macros/tests/from_ref/pass/basic.rs	470	unspecified	clean	
+file	upstream/axum/axum-macros/tests/from_ref/pass/reference-types.rs	130	unspecified	clean	
+file	upstream/axum/axum-macros/tests/from_ref/pass/skip.rs	158	unspecified	clean	
+file	upstream/axum/axum-macros/tests/from_request/fail/double_via_attr.rs	185	unspecified	clean	
+file	upstream/axum/axum-macros/tests/from_request/fail/enum_from_request_ident_in_variant.rs	212	unspecified	clean	
+file	upstream/axum/axum-macros/tests/from_request/fail/enum_from_request_on_variant.rs	183	unspecified	clean	
+file	upstream/axum/axum-macros/tests/from_request/fail/enum_no_via.rs	93	unspecified	clean	
+file	upstream/axum/axum-macros/tests/from_request/fail/generic.rs	100	unspecified	clean	
+file	upstream/axum/axum-macros/tests/from_request/fail/generic_without_via.rs	219	unspecified	clean	
+file	upstream/axum/axum-macros/tests/from_request/fail/generic_without_via_rejection.rs	251	unspecified	clean	
+file	upstream/axum/axum-macros/tests/from_request/fail/not_enum_or_struct.rs	87	unspecified	syntax_error	60
+file	upstream/axum/axum-macros/tests/from_request/fail/option_without_optional_from_request.rs	256	unspecified	clean	
+file	upstream/axum/axum-macros/tests/from_request/fail/override_rejection_on_enum_without_via.rs	691	unspecified	clean	
+file	upstream/axum/axum-macros/tests/from_request/fail/parts_extracting_body.rs	236	unspecified	clean	
+file	upstream/axum/axum-macros/tests/from_request/fail/state_infer_multiple_different_types.rs	388	unspecified	clean	
+file	upstream/axum/axum-macros/tests/from_request/fail/unknown_attr_container.rs	107	unspecified	clean	
+file	upstream/axum/axum-macros/tests/from_request/fail/unknown_attr_field.rs	115	unspecified	clean	
+file	upstream/axum/axum-macros/tests/from_request/fail/via_on_container_and_field.rs	201	unspecified	clean	
+file	upstream/axum/axum-macros/tests/from_request/pass/container.rs	347	unspecified	clean	
+file	upstream/axum/axum-macros/tests/from_request/pass/container_parts.rs	352	unspecified	clean	
+file	upstream/axum/axum-macros/tests/from_request/pass/empty_named.rs	209	unspecified	clean	
+file	upstream/axum/axum-macros/tests/from_request/pass/empty_named_parts.rs	224	unspecified	clean	
+file	upstream/axum/axum-macros/tests/from_request/pass/empty_tuple.rs	209	unspecified	clean	
+file	upstream/axum/axum-macros/tests/from_request/pass/empty_tuple_parts.rs	224	unspecified	clean	
+file	upstream/axum/axum-macros/tests/from_request/pass/enum_via.rs	252	unspecified	clean	
+file	upstream/axum/axum-macros/tests/from_request/pass/enum_via_parts.rs	262	unspecified	clean	
+file	upstream/axum/axum-macros/tests/from_request/pass/named.rs	564	unspecified	clean	
+file	upstream/axum/axum-macros/tests/from_request/pass/named_parts.rs	561	unspecified	clean	
+file	upstream/axum/axum-macros/tests/from_request/pass/named_via.rs	730	unspecified	clean	
+file	upstream/axum/axum-macros/tests/from_request/pass/named_via_parts.rs	745	unspecified	clean	
+file	upstream/axum/axum-macros/tests/from_request/pass/option_via_json.rs	983	unspecified	clean	
+file	upstream/axum/axum-macros/tests/from_request/pass/option_via_parts.rs	909	unspecified	clean	
+file	upstream/axum/axum-macros/tests/from_request/pass/override_rejection.rs	1257	unspecified	clean	
+file	upstream/axum/axum-macros/tests/from_request/pass/override_rejection_non_generic.rs	815	unspecified	clean	
+file	upstream/axum/axum-macros/tests/from_request/pass/override_rejection_non_generic_parts.rs	837	unspecified	clean	
+file	upstream/axum/axum-macros/tests/from_request/pass/override_rejection_parts.rs	1292	unspecified	clean	
+file	upstream/axum/axum-macros/tests/from_request/pass/override_rejection_with_via_on_enum.rs	713	unspecified	clean	
+file	upstream/axum/axum-macros/tests/from_request/pass/override_rejection_with_via_on_enum_parts.rs	723	unspecified	clean	
+file	upstream/axum/axum-macros/tests/from_request/pass/override_rejection_with_via_on_struct.rs	781	unspecified	clean	
+file	upstream/axum/axum-macros/tests/from_request/pass/override_rejection_with_via_on_struct_parts.rs	812	unspecified	clean	
+file	upstream/axum/axum-macros/tests/from_request/pass/state_cookie.rs	513	unspecified	clean	
+file	upstream/axum/axum-macros/tests/from_request/pass/state_enum_via.rs	676	unspecified	clean	
+file	upstream/axum/axum-macros/tests/from_request/pass/state_enum_via_parts.rs	756	unspecified	clean	
+file	upstream/axum/axum-macros/tests/from_request/pass/state_explicit.rs	816	unspecified	clean	
+file	upstream/axum/axum-macros/tests/from_request/pass/state_explicit_parts.rs	698	unspecified	clean	
+file	upstream/axum/axum-macros/tests/from_request/pass/state_field_explicit.rs	678	unspecified	clean	
+file	upstream/axum/axum-macros/tests/from_request/pass/state_field_infer.rs	371	unspecified	clean	
+file	upstream/axum/axum-macros/tests/from_request/pass/state_infer.rs	313	unspecified	clean	
+file	upstream/axum/axum-macros/tests/from_request/pass/state_infer_multiple.rs	352	unspecified	clean	
+file	upstream/axum/axum-macros/tests/from_request/pass/state_infer_parts.rs	328	unspecified	clean	
+file	upstream/axum/axum-macros/tests/from_request/pass/state_via.rs	674	unspecified	clean	
+file	upstream/axum/axum-macros/tests/from_request/pass/state_via_infer.rs	417	unspecified	clean	
+file	upstream/axum/axum-macros/tests/from_request/pass/state_via_parts.rs	756	unspecified	clean	
+file	upstream/axum/axum-macros/tests/from_request/pass/state_with_rejection.rs	733	unspecified	clean	
+file	upstream/axum/axum-macros/tests/from_request/pass/tuple.rs	200	unspecified	clean	
+file	upstream/axum/axum-macros/tests/from_request/pass/tuple_parts.rs	227	unspecified	clean	
+file	upstream/axum/axum-macros/tests/from_request/pass/tuple_same_type_twice.rs	307	unspecified	clean	
+file	upstream/axum/axum-macros/tests/from_request/pass/tuple_same_type_twice_parts.rs	322	unspecified	clean	
+file	upstream/axum/axum-macros/tests/from_request/pass/tuple_same_type_twice_via.rs	412	unspecified	clean	
+file	upstream/axum/axum-macros/tests/from_request/pass/tuple_same_type_twice_via_parts.rs	427	unspecified	clean	
+file	upstream/axum/axum-macros/tests/from_request/pass/tuple_via.rs	261	unspecified	clean	
+file	upstream/axum/axum-macros/tests/from_request/pass/tuple_via_parts.rs	276	unspecified	clean	
+file	upstream/axum/axum-macros/tests/from_request/pass/unit.rs	207	unspecified	clean	
+file	upstream/axum/axum-macros/tests/from_request/pass/unit_parts.rs	222	unspecified	clean	
+file	upstream/axum/axum-macros/tests/typed_path/fail/catch_all_not_at_end.rs	167	unspecified	clean	
+file	upstream/axum/axum-macros/tests/typed_path/fail/catch_all_not_whole_segment.rs	173	unspecified	clean	
+file	upstream/axum/axum-macros/tests/typed_path/fail/invalid_capture_name.rs	454	unspecified	clean	
+file	upstream/axum/axum-macros/tests/typed_path/fail/missing_capture.rs	156	unspecified	clean	
+file	upstream/axum/axum-macros/tests/typed_path/fail/missing_field.rs	147	unspecified	clean	
+file	upstream/axum/axum-macros/tests/typed_path/fail/multiple_params_in_segment.rs	194	unspecified	clean	
+file	upstream/axum/axum-macros/tests/typed_path/fail/not_deserialize.rs	124	unspecified	clean	
+file	upstream/axum/axum-macros/tests/typed_path/fail/route_not_starting_with_slash.rs	105	unspecified	clean	
+file	upstream/axum/axum-macros/tests/typed_path/fail/route_not_starting_with_slash_non_empty.rs	110	unspecified	clean	
+file	upstream/axum/axum-macros/tests/typed_path/fail/unit_with_capture.rs	145	unspecified	clean	
+file	upstream/axum/axum-macros/tests/typed_path/pass/affixed_captures.rs	1931	unspecified	clean	
+file	upstream/axum/axum-macros/tests/typed_path/pass/customize_rejection.rs	1072	unspecified	clean	
+file	upstream/axum/axum-macros/tests/typed_path/pass/into_uri.rs	443	unspecified	clean	
+file	upstream/axum/axum-macros/tests/typed_path/pass/named_fields_struct.rs	555	unspecified	clean	
+file	upstream/axum/axum-macros/tests/typed_path/pass/result_handler.rs	591	unspecified	clean	
+file	upstream/axum/axum-macros/tests/typed_path/pass/tuple_struct.rs	455	unspecified	clean	
+file	upstream/axum/axum-macros/tests/typed_path/pass/unit_struct.rs	290	unspecified	clean	
+file	upstream/axum/axum-macros/tests/typed_path/pass/url_encoding.rs	489	unspecified	clean	
+file	upstream/axum/axum-macros/tests/typed_path/pass/wildcards.rs	252	unspecified	clean	
+file	upstream/axum/examples/anyhow-error-response/src/main.rs	2023	unspecified	clean	
+file	upstream/axum/examples/auto-reload/src/main.rs	960	unspecified	clean	
+file	upstream/axum/examples/chat/src/main.rs	5166	unspecified	clean	
+file	upstream/axum/examples/compression/src/main.rs	1122	unspecified	clean	
+file	upstream/axum/examples/compression/src/tests.rs	6416	unspecified	clean	
+file	upstream/axum/examples/consume-body-in-extractor-or-middleware/src/main.rs	2749	unspecified	clean	
+file	upstream/axum/examples/cors/src/main.rs	1692	unspecified	clean	
+file	upstream/axum/examples/customize-extractor-error/src/custom_extractor.rs	2114	unspecified	clean	
+file	upstream/axum/examples/customize-extractor-error/src/derive_from_request.rs	2214	unspecified	clean	
+file	upstream/axum/examples/customize-extractor-error/src/main.rs	1111	unspecified	clean	
+file	upstream/axum/examples/customize-extractor-error/src/with_rejection.rs	2168	unspecified	clean	
+file	upstream/axum/examples/customize-path-rejection/src/main.rs	5214	unspecified	clean	
+file	upstream/axum/examples/dependency-injection/src/main.rs	4247	unspecified	clean	
+file	upstream/axum/examples/diesel-async-postgres/src/main.rs	4064	unspecified	clean	
+file	upstream/axum/examples/diesel-postgres/src/main.rs	3701	unspecified	clean	
+file	upstream/axum/examples/error-handling/src/main.rs	8493	unspecified	clean	
+file	upstream/axum/examples/form/src/main.rs	3332	unspecified	clean	
+file	upstream/axum/examples/global-404-handler/src/main.rs	1193	unspecified	clean	
+file	upstream/axum/examples/graceful-shutdown/src/main.rs	2165	unspecified	clean	
+file	upstream/axum/examples/handle-head-request/src/main.rs	2286	unspecified	clean	
+file	upstream/axum/examples/hello-world/src/main.rs	561	unspecified	clean	
+file	upstream/axum/examples/http-proxy/src/main.rs	3702	unspecified	clean	
+file	upstream/axum/examples/jwt/src/main.rs	5751	unspecified	clean	
+file	upstream/axum/examples/key-value-store/src/main.rs	4427	unspecified	clean	
+file	upstream/axum/examples/low-level-native-tls/src/main.rs	3558	unspecified	clean	
+file	upstream/axum/examples/low-level-openssl/src/main.rs	3575	unspecified	clean	
+file	upstream/axum/examples/low-level-rustls/src/main.rs	3706	unspecified	clean	
+file	upstream/axum/examples/mongodb/src/main.rs	3586	unspecified	clean	
+file	upstream/axum/examples/multipart-form/src/main.rs	2259	unspecified	clean	
+file	upstream/axum/examples/oauth/src/main.rs	12658	unspecified	clean	
+file	upstream/axum/examples/parse-body-based-on-content-type/src/main.rs	2267	unspecified	clean	
+file	upstream/axum/examples/print-request-response/src/main.rs	2186	unspecified	clean	
+file	upstream/axum/examples/prometheus-metrics/src/main.rs	3770	unspecified	clean	
+file	upstream/axum/examples/readme/src/main.rs	1567	unspecified	clean	
+file	upstream/axum/examples/request-id/src/main.rs	2142	unspecified	clean	
+file	upstream/axum/examples/reqwest-response/src/main.rs	2419	unspecified	clean	
+file	upstream/axum/examples/reverse-proxy/src/main.rs	1806	unspecified	clean	
+file	upstream/axum/examples/routes-and-handlers-close-together/src/main.rs	1032	unspecified	clean	
+file	upstream/axum/examples/serve-with-hyper/src/main.rs	4479	unspecified	clean	
+file	upstream/axum/examples/simple-router-wasm/src/main.rs	1661	unspecified	clean	
+file	upstream/axum/examples/sqlx-postgres/src/main.rs	3117	unspecified	clean	
+file	upstream/axum/examples/sse/src/main.rs	4007	unspecified	clean	
+file	upstream/axum/examples/static-file-server/src/main.rs	4320	unspecified	clean	
+file	upstream/axum/examples/static-file-server/src/tests.rs	1022	unspecified	clean	
+file	upstream/axum/examples/stream-to-file/src/main.rs	4325	unspecified	clean	
+file	upstream/axum/examples/templates/src/main.rs	2330	unspecified	clean	
+file	upstream/axum/examples/templates-minijinja/src/main.rs	2580	unspecified	clean	
+file	upstream/axum/examples/testing/src/main.rs	6061	unspecified	clean	
+file	upstream/axum/examples/testing-websockets/src/main.rs	4815	unspecified	clean	
+file	upstream/axum/examples/tls-graceful-shutdown/src/main.rs	4053	unspecified	clean	
+file	upstream/axum/examples/tls-rustls/src/main.rs	2892	unspecified	clean	
+file	upstream/axum/examples/todos/src/main.rs	4213	unspecified	clean	
+file	upstream/axum/examples/tokio-postgres/src/main.rs	3040	unspecified	clean	
+file	upstream/axum/examples/tokio-redis/src/main.rs	3014	unspecified	clean	
+file	upstream/axum/examples/tracing-aka-logging/src/main.rs	3747	unspecified	clean	
+file	upstream/axum/examples/unix-domain-socket/src/main.rs	3039	unspecified	clean	
+file	upstream/axum/examples/validator/src/main.rs	4800	unspecified	clean	
+file	upstream/axum/examples/versioning/src/main.rs	3082	unspecified	clean	
+file	upstream/axum/examples/websockets/src/client.rs	5577	unspecified	clean	
+file	upstream/axum/examples/websockets/src/main.rs	8745	unspecified	clean	
+file	upstream/axum/examples/websockets-http2/src/main.rs	3285	unspecified	clean	
+# summary	expected	files	bytes	clean_files	clean_bytes	syntax_errors	invalid_utf8	runtime_errors
+summary	valid	0	0	0	0	0	0	0
+summary	invalid	0	0	0	0	0	0	0
+summary	unspecified	620	3905744	528	2560536	92	0	0

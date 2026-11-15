@@ -1,0 +1,13 @@
+{
+  "snapshot_at": "2026-11-01T10:00:00Z",
+  "project": {"id": "prj_harbor", "name": "Harbor release"},
+  "users": [
+    {"id": "usr_maya", "display_name": "Maya Chen"},
+    {"id": "usr_theo", "display_name": "Theo Okafor"}
+  ],
+  "tasks": [
+    {"id": "task_101", "title": "Publish release notes", "status": "in_progress", "assignee_id": "usr_maya", "version": 2},
+    {"id": "task_102", "title": "Check keyboard navigation", "status": "todo", "assignee_id": "usr_theo", "version": 1},
+    {"id": "task_103", "title": "Archive launch checklist", "status": "done", "assignee_id": null, "version": 2}
+  ]
+}

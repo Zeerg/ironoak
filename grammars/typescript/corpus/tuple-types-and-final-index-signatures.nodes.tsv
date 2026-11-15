@@ -1,0 +1,246 @@
+type_alias_declaration	type Empty = [];
+type_keyword	type
+identifier	Empty
+identifier_token	Empty
+=	=
+;	;
+type	[]
+union_type	[]
+intersection_type	[]
+type_postfix	[]
+type_atom	[]
+tuple_type	[]
+[	[
+]	]
+tuple_type	[A, B]
+tuple_elements	A, B
+tuple_elements	A
+tuple_element	A
+type	A
+union_type	A
+intersection_type	A
+type_postfix	A
+type_atom	A
+type_qualified_name	A
+type_identifier_name	A
+type_identifier	A
+identifier_token	A
+,	,
+tuple_element	B
+type	B
+union_type	B
+intersection_type	B
+type_postfix	B
+type_atom	B
+type_qualified_name	B
+type_identifier_name	B
+type_identifier	B
+identifier_token	B
+tuple_type	[A,]
+trailing_tuple_elements	A,
+tuple_type	[A, B,]
+trailing_tuple_elements	A, B,
+tuple_type	[A?]
+tuple_elements	A?
+tuple_element	A?
+optional_tuple_type	A?
+?	?
+tuple_type	[A[]?]
+tuple_elements	A[]?
+tuple_element	A[]?
+optional_tuple_type	A[]?
+type_postfix	A[]
+tuple_type	[A[Key]?]
+optional_tuple_type	A[Key]?
+type_postfix	A[Key]
+type	Key
+union_type	Key
+intersection_type	Key
+type_postfix	Key
+type_atom	Key
+type_qualified_name	Key
+type_identifier_name	Key
+type_identifier	Key
+identifier_token	Key
+tuple_type	[(A | B)?]
+tuple_element	(A | B)?
+optional_tuple_type	(A | B)?
+type_postfix	(A | B)
+type_atom	(A | B)
+parenthesized_type	(A | B)
+parenthesized_union	A | B
+(	(
+)	)
+|	|
+tuple_type	[(A & B)?]
+optional_tuple_type	(A & B)?
+type_postfix	(A & B)
+type_atom	(A & B)
+parenthesized_type	(A & B)
+parenthesized_nontrivial_intersection	A & B
+&	&
+tuple_type	[(() => A)?]
+tuple_element	(() => A)?
+optional_tuple_type	(() => A)?
+type_postfix	(() => A)
+type_atom	(() => A)
+parenthesized_type	(() => A)
+function_type	() => A
+=>	=>
+tuple_type	[A?, B]
+tuple_elements	A?, B
+tuple_type	[...A[], B?]
+tuple_elements	...A[], B?
+tuple_elements	...A[]
+tuple_element	...A[]
+rest_tuple_type	...A[]
+.	.
+type	A[]
+union_type	A[]
+intersection_type	A[]
+type_postfix	A[]
+tuple_element	B?
+optional_tuple_type	B?
+tuple_type	[...A[], B?,]
+trailing_tuple_elements	...A[], B?,
+tuple_type	[...any, string?]
+tuple_elements	...any, string?
+tuple_elements	...any
+tuple_element	...any
+rest_tuple_type	...any
+type	any
+union_type	any
+intersection_type	any
+type_postfix	any
+type_atom	any
+type_qualified_name	any
+type_identifier_name	any
+type_identifier	any
+identifier_token	any
+tuple_element	string?
+optional_tuple_type	string?
+type_postfix	string
+type_atom	string
+type_qualified_name	string
+type_identifier_name	string
+type_identifier	string
+identifier_token	string
+tuple_type	[any, any?]
+optional_tuple_type	any?
+tuple_type	[...A[]]
+tuple_type	[...A | B]
+tuple_element	...A | B
+rest_tuple_type	...A | B
+type	A | B
+union_type	A | B
+tuple_type	[[A, B?], ...C[]]
+tuple_elements	[A, B?], ...C[]
+tuple_element	[A, B?]
+type	[A, B?]
+union_type	[A, B?]
+intersection_type	[A, B?]
+type_postfix	[A, B?]
+type_atom	[A, B?]
+tuple_type	[A, B?]
+rest_tuple_type	...C[]
+type	C[]
+type	[A, B][]
+union_type	[A, B][]
+intersection_type	[A, B][]
+type_postfix	[A, B][]
+type_postfix	[A, B]
+type_atom	[A, B]
+type	[A, B][0]
+type_postfix	[A, B][0]
+type	0
+number	0
+keyof_type	keyof []
+keyof	keyof
+tuple_type	[A | B, A & B, keyof A, () => A, A extends B ? C : D]
+tuple_element	A | B
+tuple_element	A & B
+type	A & B
+union_type	A & B
+intersection_type	A & B
+tuple_element	keyof A
+type	keyof A
+union_type	keyof A
+intersection_type	keyof A
+keyof_type	keyof A
+tuple_element	() => A
+type	() => A
+tuple_element	A extends B ? C : D
+type	A extends B ? C : D
+conditional_type	A extends B ? C : D
+type	Box<[A, B?]>
+type_arguments	<[A, B?]>
+type_list	[A, B?]
+<	<
+>	>
+type	{ [leader: string]: number[] }
+union_type	{ [leader: string]: number[] }
+intersection_type	{ [leader: string]: number[] }
+type_postfix	{ [leader: string]: number[] }
+type_atom	{ [leader: string]: number[] }
+{	{
+}	}
+interface_members	[leader: string]: number[]
+final_property_signature	[leader: string]: number[]
+final_index_signature	[leader: string]: number[]
+identifier_name	leader
+identifier	leader
+identifier_token	leader
+:	:
+type	string
+union_type	string
+intersection_type	string
+type	number[]
+union_type	number[]
+intersection_type	number[]
+type_postfix	number[]
+type_postfix	number
+type_atom	number
+type_qualified_name	number
+type_identifier_name	number
+type_identifier	number
+identifier_token	number
+interface_members	value: A; [leader: string]: number[]
+interface_member_list	value: A;
+property_signature	value: A;
+optional_type	: A
+interface_members	[leader: string]: number[]; [offset: number]: A
+interface_member_list	[leader: string]: number[];
+property_signature	[leader: string]: number[];
+index_signature	[leader: string]: number[];
+final_property_signature	[offset: number]: A
+final_index_signature	[offset: number]: A
+interface_declaration	interface FinalIndex { [leader: string]: number[] }
+interface_declaration	interface MixedIndex { value: A; [leader: string]: number[] }
+final_index_signature	[leader: string]: [A, B?]
+type	{ [leader: string]: [A, B?] }
+function_declaration	function leaders(): { [leader: string]: number[] } { return {}; }
+optional_return_type	: { [leader: string]: number[] }
+return_statement	return {};
+function_declaration	function configure(args: [any, any?]): [...any, string?] { return args; }
+runtime_parameter	args: [any, any?]
+parameter	args: [any, any?]
+optional_type	: [any, any?]
+optional_return_type	: [...any, string?]
+type_arguments	<A, B>
+type_list	A, B
+type_list	A
+parenthesized_type	(A & B)
+function_type	(value: A) => B
+parameter	value: A
+final_property_signature	value?: A
+property_signature	value: A;
+interface_declaration	interface OldInterface extends A, B { [leader: string]: number[]; value: A; }
+candidate_array	[first, second,]
+regular_expression	/path/
+general_regular_expression_start	/
+regular_expression_initial_text	path
+regular_expression_end	/
+multiplicative_expression	consume(/path/) / scale
+template_string	`value ${total / count}`
+template_substitution	${total / count}
+multiplicative_expression	total / count

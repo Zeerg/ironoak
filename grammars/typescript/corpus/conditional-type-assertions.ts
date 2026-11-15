@@ -1,0 +1,20 @@
+const exact = value as T extends Array<infer R> ? R : never;
+const qualified = source as api.Input extends api.Box<infer Q> ? Q[] : unknown;
+const generic = payload as Box<Item> extends Container<infer G> | Other ? G | Fallback : never;
+const arrays = list as Item[] extends Array<infer Element> ? Element[] : [];
+const tuple = pair as [Left, Right] extends [infer Head, infer Tail] ? [Head, Tail] : never;
+const intersected = record as Base & Marker extends Base & Box<infer Part> ? Part & Extra : Fallback;
+const keys = field as keyof Model extends string | number ? `${Key}` : never;
+const nestedTrue = value as Outer extends Box<infer Inner> ? Inner extends Other<infer Deep> ? Deep : Inner : never;
+const nestedFalse = value as Primary extends Candidate ? Primary : Fallback extends Array<infer Last> ? Last : never;
+const callable = handler as Input extends Output ? () => Result : new () => Fallback;
+const indexed = item as Box<Item>[Key] extends infer Extracted ? Extracted[Key] : "none";
+const chained = value as unknown as T extends Array<infer Chain> ? Chain : never as Final;
+value as Statement extends Box<infer S> ? S : never;
+value as unknown as Before extends Match ? Then : Else as Final;
+function coerce(value: unknown) { return value as ReturnInput extends Box<infer Returned> ? Returned : never; }
+const project = entry => entry as ArrowInput extends Array<infer A> ? A : never;
+const called = consume(value as ArgumentInput extends Array<infer Arg> ? Arg : never);
+const member = (load() as MemberInput extends Box<infer M> ? M : never).raw;
+const oldTypes = value as api.Box<Item>[] | Other as Final;
+const oldTernary = ready ? left as First : right as Second;

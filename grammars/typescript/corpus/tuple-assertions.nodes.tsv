@@ -1,0 +1,408 @@
+variable_declaration	const empty = value as [];
+variable_declarators	empty = value as []
+variable_declarator	empty = value as []
+binding_pattern	empty
+identifier_name	empty
+identifier	empty
+identifier_token	empty
+optional_type	
+optional_initializer	= value as []
+const	const
+=	=
+;	;
+expression	value as []
+assignment_expression	value as []
+logical_or_expression	value as []
+logical_and_expression	value as []
+equality_expression	value as []
+comparison_expression	value as []
+asserted_comparison_expression	value as []
+relational_expression	value
+additive_expression	value
+multiplicative_expression	value
+unary_expression	value
+postfix_expression	value
+primary_expression	value
+identifier_name	value
+identifier	value
+identifier_token	value
+as	as
+assertion_target	[]
+assertion_intersection	[]
+type_assertion	[]
+tuple_type	[]
+[	[
+]	]
+assertion_target	[string]
+assertion_intersection	[string]
+type_assertion	[string]
+tuple_type	[string]
+tuple_elements	string
+tuple_element	string
+type	string
+union_type	string
+intersection_type	string
+type_postfix	string
+type_atom	string
+type_qualified_name	string
+type_identifier_name	string
+type_identifier	string
+identifier_token	string
+type_assertion	[A, B,]
+tuple_type	[A, B,]
+trailing_tuple_elements	A, B,
+tuple_elements	A, B
+tuple_elements	A
+tuple_element	A
+type	A
+union_type	A
+intersection_type	A
+type_postfix	A
+type_atom	A
+type_qualified_name	A
+type_identifier_name	A
+type_identifier	A
+identifier_token	A
+,	,
+tuple_element	B
+type	B
+union_type	B
+intersection_type	B
+type_postfix	B
+type_atom	B
+type_qualified_name	B
+type_identifier_name	B
+type_identifier	B
+identifier_token	B
+assertion_target	[value: Item]
+assertion_intersection	[value: Item]
+type_assertion	[value: Item]
+tuple_type	[value: Item]
+tuple_elements	value: Item
+tuple_element	value: Item
+named_tuple_element	value: Item
+:	:
+type	Item
+union_type	Item
+intersection_type	Item
+type_postfix	Item
+type_atom	Item
+type_qualified_name	Item
+type_identifier_name	Item
+type_identifier	Item
+identifier_token	Item
+tuple_type	[first: A, second: B,]
+trailing_tuple_elements	first: A, second: B,
+tuple_elements	first: A, second: B
+tuple_elements	first: A
+tuple_element	first: A
+named_tuple_element	first: A
+identifier_name	first
+identifier	first
+identifier_token	first
+tuple_element	second: B
+named_tuple_element	second: B
+identifier_name	second
+identifier	second
+identifier_token	second
+assertion_target	[A?]
+assertion_intersection	[A?]
+type_assertion	[A?]
+tuple_type	[A?]
+tuple_elements	A?
+tuple_element	A?
+optional_tuple_type	A?
+?	?
+tuple_type	[A[]?, B[Key]?]
+tuple_elements	A[]?, B[Key]?
+tuple_elements	A[]?
+tuple_element	A[]?
+optional_tuple_type	A[]?
+type_postfix	A[]
+tuple_element	B[Key]?
+optional_tuple_type	B[Key]?
+type_postfix	B[Key]
+type	Key
+union_type	Key
+intersection_type	Key
+type_postfix	Key
+type_atom	Key
+type_qualified_name	Key
+type_identifier_name	Key
+type_identifier	Key
+identifier_token	Key
+tuple_type	[(A | B)?, (A & B)?, (() => A)?]
+optional_tuple_type	(A | B)?
+type_postfix	(A | B)
+type_atom	(A | B)
+parenthesized_type	(A | B)
+parenthesized_union	A | B
+optional_tuple_type	(A & B)?
+parenthesized_type	(A & B)
+parenthesized_nontrivial_intersection	A & B
+optional_tuple_type	(() => A)?
+parenthesized_type	(() => A)
+function_type	() => A
+parameters	
+(	(
+)	)
+=>	=>
+|	|
+&	&
+assertion_target	[...A[]]
+assertion_intersection	[...A[]]
+type_assertion	[...A[]]
+tuple_type	[...A[]]
+tuple_elements	...A[]
+tuple_element	...A[]
+rest_tuple_type	...A[]
+.	.
+type	A[]
+union_type	A[]
+intersection_type	A[]
+tuple_type	[first: A, ...B[], C?,]
+trailing_tuple_elements	first: A, ...B[], C?,
+tuple_elements	first: A, ...B[], C?
+tuple_elements	first: A, ...B[]
+tuple_element	...B[]
+rest_tuple_type	...B[]
+type	B[]
+union_type	B[]
+intersection_type	B[]
+type_postfix	B[]
+tuple_element	C?
+optional_tuple_type	C?
+type_assertion	[[A, B?], ...C[]]
+tuple_type	[[A, B?], ...C[]]
+tuple_elements	[A, B?], ...C[]
+tuple_elements	[A, B?]
+tuple_element	[A, B?]
+type	[A, B?]
+union_type	[A, B?]
+intersection_type	[A, B?]
+type_postfix	[A, B?]
+type_atom	[A, B?]
+tuple_type	[A, B?]
+tuple_elements	A, B?
+tuple_element	B?
+optional_tuple_type	B?
+tuple_element	...C[]
+rest_tuple_type	...C[]
+type	C[]
+union_type	C[]
+intersection_type	C[]
+type_postfix	C[]
+type_postfix	C
+type_atom	C
+type_qualified_name	C
+type_identifier_name	C
+type_identifier	C
+identifier_token	C
+tuple_type	[nested: [value: Item]]
+tuple_element	nested: [value: Item]
+named_tuple_element	nested: [value: Item]
+type	[value: Item]
+union_type	[value: Item]
+intersection_type	[value: Item]
+type_postfix	[value: Item]
+type_atom	[value: Item]
+tuple_type	[A | B, A & B, () => A]
+tuple_element	A | B
+type	A | B
+union_type	A | B
+tuple_element	A & B
+type	A & B
+union_type	A & B
+intersection_type	A & B
+tuple_element	() => A
+type	() => A
+type_assertion	[keyof T, typeof error]
+tuple_type	[keyof T, typeof error]
+tuple_element	keyof T
+type	keyof T
+union_type	keyof T
+intersection_type	keyof T
+keyof_type	keyof T
+keyof	keyof
+type_postfix	T
+type_atom	T
+type_qualified_name	T
+type_identifier_name	T
+type_identifier	T
+identifier_token	T
+tuple_element	typeof error
+type	typeof error
+union_type	typeof error
+intersection_type	typeof error
+type_postfix	typeof error
+type_atom	typeof error
+typeof	typeof
+qualified_name	error
+identifier_name	error
+identifier	error
+identifier_token	error
+tuple_type	[Record<string, any>, any, Function]
+type	Record<string, any>
+type_arguments	<string, any>
+type_list	string, any
+type_list	string
+<	<
+>	>
+assertion_target	[string][]
+assertion_intersection	[string][]
+type_assertion	[string][]
+assertion_target	[string][0]
+assertion_intersection	[string][0]
+type_assertion	[string][0]
+type	0
+union_type	0
+intersection_type	0
+type_postfix	0
+type_atom	0
+number	0
+assertion_target	[A][][0]
+assertion_intersection	[A][][0]
+type_assertion	[A][][0]
+type_assertion	[A][]
+type_assertion	[A]
+tuple_type	[A]
+type_assertion	[A[], B[Key], [C][]]
+tuple_type	[A[], B[Key], [C][]]
+tuple_element	A[]
+tuple_element	B[Key]
+type	B[Key]
+tuple_element	[C][]
+type	[C][]
+type_postfix	[C][]
+type_postfix	[C]
+type_atom	[C]
+tuple_type	[C]
+assertion_target	[[A][0]][]
+assertion_intersection	[[A][0]][]
+type_assertion	[[A][0]][]
+type_assertion	[[A][0]]
+tuple_type	[[A][0]]
+tuple_element	[A][0]
+type	[A][0]
+union_type	[A][0]
+intersection_type	[A][0]
+type_postfix	[A][0]
+type_postfix	[A]
+type_atom	[A]
+assertion_target	[A] | [B]
+assertion_union	[A] | [B]
+assertion_intersection	[A]
+assertion_intersection	[B]
+type_assertion	[B]
+tuple_type	[B]
+assertion_target	[A] & [B]
+assertion_intersection	[A] & [B]
+assertion_target	[A][] & Other | [B][0]
+assertion_union	[A][] & Other | [B][0]
+assertion_intersection	[A][] & Other
+assertion_intersection	[A][]
+assertion_intersection	[B][0]
+type_assertion	[B][0]
+type_assertion	Other
+asserted_comparison_expression	value as unknown
+asserted_comparison_expression	value as unknown as [A]
+asserted_comparison_expression	value as unknown as [A] as Final
+assertion_target	unknown
+assertion_intersection	unknown
+type_assertion	unknown
+assertion_target	Final
+assertion_intersection	Final
+type_assertion	Final
+statement_expression	value as [A] as [B]
+statement_assignment	value as [A] as [B]
+statement_logical_or	value as [A] as [B]
+statement_logical_and	value as [A] as [B]
+statement_equality	value as [A] as [B]
+statement_compare	value as [A] as [B]
+statement_asserted_compare	value as [A] as [B]
+statement_asserted_compare	value as [A]
+statement_relational	value
+statement_additive	value
+statement_multiply	value
+statement_unary	value
+statement_postfix_expression	value
+statement_primary	value
+primary_expression	(value as [A])
+parenthesized_assignment_expression	value as [A]
+parenthesized_logical_or_expression	value as [A]
+parenthesized_logical_and_expression	value as [A]
+parenthesized_equality_expression	value as [A]
+parenthesized_comparison_expression	value as [A]
+asserted_comparison_expression	value as [A]
+postfix_expression	(value as [A])[0]
+expression	0
+statement_call_expression	logger.log(...(item.arguments as [string]))
+statement_postfix_expression	logger.log
+property_name	log
+arguments	(...(item.arguments as [string]))
+argument_list	...(item.arguments as [string])
+argument	...(item.arguments as [string])
+spread_element	...(item.arguments as [string])
+assignment_expression	(item.arguments as [string])
+logical_or_expression	(item.arguments as [string])
+logical_and_expression	(item.arguments as [string])
+equality_expression	(item.arguments as [string])
+comparison_expression	(item.arguments as [string])
+relational_expression	(item.arguments as [string])
+additive_expression	(item.arguments as [string])
+multiplicative_expression	(item.arguments as [string])
+unary_expression	(item.arguments as [string])
+postfix_expression	(item.arguments as [string])
+primary_expression	(item.arguments as [string])
+parenthesized_assignment_expression	item.arguments as [string]
+parenthesized_logical_or_expression	item.arguments as [string]
+parenthesized_logical_and_expression	item.arguments as [string]
+parenthesized_equality_expression	item.arguments as [string]
+parenthesized_comparison_expression	item.arguments as [string]
+asserted_comparison_expression	item.arguments as [string]
+relational_expression	item.arguments
+additive_expression	item.arguments
+multiplicative_expression	item.arguments
+unary_expression	item.arguments
+postfix_expression	item.arguments
+postfix_expression	item
+primary_expression	item
+identifier_name	item
+identifier	item
+identifier_token	item
+property_name	arguments
+identifier_name	arguments
+identifier	arguments
+identifier_token	arguments
+tuple_type	[any, string?]
+optional_tuple_type	string?
+tuple_type	[any, any?]
+optional_tuple_type	any?
+call_expression	Array.from(arguments)
+call_expression	args.map(decorateFunction)
+noncandidate_array	[value as [A], value as [B],]
+noncandidate_array_elements	value as [A], value as [B],
+array_value_expression	value as [A]
+array_value_assignment_expression	value as [A]
+array_value_logical_or_expression	value as [A]
+array_value_logical_and_expression	value as [A]
+array_value_equality_expression	value as [A]
+array_value_comparison_expression	value as [A]
+logical_or_expression	value as [A] || fallback
+||	||
+conditional_expression	ready ? value as [A] : value as [B]
+arrow_function	value => value as [A]
+arrow_body	value as [A]
+return_statement	return value as [A];
+assertion_target	Box<Item>[] & Other | "ready"
+assertion_union	Box<Item>[] & Other | "ready"
+assertion_intersection	Box<Item>[] & Other
+type_assertion	Box<Item>[]
+type_assertion	Box<Item>
+type_assertion	"ready"
+string	"ready"
+type_alias_declaration	type ExistingTuple = [first: A, ...B[], C?,];
+additive_expression	left + right * count
+multiplicative_expression	right * count
++	+
+*	*

@@ -1,0 +1,20 @@
+class MissingDecoratorName { constructor(@ { value }: Item) {} }
+class MissingDecoratorArgument { constructor(@Inject(,) { value }: Item) {} }
+class MissingDecoratorClose { constructor(@Inject(TOKEN { value }: Item) {} }
+class MissingBindingClose { constructor(@dec { value: Item) {} }
+class MissingBindingValue { constructor(@dec { value: }: Item) {} }
+class MissingBindingDefault { constructor(@dec { value = }: Item) {} }
+class DoublePropertyComma { constructor(@dec { value,, other }: Item) {} }
+class MissingType { constructor(@dec { value }: ) {} }
+class MissingInitializer { constructor(@dec { value }: Item = ) {} }
+class LeadingParameterComma { constructor(, @dec { value }: Item) {} }
+class MissingParameterSeparator { constructor(@dec { value }: Item next: Item) {} }
+class MissingClassClose { constructor(@dec { value }: Item) {}
+class DecoratedArray { constructor(@dec [value]: Item[]) {} }
+class DecoratedObjectRest { constructor(@dec ...{ value }: Item) {} }
+class ComputedBinding { constructor(@dec { [key]: value }: Item) {} }
+class QuotedBinding { constructor(@dec { "key": value }: Item) {} }
+class NumericBinding { constructor(@dec { 0: value }: Item) {} }
+class ModifiedBinding { constructor(@dec public { value }: Item) {} }
+class OptionalBinding { constructor(@dec { value }?: Item) {} }
+class DecoratedArrayRest { constructor(@dec ...[value]: Item[]) {} }

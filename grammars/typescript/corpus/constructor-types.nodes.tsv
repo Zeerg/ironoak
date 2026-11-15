@@ -1,0 +1,150 @@
+type_alias_declaration	type EmptyConstructor = new () => Item;
+type_keyword	type
+identifier	EmptyConstructor
+identifier_token	EmptyConstructor
+=	=
+;	;
+type	new () => Item
+constructor_type	new () => Item
+new	new
+(	(
+parameters	
+)	)
+=>	=>
+type	Item
+union_type	Item
+intersection_type	Item
+type_postfix	Item
+type_atom	Item
+type_qualified_name	Item
+type_identifier_name	Item
+type_identifier	Item
+identifier_token	Item
+type_alias_declaration	type ReplConstructor = new (replContext: ReplContext) => ReplFunction;
+type	new (replContext: ReplContext) => ReplFunction
+constructor_type	new (replContext: ReplContext) => ReplFunction
+parameters	replContext: ReplContext
+parameter_list	replContext: ReplContext
+parameter	replContext: ReplContext
+identifier_name	replContext
+identifier	replContext
+identifier_token	replContext
+optional_type	: ReplContext
+:	:
+optional_initializer	
+type	ReplContext
+type	ReplFunction
+constructor_type	new (...args: any[]) => T
+parameters	...args: any[]
+parameter_list	...args: any[]
+parameter	...args: any[]
+.	.
+identifier_name	args
+identifier	args
+identifier_token	args
+optional_type	: any[]
+type	any[]
+union_type	any[]
+intersection_type	any[]
+type_postfix	any[]
+type_postfix	any
+type_atom	any
+type	T
+constructor_type	new (value: Item, options?: Options,) => Result
+parameters	value: Item, options?: Options,
+trailing_parameter_list	value: Item, options?: Options,
+parameter_list	value: Item, options?: Options
+parameter_list	value: Item
+parameter	value: Item
+parameter	options?: Options
+?	?
+optional_type	: Options
+,	,
+identifier_name	options
+constructor_type	new () => A | B
+type	A | B
+union_type	A | B
+intersection_type	A
+intersection_type	B
+|	|
+constructor_type	new () => A & B
+type	A & B
+union_type	A & B
+intersection_type	A & B
+&	&
+constructor_type	new () => Item[]
+type	Item[]
+union_type	Item[]
+intersection_type	Item[]
+type_postfix	Item[]
+[	[
+]	]
+constructor_type	new () => (value: Input) => Output
+type	(value: Input) => Output
+function_type	(value: Input) => Output
+parameters	value: Input
+parameter	value: Input
+type	Input
+type	Output
+constructor_type	new () => A extends B ? C : D
+type	A extends B ? C : D
+conditional_type	A extends B ? C : D
+extends	extends
+type	C
+type	D
+tuple_type	[new () => A, new (value: B) => C,]
+trailing_tuple_elements	new () => A, new (value: B) => C,
+tuple_elements	new () => A, new (value: B) => C
+tuple_elements	new () => A
+tuple_element	new () => A
+type	new () => A
+constructor_type	new () => A
+constructor_type	new (value: B) => C
+variable_declaration	const constructorCheck = value satisfies new () => Item;
+binding_pattern	constructorCheck
+optional_initializer	= value satisfies new () => Item
+expression	value satisfies new () => Item
+comparison_expression	value satisfies new () => Item
+asserted_comparison_expression	value satisfies new () => Item
+satisfies_expression	value satisfies new () => Item
+satisfies_token	satisfies
+identifier_name	value
+identifier	value
+identifier_token	value
+variable_declaration	const tupleConstructorCheck = value as [new () => A];
+expression	value as [new () => A]
+assertion_target	[new () => A]
+assertion_intersection	[new () => A]
+type_assertion	[new () => A]
+tuple_type	[new () => A]
+as	as
+property_signature	create: new (input: Input) => Output;
+optional_type	: new (input: Input) => Output
+constructor_type	new (input: Input) => Output
+class_member	ctor: new (...args: any[]) => Item;
+constructor_type	new (...args: any[]) => Item
+type	new () => new (value: Item) => Result
+constructor_type	new () => new (value: Item) => Result
+type	new (value: Item) => Result
+constructor_type	new (value: Item) => Result
+constructor_type	new (source: Box<Item>) => Promise<Item | void>
+parameter	source: Box<Item>
+type_arguments	<Item>
+type	Box<Item>
+type	Promise<Item | void>
+type	Item | void
+union_type	Item | void
+type_postfix	void
+void	void
+constructor_type	new () => Registry[Key][]
+type_postfix	Registry[Key][]
+type_postfix	Registry[Key]
+type	Key
+constructor_type	new () => [A, B?]
+tuple_type	[A, B?]
+optional_tuple_type	B?
+type_alias_declaration	type FunctionControl = (value: Item) => Result;
+function_type	(value: Item) => Result
+variable_declaration	const runtimeConstructorControl = new Factory(item);
+primary_expression	new Factory(item)
+arguments	(item)

@@ -1,0 +1,378 @@
+outer_attributes	#[doc = r#"raw " docs"#]
+outer_attribute	#[doc = r#"raw " docs"#]
+meta_item	doc = r#"raw " docs"#
+path	doc
+identifier	doc
+string	r#"raw " docs"#
+#	#
+[	[
+]	]
+=	=
+visibility	
+parameters	
+items	
+outer_attributes	
+statements	
+block_tail	
+block_continuation	
+keyword_fn	fn
+identifier	raw_literals
+(	(
+)	)
+{	{
+}	}
+statements	let zero = r"";
+statement	let zero = r"";
+let_statement	let zero = r""
+keyword_let	let
+pattern	zero
+path	zero
+identifier	zero
+local_initializer	r""
+expression	r""
+assignment_expression	r""
+logical_or_expression	r""
+logical_and_expression	r""
+comparison_expression	r""
+nonrange_comparison_expression	r""
+bitwise_or_expression	r""
+bitwise_xor_expression	r""
+bitwise_and_expression	r""
+additive_expression	r""
+multiplicative_expression	r""
+cast_expression	r""
+unary_expression	r""
+postfix_expression	r""
+primary_expression	r""
+string	r""
+;	;
+statement	let one = r#"a"b"#;
+let_statement	let one = r#"a"b"#
+local_initializer	r#"a"b"#
+string	r#"a"b"#
+statement	let two = r##"a "# b"##;
+let_statement	let two = r##"a "# b"##
+local_initializer	r##"a "# b"##
+string	r##"a "# b"##
+statement	let three = r###"a "## b"###;
+let_statement	let three = r###"a "## b"###
+local_initializer	r###"a "## b"###
+string	r###"a "## b"###
+statement	let tail = r##""#"##;
+let_statement	let tail = r##""#"##
+local_initializer	r##""#"##
+string	r##""#"##
+statement	let plain = "old\n";
+let_statement	let plain = "old\n"
+local_initializer	"old\n"
+string	"old\n"
+item	fn raw_bytes() { let zero = br""; let one = br#"a"b"#; let two = br##"a "# b"##; let three = br###"a "## b"###; let plain = b"old\n"; }
+function_item	fn raw_bytes() { let zero = br""; let one = br#"a"b"#; let two = br##"a "# b"##; let three = br###"a "## b"###; let plain = b"old\n"; }
+block	{ let zero = br""; let one = br#"a"b"#; let two = br##"a "# b"##; let three = br###"a "## b"###; let plain = b"old\n"; }
+statements	let zero = br"";
+statement	let zero = br"";
+let_statement	let zero = br""
+local_initializer	br""
+expression	br""
+assignment_expression	br""
+logical_or_expression	br""
+logical_and_expression	br""
+comparison_expression	br""
+nonrange_comparison_expression	br""
+bitwise_or_expression	br""
+bitwise_xor_expression	br""
+bitwise_and_expression	br""
+additive_expression	br""
+multiplicative_expression	br""
+cast_expression	br""
+unary_expression	br""
+postfix_expression	br""
+primary_expression	br""
+byte_string	br""
+statement	let one = br#"a"b"#;
+local_initializer	br#"a"b"#
+byte_string	br#"a"b"#
+statement	let two = br##"a "# b"##;
+local_initializer	br##"a "# b"##
+byte_string	br##"a "# b"##
+statement	let three = br###"a "## b"###;
+local_initializer	br###"a "## b"###
+byte_string	br###"a "## b"###
+statement	let plain = b"old\n";
+local_initializer	b"old\n"
+byte_string	b"old\n"
+function_item	fn suffixes() { let text = r#"café"#suffix_12; let bytes = br##"value"##_name; let index = r""_1; let keyword = br""if; }
+statement	let text = r#"café"#suffix_12;
+let_statement	let text = r#"café"#suffix_12
+local_initializer	r#"café"#suffix_12
+primary_expression	r#"café"#suffix_12
+string	r#"café"#suffix_12
+statement	let bytes = br##"value"##_name;
+let_statement	let bytes = br##"value"##_name
+local_initializer	br##"value"##_name
+byte_string	br##"value"##_name
+statement	let index = r""_1;
+local_initializer	r""_1
+string	r""_1
+statement	let keyword = br""if;
+local_initializer	br""if
+byte_string	br""if
+parameters	value: Value
+parameter_list	value: Value
+parameter	value: Value
+pattern	value
+path	value
+identifier	value
+:	:
+type	Value
+type_path	Value
+type_path_segment	Value
+identifier	Value
+match_expression	match value { r#"raw"# => (), br##"bytes"## => (), Some(r###"nested"###) => (), _ => () }
+keyword_match	match
+condition_expression	value
+condition_assignment_expression	value
+condition_logical_or_expression	value
+condition_logical_and_expression	value
+condition_comparison_expression	value
+condition_nonrange_comparison_expression	value
+condition_bitwise_or_expression	value
+condition_bitwise_xor_expression	value
+condition_bitwise_and_expression	value
+condition_additive_expression	value
+condition_multiplicative_expression	value
+condition_cast_expression	value
+condition_unary_expression	value
+condition_postfix_expression	value
+condition_primary_expression	value
+match_arms	r#"raw"# => (), br##"bytes"## => (), Some(r###"nested"###) => (), _ => ()
+match_arm_list	r#"raw"# => (), br##"bytes"## => (), Some(r###"nested"###) => (), _ => ()
+match_arm	r#"raw"# => ()
+match_arm_head	r#"raw"#
+match_pattern_alternatives	r#"raw"#
+match_pattern	r#"raw"#
+string	r#"raw"#
+match_arm	br##"bytes"## => ()
+match_arm_head	br##"bytes"##
+match_pattern_alternatives	br##"bytes"##
+match_pattern	br##"bytes"##
+byte_string	br##"bytes"##
+match_arm	Some(r###"nested"###) => ()
+match_arm_head	Some(r###"nested"###)
+match_pattern_alternatives	Some(r###"nested"###)
+match_pattern	Some(r###"nested"###)
+tuple_struct_pattern	Some(r###"nested"###)
+path	Some
+identifier	Some
+tuple_pattern_tail	r###"nested"###
+pattern_list	r###"nested"###
+pattern	r###"nested"###
+string	r###"nested"###
+match_arm_value	()
+expression	()
+assignment_expression	()
+logical_or_expression	()
+logical_and_expression	()
+comparison_expression	()
+nonrange_comparison_expression	()
+bitwise_or_expression	()
+bitwise_xor_expression	()
+bitwise_and_expression	()
+additive_expression	()
+multiplicative_expression	()
+cast_expression	()
+unary_expression	()
+postfix_expression	()
+primary_expression	()
+=>	=>
+,	,
+match_pattern	_
+path	_
+identifier	_
+macro_invocation_item	tokens! { r"" r#"a"b"# br##"a "# b"## r###"a "## b"### }
+path	tokens
+identifier	tokens
+!	!
+macro_token_contents	r"" r#"a"b"# br##"a "# b"## r###"a "## b"###
+macro_token_contents	r"" r#"a"b"# br##"a "# b"##
+macro_token_contents	r"" r#"a"b"#
+macro_token_contents	r""
+macro_token_contents	
+macro_token_tree	r""
+macro_token_tree	r#"a"b"#
+macro_token_tree	br##"a "# b"##
+macro_token_tree	r###"a "## b"###
+item	fn empty() { ;;; }
+function_item	fn empty() { ;;; }
+block	{ ;;; }
+statements	;;;
+statements	;;
+statements	;
+statement	;
+empty_statement	;
+item	fn after_if() { if true {};; 2 }
+function_item	fn after_if() { if true {};; 2 }
+block	{ if true {};; 2 }
+block_tail	if true {};; 2
+if_statement	if true {}
+keyword_if	if
+condition_expression	true
+condition_assignment_expression	true
+condition_logical_or_expression	true
+condition_logical_and_expression	true
+condition_comparison_expression	true
+condition_nonrange_comparison_expression	true
+condition_bitwise_or_expression	true
+condition_bitwise_xor_expression	true
+condition_bitwise_and_expression	true
+condition_additive_expression	true
+condition_multiplicative_expression	true
+condition_cast_expression	true
+condition_unary_expression	true
+condition_postfix_expression	true
+condition_primary_expression	true
+keyword_true	true
+block	{}
+block_continuation	;; 2
+block_continuation	; 2
+block_continuation	2
+block_tail	2
+statement_expression	2
+statement_assignment_expression	2
+statement_logical_or_expression	2
+statement_logical_and_expression	2
+statement_comparison_expression	2
+statement_nonrange_comparison_expression	2
+statement_bitwise_or_expression	2
+statement_bitwise_xor_expression	2
+statement_bitwise_and_expression	2
+statement_additive_expression	2
+statement_multiplicative_expression	2
+statement_cast_expression	2
+statement_unary_expression	2
+statement_postfix_expression	2
+statement_primary_expression	2
+integer	2
+function_item	fn after_while() { while false {};; }
+block_tail	while false {};;
+while_expression	while false {}
+keyword_while	while
+condition_expression	false
+condition_primary_expression	false
+keyword_false	false
+block_continuation	;;
+block_continuation	;
+function_item	fn after_loop() { loop { break; }; }
+block_tail	loop { break; };
+loop_expression	loop { break; }
+keyword_loop	loop
+block	{ break; }
+statements	break;
+statement	break;
+keyword_break	break
+function_item	fn after_for() { for item in items {};; }
+block_tail	for item in items {};;
+for_expression	for item in items {}
+keyword_for	for
+pattern	item
+path	item
+keyword_in	in
+condition_expression	items
+path	items
+function_item	fn after_block() { { 1 };; }
+block	{ { 1 };; }
+statements	{ 1 };;
+statements	{ 1 };
+statements	{ 1 }
+statement	{ 1 }
+block	{ 1 }
+block_tail	1
+statement_expression	1
+integer	1
+function_item	fn after_macro() { m!{};; }
+block	{ m!{};; }
+statements	m!{};;
+statements	m!{};
+statement	m!{};
+bare_match_expression	m!{}
+bare_match_assignment_expression	m!{}
+bare_match_logical_or_expression	m!{}
+bare_match_logical_and_expression	m!{}
+bare_match_comparison_expression	m!{}
+bare_match_bitwise_or_expression	m!{}
+bare_match_bitwise_xor_expression	m!{}
+bare_match_bitwise_and_expression	m!{}
+bare_match_additive_expression	m!{}
+bare_match_multiplicative_expression	m!{}
+bare_match_cast_expression	m!{}
+bare_match_unary_expression	m!{}
+bare_match_postfix_expression	m!{}
+bare_match_primary_expression	m!{}
+path	m
+identifier	m
+brace_macro_token_group	{}
+function_item	fn inner() { #![allow(unused)] ;; }
+function_inner_block	{ #![allow(unused)] ;; }
+function_inner_attributes	#![allow(unused)]
+function_inner_attribute	#![allow(unused)]
+inner_attribute_start	#!
+meta_item	allow(unused)
+path	allow
+identifier	allow
+meta_items	unused
+meta_item	unused
+path	unused
+identifier	unused
+function_item	fn match_boundary(value: Value) { match value { _ => value }; ; fn local() {} match value { _ => value } fn next() {} ; }
+statement	match value { _ => value };
+bare_match_expression	match value { _ => value }
+bare_match_assignment_expression	match value { _ => value }
+bare_match_logical_or_expression	match value { _ => value }
+bare_match_logical_and_expression	match value { _ => value }
+bare_match_comparison_expression	match value { _ => value }
+bare_match_bitwise_or_expression	match value { _ => value }
+bare_match_bitwise_xor_expression	match value { _ => value }
+bare_match_bitwise_and_expression	match value { _ => value }
+bare_match_additive_expression	match value { _ => value }
+bare_match_multiplicative_expression	match value { _ => value }
+bare_match_cast_expression	match value { _ => value }
+bare_match_unary_expression	match value { _ => value }
+bare_match_postfix_expression	match value { _ => value }
+bare_match_primary_expression	match value { _ => value }
+match_expression	match value { _ => value }
+match_arms	_ => value
+match_arm_list	_ => value
+match_arm	_ => value
+match_arm_head	_
+match_pattern_alternatives	_
+match_arm_value	value
+expression	value
+assignment_expression	value
+logical_or_expression	value
+logical_and_expression	value
+comparison_expression	value
+nonrange_comparison_expression	value
+bitwise_or_expression	value
+bitwise_xor_expression	value
+bitwise_and_expression	value
+additive_expression	value
+multiplicative_expression	value
+cast_expression	value
+unary_expression	value
+postfix_expression	value
+primary_expression	value
+statement	fn local() {}
+block_function_item	fn local() {}
+block_tail	match value { _ => value } fn next() {} ;
+bare_match_continuation	fn next() {} ;
+nonempty_statement	fn next() {}
+block_function_item	fn next() {}
+identifier	next
+block_continuation	;
+empty_statement	;
+function_item	fn attributed_match_boundary(value: Value) { #[allow(unused)] match value { _ => value }; ; fn local() {} #[allow(unused)] match value { _ => value } fn next() {} ; }
+statement	#[allow(unused)] match value { _ => value };
+attributed_statement	#[allow(unused)] match value { _ => value };
+statement_attributes	#[allow(unused)]
+outer_attribute	#[allow(unused)]
+block_tail	#[allow(unused)] match value { _ => value } fn next() {} ;

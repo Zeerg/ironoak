@@ -1,0 +1,36 @@
+store = "Harbor Books"
+currency = "USD"
+tax_included = false
+
+[[books]]
+isbn = "9780000000101"
+title = "Practical SQLite"
+authors = ["Maya Chen"]
+price_cents = 3_200
+stock = 8
+tags = ["databases", "reference"]
+[books.shipping]
+weight_grams = 540
+dimensions_mm = [235, 155, 28]
+
+[[books]]
+isbn = "9780000000200"
+title = "Accessible Interfaces"
+authors = ["Theo Okafor", "Maya Chen"]
+price_cents = 2_400
+stock = 5
+tags = ["web", "accessibility"]
+[books.shipping]
+weight_grams = 420
+dimensions_mm = [210, 148, 22]
+
+[[books]]
+isbn = "9780000000309"
+title = "Field Notes on Testing"
+authors = ["Inez Park"]
+price_cents = 1_800
+stock = 0
+tags = ["testing"]
+[books.shipping]
+weight_grams = 310
+dimensions_mm = [198, 129, 18]

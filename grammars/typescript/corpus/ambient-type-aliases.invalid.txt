@@ -1,0 +1,20 @@
+declare type = Item;
+declare type MissingEquals Item;
+declare type MissingBody = ;
+declare type BrokenConstraint<T extends> = T;
+declare type BrokenDefault<T = > = T;
+declare type BrokenParameters<T,, U> = T;
+declare type BrokenArguments = Box<Item;
+declare type BrokenArray = Item[;
+declare type BrokenTuple = [Item, Other;
+declare type BrokenFunction = (value: Item) => ;
+declare type BrokenConditional<T> = T extends Item ? T : ;
+declare type BrokenTemplate = `event:${Item`;
+declare interface UnsupportedInterface { value: Item; }
+declare function unsupportedFunction(value: Item): Item;
+declare enum UnsupportedEnum { Value }
+declare namespace UnsupportedNamespace { type Value = Item; }
+declare module "unsupported-module" { export type Value = Item; }
+declare const enum UnsupportedConstEnum { Value }
+declare type UnsupportedReadonly = readonly Item[];
+declare type UnsupportedQuery = typeof import("pkg");

@@ -1,0 +1,20 @@
+   Compiling asast-cpp v0.1.0 (/Users/tom/asast/grammars/cpp)
+   Compiling asast v0.1.0 (/Users/tom/asast/crates/asast)
+    Finished `release` profile [optimized] target(s) in 17.68s
+     Running tests/coverage_cpp.rs (target/release/deps/coverage_cpp-8155f9ad5f6394a2)
+
+running 1 test
+
+thread 'gmock_original_lines_probe' (7123556) panicked at grammars/cpp/src/lib.rs:23:35:
+valid C++ grammar tables: Conflict { state: 593, lookahead: "[", existing: 1238, incoming: -1029 }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test gmock_original_lines_probe ... FAILED
+
+failures:
+
+failures:
+    gmock_original_lines_probe
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 196 filtered out; finished in 0.57s
+
+error: test failed, to rerun pass `-p asast --test coverage_cpp`

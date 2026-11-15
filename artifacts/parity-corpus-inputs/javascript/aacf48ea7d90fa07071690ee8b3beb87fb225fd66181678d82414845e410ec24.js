@@ -1,0 +1,4 @@
+
+await asyncFunction();
+await asyncPromise;
+

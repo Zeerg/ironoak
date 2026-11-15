@@ -1,0 +1,403 @@
+type_alias_declaration	type Named = [value: Item];
+type_keyword	type
+identifier	Named
+identifier_token	Named
+=	=
+;	;
+type	[value: Item]
+union_type	[value: Item]
+intersection_type	[value: Item]
+type_postfix	[value: Item]
+type_atom	[value: Item]
+tuple_type	[value: Item]
+[	[
+]	]
+tuple_elements	value: Item
+tuple_element	value: Item
+named_tuple_element	value: Item
+identifier_name	value
+identifier	value
+identifier_token	value
+:	:
+type	Item
+union_type	Item
+intersection_type	Item
+type_postfix	Item
+type_atom	Item
+type_qualified_name	Item
+type_identifier_name	Item
+type_identifier	Item
+identifier_token	Item
+tuple_type	[title: string, request: CrossOriginRequestInfo, expected: CrossOriginDecision]
+tuple_elements	title: string, request: CrossOriginRequestInfo, expected: CrossOriginDecision
+tuple_elements	title: string, request: CrossOriginRequestInfo
+tuple_elements	title: string
+tuple_element	title: string
+named_tuple_element	title: string
+identifier_name	title
+identifier	title
+identifier_token	title
+type	string
+union_type	string
+intersection_type	string
+type_postfix	string
+type_atom	string
+type_qualified_name	string
+type_identifier_name	string
+type_identifier	string
+identifier_token	string
+tuple_element	request: CrossOriginRequestInfo
+named_tuple_element	request: CrossOriginRequestInfo
+identifier_name	request
+identifier	request
+identifier_token	request
+type	CrossOriginRequestInfo
+union_type	CrossOriginRequestInfo
+intersection_type	CrossOriginRequestInfo
+type_postfix	CrossOriginRequestInfo
+type_atom	CrossOriginRequestInfo
+type_qualified_name	CrossOriginRequestInfo
+type_identifier_name	CrossOriginRequestInfo
+type_identifier	CrossOriginRequestInfo
+identifier_token	CrossOriginRequestInfo
+tuple_element	expected: CrossOriginDecision
+named_tuple_element	expected: CrossOriginDecision
+identifier_name	expected
+identifier	expected
+identifier_token	expected
+type	CrossOriginDecision
+union_type	CrossOriginDecision
+intersection_type	CrossOriginDecision
+type_postfix	CrossOriginDecision
+type_atom	CrossOriginDecision
+type_qualified_name	CrossOriginDecision
+type_identifier_name	CrossOriginDecision
+type_identifier	CrossOriginDecision
+identifier_token	CrossOriginDecision
+tuple_type	[left: A, right: B,]
+trailing_tuple_elements	left: A, right: B,
+tuple_elements	left: A, right: B
+tuple_elements	left: A
+tuple_element	left: A
+named_tuple_element	left: A
+tuple_element	right: B
+named_tuple_element	right: B
+,	,
+tuple_type	[A, value: B, C?]
+tuple_elements	A, value: B, C?
+tuple_elements	A, value: B
+tuple_elements	A
+tuple_element	A
+tuple_element	value: B
+named_tuple_element	value: B
+tuple_element	C?
+optional_tuple_type	C?
+type_postfix	C
+?	?
+tuple_type	[head: A, ...B[]]
+tuple_elements	head: A, ...B[]
+tuple_element	head: A
+named_tuple_element	head: A
+tuple_element	...B[]
+rest_tuple_type	...B[]
+.	.
+type	B[]
+union_type	B[]
+intersection_type	B[]
+type_postfix	B[]
+type_postfix	B
+type_atom	B
+type_qualified_name	B
+type_identifier_name	B
+type_identifier	B
+identifier_token	B
+tuple_type	[A?, ...B[],]
+trailing_tuple_elements	A?, ...B[],
+tuple_elements	A?, ...B[]
+tuple_element	A?
+optional_tuple_type	A?
+tuple_type	[]
+tuple_type	[A, B,]
+trailing_tuple_elements	A, B,
+tuple_type	[(A | B)?, (() => A)?]
+optional_tuple_type	(A | B)?
+parenthesized_type	(A | B)
+parenthesized_union	A | B
+optional_tuple_type	(() => A)?
+parenthesized_type	(() => A)
+function_type	() => A
+named_tuple_element	choice: A | B
+type	A | B
+union_type	A | B
+union_type	A
+intersection_type	A
+type_postfix	A
+type_atom	A
+type_qualified_name	A
+type_identifier_name	A
+type_identifier	A
+identifier_token	A
+intersection_type	B
+named_tuple_element	joined: A & B
+type	A & B
+union_type	A & B
+intersection_type	A & B
+named_tuple_element	callback: () => Result
+type	() => Result
+function_type	() => Result
+named_tuple_element	nested: [value: Item]
+named_tuple_element	selected: A extends B ? C : D
+type	A extends B ? C : D
+conditional_type	A extends B ? C : D
+keyof_type	keyof [value: Item]
+keyof	keyof
+type	[value: Item][0]
+type_postfix	[value: Item][0]
+type	0
+number	0
+type	Box<[value: Item]>
+type_arguments	<[value: Item]>
+type_list	[value: Item]
+type	[value: Item][]
+type_postfix	[value: Item][]
+named_tuple_element	keyof: Item
+identifier_name	keyof
+identifier	keyof
+named_tuple_element	type: Item
+identifier_name	type
+named_tuple_element	of: Item
+identifier_name	of
+of	of
+named_tuple_element	get: Item
+identifier_name	get
+identifier	get
+get	get
+named_tuple_element	override: Item
+identifier_name	override
+identifier	override
+override	override
+type	Box<A, B> | (A & B)[]
+type_list	A, B
+type	<T>(value: T,) => T
+function_type	<T>(value: T,) => T
+variable_declaration	const callback = client as (packet: WritePacket) => any;
+variable_declarators	callback = client as (packet: WritePacket) => any
+variable_declarator	callback = client as (packet: WritePacket) => any
+binding_pattern	callback
+optional_type	
+optional_initializer	= client as (packet: WritePacket) => any
+expression	client as (packet: WritePacket) => any
+assignment_expression	client as (packet: WritePacket) => any
+logical_or_expression	client as (packet: WritePacket) => any
+logical_and_expression	client as (packet: WritePacket) => any
+equality_expression	client as (packet: WritePacket) => any
+comparison_expression	client as (packet: WritePacket) => any
+asserted_comparison_expression	client as (packet: WritePacket) => any
+relational_expression	client
+additive_expression	client
+multiplicative_expression	client
+unary_expression	client
+postfix_expression	client
+primary_expression	client
+identifier_name	client
+identifier	client
+identifier_token	client
+as	as
+assertion_target	(packet: WritePacket) => any
+function_assertion_intersection	(packet: WritePacket) => any
+function_type_assertion	(packet: WritePacket) => any
+function_type	(packet: WritePacket) => any
+(	(
+)	)
+parameters	packet: WritePacket
+parameter_list	packet: WritePacket
+parameter	packet: WritePacket
+identifier_name	packet
+identifier	packet
+identifier_token	packet
+optional_type	: WritePacket
+optional_initializer	
+type	WritePacket
+union_type	WritePacket
+intersection_type	WritePacket
+type_postfix	WritePacket
+type_atom	WritePacket
+type_qualified_name	WritePacket
+type_identifier_name	WritePacket
+type_identifier	WritePacket
+identifier_token	WritePacket
+=>	=>
+type	any
+union_type	any
+intersection_type	any
+type_postfix	any
+type_atom	any
+type_qualified_name	any
+type_identifier_name	any
+type_identifier	any
+identifier_token	any
+statement_expression	handler as (value: Input) => Output
+statement_assignment	handler as (value: Input) => Output
+statement_logical_or	handler as (value: Input) => Output
+statement_logical_and	handler as (value: Input) => Output
+statement_equality	handler as (value: Input) => Output
+statement_compare	handler as (value: Input) => Output
+statement_asserted_compare	handler as (value: Input) => Output
+statement_relational	handler
+statement_additive	handler
+statement_multiply	handler
+statement_unary	handler
+statement_postfix_expression	handler
+statement_primary	handler
+assertion_target	(value: Input) => Output
+function_assertion_intersection	(value: Input) => Output
+function_type_assertion	(value: Input) => Output
+function_type	(value: Input) => Output
+parenthesized_assignment_expression	handler as (value: Input) => Output
+parenthesized_logical_or_expression	handler as (value: Input) => Output
+parenthesized_logical_and_expression	handler as (value: Input) => Output
+parenthesized_equality_expression	handler as (value: Input) => Output
+parenthesized_comparison_expression	handler as (value: Input) => Output
+primary_expression	(handler as (value: Input) => Output)
+call_expression	(handler as (value: Input) => Output)(item)
+postfix_expression	(handler as (value: Input) => Output)(item)
+arguments	(item)
+noncandidate_array	[handler as (value: Input) => Output, handler as () => A | B,]
+noncandidate_array_elements	handler as (value: Input) => Output, handler as () => A | B,
+array_value_expression	handler as (value: Input) => Output
+array_value_assignment_expression	handler as (value: Input) => Output
+array_value_logical_or_expression	handler as (value: Input) => Output
+array_value_logical_and_expression	handler as (value: Input) => Output
+array_value_equality_expression	handler as (value: Input) => Output
+array_value_comparison_expression	handler as (value: Input) => Output
+assertion_target	<T>(value: T,) => Promise<T>
+function_assertion_intersection	<T>(value: T,) => Promise<T>
+function_type_assertion	<T>(value: T,) => Promise<T>
+function_type	<T>(value: T,) => Promise<T>
+generic_parameters	<T>
+generic_parameter_list	T
+generic_parameter	T
+identifier	T
+identifier_token	T
+<	<
+>	>
+parameters	value: T,
+trailing_parameter_list	value: T,
+parameter_list	value: T
+parameter	value: T
+identifier_name	value
+identifier	value
+optional_type	: T
+type	T
+union_type	T
+intersection_type	T
+type_postfix	T
+type_atom	T
+type_qualified_name	T
+type_identifier_name	T
+type_identifier	T
+type	Promise<T>
+union_type	Promise<T>
+intersection_type	Promise<T>
+type_postfix	Promise<T>
+type_atom	Promise<T>
+type_atom	Promise
+type_qualified_name	Promise
+type_identifier_name	Promise
+type_identifier	Promise
+identifier_token	Promise
+type_arguments	<T>
+type_list	T
+assertion_target	<T,>(value: T,) => T
+function_assertion_intersection	<T,>(value: T,) => T
+function_type_assertion	<T,>(value: T,) => T
+function_type	<T,>(value: T,) => T
+generic_parameters	<T,>
+trailing_generic_parameter_list	T,
+asserted_comparison_expression	handler as () => A | B
+assertion_target	() => A | B
+function_assertion_intersection	() => A | B
+function_type_assertion	() => A | B
+function_type	() => A | B
+parameters	
+type	A | B
+union_type	A | B
+|	|
+asserted_comparison_expression	handler as () => A & B
+assertion_target	() => A & B
+function_assertion_intersection	() => A & B
+function_type_assertion	() => A & B
+function_type	() => A & B
+type	A & B
+union_type	A & B
+intersection_type	A & B
+&	&
+function_type	() => A & B | C
+type	A & B | C
+union_type	A & B | C
+function_type	() => (value: T) => Result
+type	(value: T) => Result
+function_type	(value: T) => Result
+type	Result
+union_type	Result
+intersection_type	Result
+type_postfix	Result
+type_atom	Result
+type_qualified_name	Result
+type_identifier_name	Result
+type_identifier	Result
+identifier_token	Result
+asserted_comparison_expression	handler as (value: T) => Result
+asserted_comparison_expression	handler as (value: T) => Result as Final
+assertion_target	Final
+assertion_intersection	Final
+type_assertion	Final
+type_qualified_name	Final
+type_identifier_name	Final
+type_identifier	Final
+identifier_token	Final
+asserted_comparison_expression	handler as unknown
+asserted_comparison_expression	handler as unknown as () => Result
+assertion_target	unknown
+assertion_intersection	unknown
+type_assertion	unknown
+assertion_target	() => Result
+function_assertion_intersection	() => Result
+function_type_assertion	() => Result
+statement_asserted_compare	handler as () => Result
+statement_asserted_compare	handler as () => Result as Final
+logical_or_expression	handler as () => Result || fallback
+logical_and_expression	handler as () => Result && fallback
+nullish_expression	handler as () => Result ?? fallback
+equality_expression	handler as () => Result === other
+additive_expression	(handler as (value: T) => Result) + next
+primary_expression	(handler as (value: T) => Result)
+parenthesized_comparison_expression	handler as (value: T) => Result
+conditional_expression	ready ? handler as () => Left : handler as () => Right
+function_type	() => Left
+function_type	() => Right
+assertion_target	Box<Item>[] & Other | "ready"
+assertion_union	Box<Item>[] & Other | "ready"
+assertion_intersection	Box<Item>[] & Other
+assertion_intersection	Box<Item>[]
+type_assertion	Box<Item>[]
+type_assertion	Box<Item>
+type_assertion	Other
+type_assertion	"ready"
+assertion_target	Parameters<Signature>[0]
+assertion_intersection	Parameters<Signature>[0]
+type_assertion	Parameters<Signature>[0]
+type_assertion	Parameters<Signature>
+asserted_comparison_expression	value as unknown
+asserted_comparison_expression	value as unknown as Item
+function_type	(packet: [title: string, request: CrossOriginRequestInfo, expected: CrossOriginDecision]) => any
+parameters	packet: [title: string, request: CrossOriginRequestInfo, expected: CrossOriginDecision]
+parameter_list	packet: [title: string, request: CrossOriginRequestInfo, expected: CrossOriginDecision]
+parameter	packet: [title: string, request: CrossOriginRequestInfo, expected: CrossOriginDecision]
+optional_type	: [title: string, request: CrossOriginRequestInfo, expected: CrossOriginDecision]
+return_statement	return handler as (value: T) => Result;
+||	||
+&&	&&
+??	??
+===	===
++	+

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Harbor task API guide</title>
+  <link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header>
+    <p>Harbor documentation</p>
+    <nav aria-label="Primary"><ul>
+      <li><a href="../index.html">Home</a></li>
+      <li><a href="../taskboard/board.html">Tasks</a></li>
+      <li><a href="api-guide.html" aria-current="page">API guide</a></li>
+      <li><a href="accessibility.html">Accessibility guide</a></li>
+    </ul></nav>
+  </header>
+  <main id="main" tabindex="-1">
+    <h1>Task API guide</h1>
+    <p>The JSON examples contain an OpenAPI 3.1 contract and JSON Schema 2020-12 task schemas.</p>
+    <nav aria-label="On this page"><ul>
+      <li><a href="#create">Create a task</a></li>
+      <li><a href="#pagination">Read cursor pages</a></li>
+      <li><a href="#errors">Handle errors</a></li>
+    </ul></nav>
+    <section id="create" aria-labelledby="create-heading">
+      <h2 id="create-heading">Create a task</h2>
+      <p>Send JSON to <code>POST /v1/tasks</code>. The service assigns an ID, status todo, and version 1.</p>
+      <pre><code>{
+  "project_id": "prj_harbor",
+  "title": "Publish release notes",
+  "assignee_id": "usr_maya",
+  "labels": ["docs", "release"],
+  "due_at": "2026-11-04T17:00:00Z"
+}</code></pre>
+      <p>A successful response uses HTTP 201 and a Location header for the new task.</p>
+    </section>
+    <section id="pagination" aria-labelledby="pagination-heading">
+      <h2 id="pagination-heading">Read cursor pages</h2>
+      <ol class="steps">
+        <li>Request <code>/v1/tasks?project_id=prj_harbor&amp;limit=2</code>.</li>
+        <li>Read tasks 101 and 102. Keep the returned cursor <code>task_102</code>.</li>
+        <li>Request <code>/v1/tasks?project_id=prj_harbor&amp;limit=2&amp;cursor=task_102</code>.</li>
+        <li>Read task 103. Stop when <code>next_cursor</code> is null.</li>
+      </ol>
+      <p>Tasks sort by task ID. The cursor is the last ID from the previous page.</p>
+    </section>
+    <section id="errors" aria-labelledby="errors-heading">
+      <h2 id="errors-heading">Handle errors</h2>
+      <div class="table-wrap"><table>
+        <caption>Task API error responses</caption>
+        <thead><tr><th scope="col">HTTP status</th><th scope="col">Meaning</th><th scope="col">Client action</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">404</th><td>Task not found</td><td>Check the task ID.</td></tr>
+          <tr><th scope="row">409</th><td>Task version changed</td><td>Read the current task before you retry.</td></tr>
+          <tr><th scope="row">422</th><td>Request validation failed</td><td>Correct the fields named by JSON pointers.</td></tr>
+        </tbody>
+      </table></div>
+      <p>Error bodies use <code>application/problem+json</code>. A request ID helps locate the matching log entry.</p>
+    </section>
+    <details>
+      <summary>Why updates include a version</summary>
+      <p>The <code>expected_version</code> field prevents a stale client from replacing a newer change.</p>
+      <p>Task 101 is version 2 in the snapshot. Completion increases its version to 3.</p>
+    </details>
+  </main>
+  <footer><p>Documentation only. This page sends no API requests.</p></footer>
+</body>
+</html>

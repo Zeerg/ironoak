@@ -1,0 +1,10 @@
+*/examples/**/__pycache__/
+*/examples/**/.pytest_cache/
+*/examples/**/.venv/
+*/examples/**/node_modules/
+*/examples/**/.phpunit.cache/
+*/examples/**/target/
+*/examples/**/vendor/
+*/examples/**/dist/
+/reports/
+/.cache/

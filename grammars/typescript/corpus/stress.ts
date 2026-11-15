@@ -1,0 +1,6 @@
+/* Long comments test the same DFA path as every other grammar. */
+function process_a_long_identifier_with_repeated_character_sequences(input_with_a_long_name: string): string {
+    const long_message = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+    return input_with_a_long_name + long_message;
+}
+let long_identifier_abcdefghijklmnopqrstuvwxyz_0123456789 = process_a_long_identifier_with_repeated_character_sequences("abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyz");

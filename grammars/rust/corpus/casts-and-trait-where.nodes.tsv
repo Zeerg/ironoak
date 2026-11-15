@@ -1,0 +1,213 @@
+outer_attribute	#[rustversion::since(1.80)]
+outer_attributes	#[rustversion::since(1.80)]
+meta_item	rustversion::since(1.80)
+meta_items	1.80
+meta_item	1.80
+float	1.80
+trait_method	fn with_return(self) -> Self where Self: Sized;
+trait_member	fn with_return(self) -> Self where Self: Sized;
+parameters	self
+parameter	self
+keyword_fn	fn
+keyword_self	self
+->	->
+type	Self
+where_clause	where Self: Sized
+keyword_where	where
+where_predicates	Self: Sized
+where_predicate	Self: Sized
+type_path	Self
+type_path_segment	Self
+keyword_Self	Self
+:	:
+type_bounds	Sized
+type_path	Sized
+type_path_segment	Sized
+identifier	Sized
+;	;
+trait_method	fn without_return(&self) where Self: Sized;
+parameters	&self
+parameter	&self
+trait_method	fn generic<T>(self, value: T) -> Self where Self: Sized, T: Clone;
+where_predicates	Self: Sized, T: Clone
+where_predicate	T: Clone
+trait_method	fn plain(&self) -> usize;
+let_statement	let size = file_content.len() as u64
+local_initializer	file_content.len() as u64
+expression	file_content.len() as u64
+assignment_expression	file_content.len() as u64
+logical_or_expression	file_content.len() as u64
+logical_and_expression	file_content.len() as u64
+comparison_expression	file_content.len() as u64
+nonrange_comparison_expression_trailing_cast	file_content.len() as u64
+bitwise_or_expression_trailing_cast	file_content.len() as u64
+bitwise_xor_expression_trailing_cast	file_content.len() as u64
+bitwise_and_expression_trailing_cast	file_content.len() as u64
+additive_expression_trailing_cast	file_content.len() as u64
+multiplicative_expression_trailing_cast	file_content.len() as u64
+cast_expression_trailing_cast	file_content.len() as u64
+unary_expression	file_content.len()
+postfix_expression	file_content.len()
+postfix_expression	file_content.len
+postfix_expression	file_content
+primary_expression	file_content
+path	file_content
+identifier	file_content
+.	.
+identifier	len
+arguments	()
+(	(
+)	)
+keyword_as	as
+cast_type	u64
+type_path	u64
+type_path_segment	u64
+identifier	u64
+statement	let size = file_content.len() as u64;
+statements	let size = file_content.len() as u64;
+cast_expression_trailing_cast	index as u32
+cast_type	u32
+cast_expression_trailing_cast	idx as _
+cast_type	_
+type_path	_
+type_path_segment	_
+identifier	_
+expression	-index as i64 as u64 * 2 + size
+additive_expression	-index as i64 as u64 * 2 + size
+additive_expression	-index as i64 as u64 * 2
+multiplicative_expression	-index as i64 as u64 * 2
+multiplicative_expression_trailing_cast	-index as i64 as u64
+cast_expression_trailing_cast	-index as i64 as u64
+cast_expression_trailing_cast	-index as i64
+unary_expression	-index
+unary_expression	index
+cast_expression	2
+integer	2
+-	-
+*	*
++	+
+cast_type	i64
+unary_expression	-(index as i64)
+primary_expression	(index as i64)
+expression	index as i64
+cast_expression_trailing_cast	index as i64
+multiplicative_expression_trailing_cast	size * index as u64
+cast_expression_trailing_cast	index as u64
+comparison_expression	(index as u64) < size
+nonrange_comparison_expression	(index as u64) < size
+<	<
+condition_expression	index as u64 > 0
+condition_assignment_expression	index as u64 > 0
+condition_logical_or_expression	index as u64 > 0
+condition_logical_and_expression	index as u64 > 0
+condition_comparison_expression	index as u64 > 0
+condition_nonrange_comparison_expression	index as u64 > 0
+condition_nonrange_comparison_expression_trailing_cast	index as u64
+condition_bitwise_or_expression_trailing_cast	index as u64
+condition_bitwise_xor_expression_trailing_cast	index as u64
+condition_bitwise_and_expression_trailing_cast	index as u64
+condition_additive_expression_trailing_cast	index as u64
+condition_multiplicative_expression_trailing_cast	index as u64
+condition_cast_expression_trailing_cast	index as u64
+condition_unary_expression	index
+condition_postfix_expression	index
+condition_primary_expression	index
+>	>
+integer	0
+statement	index as u64 * 2;
+statement_expression	index as u64 * 2
+statement_assignment_expression	index as u64 * 2
+statement_logical_or_expression	index as u64 * 2
+statement_logical_and_expression	index as u64 * 2
+statement_comparison_expression	index as u64 * 2
+statement_nonrange_comparison_expression	index as u64 * 2
+statement_bitwise_or_expression	index as u64 * 2
+statement_bitwise_xor_expression	index as u64 * 2
+statement_bitwise_and_expression	index as u64 * 2
+statement_additive_expression	index as u64 * 2
+statement_multiplicative_expression	index as u64 * 2
+statement_multiplicative_expression_trailing_cast	index as u64
+statement_cast_expression_trailing_cast	index as u64
+statement_unary_expression	index
+statement_postfix_expression	index
+statement_primary_expression	index
+bare_match_expression	match index { _ => () }
+bare_match_assignment_expression	match index { _ => () }
+bare_match_logical_or_expression	match index { _ => () }
+bare_match_logical_and_expression	match index { _ => () }
+bare_match_comparison_expression	match index { _ => () }
+bare_match_bitwise_or_expression	match index { _ => () }
+bare_match_bitwise_xor_expression	match index { _ => () }
+bare_match_bitwise_and_expression	match index { _ => () }
+bare_match_additive_expression	match index { _ => () }
+bare_match_multiplicative_expression	match index { _ => () }
+bare_match_cast_expression	match index { _ => () }
+bare_match_unary_expression	match index { _ => () }
+bare_match_postfix_expression	match index { _ => () }
+bare_match_primary_expression	match index { _ => () }
+statement_nonrange_comparison_expression_trailing_cast	match index { _ => Record { field: index } }.field as u64
+statement_bitwise_or_expression_trailing_cast	match index { _ => Record { field: index } }.field as u64
+statement_bitwise_xor_expression_trailing_cast	match index { _ => Record { field: index } }.field as u64
+statement_bitwise_and_expression_trailing_cast	match index { _ => Record { field: index } }.field as u64
+statement_additive_expression_trailing_cast	match index { _ => Record { field: index } }.field as u64
+statement_multiplicative_expression_trailing_cast	match index { _ => Record { field: index } }.field as u64
+statement_cast_expression_trailing_cast	match index { _ => Record { field: index } }.field as u64
+statement_unary_expression	match index { _ => Record { field: index } }.field
+statement_postfix_expression	match index { _ => Record { field: index } }.field
+bare_match_postfix_expression	match index { _ => Record { field: index } }
+expression	match index { _ => index } as u64 + size
+cast_expression_trailing_cast	match index { _ => index } as u64
+unary_expression	match index { _ => index }
+primary_expression	match index { _ => index }
+pattern	(left, right)
+tuple_pattern	(left, right)
+tuple_pattern_tail	right
+pattern_list	right
+pattern	[first, second]
+slice_pattern	[first, second]
+pattern_list	first, second
+tuple_struct_pattern	Ok(())
+tuple_pattern_tail	()
+pattern_list	()
+tuple_pattern	()
+type	[usize; 2]
+type	fn() -> Token![,]
+function_pointer_type	fn() -> Token![,]
+type_no_bounds	Token![,]
+macro_type	Token![,]
+type_path	Token
+type_path_segment	Token
+!	!
+macro_token_group	[,]
+[	[
+macro_token_contents	,
+macro_token_tree	,
+,	,
+]	]
+type_arguments	<Token![,]>
+type_argument_list	Token![,]
+type_argument	Token![,]
+type	Token![,]
+type	<Record as Source>::Item
+qualified_type	<Record as Source>::Item
+match_pattern_alternatives	A | B
+match_pattern_alternatives	A
+match_pattern	A
+match_pattern	B
+|	|
+bitwise_or_expression	left & right ^ first | second
+bitwise_xor_expression	left & right ^ first
+bitwise_and_expression	left & right
+additive_expression	left
+multiplicative_expression	left
+cast_expression	left
+unary_expression	left
+postfix_expression	left
+primary_expression	left
+path	left
+identifier	left
+statement_cast_expression	size
+statement_unary_expression	size
+statement_postfix_expression	size
+statement_primary_expression	size
+nonempty_statement	let _ = (callback, comma, projected);

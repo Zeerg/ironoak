@@ -1,0 +1,150 @@
+statement	export declare type QoS = 0 | 1 | 2;
+export_declaration	export declare type QoS = 0 | 1 | 2;
+export	export
+declaration	declare type QoS = 0 | 1 | 2;
+declare	declare
+type_alias_declaration	type QoS = 0 | 1 | 2;
+type_keyword	type
+identifier	QoS
+identifier_token	QoS
+=	=
+type	0 | 1 | 2
+union_type	0 | 1 | 2
+union_type	0 | 1
+union_type	0
+intersection_type	0
+type_postfix	0
+type_atom	0
+number	0
+|	|
+intersection_type	1
+type_postfix	1
+type_atom	1
+number	1
+number	2
+;	;
+intersection_type	2
+type_postfix	2
+type_atom	2
+statement	declare type AmbientItem = Item;
+declaration	declare type AmbientItem = Item;
+type_alias_declaration	type AmbientItem = Item;
+type	Item
+union_type	Item
+intersection_type	Item
+type_postfix	Item
+type_atom	Item
+type_qualified_name	Item
+type_identifier_name	Item
+type_identifier	Item
+identifier_token	Item
+declaration	declare type Boxed<T> = Box<T>;
+type_alias_declaration	type Boxed<T> = Box<T>;
+generic_parameters	<T>
+generic_parameter_list	T
+generic_parameter	T
+type	Box<T>
+type_arguments	<T>
+export_declaration	export declare type Bounded<T extends Base, U = T> = Pair<T, U>;
+declaration	declare type Bounded<T extends Base, U = T> = Pair<T, U>;
+type_alias_declaration	type Bounded<T extends Base, U = T> = Pair<T, U>;
+generic_parameters	<T extends Base, U = T>
+generic_parameter_list	T extends Base, U = T
+generic_parameter	T extends Base
+generic_parameter	U = T
+extends	extends
+type	Pair<T, U>
+type_arguments	<T, U>
+type_list	T, U
+declaration	declare type Fallback<T extends Base = DefaultBase,> = T;
+type_alias_declaration	type Fallback<T extends Base = DefaultBase,> = T;
+generic_parameters	<T extends Base = DefaultBase,>
+trailing_generic_parameter_list	T extends Base = DefaultBase,
+generic_parameter_list	T extends Base = DefaultBase
+generic_parameter	T extends Base = DefaultBase
+type	DefaultBase
+,	,
+declaration	declare type Choice = Left | Middle | Right;
+type_alias_declaration	type Choice = Left | Middle | Right;
+union_type	Left | Middle | Right
+union_type	Left | Middle
+declaration	declare type Combined = Left & Right;
+type_alias_declaration	type Combined = Left & Right;
+intersection_type	Left & Right
+&	&
+export_declaration	export declare type Entries = api.Box<Item>[][];
+declaration	declare type Entries = api.Box<Item>[][];
+type_alias_declaration	type Entries = api.Box<Item>[][];
+type	api.Box<Item>[][]
+type_postfix	api.Box<Item>[][]
+type_postfix	api.Box<Item>[]
+type_qualified_name	api.Box
+declaration	declare type Tuple = [Item, Other?, ...Rest[]];
+type_alias_declaration	type Tuple = [Item, Other?, ...Rest[]];
+tuple_type	[Item, Other?, ...Rest[]]
+tuple_elements	Item, Other?, ...Rest[]
+tuple_elements	Item, Other?
+optional_tuple_type	Other?
+rest_tuple_type	...Rest[]
+[	[
+]	]
+declaration	declare type Named = [head: Item, tail: Other];
+type_alias_declaration	type Named = [head: Item, tail: Other];
+tuple_type	[head: Item, tail: Other]
+named_tuple_element	head: Item
+named_tuple_element	tail: Other
+:	:
+declaration	declare type Handler = (value: Input, fallback?: Input,) => Output | undefined;
+type_alias_declaration	type Handler = (value: Input, fallback?: Input,) => Output | undefined;
+function_type	(value: Input, fallback?: Input,) => Output | undefined
+parameters	value: Input, fallback?: Input,
+trailing_parameter_list	value: Input, fallback?: Input,
+parameter_list	value: Input, fallback?: Input
+parameter	fallback?: Input
+optional_type	: Input
+?	?
+=>	=>
+export_declaration	export declare type GenericHandler = <V extends Base, R = V>(value: V, fallback?: R) => R;
+declaration	declare type GenericHandler = <V extends Base, R = V>(value: V, fallback?: R) => R;
+type_alias_declaration	type GenericHandler = <V extends Base, R = V>(value: V, fallback?: R) => R;
+function_type	<V extends Base, R = V>(value: V, fallback?: R) => R
+generic_parameters	<V extends Base, R = V>
+generic_parameter_list	V extends Base, R = V
+generic_parameter	V extends Base
+generic_parameter	R = V
+declaration	declare type Conditional<T> = T extends Item[] ? T[0] : never;
+type_alias_declaration	type Conditional<T> = T extends Item[] ? T[0] : never;
+type	T extends Item[] ? T[0] : never
+conditional_type	T extends Item[] ? T[0] : never
+union_type	Item[]
+type	T[0]
+type_postfix	T[0]
+type	never
+type_postfix	Item[]
+export_declaration	export declare type Template<Key> = `event:${Key}`;
+declaration	declare type Template<Key> = `event:${Key}`;
+type_alias_declaration	type Template<Key> = `event:${Key}`;
+template_literal_type	`event:${Key}`
+template_type_parts	event:${Key}
+template_type_substitution	${Key}
+`	`
+${	${
+declaration	declare /* ambient */ type /* alias */ Spaced = /* body */ (Left | Right)[];
+type_alias_declaration	type /* alias */ Spaced = /* body */ (Left | Right)[];
+type	(Left | Right)[]
+type_postfix	(Left | Right)[]
+parenthesized_type	(Left | Right)
+parenthesized_union	Left | Right
+intersection_type	Left
+intersection_type	Right
+type_alias_declaration	type PlainControl = Item;
+export_declaration	export type ExportControl<T> = Box<T>;
+type_alias_declaration	type ExportControl<T> = Box<T>;
+declaration	declare const ambientValue: Item;
+variable_declaration	const ambientValue: Item;
+declaration	declare class AmbientClass { field: Item; }
+class_declaration	class AmbientClass { field: Item; }
+export_declaration	export type { AmbientItem as PublicItem, QoS, };
+trailing_export_names	AmbientItem as PublicItem, QoS,
+export_name	AmbientItem as PublicItem
+export_name	QoS

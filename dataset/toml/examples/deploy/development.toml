@@ -1,0 +1,27 @@
+environment = "development"
+service = "harbor-taskboard"
+replicas = 1
+
+[listener]
+host = "127.0.0.1"
+port = 8080
+tls = false
+
+[runtime]
+database = ":memory:"
+seed_project = "prj_harbor"
+reload = false
+read_only_filesystem = true
+
+[healthcheck]
+path = "/health"
+interval_seconds = 15
+timeout_seconds = 2
+
+[resources]
+cpu_millicores = 250
+memory_mib = 128
+
+[environment_variables]
+HARBOR_LOG_LEVEL = "DEBUG"
+HARBOR_ALLOW_NETWORK = "false"

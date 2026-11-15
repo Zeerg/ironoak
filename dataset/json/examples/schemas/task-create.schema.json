@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://taskboard.example/schemas/task-create.schema.json",
+  "title": "Create a task",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["project_id", "title", "assignee_id", "labels", "due_at"],
+  "properties": {
+    "project_id": {"type": "string", "pattern": "^prj_[a-z]+$"},
+    "title": {"type": "string", "minLength": 1, "maxLength": 200},
+    "assignee_id": {"type": ["string", "null"], "pattern": "^usr_[a-z]+$"},
+    "labels": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+    "due_at": {"type": ["string", "null"], "format": "date-time"}
+  }
+}

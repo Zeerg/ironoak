@@ -1,0 +1,376 @@
+item	extern crate self as axum_extra;
+extern_crate_item	extern crate self as axum_extra;
+extern_crate_name	self
+keyword_extern	extern
+keyword_crate	crate
+keyword_self	self
+keyword_as	as
+identifier	axum_extra
+;	;
+outer_attributes	#[allow(unused)]
+outer_attribute	#[allow(unused)]
+meta_item	allow(unused)
+path	allow
+identifier	allow
+meta_items	unused
+meta_item	unused
+path	unused
+identifier	unused
+#	#
+[	[
+]	]
+item	#[allow(unused)] pub extern crate core as core_alias;
+extern_crate_item	pub extern crate core as core_alias;
+visibility	pub
+keyword_pub	pub
+extern_crate_name	core
+identifier	core
+identifier	core_alias
+extern_crate_item	pub(crate) extern crate std;
+visibility	pub(crate)
+path	crate
+crate_identifier	crate
+extern_crate_name	std
+identifier	std
+(	(
+)	)
+use_item	use crate::{first, second};
+use_tree	crate::{first, second}
+use_tree_list	first, second
+use_tree	first
+use_tree	second
+macro_rules_definition	macro_rules! crate_path { () => { $crate::call() }; }
+macro_rules_arms	() => { $crate::call() };
+macro_rule	() => { $crate::call() }
+macro_matcher	()
+macro_matcher_tokens	
+macro_rules_tail	;
+macro_transcriber	{ $crate::call() }
+macro_transcriber_tokens	$crate::call()
+macro_transcriber_token	$crate
+macro_substitution	$crate
+$	$
+macro_transcriber_token	::
+macro_transcriber_token	call
+macro_transcriber_token	()
+macro_transcriber	()
+keyword_macro_rules	macro_rules
+identifier	crate_path
+=>	=>
+::	::
+{	{
+}	}
+,	,
+outer_attributes	#[helper(value = crate::State)]
+outer_attribute	#[helper(value = crate::State)]
+meta_item	helper(value = crate::State)
+meta_items	value = crate::State
+meta_item	value = crate::State
+path	crate::State
+identifier	State
+struct_item	pub(crate) struct Scoped(pub(crate) crate::Type, #[helper] pub(crate) crate::Type);
+tuple_fields	(pub(crate) crate::Type, #[helper] pub(crate) crate::Type)
+tuple_field_list	pub(crate) crate::Type, #[helper] pub(crate) crate::Type
+tuple_field	pub(crate) crate::Type
+tuple_field	#[helper] pub(crate) crate::Type
+statement_attributes	#[helper]
+outer_attribute	#[helper]
+meta_item	helper
+path	helper
+identifier	helper
+type	crate::Type
+type_path	crate::Type
+type_path	crate
+type_path_segment	crate
+type_path_segment	Type
+identifier	Type
+type_alias	type ConstPtr = *const u8;
+type	*const u8
+*	*
+keyword_const	const
+type	u8
+type_path	u8
+type_path_segment	u8
+identifier	u8
+type_alias	type MutPtr = *mut crate::Type;
+type	*mut crate::Type
+keyword_mut	mut
+type_alias	type PtrFn = fn() -> *const *mut crate::Type;
+type	fn() -> *const *mut crate::Type
+function_pointer_type	fn() -> *const *mut crate::Type
+function_type_parameters	
+type_no_bounds	*const *mut crate::Type
+type_no_bounds	*mut crate::Type
+type_no_bounds	crate::Type
+keyword_fn	fn
+->	->
+type_alias	type Four = (u8, u16, u32, u64);
+type	(u8, u16, u32, u64)
+long_tuple_type	(u8, u16, u32, u64)
+long_tuple_type_elements	u64
+type	u16
+type_path	u16
+type_path_segment	u16
+identifier	u16
+type	u32
+type_path	u32
+type_path_segment	u32
+identifier	u32
+type	u64
+type_path	u64
+type_path_segment	u64
+identifier	u64
+type_alias	type Many = (u8, u16, u32, u64, usize,);
+type	(u8, u16, u32, u64, usize,)
+long_tuple_type	(u8, u16, u32, u64, usize,)
+long_tuple_type_elements	u64, usize
+type	usize
+type_path	usize
+type_path_segment	usize
+identifier	usize
+type_alias	type TupleFn = fn() -> (u8, u16, u32, u64,);
+type	fn() -> (u8, u16, u32, u64,)
+function_pointer_type	fn() -> (u8, u16, u32, u64,)
+type_no_bounds	(u8, u16, u32, u64,)
+long_tuple_type	(u8, u16, u32, u64,)
+type_alias	type OldTuples = ((), (u8,), (u8, u16));
+type	((), (u8,), (u8, u16))
+type	()
+type	(u8,)
+type	(u8, u16)
+item	fn brace_then_let() { m!{ [token] (1) } let x = 1; }
+function_item	fn brace_then_let() { m!{ [token] (1) } let x = 1; }
+visibility	
+parameters	
+block	{ m!{ [token] (1) } let x = 1; }
+statements	
+block_tail	m!{ [token] (1) } let x = 1;
+bare_match_expression	m!{ [token] (1) }
+bare_match_assignment_expression	m!{ [token] (1) }
+bare_match_logical_or_expression	m!{ [token] (1) }
+bare_match_logical_and_expression	m!{ [token] (1) }
+bare_match_comparison_expression	m!{ [token] (1) }
+bare_match_bitwise_or_expression	m!{ [token] (1) }
+bare_match_bitwise_xor_expression	m!{ [token] (1) }
+bare_match_bitwise_and_expression	m!{ [token] (1) }
+bare_match_additive_expression	m!{ [token] (1) }
+bare_match_multiplicative_expression	m!{ [token] (1) }
+bare_match_cast_expression	m!{ [token] (1) }
+bare_match_unary_expression	m!{ [token] (1) }
+bare_match_postfix_expression	m!{ [token] (1) }
+bare_match_primary_expression	m!{ [token] (1) }
+path	m
+identifier	m
+!	!
+brace_macro_token_group	{ [token] (1) }
+macro_token_contents	
+macro_token_contents	[token] (1)
+macro_token_contents	[token]
+macro_token_tree	[token]
+macro_token_group	[token]
+macro_token_contents	token
+macro_token_tree	token
+identifier	token
+macro_token_tree	(1)
+macro_token_group	(1)
+macro_token_contents	1
+macro_token_tree	1
+integer	1
+bare_match_continuation	let x = 1;
+nonempty_statement	let x = 1;
+let_statement	let x = 1
+keyword_let	let
+pattern	x
+path	x
+identifier	x
+=	=
+local_initializer	1
+expression	1
+assignment_expression	1
+logical_or_expression	1
+logical_and_expression	1
+comparison_expression	1
+nonrange_comparison_expression	1
+bitwise_or_expression	1
+bitwise_xor_expression	1
+bitwise_and_expression	1
+additive_expression	1
+multiplicative_expression	1
+cast_expression	1
+unary_expression	1
+postfix_expression	1
+primary_expression	1
+block_continuation	
+block_tail	
+function_item	fn brace_semi() { m!{};; }
+block	{ m!{};; }
+statements	m!{};;
+statements	m!{};
+statement	m!{};
+bare_match_expression	m!{}
+bare_match_assignment_expression	m!{}
+bare_match_logical_or_expression	m!{}
+bare_match_logical_and_expression	m!{}
+bare_match_comparison_expression	m!{}
+bare_match_bitwise_or_expression	m!{}
+bare_match_bitwise_xor_expression	m!{}
+bare_match_bitwise_and_expression	m!{}
+bare_match_additive_expression	m!{}
+bare_match_multiplicative_expression	m!{}
+bare_match_cast_expression	m!{}
+bare_match_unary_expression	m!{}
+bare_match_postfix_expression	m!{}
+bare_match_primary_expression	m!{}
+brace_macro_token_group	{}
+statement	;
+empty_statement	;
+function_item	fn brace_then_parens() { m!{}(); }
+block_tail	m!{}();
+bare_match_continuation	();
+nonempty_statement	();
+statement_expression	()
+statement_assignment_expression	()
+statement_logical_or_expression	()
+statement_logical_and_expression	()
+statement_comparison_expression	()
+statement_nonrange_comparison_expression	()
+statement_bitwise_or_expression	()
+statement_bitwise_xor_expression	()
+statement_bitwise_and_expression	()
+statement_additive_expression	()
+statement_multiplicative_expression	()
+statement_cast_expression	()
+statement_unary_expression	()
+statement_postfix_expression	()
+statement_primary_expression	()
+function_item	fn brace_then_array() { m!{}[1]; }
+block_tail	m!{}[1];
+bare_match_continuation	[1];
+nonempty_statement	[1];
+statement_expression	[1]
+statement_primary_expression	[1]
+argument_list	1
+function_item	fn brace_suffix() { m!{}.method(); }
+statements	m!{}.method();
+statement	m!{}.method();
+statement_expression	m!{}.method()
+statement_assignment_expression	m!{}.method()
+statement_logical_or_expression	m!{}.method()
+statement_logical_and_expression	m!{}.method()
+statement_comparison_expression	m!{}.method()
+statement_nonrange_comparison_expression	m!{}.method()
+statement_bitwise_or_expression	m!{}.method()
+statement_bitwise_xor_expression	m!{}.method()
+statement_bitwise_and_expression	m!{}.method()
+statement_additive_expression	m!{}.method()
+statement_multiplicative_expression	m!{}.method()
+statement_cast_expression	m!{}.method()
+statement_unary_expression	m!{}.method()
+statement_postfix_expression	m!{}.method()
+statement_postfix_expression	m!{}.method
+arguments	()
+.	.
+identifier	method
+function_item	fn nonbrace() { m!(); m![]; }
+statements	m!(); m![];
+statement	m!();
+statement_expression	m!()
+statement_assignment_expression	m!()
+statement_logical_or_expression	m!()
+statement_logical_and_expression	m!()
+statement_comparison_expression	m!()
+statement_nonrange_comparison_expression	m!()
+statement_bitwise_or_expression	m!()
+statement_bitwise_xor_expression	m!()
+statement_bitwise_and_expression	m!()
+statement_additive_expression	m!()
+statement_multiplicative_expression	m!()
+statement_cast_expression	m!()
+statement_unary_expression	m!()
+statement_postfix_expression	m!()
+statement_primary_expression	m!()
+nonbrace_macro_token_group	()
+statement	m![];
+statement_expression	m![]
+statement_primary_expression	m![]
+nonbrace_macro_token_group	[]
+function_item	fn attributed() { #[allow(unused)] m!{}; #[allow(unused)] m!{} let x = 1; }
+statement	#[allow(unused)] m!{};
+attributed_statement	#[allow(unused)] m!{};
+statement_attributes	#[allow(unused)]
+block_tail	#[allow(unused)] m!{} let x = 1;
+function_item	fn brace_then_control() { m!{} if true {} }
+block_tail	m!{} if true {}
+bare_match_continuation	if true {}
+block_tail	if true {}
+if_statement	if true {}
+condition_expression	true
+condition_primary_expression	true
+keyword_true	true
+function_item	fn expression_contexts() { let x = m!{} + 1; if m!{} {} }
+local_initializer	m!{} + 1
+expression	m!{} + 1
+additive_expression	m!{} + 1
+additive_expression	m!{}
+primary_expression	m!{}
+macro_token_group	{}
++	+
+condition_expression	m!{}
+condition_assignment_expression	m!{}
+condition_logical_or_expression	m!{}
+condition_logical_and_expression	m!{}
+condition_comparison_expression	m!{}
+condition_nonrange_comparison_expression	m!{}
+condition_bitwise_or_expression	m!{}
+condition_bitwise_xor_expression	m!{}
+condition_bitwise_and_expression	m!{}
+condition_additive_expression	m!{}
+condition_multiplicative_expression	m!{}
+condition_cast_expression	m!{}
+condition_unary_expression	m!{}
+condition_postfix_expression	m!{}
+condition_primary_expression	m!{}
+function_item	fn crate_paths(x: crate::Type) { crate::call(x); }
+parameters	x: crate::Type
+parameter_list	x: crate::Type
+parameter	x: crate::Type
+path	crate::call
+identifier	call
+arguments	(x)
+argument_list	x
+function_item	fn hex_escapes() { let bytes = b"\x00\x7f\x80\xfF\xFF"; let text = "\x00\x7f\x7F"; let low = '\x00'; let high = '\x7F'; let byte_low = b'\x00'; let byte_high = b'\xff'; let byte_upper = b'\xFF'; let exact = "\x000"; }
+statement	let bytes = b"\x00\x7f\x80\xfF\xFF";
+let_statement	let bytes = b"\x00\x7f\x80\xfF\xFF"
+local_initializer	b"\x00\x7f\x80\xfF\xFF"
+expression	b"\x00\x7f\x80\xfF\xFF"
+assignment_expression	b"\x00\x7f\x80\xfF\xFF"
+logical_or_expression	b"\x00\x7f\x80\xfF\xFF"
+logical_and_expression	b"\x00\x7f\x80\xfF\xFF"
+comparison_expression	b"\x00\x7f\x80\xfF\xFF"
+nonrange_comparison_expression	b"\x00\x7f\x80\xfF\xFF"
+bitwise_or_expression	b"\x00\x7f\x80\xfF\xFF"
+bitwise_xor_expression	b"\x00\x7f\x80\xfF\xFF"
+bitwise_and_expression	b"\x00\x7f\x80\xfF\xFF"
+additive_expression	b"\x00\x7f\x80\xfF\xFF"
+multiplicative_expression	b"\x00\x7f\x80\xfF\xFF"
+cast_expression	b"\x00\x7f\x80\xfF\xFF"
+unary_expression	b"\x00\x7f\x80\xfF\xFF"
+postfix_expression	b"\x00\x7f\x80\xfF\xFF"
+primary_expression	b"\x00\x7f\x80\xfF\xFF"
+byte_string	b"\x00\x7f\x80\xfF\xFF"
+local_initializer	"\x00\x7f\x7F"
+string	"\x00\x7f\x7F"
+local_initializer	'\x00'
+character	'\x00'
+local_initializer	'\x7F'
+character	'\x7F'
+local_initializer	b'\x00'
+byte_character	b'\x00'
+local_initializer	b'\xff'
+byte_character	b'\xff'
+local_initializer	b'\xFF'
+byte_character	b'\xFF'
+local_initializer	"\x000"
+string	"\x000"
+item	m!{}
+macro_invocation_item	m!{}

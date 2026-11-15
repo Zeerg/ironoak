@@ -1,0 +1,150 @@
+const	const
+identifier_token	unionList
+identifier	unionList
+identifier_name	unionList
+binding_pattern	unionList
+optional_type	
+=	=
+identifier_token	values
+identifier	values
+identifier_name	values
+primary_expression	values
+postfix_expression	values
+unary_expression	values
+multiplicative_expression	values
+additive_expression	values
+relational_expression	values
+as	as
+(	(
+identifier_token	First
+type_identifier	First
+type_identifier_name	First
+type_qualified_name	First
+type_atom	First
+type_postfix	First
+intersection_type	First
+|	|
+identifier_token	Second
+type_identifier	Second
+type_identifier_name	Second
+type_qualified_name	Second
+type_atom	Second
+type_postfix	Second
+intersection_type	Second
+parenthesized_union	First | Second
+)	)
+parenthesized_type	(First | Second)
+[	[
+]	]
+type_assertion	(First | Second)[]
+assertion_intersection	(First | Second)[]
+assertion_target	(First | Second)[]
+asserted_comparison_expression	values as (First | Second)[]
+comparison_expression	values as (First | Second)[]
+equality_expression	values as (First | Second)[]
+logical_and_expression	values as (First | Second)[]
+logical_or_expression	values as (First | Second)[]
+assignment_expression	values as (First | Second)[]
+expression	values as (First | Second)[]
+optional_initializer	= values as (First | Second)[]
+variable_declarator	unionList = values as (First | Second)[]
+variable_declarators	unionList = values as (First | Second)[]
+;	;
+variable_declaration	const unionList = values as (First | Second)[];
+statement	const unionList = values as (First | Second)[];
+identifier_token	genericUnionList
+identifier	genericUnionList
+identifier_name	genericUnionList
+binding_pattern	genericUnionList
+identifier_token	pipes
+identifier	pipes
+identifier_name	pipes
+primary_expression	pipes
+postfix_expression	pipes
+unary_expression	pipes
+multiplicative_expression	pipes
+additive_expression	pipes
+relational_expression	pipes
+identifier_token	Type
+type_identifier	Type
+type_identifier_name	Type
+type_qualified_name	Type
+type_atom	Type
+<	<
+identifier_token	PipeTransform
+type_identifier	PipeTransform
+type_identifier_name	PipeTransform
+type_qualified_name	PipeTransform
+type_atom	PipeTransform
+type_postfix	PipeTransform
+intersection_type	PipeTransform
+union_type	PipeTransform
+type	PipeTransform
+type_list	PipeTransform
+>	>
+type_arguments	<PipeTransform>
+type_atom	Type<PipeTransform>
+type_postfix	Type<PipeTransform>
+intersection_type	Type<PipeTransform>
+parenthesized_union	Type<PipeTransform> | PipeTransform
+parenthesized_type	(Type<PipeTransform> | PipeTransform)
+type_assertion	(Type<PipeTransform> | PipeTransform)[]
+assertion_intersection	(Type<PipeTransform> | PipeTransform)[]
+assertion_target	(Type<PipeTransform> | PipeTransform)[]
+asserted_comparison_expression	pipes as (Type<PipeTransform> | PipeTransform)[]
+comparison_expression	pipes as (Type<PipeTransform> | PipeTransform)[]
+equality_expression	pipes as (Type<PipeTransform> | PipeTransform)[]
+logical_and_expression	pipes as (Type<PipeTransform> | PipeTransform)[]
+logical_or_expression	pipes as (Type<PipeTransform> | PipeTransform)[]
+assignment_expression	pipes as (Type<PipeTransform> | PipeTransform)[]
+expression	pipes as (Type<PipeTransform> | PipeTransform)[]
+optional_initializer	= pipes as (Type<PipeTransform> | PipeTransform)[]
+variable_declarator	genericUnionList = pipes as (Type<PipeTransform> | PipeTransform)[]
+variable_declarators	genericUnionList = pipes as (Type<PipeTransform> | PipeTransform)[]
+variable_declaration	const genericUnionList = pipes as (Type<PipeTransform> | PipeTransform)[];
+statement	const genericUnionList = pipes as (Type<PipeTransform> | PipeTransform)[];
+identifier_token	leadingUnionList
+identifier	leadingUnionList
+identifier_name	leadingUnionList
+binding_pattern	leadingUnionList
+union_type	First
+union_type	First | Second
+leading_union_type	| First | Second
+parenthesized_type	(| First | Second)
+type_assertion	(| First | Second)[]
+type_assertion	(| First | Second)[][]
+assertion_intersection	(| First | Second)[][]
+assertion_target	(| First | Second)[][]
+asserted_comparison_expression	values as (| First | Second)[][]
+comparison_expression	values as (| First | Second)[][]
+equality_expression	values as (| First | Second)[][]
+logical_and_expression	values as (| First | Second)[][]
+logical_or_expression	values as (| First | Second)[][]
+assignment_expression	values as (| First | Second)[][]
+expression	values as (| First | Second)[][]
+optional_initializer	= values as (| First | Second)[][]
+variable_declarator	leadingUnionList = values as (| First | Second)[][]
+variable_declarators	leadingUnionList = values as (| First | Second)[][]
+variable_declaration	const leadingUnionList = values as (| First | Second)[][];
+statement	const leadingUnionList = values as (| First | Second)[][];
+identifier_token	intersectionList
+identifier	intersectionList
+identifier_name	intersectionList
+binding_pattern	intersectionList
+&	&
+parenthesized_nontrivial_intersection	First & Second
+parenthesized_type	(First & Second)
+type_assertion	(First & Second)[]
+assertion_intersection	(First & Second)[]
+assertion_target	(First & Second)[]
+asserted_comparison_expression	values as (First & Second)[]
+comparison_expression	values as (First & Second)[]
+equality_expression	values as (First & Second)[]
+logical_and_expression	values as (First & Second)[]
+logical_or_expression	values as (First & Second)[]
+assignment_expression	values as (First & Second)[]
+expression	values as (First & Second)[]
+optional_initializer	= values as (First & Second)[]
+variable_declarator	intersectionList = values as (First & Second)[]
+variable_declarators	intersectionList = values as (First & Second)[]
+variable_declaration	const intersectionList = values as (First & Second)[];

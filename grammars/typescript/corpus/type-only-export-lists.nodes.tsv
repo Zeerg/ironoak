@@ -1,0 +1,150 @@
+statements	
+statement	export type { Item };
+export_declaration	export type { Item };
+export	export
+type_keyword	type
+{	{
+export_names	Item
+export_name	Item
+identifier_name	Item
+identifier	Item
+identifier_token	Item
+}	}
+;	;
+statement	export type { Item as Value } from './types';
+export_declaration	export type { Item as Value } from './types';
+export_names	Item as Value
+export_name	Item as Value
+as	as
+identifier_name	Value
+identifier	Value
+identifier_token	Value
+from	from
+string	'./types'
+statement	export type { Config };
+export_declaration	export type { Config };
+export_names	Config
+export_name	Config
+identifier_name	Config
+identifier	Config
+identifier_token	Config
+export_declaration	export type { Local as PublicLocal };
+export_names	Local as PublicLocal
+export_name	Local as PublicLocal
+identifier_name	Local
+identifier	Local
+identifier_token	Local
+identifier_name	PublicLocal
+identifier_token	PublicLocal
+export_declaration	export type { First, Second, Third as PublicThird };
+export_names	First, Second, Third as PublicThird
+export_names	First, Second
+export_names	First
+export_name	First
+export_name	Second
+export_name	Third as PublicThird
+identifier_token	PublicThird
+export_declaration	export type { Remote, Other as PublicOther } from './remote';
+export_names	Remote, Other as PublicOther
+export_names	Remote
+export_name	Remote
+export_name	Other as PublicOther
+identifier_name	Other
+identifier_token	PublicOther
+string	'./remote'
+export_declaration	export type { Tail, };
+trailing_export_names	Tail,
+export_names	Tail
+export_name	Tail
+identifier_token	Tail
+,	,
+export_declaration	export type { RemoteTail as PublicTail, } from './tail';
+trailing_export_names	RemoteTail as PublicTail,
+export_names	RemoteTail as PublicTail
+export_name	RemoteTail as PublicTail
+string	'./tail'
+export_declaration	export type { One, Two as PublicTwo, Three, Four as PublicFour, };
+trailing_export_names	One, Two as PublicTwo, Three, Four as PublicFour,
+export_names	One, Two as PublicTwo, Three, Four as PublicFour
+export_names	One, Two as PublicTwo, Three
+export_names	One, Two as PublicTwo
+export_names	One
+export_name	One
+export_name	Two as PublicTwo
+export_name	Three
+export_name	Four as PublicFour
+export_declaration	export type { Five, Six as PublicSix, Seven, Eight as PublicEight, } from './many';
+trailing_export_names	Five, Six as PublicSix, Seven, Eight as PublicEight,
+export_names	Five, Six as PublicSix, Seven, Eight as PublicEight
+export_names	Five, Six as PublicSix, Seven
+export_names	Five, Six as PublicSix
+export_names	Five
+export_name	Five
+export_name	Six as PublicSix
+export_name	Seven
+export_name	Eight as PublicEight
+string	'./many'
+export_declaration	export type /* list */ { Commented /* source */ as /* alias */ PublicCommented, Plain /* comma */, } from /* path */ './comments';
+trailing_export_names	Commented /* source */ as /* alias */ PublicCommented, Plain /* comma */,
+export_names	Commented /* source */ as /* alias */ PublicCommented, Plain
+export_names	Commented /* source */ as /* alias */ PublicCommented
+export_name	Commented /* source */ as /* alias */ PublicCommented
+string	'./comments'
+export_declaration	export type { type, type as TypeValue, of as from, from as meta, meta as of, get, set as Setter, override, keyof, asserts, };
+trailing_export_names	type, type as TypeValue, of as from, from as meta, meta as of, get, set as Setter, override, keyof, asserts,
+export_names	type, type as TypeValue, of as from, from as meta, meta as of, get, set as Setter, override, keyof, asserts
+export_names	type, type as TypeValue, of as from, from as meta, meta as of, get, set as Setter, override, keyof
+export_names	type, type as TypeValue, of as from, from as meta, meta as of, get, set as Setter, override
+export_names	type, type as TypeValue
+export_names	type
+export_name	type
+export_name	type as TypeValue
+export_name	of as from
+export_name	from as meta
+export_name	meta as of
+export_name	set as Setter
+identifier_name	type
+identifier_name	of
+identifier_name	from
+identifier_name	meta
+export_declaration	export type { type Inner, type Aliased as PublicAliased, Last, } from './parse-only';
+trailing_export_names	type Inner, type Aliased as PublicAliased, Last,
+export_names	type Inner, type Aliased as PublicAliased, Last
+export_names	type Inner, type Aliased as PublicAliased
+export_names	type Inner
+export_name	type Inner
+exported_type_name	type Inner
+export_name	type Aliased as PublicAliased
+exported_type_name	type Aliased as PublicAliased
+string	'./parse-only'
+export_declaration	export type {type Compact,type Renamed as PublicRenamed,};
+trailing_export_names	type Compact,type Renamed as PublicRenamed,
+export_names	type Compact,type Renamed as PublicRenamed
+exported_type_name	type Compact
+exported_type_name	type Renamed as PublicRenamed
+identifier_token	PublicRenamed
+export_declaration	export { Runtime as PublicRuntime, PlainRuntime };
+export_names	Runtime as PublicRuntime, PlainRuntime
+export_name	Runtime as PublicRuntime
+export_name	PlainRuntime
+export_declaration	export { type Inline, ValueExport as PublicValue, } from './inline';
+trailing_export_names	type Inline, ValueExport as PublicValue,
+exported_type_name	type Inline
+export_name	ValueExport as PublicValue
+string	'./inline'
+export_declaration	export * from './legacy';
+*	*
+string	'./legacy'
+export_declaration	export type AliasControl = Item;
+declaration	type AliasControl = Item;
+type_alias_declaration	type AliasControl = Item;
+type	Item
+import_declaration	import type { Imported, Imported as ImportedAlias, } from './imports';
+import_names	Imported, Imported as ImportedAlias,
+import_name	Imported as ImportedAlias
+string	'./imports'
+import_declaration	import { type InlineImported, ValueImported as ImportedValue } from './mixed';
+imported_type_name	type InlineImported
+import_name	ValueImported as ImportedValue
+import_clause	{ type InlineImported, ValueImported as ImportedValue }
+string	'./mixed'

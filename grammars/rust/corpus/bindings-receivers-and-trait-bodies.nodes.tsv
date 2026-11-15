@@ -1,0 +1,238 @@
+visibility	pub
+keyword_pub	pub
+keyword_trait	trait
+generic_parameter	'a
+lifetime	'a
+trait_member	fn shared(&'a self);
+trait_method	fn shared(&'a self);
+parameters	&'a self
+parameter	&'a self
+&	&
+keyword_self	self
+trait_member	fn exclusive(&'a mut self);
+trait_method	fn exclusive(&'a mut self);
+parameters	&'a mut self
+parameter	&'a mut self
+keyword_mut	mut
+trait_member	fn plain(&self) { let _slot; }
+function_item	fn plain(&self) { let _slot; }
+parameters	&self
+parameter	&self
+block	{ let _slot; }
+statements	let _slot;
+statement	let _slot;
+let_statement	let _slot
+pattern	_slot
+path	_slot
+identifier	_slot
+keyword_let	let
+;	;
+{	{
+}	}
+trait_member	fn typed(&mut self) { let pending: usize; }
+function_item	fn typed(&mut self) { let pending: usize; }
+parameters	&mut self
+parameter	&mut self
+block	{ let pending: usize; }
+statements	let pending: usize;
+statement	let pending: usize;
+let_statement	let pending: usize
+pattern	pending
+path	pending
+identifier	pending
+:	:
+type	usize
+type_path	usize
+type_path_segment	usize
+identifier	usize
+trait_member	fn returned(&self) -> usize { 1 }
+function_item	fn returned(&self) -> usize { 1 }
+->	->
+block	{ 1 }
+block_tail	1
+statement_expression	1
+statement_assignment_expression	1
+statement_logical_or_expression	1
+statement_logical_and_expression	1
+statement_comparison_expression	1
+statement_nonrange_comparison_expression	1
+statement_bitwise_or_expression	1
+statement_bitwise_xor_expression	1
+statement_bitwise_and_expression	1
+statement_additive_expression	1
+statement_multiplicative_expression	1
+statement_cast_expression	1
+statement_unary_expression	1
+statement_postfix_expression	1
+statement_primary_expression	1
+integer	1
+trait_member	fn where_only(&self) where Self: Sized {}
+function_item	fn where_only(&self) where Self: Sized {}
+where_clause	where Self: Sized
+where_predicates	Self: Sized
+where_predicate	Self: Sized
+type_path	Self
+type_path_segment	Self
+keyword_Self	Self
+type_bounds	Sized
+type_path	Sized
+type_path_segment	Sized
+identifier	Sized
+block	{}
+trait_member	fn generic<T>(value: T) { let _ = value; }
+function_item	fn generic<T>(value: T) { let _ = value; }
+generic_parameter_list	T
+generic_parameter	T
+identifier	T
+<	<
+>	>
+parameters	value: T
+parameter_list	value: T
+parameter	value: T
+pattern	value
+path	value
+type	T
+type_path	T
+type_path_segment	T
+block	{ let _ = value; }
+statement	let _ = value;
+let_statement	let _ = value
+local_initializer	value
+=	=
+trait_member	fn generic_return<T>(value: T) -> T { value }
+function_item	fn generic_return<T>(value: T) -> T { value }
+block	{ value }
+trait_member	fn generic_where<T>(value: T) where T: Clone {}
+function_item	fn generic_where<T>(value: T) where T: Clone {}
+where_clause	where T: Clone
+keyword_where	where
+where_predicates	T: Clone
+where_predicate	T: Clone
+type_bounds	Clone
+type_path	Clone
+type_path_segment	Clone
+trait_member	fn generic_return_where<T>(value: T) -> T where T: Clone { value }
+function_item	fn generic_return_where<T>(value: T) -> T where T: Clone { value }
+trait_member	#[inline] fn marked(&'a self) {}
+statement_attributes	#[inline]
+outer_attribute	#[inline]
+meta_item	inline
+path	inline
+function_item	fn marked(&'a self) {}
+#	#
+[	[
+]	]
+trait_member	fn boxed(mut self: Pin<&mut Self>) { let _ = self; }
+function_item	fn boxed(mut self: Pin<&mut Self>) { let _ = self; }
+parameter	mut self: Pin<&mut Self>
+typed_receiver	mut self: Pin<&mut Self>
+type	Pin<&mut Self>
+type_path	Pin<&mut Self>
+type_arguments	<&mut Self>
+type_argument	&mut Self
+type	&mut Self
+type	Self
+trait_member	async fn async_default(&self) {}
+function_item	async fn async_default(&self) {}
+keyword_async	async
+trait_item	trait Signature { fn method<T>() where T: Clone; }
+trait_members	fn method<T>() where T: Clone;
+trait_member	fn method<T>() where T: Clone;
+trait_method	fn method<T>() where T: Clone;
+keyword_fn	fn
+(	(
+)	)
+trait_item	trait Limit { fn method() -> usize where Self: Sized { 1 } }
+trait_members	fn method() -> usize where Self: Sized { 1 }
+trait_member	fn method() -> usize where Self: Sized { 1 }
+function_item	fn method() -> usize where Self: Sized { 1 }
+statement	let mut delayed;
+let_statement	let mut delayed
+pattern	mut delayed
+identifier	delayed
+statement	let (left, right): (usize, usize);
+let_statement	let (left, right): (usize, usize)
+pattern	(left, right)
+tuple_pattern	(left, right)
+pattern	left
+path	left
+tuple_pattern_tail	right
+pattern_list	right
+pattern	right
+path	right
+type	(usize, usize)
+statement	let initialized = value;
+let_statement	let initialized = value
+statement	let typed: usize = value as usize;
+let_statement	let typed: usize = value as usize
+local_initializer	value as usize
+cast_expression_trailing_cast	value as usize
+cast_type	usize
+keyword_as	as
+let_statement	let Ok(()) = result else { return; }
+pattern	Ok(())
+tuple_struct_pattern	Ok(())
+pattern	()
+tuple_pattern	()
+keyword_else	else
+block	{ return; }
+statement	return;
+match_pattern	(Trait::FromRequest, true)
+tuple_pattern	(Trait::FromRequest, true)
+pattern	Trait::FromRequest
+path	Trait::FromRequest
+path	Trait
+identifier	FromRequest
+::	::
+tuple_pattern_tail	true
+pattern_list	true
+pattern	true
+keyword_true	true
+,	,
+match_arm_head	(Trait::FromRequest, true)
+match_pattern_alternatives	(Trait::FromRequest, true)
+match_arm	(Trait::FromRequest, true) => ()
+=>	=>
+match_arm_value	()
+match_pattern	(false, None)
+tuple_pattern	(false, None)
+pattern	false
+keyword_false	false
+pattern	None
+path	None
+match_pattern	(1, "route", 'x', b"ok", b'x')
+tuple_pattern	(1, "route", 'x', b"ok", b'x')
+pattern	1
+pattern	"route"
+string	"route"
+pattern	'x'
+character	'x'
+pattern	b"ok"
+byte_string	b"ok"
+pattern	b'x'
+byte_character	b'x'
+match_pattern	Some((true, false))
+tuple_struct_pattern	Some((true, false))
+path	Some
+pattern	(true, false)
+tuple_pattern	(true, false)
+tuple_pattern_tail	false
+pattern_list	false
+match_pattern_alternatives	A | B
+match_pattern_alternatives	A
+match_pattern	A
+match_pattern	B
+|	|
+match_pattern	0
+integer	0
+match_pattern	"old"
+string	"old"
+match_pattern	'o'
+character	'o'
+match_pattern	b"old"
+byte_string	b"old"
+match_pattern	b'o'
+byte_character	b'o'
+match_pattern	true
+match_pattern	false
+match_pattern	_

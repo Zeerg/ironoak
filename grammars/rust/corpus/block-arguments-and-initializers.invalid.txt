@@ -1,0 +1,22 @@
+/* Malformed: direct block before let-else. */ fn bad() { let value = { 1 } else { return; }; }
+/* Malformed: typed direct block before let-else. */ fn bad() { let value: usize = { 1 } else { return; }; }
+/* Malformed: missing argument block close. */ fn bad() { consume({ 1); }
+/* Malformed: missing argument list close. */ fn bad() { consume({ 1 }; }
+/* Malformed: missing comma between block arguments. */ fn bad() { consume({ 1 } { 2 }); }
+/* Malformed: missing initializer block close. */ fn bad() { let value = { 1; }
+/* Malformed: missing typed initializer value. */ fn bad() { let value: usize =; }
+/* Malformed: incomplete argument block value. */ fn bad() { consume({ 1 + }); }
+/* Malformed: incomplete local block value. */ fn bad() { let value = { 1 + }; }
+/* Malformed: incomplete typed local block value. */ fn bad() { let value: usize = { 1 + }; }
+/* Malformed: missing statement semicolon inside an argument block. */ fn bad() { consume({ let value = 1 value }); }
+/* Malformed: missing local statement semicolon. */ fn bad() { let value = { 1 } let next = 2; }
+/* Valid Rust syntax; unsupported parenthesized block before let-else. */ fn limit() { let value = ({ 1 }) else { return; }; }
+/* Valid Rust syntax; unsupported typed parenthesized block before let-else. */ fn limit() { let value: usize = ({ 1 }) else { return; }; }
+/* Valid Rust syntax; unsupported grouped block expression. */ fn limit() { let value = ({ 1 }); }
+/* Valid Rust syntax; unsupported block binary operand. */ fn limit() { let value = 1 + { 2 }; }
+/* Valid Rust syntax; unsupported borrowed block expression. */ fn limit() { let value = &{ 1 }; }
+/* Valid Rust syntax; unsupported block postfix expression. */ fn limit() { let value = { 1 }.count(); }
+/* Valid Rust syntax; unsupported block return value. */ fn limit() -> usize { return { 1 }; }
+/* Valid Rust syntax; unsupported block tuple element. */ fn limit() { let value = ({ 1 }, 2); }
+/* Valid Rust syntax; unsupported grouped block after an empty statement. */ fn limit() { ; ({ 1 }); }
+/* Valid Rust syntax; unsupported binary expression starting with a block argument. */ fn limit() { consume({ 1 } + 2); }

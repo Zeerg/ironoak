@@ -1,0 +1,150 @@
+variable_declaration	const Anonymous = (() => class {})();
+variable_declarators	Anonymous = (() => class {})()
+variable_declarator	Anonymous = (() => class {})()
+binding_pattern	Anonymous
+identifier_name	Anonymous
+identifier	Anonymous
+identifier_token	Anonymous
+optional_type	
+optional_initializer	= (() => class {})()
+expression	(() => class {})()
+assignment_expression	(() => class {})()
+logical_or_expression	(() => class {})()
+logical_and_expression	(() => class {})()
+equality_expression	(() => class {})()
+comparison_expression	(() => class {})()
+relational_expression	(() => class {})()
+additive_expression	(() => class {})()
+multiplicative_expression	(() => class {})()
+unary_expression	(() => class {})()
+postfix_expression	(() => class {})()
+postfix_expression	(() => class {})
+primary_expression	(() => class {})
+arrow_function	() => class {}
+arrow_body	class {}
+class_expression	class {}
+class_members	
+optional_return_type	
+const	const
+=	=
+(	(
+)	)
+=>	=>
+class	class
+{	{
+}	}
+;	;
+variable_declaration	const anonymous = () => class {};
+variable_declaration	const named = () => class Local {};
+arrow_function	() => class Local {}
+arrow_body	class Local {}
+class_expression	class Local {}
+identifier	Local
+identifier_token	Local
+variable_declaration	const single = item => class {};
+arrow_function	item => class {}
+identifier_name	item
+identifier	item
+identifier_token	item
+variable_declaration	const asyncEmpty = async () => class {};
+arrow_function	async () => class {}
+async	async
+variable_declaration	const asyncSingle = async item => class NamedAsync {};
+arrow_function	async item => class NamedAsync {}
+arrow_body	class NamedAsync {}
+class_expression	class NamedAsync {}
+variable_declaration	const typed = (item: Item): Factory => class Typed {};
+arrow_function	(item: Item): Factory => class Typed {}
+typed_arrow_parameters	item: Item
+typed_arrow_parameter	item: Item
+parenthesized_identifier_expression	item
+optional_return_type	: Factory
+arrow_body	class Typed {}
+class_expression	class Typed {}
+variable_declaration	const generic = <T>(item: T) => class Generic {};
+arrow_function	<T>(item: T) => class Generic {}
+generic_parameters	<T>
+typed_arrow_parameter	item: T
+arrow_body	class Generic {}
+class_expression	class Generic {}
+variable_declaration	const asyncGeneric = async <T>(item: T): Promise<Factory> => class AsyncGeneric {};
+arrow_function	async <T>(item: T): Promise<Factory> => class AsyncGeneric {}
+optional_return_type	: Promise<Factory>
+type	Promise<Factory>
+arrow_body	class AsyncGeneric {}
+class_expression	class AsyncGeneric {}
+variable_declaration	const mixed = (item: Item, extra = source, { key } = options) => class Mixed {};
+arrow_function	(item: Item, extra = source, { key } = options) => class Mixed {}
+typed_arrow_parameters	item: Item, extra = source, { key } = options
+untyped_arrow_tail	extra = source, { key } = options
+untyped_arrow_tail	{ key } = options
+identifier_assignment	extra = source
+object_binding_pattern	{ key }
+class_expression	class Mixed {}
+variable_declaration	const inherited = () => class extends Base {};
+arrow_function	() => class extends Base {}
+arrow_body	class extends Base {}
+class_expression	class extends Base {}
+class_expression_extends	extends Base
+type	Base
+variable_declaration	const implemented = () => class implements Contract {};
+arrow_function	() => class implements Contract {}
+arrow_body	class implements Contract {}
+class_expression	class implements Contract {}
+class_expression_implements	implements Contract
+type_list	Contract
+variable_declaration	const both = () => class Derived extends api.Base<Item> implements Contract, Other {};
+arrow_function	() => class Derived extends api.Base<Item> implements Contract, Other {}
+arrow_body	class Derived extends api.Base<Item> implements Contract, Other {}
+class_expression	class Derived extends api.Base<Item> implements Contract, Other {}
+identifier	Derived
+class_expression_extends	extends api.Base<Item>
+type	api.Base<Item>
+class_expression_implements	implements Contract, Other
+type_list	Contract, Other
+type	Other
+variable_declaration	const members = () => class Members { field; value: Item = source; method(item: Item): Item { return item; } };
+arrow_function	() => class Members { field; value: Item = source; method(item: Item): Item { return item; } }
+arrow_body	class Members { field; value: Item = source; method(item: Item): Item { return item; } }
+class_expression	class Members { field; value: Item = source; method(item: Item): Item { return item; } }
+class_members	field; value: Item = source; method(item: Item): Item { return item; }
+class_members	field; value: Item = source;
+class_members	field;
+class_member	field;
+member_modifiers	
+identifier	field
+identifier_token	field
+class_member	value: Item = source;
+identifier	value
+identifier_token	value
+type	Item
+union_type	Item
+intersection_type	Item
+type_postfix	Item
+type_atom	Item
+type_qualified_name	Item
+type_identifier_name	Item
+type_identifier	Item
+identifier_token	Item
+class_member	method(item: Item): Item { return item; }
+identifier	method
+identifier_token	method
+runtime_parameters	item: Item
+optional_return_type	: Item
+statement_block	{ return item; }
+return_statement	return item;
+variable_declaration	const nested = () => () => class Nested {};
+arrow_function	() => () => class Nested {}
+arrow_function	() => class Nested {}
+variable_declaration	const template = `factory:${() => class Template {}}`;
+template_string	`factory:${() => class Template {}}`
+template_substitution	${() => class Template {}}
+variable_declaration	const blockControl = () => { return source; };
+arrow_function	() => { return source; }
+arrow_body	{ return source; }
+variable_declaration	const assignmentControl = () => source = item;
+arrow_function	() => source = item
+statement_assignment	source = item
+variable_declaration	const parenthesizedControl = () => (class Parenthesized {});
+arrow_body	(class Parenthesized {})
+arrow_function	() => class Callback {}

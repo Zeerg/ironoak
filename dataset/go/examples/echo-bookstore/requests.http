@@ -1,0 +1,29 @@
+### Health
+GET http://127.0.0.1:8081/health
+
+### Create a book
+POST http://127.0.0.1:8081/api/books
+Content-Type: application/json
+
+{"title":"The Go Book","author":"Ada Writer","year":2024,"price_cents":2599,"stock":4}
+
+### Filter and paginate books
+GET http://127.0.0.1:8081/api/books?author=ada&q=go&in_stock=true&limit=10&offset=0
+
+### Read a book
+GET http://127.0.0.1:8081/api/books/1
+
+### Replace a book
+PUT http://127.0.0.1:8081/api/books/1
+Content-Type: application/json
+
+{"title":"The Go Book, revised","author":"Ada Writer","year":2025,"price_cents":2799,"stock":2}
+
+### Show a validation error
+POST http://127.0.0.1:8081/api/books
+Content-Type: application/json
+
+{"title":" ","author":" ","year":1400,"price_cents":-1,"stock":-1}
+
+### Delete a book
+DELETE http://127.0.0.1:8081/api/books/1

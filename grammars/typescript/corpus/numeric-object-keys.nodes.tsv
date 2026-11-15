@@ -1,0 +1,150 @@
+variable_declaration	const integer = { 1: first };
+variable_declarators	integer = { 1: first }
+variable_declarator	integer = { 1: first }
+binding_pattern	integer
+identifier_name	integer
+identifier	integer
+identifier_token	integer
+optional_type	
+optional_initializer	= { 1: first }
+expression	{ 1: first }
+assignment_expression	{ 1: first }
+logical_or_expression	{ 1: first }
+logical_and_expression	{ 1: first }
+equality_expression	{ 1: first }
+comparison_expression	{ 1: first }
+relational_expression	{ 1: first }
+additive_expression	{ 1: first }
+multiplicative_expression	{ 1: first }
+unary_expression	{ 1: first }
+postfix_expression	{ 1: first }
+primary_expression	{ 1: first }
+object_literal	{ 1: first }
+noncandidate_object	{ 1: first }
+noncandidate_object_properties	1: first
+nonshorthand_property	1: first
+number	1
+expression	first
+primary_expression	first
+identifier_token	first
+object_property_tail	
+const	const
+=	=
+;	;
+{	{
+}	}
+:	:
+,	,
+(	(
+)	)
+[	[
+]	]
+=>	=>
++	+
+*	*
+!	!
+object_literal	{ 1.5: second }
+nonshorthand_property	1.5: second
+number	1.5
+noncandidate_object	{ 1e2: third }
+nonshorthand_property	1e2: third
+number	1e2
+object_literal	{ 0x2A: fourth }
+nonshorthand_property	0x2A: fourth
+number	0x2A
+nonshorthand_property	1_000: thousand
+number	1_000
+noncandidate_object_properties	2: left, 3: middle, 4: right,
+nonshorthand_property	2: left
+object_property_tail	, 3: middle, 4: right,
+object_property	3: middle
+nonshorthand_property	3: middle
+object_property_tail	, 4: right,
+object_property	4: right
+nonshorthand_property	4: right
+object_property_tail	,
+noncandidate_object_properties	seed, 5: result, tail
+shorthand_property	seed
+noncandidate_object_properties	5: result, tail
+nonshorthand_property	5: result
+object_property	tail
+shorthand_property	tail
+string	"label"
+nonshorthand_property	"label": title
+object_property	6: amount
+nonshorthand_property	6: amount
+nonshorthand_property	label: title
+nonshorthand_property	7: amount
+object_literal	{ 8: { 9: inner }, outer: { 10: deep } }
+nonshorthand_property	8: { 9: inner }
+nonshorthand_property	9: inner
+nonshorthand_property	outer: { 10: deep }
+nonshorthand_property	10: deep
+computed_property	[key]
+expression	key
+nonshorthand_property	[key]: value
+nonshorthand_property	11: count
+get_accessor	get value() { return state; }
+get	get
+nonshorthand_property	12: state
+set_accessor	set value(next) { state = next; }
+set	set
+setter_parameter	next
+statement_assignment	state = next
+property_name	value
+function_declaration	function create() { return { 13: result }; }
+return_statement	return { 13: result };
+nonshorthand_property	13: result
+noncandidate_array	[{ 14: first }, { 15: second },]
+noncandidate_array_elements	{ 14: first }, { 15: second },
+array_value_expression	{ 14: first }
+nonshorthand_property	14: first
+nonshorthand_property	15: second
+statement_call_expression	consume({ 16: argument }, config)
+arguments	({ 16: argument }, config)
+argument	{ 16: argument }
+nonshorthand_property	16: argument
+arrow_function	item => ({ 17: item })
+arrow_body	({ 17: item })
+statement_assignment	({ 17: item })
+statement_logical_or	({ 17: item })
+statement_logical_and	({ 17: item })
+statement_equality	({ 17: item })
+statement_compare	({ 17: item })
+statement_relational	({ 17: item })
+statement_additive	({ 17: item })
+statement_multiply	({ 17: item })
+statement_unary	({ 17: item })
+statement_postfix_expression	({ 17: item })
+statement_primary	({ 17: item })
+parenthesized_assignment_expression	{ 17: item }
+parenthesized_logical_or_expression	{ 17: item }
+parenthesized_logical_and_expression	{ 17: item }
+parenthesized_equality_expression	{ 17: item }
+parenthesized_comparison_expression	{ 17: item }
+parenthesized_relational_expression	{ 17: item }
+parenthesized_additive_expression	{ 17: item }
+parenthesized_multiplicative_expression	{ 17: item }
+parenthesized_unary_expression	{ 17: item }
+parenthesized_postfix_expression	{ 17: item }
+parenthesized_primary_expression	{ 17: item }
+noncandidate_object	{ 17: item }
+nonshorthand_property	17: item
+unmatched_if_statement	if (({ 18: ready })) { target = { 19: ready }; }
+nonshorthand_property	18: ready
+statement_assignment	target = { 19: ready }
+nonshorthand_property	19: ready
+nonshorthand_property	20: count + 1 * scale
+expression	count + 1 * scale
+additive_expression	count + 1 * scale
+multiplicative_expression	1 * scale
+nonshorthand_property	21: !enabled
+unary_expression	!enabled
+candidate_object	{ seed, tail, }
+candidate_object_properties	seed, tail,
+candidate_object_properties	tail,
+object_method	method() { return value; }
+nonshorthand_property	method() { return value; }
+nonshorthand_property	22: value
+runtime_parameters	
+optional_return_type	

@@ -1,0 +1,79 @@
+# grammar_image	cpp	10c67ae0ec6c1108
+# file	path	bytes	expected	result	first_error_byte
+file	upstream/fmt/include/fmt/args.h	7224	unspecified	syntax_error	209
+file	upstream/fmt/include/fmt/base.h	234	unspecified	clean	
+file	upstream/fmt/include/fmt/chrono.h	79596	unspecified	syntax_error	201
+file	upstream/fmt/include/fmt/color.h	25322	unspecified	syntax_error	200
+file	upstream/fmt/include/fmt/compile.h	21315	unspecified	syntax_error	225
+file	upstream/fmt/include/fmt/core.h	103096	unspecified	syntax_error	214
+file	upstream/fmt/include/fmt/enum.h	9731	unspecified	syntax_error	206
+file	upstream/fmt/include/fmt/fmt-c.h	7379	unspecified	syntax_error	196
+file	upstream/fmt/include/fmt/format-inl.h	83843	unspecified	syntax_error	201
+file	upstream/fmt/include/fmt/format.h	173746	unspecified	syntax_error	1513
+file	upstream/fmt/include/fmt/os.h	12648	unspecified	syntax_error	221
+file	upstream/fmt/include/fmt/ostream.h	5181	unspecified	syntax_error	207
+file	upstream/fmt/include/fmt/printf.h	22142	unspecified	syntax_error	215
+file	upstream/fmt/include/fmt/ranges.h	30050	unspecified	syntax_error	210
+file	upstream/fmt/include/fmt/std.h	27636	unspecified	syntax_error	224
+file	upstream/fmt/include/fmt/xchar.h	14320	unspecified	syntax_error	232
+file	upstream/fmt/src/fmt-c.cc	2403	unspecified	syntax_error	275
+file	upstream/fmt/src/fmt.cc	3633	unspecified	syntax_error	199
+file	upstream/fmt/src/format.cc	1247	unspecified	syntax_error	213
+file	upstream/fmt/src/os.cc	11407	unspecified	syntax_error	253
+file	upstream/fmt/test/add-subdirectory-test/main.cc	128	unspecified	clean	
+file	upstream/fmt/test/args-test.cc	5801	unspecified	syntax_error	283
+file	upstream/fmt/test/assert-test.cc	875	unspecified	syntax_error	468
+file	upstream/fmt/test/chrono-test.cc	45650	unspecified	syntax_error	423
+file	upstream/fmt/test/color-test.cc	6868	unspecified	syntax_error	327
+file	upstream/fmt/test/compile-test.cc	21258	unspecified	syntax_error	475
+file	upstream/fmt/test/core-test.cc	28482	unspecified	syntax_error	404
+file	upstream/fmt/test/cuda-test/cpp14.cc	418	unspecified	syntax_error	224
+file	upstream/fmt/test/detect-stdfs.cc	630	unspecified	syntax_error	294
+file	upstream/fmt/test/enforce-checks-test.cc	1769	unspecified	syntax_error	250
+file	upstream/fmt/test/enum-test.cc	12052	unspecified	syntax_error	319
+file	upstream/fmt/test/find-package-test/main.cc	130	unspecified	clean	
+file	upstream/fmt/test/format-impl-test.cc	14802	unspecified	syntax_error	378
+file	upstream/fmt/test/format-test.cc	113151	unspecified	syntax_error	280
+file	upstream/fmt/test/fuzzing/chrono-duration.cc	3331	unspecified	syntax_error	319
+file	upstream/fmt/test/fuzzing/chrono-timepoint.cc	828	unspecified	syntax_error	133
+file	upstream/fmt/test/fuzzing/float.cc	1219	unspecified	clean	
+file	upstream/fmt/test/fuzzing/fuzzer-common.h	2415	unspecified	syntax_error	85
+file	upstream/fmt/test/fuzzing/main.cc	592	unspecified	syntax_error	156
+file	upstream/fmt/test/fuzzing/named-arg.cc	2266	unspecified	syntax_error	405
+file	upstream/fmt/test/fuzzing/one-arg.cc	2048	unspecified	syntax_error	222
+file	upstream/fmt/test/fuzzing/two-args.cc	2343	unspecified	syntax_error	475
+file	upstream/fmt/test/gtest/gmock/gmock.h	454768	unspecified	syntax_error	1712
+file	upstream/fmt/test/gtest/gmock-gtest-all.cc	532839	unspecified	syntax_error	5249
+file	upstream/fmt/test/gtest/gtest/gtest-spi.h	10112	unspecified	syntax_error	1722
+file	upstream/fmt/test/gtest/gtest/gtest.h	474166	unspecified	syntax_error	2367
+file	upstream/fmt/test/gtest-extra-test.cc	13814	unspecified	syntax_error	272
+file	upstream/fmt/test/gtest-extra.cc	2053	unspecified	syntax_error	242
+file	upstream/fmt/test/gtest-extra.h	7716	unspecified	syntax_error	216
+file	upstream/fmt/test/header-only-test.cc	288	unspecified	syntax_error	143
+file	upstream/fmt/test/mock-allocator.h	2263	unspecified	syntax_error	201
+file	upstream/fmt/test/module-test.cc	11813	unspecified	syntax_error	412
+file	upstream/fmt/test/no-builtin-types-test.cc	830	unspecified	syntax_error	237
+file	upstream/fmt/test/noexception-test.cc	460	unspecified	clean	
+file	upstream/fmt/test/os-test.cc	16356	unspecified	syntax_error	417
+file	upstream/fmt/test/ostream-test.cc	8556	unspecified	syntax_error	429
+file	upstream/fmt/test/perf-sanity.cc	764	unspecified	syntax_error	216
+file	upstream/fmt/test/posix-mock-test.cc	11175	unspecified	syntax_error	254
+file	upstream/fmt/test/posix-mock.h	1579	unspecified	syntax_error	211
+file	upstream/fmt/test/printf-test.cc	22286	unspecified	syntax_error	406
+file	upstream/fmt/test/ranges-odr-test.cc	501	unspecified	syntax_error	354
+file	upstream/fmt/test/ranges-test.cc	28052	unspecified	syntax_error	377
+file	upstream/fmt/test/scan-test.cc	5333	unspecified	syntax_error	332
+file	upstream/fmt/test/scan.h	20462	unspecified	syntax_error	318
+file	upstream/fmt/test/static-export-test/library.cc	142	unspecified	syntax_error	26
+file	upstream/fmt/test/static-export-test/main.cc	114	unspecified	syntax_error	46
+file	upstream/fmt/test/std-test.cc	22024	unspecified	syntax_error	441
+file	upstream/fmt/test/test-assert.h	1143	unspecified	syntax_error	213
+file	upstream/fmt/test/test-main.cc	1233	unspecified	syntax_error	252
+file	upstream/fmt/test/unicode-test.cc	1337	unspecified	syntax_error	365
+file	upstream/fmt/test/util.cc	1281	unspecified	syntax_error	246
+file	upstream/fmt/test/util.h	1820	unspecified	syntax_error	296
+file	upstream/fmt/test/xchar-test.cc	16497	unspecified	syntax_error	486
+# summary	expected	files	bytes	clean_files	clean_bytes	syntax_errors	invalid_utf8	runtime_errors
+summary	valid	0	0	0	0	0	0	0
+summary	invalid	0	0	0	0	0	0	0
+summary	unspecified	73	2580986	5	2171	68	0	0

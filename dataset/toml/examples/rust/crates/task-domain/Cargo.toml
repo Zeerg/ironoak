@@ -1,0 +1,16 @@
+[package]
+name = "task-domain"
+description = "Task status rules and version checks without I/O."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+default = []
+audit = []
+
+[package.metadata.harbor]
+statuses = ["todo", "in_progress", "done"]
+max_title_characters = 200

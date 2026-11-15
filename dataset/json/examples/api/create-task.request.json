@@ -1,0 +1,7 @@
+{
+  "project_id": "prj_harbor",
+  "title": "Publish release notes",
+  "assignee_id": "usr_maya",
+  "labels": ["docs", "release"],
+  "due_at": "2026-11-04T17:00:00Z"
+}

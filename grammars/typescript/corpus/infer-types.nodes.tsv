@@ -1,0 +1,263 @@
+type_alias_declaration	type Decorated<T> = T extends Box<infer R> ? R : never;
+type_keyword	type
+identifier	Decorated
+identifier_token	Decorated
+generic_parameters	<T>
+<	<
+generic_parameter_list	T
+generic_parameter	T
+identifier	T
+identifier_token	T
+>	>
+=	=
+type	T extends Box<infer R> ? R : never
+conditional_type	T extends Box<infer R> ? R : never
+union_type	T
+intersection_type	T
+type_postfix	T
+type_atom	T
+type_qualified_name	T
+type_identifier_name	T
+type_identifier	T
+extends	extends
+union_type	Box<infer R>
+intersection_type	Box<infer R>
+type_postfix	Box<infer R>
+type_atom	Box<infer R>
+type_atom	Box
+type_qualified_name	Box
+type_identifier_name	Box
+type_identifier	Box
+identifier_token	Box
+type_arguments	<infer R>
+type_list	infer R
+type	infer R
+union_type	infer R
+intersection_type	infer R
+infer_type	infer R
+infer_token	infer
+type_identifier	R
+identifier_token	R
+?	?
+type	R
+union_type	R
+intersection_type	R
+type_postfix	R
+type_atom	R
+type_qualified_name	R
+type_identifier_name	R
+:	:
+type	never
+union_type	never
+intersection_type	never
+type_postfix	never
+type_atom	never
+type_qualified_name	never
+type_identifier_name	never
+type_identifier	never
+identifier_token	never
+;	;
+infer_type	infer U
+type_identifier	U
+infer_type	infer D
+type_identifier	D
+type_arguments	<Array<infer Element>>
+type_arguments	<infer Element>
+infer_type	infer Element
+type_identifier	Element
+type_postfix	Element[]
+type_arguments	<infer Left, infer Right>
+type_list	infer Left, infer Right
+type_list	infer Left
+infer_type	infer Left
+type_identifier	Left
+infer_type	infer Right
+type_identifier	Right
+tuple_type	[Left, Right]
+conditional_type	T extends infer Value ? Value : never
+union_type	infer Value
+intersection_type	infer Value
+infer_type	infer Value
+type_identifier	Value
+conditional_type	T extends Box<infer A> | Other ? A | Fallback : never
+union_type	Box<infer A> | Other
+union_type	Box<infer A>
+infer_type	infer A
+type_identifier	A
+type	A | Fallback
+union_type	A | Fallback
+conditional_type	T extends Base & Box<infer B> ? B & Extra : never
+intersection_type	Base & Box<infer B>
+infer_type	infer B
+type_identifier	B
+type	B & Extra
+intersection_type	B & Extra
+type_alias_declaration	type RawUnion = infer U | Other;
+identifier	RawUnion
+identifier_token	RawUnion
+type	infer U | Other
+union_type	infer U | Other
+union_type	infer U
+intersection_type	infer U
+infer_type	infer U
+type_identifier	U
+identifier_token	U
+|	|
+intersection_type	Other
+type_postfix	Other
+type_atom	Other
+type_qualified_name	Other
+type_identifier_name	Other
+type_identifier	Other
+identifier_token	Other
+type_alias_declaration	type RawIntersection = Base & infer I & Tail;
+type	Base & infer I & Tail
+union_type	Base & infer I & Tail
+intersection_type	Base & infer I & Tail
+intersection_type	Base & infer I
+intersection_type	Base
+type_postfix	Base
+type_atom	Base
+type_qualified_name	Base
+type_identifier_name	Base
+type_identifier	Base
+identifier_token	Base
+&	&
+infer_type	infer I
+type_identifier	I
+identifier_token	I
+type_postfix	Tail
+type_atom	Tail
+type_qualified_name	Tail
+type_identifier_name	Tail
+type_identifier	Tail
+identifier_token	Tail
+union_type	infer M & Extra | Other
+union_type	infer M & Extra
+intersection_type	infer M & Extra
+intersection_type	infer M
+infer_type	infer M
+type_identifier	M
+tuple_type	[infer Head, ...infer Rest]
+tuple_elements	infer Head, ...infer Rest
+tuple_elements	infer Head
+tuple_element	infer Head
+type	infer Head
+infer_type	infer Head
+type_identifier	Head
+tuple_element	...infer Rest
+rest_tuple_type	...infer Rest
+type	infer Rest
+infer_type	infer Rest
+type_identifier	Rest
+tuple_type	[item: infer Entry, ...infer Items]
+named_tuple_element	item: infer Entry
+identifier_name	item
+identifier	item
+identifier_token	item
+infer_type	infer Entry
+type_identifier	Entry
+rest_tuple_type	...infer Items
+infer_type	infer Items
+type_identifier	Items
+conditional_type	T extends Box<infer R> ? R extends Other<infer S> ? S : R : never
+conditional_type	R extends Other<infer S> ? S : R
+infer_type	infer S
+type_identifier	S
+type_atom	typeof infer
+typeof	typeof
+qualified_name	infer
+identifier_name	infer
+identifier	infer
+type_atom	Box<api.infer>
+type_arguments	<api.infer>
+type	api.infer
+type_qualified_name	api.infer
+type_qualified_name	api
+type_identifier_name	api
+type_identifier	api
+identifier_token	api
+.	.
+generic_parameters	<infer>
+generic_parameter_list	infer
+generic_parameter	infer
+type_identifier	inferX
+identifier_token	inferX
+infer_type	infer /* name */ Result
+infer_token	infer
+type_identifier	Result
+identifier_token	Result
+variable_declaration	const infer = source;
+variable_declarator	infer = source
+binding_pattern	infer
+identifier	infer
+infer_token	infer
+optional_type	
+optional_initializer	= source
+expression	source
+assignment_expression	source
+logical_or_expression	source
+logical_and_expression	source
+equality_expression	source
+comparison_expression	source
+relational_expression	source
+additive_expression	source
+multiplicative_expression	source
+unary_expression	source
+postfix_expression	source
+primary_expression	source
+identifier_name	source
+identifier	source
+identifier_token	source
+function_declaration	function infer(infer: Item): Item { return infer; }
+runtime_parameter	infer: Item
+parameter	infer: Item
+identifier_name	infer
+optional_type	: Item
+optional_return_type	: Item
+return_statement	return infer;
+expression	infer
+assignment_expression	infer
+logical_or_expression	infer
+logical_and_expression	infer
+equality_expression	infer
+comparison_expression	infer
+relational_expression	infer
+additive_expression	infer
+multiplicative_expression	infer
+unary_expression	infer
+postfix_expression	infer
+primary_expression	infer
+shorthand_property	infer
+object_method	infer(infer: Item): Item { return infer; }
+class_declaration	class Owner { infer: Item; infer(infer: Item): Item { return infer; } }
+class_member	infer: Item;
+class_member	infer(infer: Item): Item { return infer; }
+arrow_function	(infer: Item): Item => infer
+typed_arrow_parameter	infer: Item
+template_string	`${infer}:${value as Box<infer Template>}`
+template_substitution	${infer}
+template_text	:
+template_substitution	${value as Box<infer Template>}
+type_assertion	Box<infer Template>
+type_arguments	<infer Template>
+infer_type	infer Template
+type_identifier	Template
+type_assertion	Box<infer Asserted>
+infer_type	infer Asserted
+type_identifier	Asserted
+postfix_expression	object.infer
+assertion_predicate	asserts infer is Item
+assertion_type_predicate	infer is Item
+assertion_parameter_name	infer
+assertion_parameter_identifier	infer
+assertion_parameter_token	infer
+identifier_token	inferred
+keyof_type	keyof T[]
+type_postfix	T[]
+tuple_type	[Item, Other?, ...Rest[]]
+optional_tuple_type	Other?
+rest_tuple_type	...Rest[]
+arrow_function	(value: Item): Item => value
+type_assertion	typeof object.infer
+qualified_name	object.infer

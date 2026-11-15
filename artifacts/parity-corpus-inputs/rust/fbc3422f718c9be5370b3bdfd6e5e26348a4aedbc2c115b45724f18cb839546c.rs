@@ -1,0 +1,6 @@
+
+mystruct.myfield;
+foo().x;
+value.0.1.iter();
+1.max(2);
+

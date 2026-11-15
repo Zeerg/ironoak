@@ -1,0 +1,62 @@
+   Compiling asast-cpp v0.1.0 (/Users/tom/asast/grammars/cpp)
+   Compiling asast v0.1.0 (/Users/tom/asast/crates/asast)
+    Finished `release` profile [optimized] target(s) in 17.99s
+     Running tests/coverage_cpp.rs (target/release/deps/coverage_cpp-8155f9ad5f6394a2)
+
+running 1 test
+cpp operator leaf Symbol(115)=ProductionId(997)
+cpp operator leaf Symbol(116)=ProductionId(998)
+cpp operator leaf Symbol(112)=ProductionId(999)
+cpp operator leaf Symbol(117)=ProductionId(1000)
+cpp operator leaf Symbol(118)=ProductionId(1001)
+cpp operator leaf Symbol(114)=ProductionId(1002)
+cpp operator leaf Symbol(127)=ProductionId(1003)
+cpp operator leaf Symbol(128)=ProductionId(1004)
+cpp operator leaf Symbol(123)=ProductionId(1005)
+cpp operator leaf Symbol(124)=ProductionId(1006)
+cpp operator leaf Symbol(129)=ProductionId(1007)
+cpp operator leaf Symbol(130)=ProductionId(1008)
+cpp operator leaf Symbol(142)=ProductionId(1009)
+cpp operator leaf Symbol(139)=ProductionId(1010)
+cpp operator leaf Symbol(140)=ProductionId(1011)
+cpp operator leaf Symbol(113)=ProductionId(1012)
+cpp operator leaf Symbol(143)=ProductionId(1013)
+cpp operator leaf Symbol(144)=ProductionId(1014)
+cpp operator leaf Symbol(119)=ProductionId(1015)
+cpp operator leaf Symbol(120)=ProductionId(1016)
+cpp operator leaf Symbol(133)=ProductionId(1017)
+cpp operator leaf Symbol(134)=ProductionId(1018)
+cpp operator leaf Symbol(135)=ProductionId(1019)
+cpp operator leaf Symbol(136)=ProductionId(1020)
+cpp operator leaf Symbol(137)=ProductionId(1021)
+cpp operator leaf Symbol(138)=ProductionId(1022)
+cpp operator leaf Symbol(131)=ProductionId(1023)
+cpp operator leaf Symbol(132)=ProductionId(1024)
+cpp operator leaf Symbol(122)=ProductionId(1025)
+cpp operator leaf Symbol(156)=ProductionId(1026)
+cpp operator leaf Symbol(109)=ProductionId(1027)
+cpp operator leaf Symbol(26)=ProductionId(1028)
+cpp operator leaf Symbol(27)=ProductionId(1029)
+cpp operator leaf Symbol(31)=ProductionId(1030)
+cpp operator leaf Symbol(149)=ProductionId(1031)
+cpp operator leaf Symbol(150)=ProductionId(1032)
+cpp operator leaf Symbol(151)=ProductionId(1033)
+cpp operator leaf Symbol(152)=ProductionId(1034)
+cpp operator leaf Symbol(153)=ProductionId(1035)
+cpp operator leaf Symbol(154)=ProductionId(1036)
+cpp owner trace operator_macro=Some(ProductionId(340)) postfix_field=ProductionId(1295) pointer_unary=ProductionId(1193) primary_identifier=ProductionId(1355)
+cpp owner boundaries noexcept=ProductionId(880) deleted=ProductionId(883) body=ProductionId(1041) inline_function=ProductionId(908) constexpr_constructor=ProductionId(970) inline_constructor=ProductionId(971)
+
+thread 'gmock_original_lines_probe' (7129631) panicked at grammars/cpp/src/lib.rs:23:35:
+valid C++ grammar tables: Conflict { state: 593, lookahead: "[", existing: 1238, incoming: -1029 }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test gmock_original_lines_probe ... FAILED
+
+failures:
+
+failures:
+    gmock_original_lines_probe
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 196 filtered out; finished in 0.57s
+
+error: test failed, to rerun pass `-p asast --test coverage_cpp`

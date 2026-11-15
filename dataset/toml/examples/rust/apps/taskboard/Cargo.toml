@@ -1,0 +1,16 @@
+[package]
+name = "harbor-taskboard"
+description = "A command-line taskboard that uses the shared task domain."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+task-domain.workspace = true
+
+[package.metadata.harbor]
+default_project = "prj_harbor"
+output = "table"
+color = "auto"

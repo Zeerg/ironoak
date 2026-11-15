@@ -1,0 +1,28 @@
+/* Malformed: missing readonly operand */ type Invalid = readonly;
+/* Malformed: missing union member */ type Invalid = readonly Item[] |;
+/* Malformed: missing intersection operand */ type Invalid = Item & readonly;
+/* Malformed: unclosed array suffix */ type Invalid = readonly Item[;
+/* Malformed: missing generic argument */ type Invalid = readonly Box<;
+/* Malformed: missing abstract parameter name */ abstract class Invalid { abstract method(: Item): void; }
+/* Malformed: unclosed abstract parameters */ abstract class Invalid { abstract method(value: Item; }
+/* Malformed: missing generic method return type */ abstract class Invalid { abstract method<T>(value: T):; }
+/* Malformed: missing override method parameter name */ class Invalid { protected override method(: Item) {} }
+/* Malformed: missing identifier initializer */ let override = ;
+/* Malformed: expression is not an object arrow parameter */ const invalid = ({override} + value) => override;
+/* Malformed: missing division operand */ const invalid = override /;
+/* ValidTS unsupported: readonly tuple */ type Unsupported = readonly [Item, Other];
+/* ValidTS unsupported: readonly assertion */ const unsupported = value as readonly Item[];
+/* ValidTS unsupported: nested readonly; native parse-only */ type Unsupported = readonly readonly Item[];
+/* ValidTS unsupported: grouped readonly operand; native parse-only */ type Unsupported = readonly (Item[]);
+/* Malformed: missing async shorthand object body */ const invalid = async ({override}) => ;
+/* ValidTS unsupported: readonly array prefix */ type ReadonlyChoice = readonly string[] | boolean;
+/* ValidTS unsupported: qualified readonly array prefix */ type QualifiedIssues = readonly StandardSchemaV1.Issue[];
+/* ValidTS unsupported: generic readonly array prefix */ type ReadonlyBox = readonly api.Box<Item>[];
+/* ValidTS unsupported: nested array suffixes */ type NestedReadonly = readonly Item[][];
+/* ValidTS unsupported: non-array readonly prefix; native parse-only */ type ReadonlyBoxPrefix = readonly Box<Item>;
+/* ValidTS unsupported: readonly intersection member */ type MixedTypes = Plain & readonly Item[] | boolean;
+/* ValidTS unsupported: leading union with readonly */ type LeadingReadonly = | readonly Item[] | boolean;
+/* ValidTS unsupported: leading intersection with readonly */ type LeadingIntersection = & readonly Item[] & Base;
+/* Malformed: missing readonly annotation operand */ const issues: readonly = source;
+/* ValidTS unsupported: readonly parameter and return types */ function inspect(values: readonly Item[]): readonly Item[] { return values; }
+/* ValidTS unsupported: readonly type argument */ type ReadonlyArgument = Box<readonly Item[]>;

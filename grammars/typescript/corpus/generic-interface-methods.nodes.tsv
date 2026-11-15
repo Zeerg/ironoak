@@ -1,0 +1,150 @@
+statement	interface RecoveredInterface { method<T>(value: T): T; }
+declaration	interface RecoveredInterface { method<T>(value: T): T; }
+interface_declaration	interface RecoveredInterface { method<T>(value: T): T; }
+interface	interface
+{	{
+}	}
+interface_members	method<T>(value: T): T;
+interface_member_list	method<T>(value: T): T;
+property_signature	method<T>(value: T): T;
+method_signature	method<T>(value: T): T;
+identifier_name	method
+identifier	method
+identifier_token	method
+generic_parameters	<T>
+<	<
+generic_parameter_list	T
+generic_parameter	T
+identifier	T
+identifier_token	T
+>	>
+(	(
+runtime_parameters	value: T
+runtime_parameter_list	value: T
+runtime_parameter	value: T
+parameter	value: T
+identifier_name	value
+identifier	value
+identifier_token	value
+optional_type	: T
+:	:
+type	T
+union_type	T
+intersection_type	T
+type_postfix	T
+type_atom	T
+type_qualified_name	T
+type_identifier_name	T
+type_identifier	T
+optional_initializer	
+)	)
+optional_return_type	: T
+;	;
+interface_members	last<T>(value: T): T
+final_property_signature	last<T>(value: T): T
+final_method_signature	last<T>(value: T): T
+type_alias_declaration	type ObjectIdentity = { apply<T>(value: T): T; };
+type_keyword	type
+=	=
+type	{ apply<T>(value: T): T; }
+union_type	{ apply<T>(value: T): T; }
+intersection_type	{ apply<T>(value: T): T; }
+type_postfix	{ apply<T>(value: T): T; }
+type_atom	{ apply<T>(value: T): T; }
+interface_members	apply<T>(value: T): T;
+interface_member_list	apply<T>(value: T): T;
+property_signature	apply<T>(value: T): T;
+method_signature	apply<T>(value: T): T;
+final_property_signature	finish<T>(value: T): T
+final_method_signature	finish<T>(value: T): T
+method_signature	constrain<T extends Item>(value: T): T;
+generic_parameters	<T extends Item>
+generic_parameter_list	T extends Item
+generic_parameter	T extends Item
+extends	extends
+type	Item
+type_identifier_name	Item
+identifier_token	Item
+method_signature	fallback<T = Item>(value: T): T;
+generic_parameters	<T = Item>
+generic_parameter_list	T = Item
+generic_parameter	T = Item
+method_signature	choose<T extends Item = Item>(value: T): T;
+generic_parameters	<T extends Item = Item>
+generic_parameter_list	T extends Item = Item
+generic_parameter	T extends Item = Item
+method_signature	pair<T, U>(left: T, right: U): Pair<T, U>;
+generic_parameters	<T, U>
+generic_parameter_list	T, U
+generic_parameter	U
+,	,
+runtime_parameters	left: T, right: U
+runtime_parameter_list	left: T, right: U
+runtime_parameter_list	left: T
+runtime_parameter	left: T
+runtime_parameter	right: U
+optional_return_type	: Pair<T, U>
+type	Pair<T, U>
+type_arguments	<T, U>
+type_list	T, U
+type	U
+method_signature	trailing<T,>(value: T): T;
+generic_parameters	<T,>
+trailing_generic_parameter_list	T,
+method_signature	optional<T>(value?: T): T;
+runtime_parameters	value?: T
+runtime_parameter_list	value?: T
+runtime_parameter	value?: T
+parameter	value?: T
+?	?
+method_signature	collect<T>(...values: T[]): T[];
+runtime_parameters	...values: T[]
+runtime_parameter	...values: T[]
+parameter	...values: T[]
+.	.
+optional_type	: T[]
+type	T[]
+type_postfix	T[]
+[	[
+]	]
+method_signature	unpack<T>({ value }: Box<T>): T;
+runtime_parameter	{ value }: Box<T>
+object_binding_pattern	{ value }
+binding_properties	value
+binding_property	value
+final_method_signature	first<T>([value]: T[]): T
+runtime_parameter	[value]: T[]
+array_binding_pattern	[value]
+array_binding_contents	value
+binding_element	value
+binding_pattern	value
+method_signature	union<T>(value: T): T | undefined;
+optional_return_type	: T | undefined
+union_type	T | undefined
+|	|
+method_signature	merge<T>(value: T): T & Item;
+optional_return_type	: T & Item
+intersection_type	T & Item
+&	&
+method_signature	callback<T>(value: T): (next: T) => T;
+optional_return_type	: (next: T) => T
+type	(next: T) => T
+function_type	(next: T) => T
+parameters	next: T
+parameter_list	next: T
+parameter	next: T
+=>	=>
+final_method_signature	factory<T>(value: T): new (input: T) => Box<T>
+optional_return_type	: new (input: T) => Box<T>
+type	new (input: T) => Box<T>
+constructor_type	new (input: T) => Box<T>
+new	new
+parameters	input: T
+method_signature	inferred<T>(value: T);
+optional_return_type	
+runtime_parameters	
+method_signature	create<T>(): T;
+method_signature	plain(value: Item): Item;
+method_signature	optional?(value?: Item): Item;
+final_method_signature	final(): void
+final_method_signature	final(): Item

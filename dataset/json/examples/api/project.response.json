@@ -1,0 +1,12 @@
+{
+  "id": "prj_harbor",
+  "name": "Harbor release",
+  "description": "Prepare a small, accessible taskboard release.",
+  "archived": false,
+  "members": [
+    {"id": "usr_maya", "display_name": "Maya Chen", "role": "maintainer"},
+    {"id": "usr_theo", "display_name": "Theo Okafor", "role": "contributor"}
+  ],
+  "labels": ["docs", "release", "accessibility"],
+  "links": {"tasks": "/v1/tasks?project_id=prj_harbor"}
+}

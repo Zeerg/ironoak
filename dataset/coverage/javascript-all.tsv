@@ -1,0 +1,148 @@
+# grammar_image	javascript	5984f2ee4c4470f8
+# file	path	bytes	expected	result	first_error_byte
+file	upstream/express/examples/auth/index.js	3570	unspecified	clean	
+file	upstream/express/examples/content-negotiation/db.js	146	unspecified	clean	
+file	upstream/express/examples/content-negotiation/index.js	1003	unspecified	clean	
+file	upstream/express/examples/content-negotiation/users.js	382	unspecified	clean	
+file	upstream/express/examples/cookie-sessions/index.js	551	unspecified	clean	
+file	upstream/express/examples/cookies/index.js	1311	unspecified	clean	
+file	upstream/express/examples/downloads/index.js	1193	unspecified	clean	
+file	upstream/express/examples/ejs/index.js	1331	unspecified	syntax_error	922
+file	upstream/express/examples/error/index.js	1333	unspecified	clean	
+file	upstream/express/examples/error-pages/index.js	2665	unspecified	clean	
+file	upstream/express/examples/hello-world/index.js	269	unspecified	clean	
+file	upstream/express/examples/markdown/index.js	1025	unspecified	clean	
+file	upstream/express/examples/multi-router/controllers/api_v1.js	272	unspecified	clean	
+file	upstream/express/examples/multi-router/controllers/api_v2.js	272	unspecified	clean	
+file	upstream/express/examples/multi-router/index.js	387	unspecified	clean	
+file	upstream/express/examples/mvc/controllers/main/index.js	79	unspecified	clean	
+file	upstream/express/examples/mvc/controllers/pet/index.js	599	unspecified	clean	
+file	upstream/express/examples/mvc/controllers/user/index.js	873	unspecified	clean	
+file	upstream/express/examples/mvc/controllers/user-pet/index.js	468	unspecified	clean	
+file	upstream/express/examples/mvc/db.js	420	unspecified	clean	
+file	upstream/express/examples/mvc/index.js	2320	unspecified	clean	
+file	upstream/express/examples/mvc/lib/boot.js	2263	unspecified	syntax_error	926
+file	upstream/express/examples/online/index.js	1024	unspecified	clean	
+file	upstream/express/examples/params/index.js	1353	unspecified	syntax_error	191
+file	upstream/express/examples/resource/index.js	2295	unspecified	syntax_error	640
+file	upstream/express/examples/route-map/index.js	1419	unspecified	syntax_error	322
+file	upstream/express/examples/route-middleware/index.js	2399	unspecified	syntax_error	474
+file	upstream/express/examples/route-separation/index.js	1136	unspecified	clean	
+file	upstream/express/examples/route-separation/post.js	292	unspecified	syntax_error	51
+file	upstream/express/examples/route-separation/site.js	115	unspecified	clean	
+file	upstream/express/examples/route-separation/user.js	1006	unspecified	syntax_error	50
+file	upstream/express/examples/search/index.js	1577	unspecified	syntax_error	956
+file	upstream/express/examples/search/public/client.js	390	unspecified	syntax_error	186
+file	upstream/express/examples/session/index.js	844	unspecified	syntax_error	486
+file	upstream/express/examples/session/redis.js	957	unspecified	syntax_error	567
+file	upstream/express/examples/static-files/index.js	1363	unspecified	clean	
+file	upstream/express/examples/static-files/public/js/app.js	7	unspecified	clean	
+file	upstream/express/examples/vhost/index.js	1037	unspecified	clean	
+file	upstream/express/examples/view-constructor/github-view.js	1069	unspecified	syntax_error	975
+file	upstream/express/examples/view-constructor/index.js	1167	unspecified	clean	
+file	upstream/express/examples/view-locals/index.js	3127	unspecified	clean	
+file	upstream/express/examples/view-locals/user.js	730	unspecified	clean	
+file	upstream/express/examples/web-service/index.js	3044	unspecified	syntax_error	1285
+file	upstream/express/index.js	224	unspecified	clean	
+file	upstream/express/lib/application.js	13953	unspecified	syntax_error	2478
+file	upstream/express/lib/express.js	1636	unspecified	clean	
+file	upstream/express/lib/request.js	12283	unspecified	syntax_error	1102
+file	upstream/express/lib/response.js	25089	unspecified	syntax_error	3450
+file	upstream/express/lib/utils.js	5293	unspecified	syntax_error	1233
+file	upstream/express/lib/view.js	3809	unspecified	syntax_error	1315
+file	upstream/express/test/Route.js	6480	unspecified	syntax_error	111
+file	upstream/express/test/Router.js	17372	unspecified	syntax_error	75
+file	upstream/express/test/acceptance/auth.js	3064	unspecified	syntax_error	296
+file	upstream/express/test/acceptance/content-negotiation.js	1402	unspecified	syntax_error	38
+file	upstream/express/test/acceptance/cookie-sessions.js	942	unspecified	syntax_error	242
+file	upstream/express/test/acceptance/cookies.js	1746	unspecified	syntax_error	47
+file	upstream/express/test/acceptance/downloads.js	1261	unspecified	syntax_error	49
+file	upstream/express/test/acceptance/ejs.js	505	unspecified	syntax_error	38
+file	upstream/express/test/acceptance/error-pages.js	2315	unspecified	syntax_error	51
+file	upstream/express/test/acceptance/error.js	608	unspecified	syntax_error	45
+file	upstream/express/test/acceptance/hello-world.js	488	unspecified	syntax_error	244
+file	upstream/express/test/acceptance/markdown.js	476	unspecified	syntax_error	225
+file	upstream/express/test/acceptance/multi-router.js	1173	unspecified	syntax_error	237
+file	upstream/express/test/acceptance/mvc.js	3292	unspecified	syntax_error	38
+file	upstream/express/test/acceptance/params.js	1064	unspecified	syntax_error	228
+file	upstream/express/test/acceptance/resource.js	1844	unspecified	syntax_error	232
+file	upstream/express/test/acceptance/route-map.js	1048	unspecified	syntax_error	38
+file	upstream/express/test/acceptance/route-separation.js	2541	unspecified	syntax_error	246
+file	upstream/express/test/acceptance/vhost.js	1190	unspecified	syntax_error	254
+file	upstream/express/test/acceptance/web-service.js	3129	unspecified	syntax_error	38
+file	upstream/express/test/app.all.js	790	unspecified	syntax_error	74
+file	upstream/express/test/app.engine.js	2246	unspecified	syntax_error	81
+file	upstream/express/test/app.head.js	1412	unspecified	syntax_error	343
+file	upstream/express/test/app.js	2738	unspecified	syntax_error	466
+file	upstream/express/test/app.listen.js	2118	unspecified	clean	
+file	upstream/express/test/app.locals.js	806	unspecified	clean	
+file	upstream/express/test/app.options.js	2845	unspecified	syntax_error	45
+file	upstream/express/test/app.param.js	7560	unspecified	syntax_error	45
+file	upstream/express/test/app.render.js	16932	unspecified	syntax_error	5642
+file	upstream/express/test/app.request.js	2983	unspecified	syntax_error	74
+file	upstream/express/test/app.response.js	2973	unspecified	syntax_error	74
+file	upstream/express/test/app.route.js	4762	unspecified	syntax_error	217
+file	upstream/express/test/app.router.js	29833	unspecified	syntax_error	75
+file	upstream/express/test/app.routes.error.js	1504	unspecified	syntax_error	81
+file	upstream/express/test/app.use.js	12605	unspecified	syntax_error	262
+file	upstream/express/test/config.js	5823	unspecified	syntax_error	2960
+file	upstream/express/test/exports.js	2344	unspecified	syntax_error	2015
+file	upstream/express/test/express.json.js	23675	unspecified	syntax_error	344
+file	upstream/express/test/express.raw.js	16296	unspecified	syntax_error	416
+file	upstream/express/test/express.static.js	23498	unspecified	syntax_error	352
+file	upstream/express/test/express.text.js	17277	unspecified	syntax_error	402
+file	upstream/express/test/express.urlencoded.js	26741	unspecified	syntax_error	420
+file	upstream/express/test/middleware.basic.js	1051	unspecified	syntax_error	273
+file	upstream/express/test/regression.js	377	unspecified	syntax_error	45
+file	upstream/express/test/req.accepts.js	2964	unspecified	syntax_error	45
+file	upstream/express/test/req.acceptsCharsets.js	1609	unspecified	syntax_error	45
+file	upstream/express/test/req.acceptsEncodings.js	953	unspecified	syntax_error	45
+file	upstream/express/test/req.acceptsLanguages.js	1425	unspecified	syntax_error	45
+file	upstream/express/test/req.baseUrl.js	2120	unspecified	syntax_error	335
+file	upstream/express/test/req.fresh.js	2695	unspecified	syntax_error	45
+file	upstream/express/test/req.get.js	1415	unspecified	syntax_error	45
+file	upstream/express/test/req.host.js	3536	unspecified	syntax_error	45
+file	upstream/express/test/req.hostname.js	4420	unspecified	syntax_error	45
+file	upstream/express/test/req.ip.js	2979	unspecified	syntax_error	45
+file	upstream/express/test/req.ips.js	1743	unspecified	syntax_error	45
+file	upstream/express/test/req.is.js	7020	unspecified	syntax_error	415
+file	upstream/express/test/req.path.js	412	unspecified	syntax_error	45
+file	upstream/express/test/req.protocol.js	2579	unspecified	syntax_error	45
+file	upstream/express/test/req.query.js	2703	unspecified	syntax_error	81
+file	upstream/express/test/req.range.js	2351	unspecified	syntax_error	333
+file	upstream/express/test/req.route.js	662	unspecified	syntax_error	45
+file	upstream/express/test/req.secure.js	2457	unspecified	syntax_error	45
+file	upstream/express/test/req.signedCookies.js	851	unspecified	syntax_error	45
+file	upstream/express/test/req.stale.js	1102	unspecified	syntax_error	45
+file	upstream/express/test/req.subdomains.js	4328	unspecified	syntax_error	45
+file	upstream/express/test/req.xhr.js	1030	unspecified	syntax_error	45
+file	upstream/express/test/res.append.js	3373	unspecified	syntax_error	526
+file	upstream/express/test/res.attachment.js	3020	unspecified	syntax_error	89
+file	upstream/express/test/res.clearCookie.js	1606	unspecified	syntax_error	45
+file	upstream/express/test/res.cookie.js	7428	unspecified	syntax_error	45
+file	upstream/express/test/res.download.js	13112	unspecified	syntax_error	661
+file	upstream/express/test/res.format.js	5901	unspecified	syntax_error	74
+file	upstream/express/test/res.get.js	472	unspecified	syntax_error	407
+file	upstream/express/test/res.json.js	4812	unspecified	syntax_error	45
+file	upstream/express/test/res.jsonp.js	10853	unspecified	syntax_error	45
+file	upstream/express/test/res.links.js	1877	unspecified	syntax_error	463
+file	upstream/express/test/res.locals.js	733	unspecified	syntax_error	45
+file	upstream/express/test/res.location.js	8421	unspecified	syntax_error	45
+file	upstream/express/test/res.redirect.js	6121	unspecified	syntax_error	389
+file	upstream/express/test/res.render.js	9738	unspecified	syntax_error	483
+file	upstream/express/test/res.send.js	15572	unspecified	syntax_error	540
+file	upstream/express/test/res.sendFile.js	27108	unspecified	syntax_error	225
+file	upstream/express/test/res.sendStatus.js	951	unspecified	syntax_error	363
+file	upstream/express/test/res.set.js	2960	unspecified	syntax_error	382
+file	upstream/express/test/res.status.js	4807	unspecified	syntax_error	357
+file	upstream/express/test/res.type.js	2812	unspecified	syntax_error	45
+file	upstream/express/test/res.vary.js	1984	unspecified	syntax_error	385
+file	upstream/express/test/support/env.js	84	unspecified	clean	
+file	upstream/express/test/support/tmpl.js	717	unspecified	clean	
+file	upstream/express/test/support/utils.js	2089	unspecified	syntax_error	611
+file	upstream/express/test/utils.js	3768	unspecified	syntax_error	272
+file	upstream/express/test/view.js	312	unspecified	clean	
+# summary	expected	files	bytes	clean_files	clean_bytes	syntax_errors	invalid_utf8	runtime_errors
+summary	valid	0	0	0	0	0	0	0
+summary	invalid	0	0	0	0	0	0	0
+summary	unspecified	142	564484	36	34741	106	0	0

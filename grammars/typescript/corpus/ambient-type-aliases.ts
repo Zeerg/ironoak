@@ -1,0 +1,20 @@
+export declare type QoS = 0 | 1 | 2;
+declare type AmbientItem = Item;
+declare type Boxed<T> = Box<T>;
+export declare type Bounded<T extends Base, U = T> = Pair<T, U>;
+declare type Fallback<T extends Base = DefaultBase,> = T;
+declare type Choice = Left | Middle | Right;
+declare type Combined = Left & Right;
+export declare type Entries = api.Box<Item>[][];
+declare type Tuple = [Item, Other?, ...Rest[]];
+declare type Named = [head: Item, tail: Other];
+declare type Handler = (value: Input, fallback?: Input,) => Output | undefined;
+export declare type GenericHandler = <V extends Base, R = V>(value: V, fallback?: R) => R;
+declare type Conditional<T> = T extends Item[] ? T[0] : never;
+export declare type Template<Key> = `event:${Key}`;
+declare /* ambient */ type /* alias */ Spaced = /* body */ (Left | Right)[];
+type PlainControl = Item;
+export type ExportControl<T> = Box<T>;
+declare const ambientValue: Item;
+declare class AmbientClass { field: Item; }
+export type { AmbientItem as PublicItem, QoS, };

@@ -1,0 +1,17 @@
+### Create a book in a local embedding application.
+POST http://127.0.0.1:3001/books
+Content-Type: application/json
+
+{"title":"The Local Library","author":"Alex Example","isbn":"9780306406157","priceCents":1800,"stock":4}
+
+### Combine list filters.
+GET http://127.0.0.1:3001/books?q=library&inStock=true&maxPriceCents=2000
+
+### Update price and stock.
+PATCH http://127.0.0.1:3001/books/1
+Content-Type: application/json
+
+{"priceCents":1600,"stock":0}
+
+### Delete a book.
+DELETE http://127.0.0.1:3001/books/1

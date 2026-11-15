@@ -1,0 +1,31 @@
+/* Malformed: missing intersection operand */ type Invalid = (A &);
+/* Malformed: missing object intersection operand */ type Invalid = ({ data?: P } &);
+/* Malformed: missing type separator */ type Invalid = (A B);
+/* Malformed: missing parenthesis */ type Invalid = (A & B;
+/* Malformed: missing first intersection operand */ type Invalid = ( & );
+/* Malformed: missing keyof operand */ type Invalid = keyof;
+/* Malformed: missing assertion keyof operand */ const invalid = value as keyof;
+/* Malformed: missing keyof union member */ type Invalid = keyof T |;
+/* Malformed: missing mapped in keyword */ type Invalid = { [P T]: U };
+/* Malformed: missing mapped key type */ type Invalid = { [P in ]: U };
+/* Malformed: missing mapped closing bracket */ type Invalid = { [P in T: U };
+/* Malformed: missing mapped value type */ type Invalid = { [P in T]: };
+/* Malformed: repeated mapped optional marker */ type Invalid = { [P in T]??: U };
+/* Malformed: missing conditional check */ type Invalid = T extends ? Yes : No;
+/* Malformed: missing conditional question mark */ type Invalid = T extends U Yes : No;
+/* Malformed: missing conditional true branch */ type Invalid = T extends U ? : No;
+/* Malformed: missing conditional colon */ type Invalid = T extends U ? Yes No;
+/* Malformed: missing conditional false branch */ type Invalid = T extends U ? Yes :;
+/* ValidTS unsupported: parenthesized leading intersection */ type Unsupported = (& A);
+/* ValidTS unsupported: parenthesized single type */ type Unsupported = (A);
+/* ValidTS unsupported: keyof named optional tuple */ type Unsupported = keyof [value?: Item];
+/* ValidTS unsupported: leading keyof class heritage */ class Unsupported extends keyof {}
+/* ValidTS unsupported: leading keyof interface heritage */ interface Unsupported extends keyof {}
+/* ValidTS unsupported: parenthesized keyof operand */ type Unsupported = keyof (T);
+/* ValidTS unsupported: parenthesized conditional */ type Unsupported = (T extends U ? Yes : No);
+/* ValidTS unsupported: leading-union conditional */ type Unsupported = | T extends U ? Yes : No;
+/* ValidTS unsupported: readonly mapped modifier */ type Unsupported = { readonly [P in keyof T]: T[P] };
+/* ValidTS unsupported: mapped modifier removal */ type Unsupported = { [P in keyof T]-?: T[P] };
+/* ValidTS unsupported: mapped key remapping */ type Unsupported = { [P in keyof T as Other]: T[P] };
+/* ValidTS unsupported: mixed mapped and ordinary members; native parse-only */ type Unsupported = { [P in T]: U; name: Value };
+/* Malformed: mapped comma terminator */ type Invalid = { [P in T]: U, };

@@ -1,0 +1,805 @@
+# grammar_image	toml	f88dac69c271553d
+# file	path	bytes	expected	result	first_error_byte
+file	examples/data/catalog.toml	718	unspecified	clean	
+file	examples/data/import-profile.toml	864	unspecified	clean	
+file	examples/data/release-calendar.toml	675	unspecified	clean	
+file	examples/deploy/development.toml	437	unspecified	clean	
+file	examples/deploy/production.toml	655	unspecified	clean	
+file	examples/python/pyproject.toml	861	unspecified	clean	
+file	examples/rust/Cargo.toml	539	unspecified	clean	
+file	examples/rust/apps/taskboard/Cargo.toml	376	unspecified	clean	
+file	examples/rust/crates/task-domain/Cargo.toml	360	unspecified	clean	
+file	examples/service/logging.toml	573	unspecified	clean	
+file	examples/service/routes.toml	766	unspecified	clean	
+file	examples/service/taskboard.toml	733	unspecified	clean	
+file	examples/tools/coverage.toml	359	unspecified	clean	
+file	examples/tools/ruff.toml	323	unspecified	clean	
+file	upstream/toml-test/tests/invalid/array/double-comma-01.toml	25	invalid	syntax_error	21
+file	upstream/toml-test/tests/invalid/array/double-comma-02.toml	26	invalid	syntax_error	23
+file	upstream/toml-test/tests/invalid/array/extend-defined-aot.toml	29	invalid	clean	
+file	upstream/toml-test/tests/invalid/array/extending-table.toml	122	invalid	clean	
+file	upstream/toml-test/tests/invalid/array/missing-separator-01.toml	20	invalid	syntax_error	13
+file	upstream/toml-test/tests/invalid/array/missing-separator-02.toml	18	invalid	syntax_error	12
+file	upstream/toml-test/tests/invalid/array/no-close-01.toml	24	invalid	syntax_error	24
+file	upstream/toml-test/tests/invalid/array/no-close-02.toml	18	invalid	syntax_error	18
+file	upstream/toml-test/tests/invalid/array/no-close-03.toml	21	invalid	syntax_error	21
+file	upstream/toml-test/tests/invalid/array/no-close-04.toml	26	invalid	syntax_error	25
+file	upstream/toml-test/tests/invalid/array/no-close-05.toml	27	invalid	syntax_error	27
+file	upstream/toml-test/tests/invalid/array/no-close-06.toml	30	invalid	syntax_error	26
+file	upstream/toml-test/tests/invalid/array/no-close-07.toml	30	invalid	syntax_error	30
+file	upstream/toml-test/tests/invalid/array/no-close-08.toml	16	invalid	syntax_error	16
+file	upstream/toml-test/tests/invalid/array/no-close-table-01.toml	32	invalid	syntax_error	31
+file	upstream/toml-test/tests/invalid/array/no-close-table-02.toml	34	invalid	syntax_error	32
+file	upstream/toml-test/tests/invalid/array/no-close-table-03.toml	29	invalid	syntax_error	27
+file	upstream/toml-test/tests/invalid/array/no-close-table-04.toml	27	invalid	syntax_error	25
+file	upstream/toml-test/tests/invalid/array/no-comma-01.toml	27	invalid	syntax_error	20
+file	upstream/toml-test/tests/invalid/array/no-comma-02.toml	24	invalid	syntax_error	18
+file	upstream/toml-test/tests/invalid/array/no-comma-03.toml	22	invalid	syntax_error	22
+file	upstream/toml-test/tests/invalid/array/only-comma-01.toml	20	invalid	syntax_error	17
+file	upstream/toml-test/tests/invalid/array/only-comma-02.toml	21	invalid	syntax_error	17
+file	upstream/toml-test/tests/invalid/array/tables-01.toml	55	invalid	clean	
+file	upstream/toml-test/tests/invalid/array/tables-02.toml	188	invalid	clean	
+file	upstream/toml-test/tests/invalid/array/text-after-array-entries.toml	70	invalid	syntax_error	55
+file	upstream/toml-test/tests/invalid/array/text-before-array-separator.toml	71	invalid	syntax_error	55
+file	upstream/toml-test/tests/invalid/array/text-in-array.toml	56	invalid	syntax_error	25
+file	upstream/toml-test/tests/invalid/bool/almost-false-with-extra.toml	34	invalid	syntax_error	26
+file	upstream/toml-test/tests/invalid/bool/almost-false.toml	31	invalid	syntax_error	26
+file	upstream/toml-test/tests/invalid/bool/almost-true-with-extra.toml	33	invalid	syntax_error	26
+file	upstream/toml-test/tests/invalid/bool/almost-true.toml	30	invalid	syntax_error	26
+file	upstream/toml-test/tests/invalid/bool/capitalized-false.toml	33	invalid	syntax_error	27
+file	upstream/toml-test/tests/invalid/bool/capitalized-true.toml	32	invalid	syntax_error	27
+file	upstream/toml-test/tests/invalid/bool/just-f.toml	28	invalid	syntax_error	26
+file	upstream/toml-test/tests/invalid/bool/just-t.toml	28	invalid	syntax_error	26
+file	upstream/toml-test/tests/invalid/bool/mixed-case-false.toml	32	invalid	syntax_error	26
+file	upstream/toml-test/tests/invalid/bool/mixed-case-true.toml	31	invalid	syntax_error	26
+file	upstream/toml-test/tests/invalid/bool/mixed-case.toml	42	invalid	syntax_error	26
+file	upstream/toml-test/tests/invalid/bool/starting-same-false.toml	33	invalid	syntax_error	31
+file	upstream/toml-test/tests/invalid/bool/starting-same-true.toml	32	invalid	syntax_error	30
+file	upstream/toml-test/tests/invalid/bool/wrong-case-false.toml	32	invalid	syntax_error	26
+file	upstream/toml-test/tests/invalid/bool/wrong-case-true.toml	31	invalid	syntax_error	26
+file	upstream/toml-test/tests/invalid/control/bare-cr.toml	75	invalid	syntax_error	74
+file	upstream/toml-test/tests/invalid/control/bare-formfeed.toml	22	invalid	syntax_error	20
+file	upstream/toml-test/tests/invalid/control/bare-null.toml	35	invalid	syntax_error	33
+file	upstream/toml-test/tests/invalid/control/bare-vertical-tab.toml	22	invalid	syntax_error	20
+file	upstream/toml-test/tests/invalid/control/comment-cr.toml	51	invalid	syntax_error	46
+file	upstream/toml-test/tests/invalid/control/comment-del.toml	28	invalid	syntax_error	26
+file	upstream/toml-test/tests/invalid/control/comment-ff.toml	28	invalid	syntax_error	26
+file	upstream/toml-test/tests/invalid/control/comment-lf.toml	28	invalid	syntax_error	26
+file	upstream/toml-test/tests/invalid/control/comment-null.toml	28	invalid	syntax_error	26
+file	upstream/toml-test/tests/invalid/control/comment-us.toml	28	invalid	syntax_error	26
+file	upstream/toml-test/tests/invalid/control/linetab-number-01.toml	23	invalid	syntax_error	21
+file	upstream/toml-test/tests/invalid/control/linetab-number-02.toml	25	invalid	syntax_error	23
+file	upstream/toml-test/tests/invalid/control/linetab-number-03.toml	26	invalid	syntax_error	24
+file	upstream/toml-test/tests/invalid/control/linetab-number-04.toml	26	invalid	syntax_error	24
+file	upstream/toml-test/tests/invalid/control/multi-cr.toml	25	invalid	clean	
+file	upstream/toml-test/tests/invalid/control/multi-del.toml	25	invalid	syntax_error	15
+file	upstream/toml-test/tests/invalid/control/multi-lf.toml	25	invalid	syntax_error	15
+file	upstream/toml-test/tests/invalid/control/multi-null.toml	25	invalid	syntax_error	15
+file	upstream/toml-test/tests/invalid/control/multi-us.toml	25	invalid	syntax_error	15
+file	upstream/toml-test/tests/invalid/control/only-ff.toml	1	invalid	syntax_error	0
+file	upstream/toml-test/tests/invalid/control/only-null.toml	1	invalid	syntax_error	0
+file	upstream/toml-test/tests/invalid/control/only-vt.toml	1	invalid	syntax_error	0
+file	upstream/toml-test/tests/invalid/control/rawmulti-cr.toml	28	invalid	clean	
+file	upstream/toml-test/tests/invalid/control/rawmulti-del.toml	28	invalid	syntax_error	18
+file	upstream/toml-test/tests/invalid/control/rawmulti-lf.toml	28	invalid	syntax_error	18
+file	upstream/toml-test/tests/invalid/control/rawmulti-null.toml	28	invalid	syntax_error	18
+file	upstream/toml-test/tests/invalid/control/rawmulti-us.toml	28	invalid	syntax_error	18
+file	upstream/toml-test/tests/invalid/control/rawstring-cr.toml	25	invalid	syntax_error	17
+file	upstream/toml-test/tests/invalid/control/rawstring-del.toml	25	invalid	syntax_error	17
+file	upstream/toml-test/tests/invalid/control/rawstring-lf.toml	25	invalid	syntax_error	17
+file	upstream/toml-test/tests/invalid/control/rawstring-null.toml	25	invalid	syntax_error	17
+file	upstream/toml-test/tests/invalid/control/rawstring-us.toml	25	invalid	syntax_error	17
+file	upstream/toml-test/tests/invalid/control/string-bs.toml	27	invalid	syntax_error	14
+file	upstream/toml-test/tests/invalid/control/string-cr.toml	22	invalid	syntax_error	14
+file	upstream/toml-test/tests/invalid/control/string-del.toml	22	invalid	syntax_error	14
+file	upstream/toml-test/tests/invalid/control/string-lf.toml	22	invalid	syntax_error	14
+file	upstream/toml-test/tests/invalid/control/string-null.toml	22	invalid	syntax_error	14
+file	upstream/toml-test/tests/invalid/control/string-us.toml	22	invalid	syntax_error	14
+file	upstream/toml-test/tests/invalid/datetime/day-zero.toml	30	invalid	clean	
+file	upstream/toml-test/tests/invalid/datetime/feb-29.toml	41	invalid	clean	
+file	upstream/toml-test/tests/invalid/datetime/feb-30.toml	56	invalid	clean	
+file	upstream/toml-test/tests/invalid/datetime/hour-over.toml	66	invalid	syntax_error	50
+file	upstream/toml-test/tests/invalid/datetime/leading-zero-date.toml	51	invalid	syntax_error	40
+file	upstream/toml-test/tests/invalid/datetime/leading-zero-datetime.toml	61	invalid	syntax_error	40
+file	upstream/toml-test/tests/invalid/datetime/mday-over.toml	137	invalid	clean	
+file	upstream/toml-test/tests/invalid/datetime/mday-under.toml	137	invalid	clean	
+file	upstream/toml-test/tests/invalid/datetime/minute-over.toml	66	invalid	syntax_error	50
+file	upstream/toml-test/tests/invalid/datetime/month-over.toml	66	invalid	clean	
+file	upstream/toml-test/tests/invalid/datetime/month-under.toml	66	invalid	clean	
+file	upstream/toml-test/tests/invalid/datetime/no-date-time-sep.toml	25	invalid	syntax_error	16
+file	upstream/toml-test/tests/invalid/datetime/no-leads-month.toml	90	invalid	syntax_error	74
+file	upstream/toml-test/tests/invalid/datetime/no-leads-with-milli.toml	93	invalid	syntax_error	74
+file	upstream/toml-test/tests/invalid/datetime/no-leads.toml	90	invalid	syntax_error	74
+file	upstream/toml-test/tests/invalid/datetime/no-mins.toml	59	invalid	syntax_error	54
+file	upstream/toml-test/tests/invalid/datetime/no-secs.toml	50	invalid	syntax_error	42
+file	upstream/toml-test/tests/invalid/datetime/no-t.toml	70	invalid	syntax_error	60
+file	upstream/toml-test/tests/invalid/datetime/no-year-month-sep.toml	16	invalid	syntax_error	12
+file	upstream/toml-test/tests/invalid/datetime/offset-minus-minute-1digit.toml	34	invalid	syntax_error	28
+file	upstream/toml-test/tests/invalid/datetime/offset-minus-no-hour-minute-sep.toml	34	invalid	syntax_error	28
+file	upstream/toml-test/tests/invalid/datetime/offset-minus-no-hour-minute.toml	30	invalid	syntax_error	28
+file	upstream/toml-test/tests/invalid/datetime/offset-minus-no-minute.toml	32	invalid	syntax_error	28
+file	upstream/toml-test/tests/invalid/datetime/offset-overflow-hour.toml	51	invalid	syntax_error	44
+file	upstream/toml-test/tests/invalid/datetime/offset-overflow-minute.toml	30	invalid	syntax_error	23
+file	upstream/toml-test/tests/invalid/datetime/offset-plus-minute-1digit.toml	34	invalid	syntax_error	28
+file	upstream/toml-test/tests/invalid/datetime/offset-plus-no-hour-minute-sep.toml	34	invalid	syntax_error	28
+file	upstream/toml-test/tests/invalid/datetime/offset-plus-no-hour-minute.toml	30	invalid	syntax_error	28
+file	upstream/toml-test/tests/invalid/datetime/offset-plus-no-minute.toml	32	invalid	syntax_error	28
+file	upstream/toml-test/tests/invalid/datetime/only-T.toml	8	invalid	syntax_error	6
+file	upstream/toml-test/tests/invalid/datetime/only-TZ.toml	9	invalid	syntax_error	6
+file	upstream/toml-test/tests/invalid/datetime/only-Tdot.toml	9	invalid	syntax_error	6
+file	upstream/toml-test/tests/invalid/datetime/second-over.toml	137	invalid	syntax_error	121
+file	upstream/toml-test/tests/invalid/datetime/second-trailing-dot.toml	27	invalid	syntax_error	25
+file	upstream/toml-test/tests/invalid/datetime/second-trailing-dotz.toml	28	invalid	syntax_error	25
+file	upstream/toml-test/tests/invalid/datetime/time-no-leads.toml	56	invalid	syntax_error	46
+file	upstream/toml-test/tests/invalid/datetime/trailing-x.toml	17	invalid	syntax_error	15
+file	upstream/toml-test/tests/invalid/datetime/y10k-date.toml	48	invalid	syntax_error	41
+file	upstream/toml-test/tests/invalid/datetime/y10k-datetime.toml	58	invalid	syntax_error	41
+file	upstream/toml-test/tests/invalid/encoding/bad-codepoint.toml	33	invalid	invalid_utf8	
+file	upstream/toml-test/tests/invalid/encoding/bad-utf8-at-end.toml	242	invalid	invalid_utf8	
+file	upstream/toml-test/tests/invalid/encoding/bad-utf8-in-array.toml	85	invalid	invalid_utf8	
+file	upstream/toml-test/tests/invalid/encoding/bad-utf8-in-comment.toml	4	invalid	invalid_utf8	
+file	upstream/toml-test/tests/invalid/encoding/bad-utf8-in-multiline-literal.toml	71	invalid	invalid_utf8	
+file	upstream/toml-test/tests/invalid/encoding/bad-utf8-in-multiline.toml	71	invalid	invalid_utf8	
+file	upstream/toml-test/tests/invalid/encoding/bad-utf8-in-string-literal.toml	67	invalid	invalid_utf8	
+file	upstream/toml-test/tests/invalid/encoding/bad-utf8-in-string.toml	67	invalid	invalid_utf8	
+file	upstream/toml-test/tests/invalid/encoding/bom-not-at-start-01.toml	44	invalid	syntax_error	39
+file	upstream/toml-test/tests/invalid/encoding/bom-not-at-start-02.toml	49	invalid	syntax_error	0
+file	upstream/toml-test/tests/invalid/encoding/bom-not-at-start-03.toml	49	invalid	syntax_error	0
+file	upstream/toml-test/tests/invalid/encoding/ideographic-space.toml	64	invalid	syntax_error	49
+file	upstream/toml-test/tests/invalid/encoding/utf16-bom.toml	38	invalid	invalid_utf8	
+file	upstream/toml-test/tests/invalid/encoding/utf16-comment.toml	42	invalid	syntax_error	0
+file	upstream/toml-test/tests/invalid/encoding/utf16-key.toml	16	invalid	syntax_error	0
+file	upstream/toml-test/tests/invalid/float/arabic-zero-01.toml	22	invalid	syntax_error	18
+file	upstream/toml-test/tests/invalid/float/arabic-zero-02.toml	20	invalid	syntax_error	17
+file	upstream/toml-test/tests/invalid/float/arabic-zero-03.toml	22	invalid	syntax_error	18
+file	upstream/toml-test/tests/invalid/float/arabic-zero-04.toml	21	invalid	syntax_error	17
+file	upstream/toml-test/tests/invalid/float/double-dot-01.toml	21	invalid	syntax_error	17
+file	upstream/toml-test/tests/invalid/float/double-dot-02.toml	22	invalid	syntax_error	19
+file	upstream/toml-test/tests/invalid/float/exp-dot-01.toml	19	invalid	syntax_error	16
+file	upstream/toml-test/tests/invalid/float/exp-dot-02.toml	18	invalid	syntax_error	14
+file	upstream/toml-test/tests/invalid/float/exp-dot-03.toml	20	invalid	syntax_error	14
+file	upstream/toml-test/tests/invalid/float/exp-double-e-01.toml	23	invalid	syntax_error	19
+file	upstream/toml-test/tests/invalid/float/exp-double-e-02.toml	24	invalid	syntax_error	21
+file	upstream/toml-test/tests/invalid/float/exp-double-sign-01.toml	28	invalid	syntax_error	22
+file	upstream/toml-test/tests/invalid/float/exp-double-sign-02.toml	28	invalid	syntax_error	22
+file	upstream/toml-test/tests/invalid/float/exp-double-us.toml	23	invalid	syntax_error	17
+file	upstream/toml-test/tests/invalid/float/exp-leading-us.toml	23	invalid	syntax_error	18
+file	upstream/toml-test/tests/invalid/float/exp-trailing-us-01.toml	26	invalid	syntax_error	22
+file	upstream/toml-test/tests/invalid/float/exp-trailing-us-02.toml	28	invalid	syntax_error	24
+file	upstream/toml-test/tests/invalid/float/exp-trailing-us.toml	24	invalid	syntax_error	22
+file	upstream/toml-test/tests/invalid/float/inf-capital.toml	8	invalid	syntax_error	4
+file	upstream/toml-test/tests/invalid/float/inf-incomplete-01.toml	23	invalid	syntax_error	20
+file	upstream/toml-test/tests/invalid/float/inf-incomplete-02.toml	24	invalid	syntax_error	20
+file	upstream/toml-test/tests/invalid/float/inf-incomplete-03.toml	24	invalid	syntax_error	20
+file	upstream/toml-test/tests/invalid/float/inf_underscore.toml	22	invalid	syntax_error	17
+file	upstream/toml-test/tests/invalid/float/leading-dot-neg.toml	26	invalid	syntax_error	18
+file	upstream/toml-test/tests/invalid/float/leading-dot-plus.toml	27	invalid	syntax_error	19
+file	upstream/toml-test/tests/invalid/float/leading-dot.toml	21	invalid	syntax_error	14
+file	upstream/toml-test/tests/invalid/float/leading-us.toml	18	invalid	syntax_error	13
+file	upstream/toml-test/tests/invalid/float/leading-zero-neg.toml	26	invalid	syntax_error	21
+file	upstream/toml-test/tests/invalid/float/leading-zero-plus.toml	27	invalid	syntax_error	22
+file	upstream/toml-test/tests/invalid/float/leading-zero.toml	21	invalid	syntax_error	16
+file	upstream/toml-test/tests/invalid/float/nan-capital.toml	8	invalid	syntax_error	4
+file	upstream/toml-test/tests/invalid/float/nan-incomplete-01.toml	23	invalid	syntax_error	20
+file	upstream/toml-test/tests/invalid/float/nan-incomplete-02.toml	24	invalid	syntax_error	20
+file	upstream/toml-test/tests/invalid/float/nan-incomplete-03.toml	24	invalid	syntax_error	20
+file	upstream/toml-test/tests/invalid/float/nan_underscore.toml	22	invalid	syntax_error	17
+file	upstream/toml-test/tests/invalid/float/trailing-dot-01.toml	20	invalid	syntax_error	18
+file	upstream/toml-test/tests/invalid/float/trailing-dot-02.toml	13	invalid	syntax_error	5
+file	upstream/toml-test/tests/invalid/float/trailing-dot-min.toml	23	invalid	syntax_error	21
+file	upstream/toml-test/tests/invalid/float/trailing-dot-plus.toml	24	invalid	syntax_error	22
+file	upstream/toml-test/tests/invalid/float/trailing-dot.toml	18	invalid	syntax_error	16
+file	upstream/toml-test/tests/invalid/float/trailing-exp-dot.toml	24	invalid	syntax_error	21
+file	upstream/toml-test/tests/invalid/float/trailing-exp-minus.toml	27	invalid	syntax_error	24
+file	upstream/toml-test/tests/invalid/float/trailing-exp-plus.toml	26	invalid	syntax_error	23
+file	upstream/toml-test/tests/invalid/float/trailing-exp.toml	20	invalid	syntax_error	18
+file	upstream/toml-test/tests/invalid/float/trailing-us-exp-01.toml	25	invalid	syntax_error	21
+file	upstream/toml-test/tests/invalid/float/trailing-us-exp-02.toml	27	invalid	syntax_error	23
+file	upstream/toml-test/tests/invalid/float/trailing-us.toml	19	invalid	syntax_error	17
+file	upstream/toml-test/tests/invalid/float/us-after-dot.toml	20	invalid	syntax_error	16
+file	upstream/toml-test/tests/invalid/float/us-before-dot.toml	21	invalid	syntax_error	17
+file	upstream/toml-test/tests/invalid/inline-table/bad-key-syntax.toml	21	invalid	syntax_error	15
+file	upstream/toml-test/tests/invalid/inline-table/double-comma.toml	15	invalid	syntax_error	9
+file	upstream/toml-test/tests/invalid/inline-table/duplicate-key-01.toml	65	invalid	clean	
+file	upstream/toml-test/tests/invalid/inline-table/duplicate-key-02.toml	46	invalid	clean	
+file	upstream/toml-test/tests/invalid/inline-table/duplicate-key-03.toml	84	invalid	clean	
+file	upstream/toml-test/tests/invalid/inline-table/duplicate-key-04.toml	39	invalid	clean	
+file	upstream/toml-test/tests/invalid/inline-table/empty-01.toml	8	invalid	syntax_error	5
+file	upstream/toml-test/tests/invalid/inline-table/empty-02.toml	9	invalid	syntax_error	5
+file	upstream/toml-test/tests/invalid/inline-table/empty-03.toml	10	invalid	syntax_error	5
+file	upstream/toml-test/tests/invalid/inline-table/linebreak-01.toml	111	invalid	syntax_error	108
+file	upstream/toml-test/tests/invalid/inline-table/linebreak-02.toml	15	invalid	syntax_error	9
+file	upstream/toml-test/tests/invalid/inline-table/linebreak-03.toml	15	invalid	syntax_error	8
+file	upstream/toml-test/tests/invalid/inline-table/linebreak-04.toml	75	invalid	syntax_error	13
+file	upstream/toml-test/tests/invalid/inline-table/no-close-01.toml	4	invalid	syntax_error	3
+file	upstream/toml-test/tests/invalid/inline-table/no-close-02.toml	7	invalid	syntax_error	6
+file	upstream/toml-test/tests/invalid/inline-table/no-comma-01.toml	18	invalid	syntax_error	11
+file	upstream/toml-test/tests/invalid/inline-table/no-comma-02.toml	51	invalid	syntax_error	30
+file	upstream/toml-test/tests/invalid/inline-table/overwrite-01.toml	90	invalid	clean	
+file	upstream/toml-test/tests/invalid/inline-table/overwrite-02.toml	63	invalid	clean	
+file	upstream/toml-test/tests/invalid/inline-table/overwrite-03.toml	22	invalid	clean	
+file	upstream/toml-test/tests/invalid/inline-table/overwrite-04.toml	44	invalid	clean	
+file	upstream/toml-test/tests/invalid/inline-table/overwrite-05.toml	42	invalid	clean	
+file	upstream/toml-test/tests/invalid/inline-table/overwrite-06.toml	23	invalid	clean	
+file	upstream/toml-test/tests/invalid/inline-table/overwrite-07.toml	53	invalid	clean	
+file	upstream/toml-test/tests/invalid/inline-table/overwrite-08.toml	55	invalid	clean	
+file	upstream/toml-test/tests/invalid/inline-table/overwrite-09.toml	70	invalid	clean	
+file	upstream/toml-test/tests/invalid/inline-table/overwrite-10.toml	170	invalid	clean	
+file	upstream/toml-test/tests/invalid/inline-table/trailing-comma.toml	140	invalid	syntax_error	138
+file	upstream/toml-test/tests/invalid/integer/arabic-zero-01.toml	21	invalid	syntax_error	18
+file	upstream/toml-test/tests/invalid/integer/arabic-zero-02.toml	23	invalid	syntax_error	20
+file	upstream/toml-test/tests/invalid/integer/arabic-zero-03.toml	22	invalid	syntax_error	17
+file	upstream/toml-test/tests/invalid/integer/arabic-zero-04.toml	22	invalid	syntax_error	17
+file	upstream/toml-test/tests/invalid/integer/capital-bin.toml	18	invalid	syntax_error	15
+file	upstream/toml-test/tests/invalid/integer/capital-hex.toml	18	invalid	syntax_error	15
+file	upstream/toml-test/tests/invalid/integer/capital-oct.toml	18	invalid	syntax_error	15
+file	upstream/toml-test/tests/invalid/integer/double-sign-nex.toml	23	invalid	syntax_error	18
+file	upstream/toml-test/tests/invalid/integer/double-sign-plus.toml	24	invalid	syntax_error	19
+file	upstream/toml-test/tests/invalid/integer/double-us.toml	18	invalid	syntax_error	13
+file	upstream/toml-test/tests/invalid/integer/incomplete-bin.toml	20	invalid	syntax_error	18
+file	upstream/toml-test/tests/invalid/integer/incomplete-hex.toml	20	invalid	syntax_error	18
+file	upstream/toml-test/tests/invalid/integer/incomplete-oct.toml	20	invalid	syntax_error	18
+file	upstream/toml-test/tests/invalid/integer/invalid-bin.toml	21	invalid	syntax_error	19
+file	upstream/toml-test/tests/invalid/integer/invalid-hex-01.toml	24	invalid	syntax_error	22
+file	upstream/toml-test/tests/invalid/integer/invalid-hex-02.toml	29	invalid	syntax_error	18
+file	upstream/toml-test/tests/invalid/integer/invalid-hex-03.toml	9	invalid	syntax_error	5
+file	upstream/toml-test/tests/invalid/integer/invalid-oct.toml	20	invalid	syntax_error	18
+file	upstream/toml-test/tests/invalid/integer/leading-us-bin.toml	22	invalid	syntax_error	17
+file	upstream/toml-test/tests/invalid/integer/leading-us-hex.toml	22	invalid	syntax_error	17
+file	upstream/toml-test/tests/invalid/integer/leading-us-oct.toml	22	invalid	syntax_error	17
+file	upstream/toml-test/tests/invalid/integer/leading-us.toml	18	invalid	syntax_error	13
+file	upstream/toml-test/tests/invalid/integer/leading-zero-01.toml	21	invalid	syntax_error	19
+file	upstream/toml-test/tests/invalid/integer/leading-zero-02.toml	21	invalid	syntax_error	19
+file	upstream/toml-test/tests/invalid/integer/leading-zero-03.toml	22	invalid	syntax_error	19
+file	upstream/toml-test/tests/invalid/integer/leading-zero-sign-01.toml	27	invalid	syntax_error	25
+file	upstream/toml-test/tests/invalid/integer/leading-zero-sign-02.toml	27	invalid	syntax_error	25
+file	upstream/toml-test/tests/invalid/integer/leading-zero-sign-03.toml	28	invalid	syntax_error	25
+file	upstream/toml-test/tests/invalid/integer/negative-bin.toml	27	invalid	syntax_error	17
+file	upstream/toml-test/tests/invalid/integer/negative-hex.toml	21	invalid	syntax_error	17
+file	upstream/toml-test/tests/invalid/integer/negative-oct.toml	22	invalid	syntax_error	17
+file	upstream/toml-test/tests/invalid/integer/positive-bin.toml	27	invalid	syntax_error	17
+file	upstream/toml-test/tests/invalid/integer/positive-hex.toml	21	invalid	syntax_error	17
+file	upstream/toml-test/tests/invalid/integer/positive-oct.toml	22	invalid	syntax_error	17
+file	upstream/toml-test/tests/invalid/integer/text-after-integer.toml	33	invalid	syntax_error	12
+file	upstream/toml-test/tests/invalid/integer/trailing-us-bin.toml	23	invalid	syntax_error	21
+file	upstream/toml-test/tests/invalid/integer/trailing-us-hex.toml	23	invalid	syntax_error	21
+file	upstream/toml-test/tests/invalid/integer/trailing-us-oct.toml	23	invalid	syntax_error	21
+file	upstream/toml-test/tests/invalid/integer/trailing-us.toml	19	invalid	syntax_error	17
+file	upstream/toml-test/tests/invalid/integer/us-after-bin.toml	20	invalid	syntax_error	16
+file	upstream/toml-test/tests/invalid/integer/us-after-hex.toml	20	invalid	syntax_error	16
+file	upstream/toml-test/tests/invalid/integer/us-after-oct.toml	20	invalid	syntax_error	16
+file	upstream/toml-test/tests/invalid/key/after-array.toml	32	invalid	syntax_error	13
+file	upstream/toml-test/tests/invalid/key/after-table.toml	36	invalid	syntax_error	8
+file	upstream/toml-test/tests/invalid/key/after-value.toml	48	invalid	syntax_error	14
+file	upstream/toml-test/tests/invalid/key/bare-invalid-character-01.toml	8	invalid	syntax_error	0
+file	upstream/toml-test/tests/invalid/key/bare-invalid-character-02.toml	15	invalid	syntax_error	4
+file	upstream/toml-test/tests/invalid/key/dot.toml	6	invalid	syntax_error	0
+file	upstream/toml-test/tests/invalid/key/dotdot.toml	7	invalid	syntax_error	0
+file	upstream/toml-test/tests/invalid/key/dotted-redefine-table-01.toml	21	invalid	clean	
+file	upstream/toml-test/tests/invalid/key/dotted-redefine-table-02.toml	76	invalid	clean	
+file	upstream/toml-test/tests/invalid/key/duplicate-keys-01.toml	30	invalid	clean	
+file	upstream/toml-test/tests/invalid/key/duplicate-keys-02.toml	25	invalid	clean	
+file	upstream/toml-test/tests/invalid/key/duplicate-keys-03.toml	49	invalid	clean	
+file	upstream/toml-test/tests/invalid/key/duplicate-keys-04.toml	49	invalid	clean	
+file	upstream/toml-test/tests/invalid/key/duplicate-keys-05.toml	26	invalid	clean	
+file	upstream/toml-test/tests/invalid/key/duplicate-keys-06.toml	30	invalid	clean	
+file	upstream/toml-test/tests/invalid/key/duplicate-keys-07.toml	14	invalid	clean	
+file	upstream/toml-test/tests/invalid/key/duplicate-keys-08.toml	20	invalid	clean	
+file	upstream/toml-test/tests/invalid/key/duplicate-keys-09.toml	25	invalid	clean	
+file	upstream/toml-test/tests/invalid/key/empty.toml	5	invalid	syntax_error	1
+file	upstream/toml-test/tests/invalid/key/end-in-escape.toml	29	invalid	syntax_error	0
+file	upstream/toml-test/tests/invalid/key/escape.toml	45	invalid	syntax_error	0
+file	upstream/toml-test/tests/invalid/key/hash.toml	7	invalid	syntax_error	6
+file	upstream/toml-test/tests/invalid/key/multiline-key-01.toml	14	invalid	syntax_error	2
+file	upstream/toml-test/tests/invalid/key/multiline-key-02.toml	14	invalid	syntax_error	2
+file	upstream/toml-test/tests/invalid/key/multiline-key-03.toml	20	invalid	syntax_error	2
+file	upstream/toml-test/tests/invalid/key/multiline-key-04.toml	20	invalid	syntax_error	2
+file	upstream/toml-test/tests/invalid/key/newline-01.toml	15	invalid	syntax_error	7
+file	upstream/toml-test/tests/invalid/key/newline-02.toml	17	invalid	syntax_error	0
+file	upstream/toml-test/tests/invalid/key/newline-03.toml	17	invalid	syntax_error	0
+file	upstream/toml-test/tests/invalid/key/newline-04.toml	19	invalid	syntax_error	2
+file	upstream/toml-test/tests/invalid/key/newline-05.toml	19	invalid	syntax_error	2
+file	upstream/toml-test/tests/invalid/key/newline-06.toml	8	invalid	syntax_error	5
+file	upstream/toml-test/tests/invalid/key/no-eol-01.toml	12	invalid	syntax_error	6
+file	upstream/toml-test/tests/invalid/key/no-eol-02.toml	11	invalid	syntax_error	3
+file	upstream/toml-test/tests/invalid/key/no-eol-03.toml	41	invalid	syntax_error	4
+file	upstream/toml-test/tests/invalid/key/no-eol-04.toml	54	invalid	syntax_error	16
+file	upstream/toml-test/tests/invalid/key/no-eol-05.toml	76	invalid	syntax_error	5
+file	upstream/toml-test/tests/invalid/key/no-eol-06.toml	15	invalid	syntax_error	3
+file	upstream/toml-test/tests/invalid/key/no-eol-07.toml	24	invalid	syntax_error	3
+file	upstream/toml-test/tests/invalid/key/only-float.toml	4	invalid	syntax_error	3
+file	upstream/toml-test/tests/invalid/key/only-int.toml	2	invalid	syntax_error	1
+file	upstream/toml-test/tests/invalid/key/only-str.toml	3	invalid	syntax_error	2
+file	upstream/toml-test/tests/invalid/key/open-bracket.toml	9	invalid	syntax_error	5
+file	upstream/toml-test/tests/invalid/key/partial-quoted.toml	20	invalid	syntax_error	7
+file	upstream/toml-test/tests/invalid/key/quoted-unclosed-01.toml	9	invalid	syntax_error	0
+file	upstream/toml-test/tests/invalid/key/quoted-unclosed-02.toml	5	invalid	syntax_error	0
+file	upstream/toml-test/tests/invalid/key/single-open-bracket.toml	2	invalid	syntax_error	1
+file	upstream/toml-test/tests/invalid/key/space-quoted.toml	49	invalid	syntax_error	41
+file	upstream/toml-test/tests/invalid/key/space.toml	8	invalid	syntax_error	2
+file	upstream/toml-test/tests/invalid/key/special-character.toml	29	invalid	syntax_error	0
+file	upstream/toml-test/tests/invalid/key/start-bracket.toml	17	invalid	syntax_error	9
+file	upstream/toml-test/tests/invalid/key/start-dot.toml	9	invalid	syntax_error	0
+file	upstream/toml-test/tests/invalid/key/tab-quoted.toml	49	invalid	syntax_error	41
+file	upstream/toml-test/tests/invalid/key/tab.toml	45	invalid	syntax_error	39
+file	upstream/toml-test/tests/invalid/key/two-equals-01.toml	9	invalid	syntax_error	5
+file	upstream/toml-test/tests/invalid/key/two-equals-02.toml	5	invalid	syntax_error	2
+file	upstream/toml-test/tests/invalid/key/two-equals-03.toml	6	invalid	syntax_error	2
+file	upstream/toml-test/tests/invalid/key/without-value-01.toml	4	invalid	syntax_error	3
+file	upstream/toml-test/tests/invalid/key/without-value-02.toml	7	invalid	syntax_error	6
+file	upstream/toml-test/tests/invalid/key/without-value-03.toml	6	invalid	syntax_error	5
+file	upstream/toml-test/tests/invalid/key/without-value-04.toml	9	invalid	syntax_error	8
+file	upstream/toml-test/tests/invalid/key/without-value-05.toml	6	invalid	syntax_error	5
+file	upstream/toml-test/tests/invalid/key/without-value-06.toml	8	invalid	syntax_error	7
+file	upstream/toml-test/tests/invalid/key/without-value-07.toml	4	invalid	syntax_error	3
+file	upstream/toml-test/tests/invalid/local-date/day-1digit.toml	16	invalid	syntax_error	10
+file	upstream/toml-test/tests/invalid/local-date/feb-29.toml	31	invalid	clean	
+file	upstream/toml-test/tests/invalid/local-date/feb-30.toml	47	invalid	clean	
+file	upstream/toml-test/tests/invalid/local-date/mday-over.toml	122	invalid	clean	
+file	upstream/toml-test/tests/invalid/local-date/mday-under.toml	122	invalid	clean	
+file	upstream/toml-test/tests/invalid/local-date/month-over.toml	51	invalid	clean	
+file	upstream/toml-test/tests/invalid/local-date/month-under.toml	51	invalid	clean	
+file	upstream/toml-test/tests/invalid/local-date/no-leads-with-milli.toml	80	invalid	syntax_error	74
+file	upstream/toml-test/tests/invalid/local-date/no-leads.toml	80	invalid	syntax_error	74
+file	upstream/toml-test/tests/invalid/local-date/trailing-t.toml	50	invalid	syntax_error	48
+file	upstream/toml-test/tests/invalid/local-date/with-timezone-offset-01.toml	56	invalid	syntax_error	49
+file	upstream/toml-test/tests/invalid/local-date/with-timezone-offset-02.toml	51	invalid	syntax_error	49
+file	upstream/toml-test/tests/invalid/local-date/y10k.toml	48	invalid	syntax_error	41
+file	upstream/toml-test/tests/invalid/local-date/year-3digits.toml	16	invalid	syntax_error	9
+file	upstream/toml-test/tests/invalid/local-datetime/feb-29.toml	40	invalid	clean	
+file	upstream/toml-test/tests/invalid/local-datetime/feb-30.toml	56	invalid	clean	
+file	upstream/toml-test/tests/invalid/local-datetime/hour-over.toml	60	invalid	syntax_error	50
+file	upstream/toml-test/tests/invalid/local-datetime/mday-over.toml	131	invalid	clean	
+file	upstream/toml-test/tests/invalid/local-datetime/mday-under.toml	131	invalid	clean	
+file	upstream/toml-test/tests/invalid/local-datetime/minute-over.toml	60	invalid	syntax_error	50
+file	upstream/toml-test/tests/invalid/local-datetime/month-over.toml	60	invalid	clean	
+file	upstream/toml-test/tests/invalid/local-datetime/month-under.toml	60	invalid	clean	
+file	upstream/toml-test/tests/invalid/local-datetime/no-leads-with-milli.toml	92	invalid	syntax_error	74
+file	upstream/toml-test/tests/invalid/local-datetime/no-leads.toml	89	invalid	syntax_error	74
+file	upstream/toml-test/tests/invalid/local-datetime/no-mins.toml	58	invalid	syntax_error	54
+file	upstream/toml-test/tests/invalid/local-datetime/no-secs.toml	49	invalid	syntax_error	42
+file	upstream/toml-test/tests/invalid/local-datetime/no-t.toml	69	invalid	syntax_error	60
+file	upstream/toml-test/tests/invalid/local-datetime/second-over.toml	131	invalid	syntax_error	121
+file	upstream/toml-test/tests/invalid/local-datetime/time-no-leads.toml	56	invalid	syntax_error	46
+file	upstream/toml-test/tests/invalid/local-datetime/y10k.toml	57	invalid	syntax_error	41
+file	upstream/toml-test/tests/invalid/local-time/hour-over.toml	49	invalid	syntax_error	42
+file	upstream/toml-test/tests/invalid/local-time/minute-over.toml	49	invalid	syntax_error	41
+file	upstream/toml-test/tests/invalid/local-time/no-secs.toml	38	invalid	syntax_error	34
+file	upstream/toml-test/tests/invalid/local-time/second-over.toml	120	invalid	syntax_error	112
+file	upstream/toml-test/tests/invalid/local-time/time-no-leads-01.toml	44	invalid	syntax_error	37
+file	upstream/toml-test/tests/invalid/local-time/time-no-leads-02.toml	44	invalid	syntax_error	37
+file	upstream/toml-test/tests/invalid/local-time/trailing-dot.toml	14	invalid	syntax_error	12
+file	upstream/toml-test/tests/invalid/local-time/trailing-dotdot.toml	15	invalid	syntax_error	12
+file	upstream/toml-test/tests/invalid/local-time/with-timezone-offset-01.toml	54	invalid	syntax_error	47
+file	upstream/toml-test/tests/invalid/local-time/with-timezone-offset-02.toml	49	invalid	syntax_error	47
+file	upstream/toml-test/tests/invalid/spec-1.0.0/inline-table-2-0.toml	66	invalid	clean	
+file	upstream/toml-test/tests/invalid/spec-1.0.0/inline-table-3-0.toml	66	invalid	clean	
+file	upstream/toml-test/tests/invalid/spec-1.0.0/key-value-pair-1.toml	16	invalid	syntax_error	15
+file	upstream/toml-test/tests/invalid/spec-1.0.0/keys-2.toml	109	invalid	syntax_error	0
+file	upstream/toml-test/tests/invalid/spec-1.0.0/string-4-0.toml	361	invalid	syntax_error	107
+file	upstream/toml-test/tests/invalid/spec-1.0.0/string-7-0.toml	290	invalid	syntax_error	113
+file	upstream/toml-test/tests/invalid/spec-1.0.0/table-9-0.toml	175	invalid	clean	
+file	upstream/toml-test/tests/invalid/spec-1.0.0/table-9-1.toml	175	invalid	clean	
+file	upstream/toml-test/tests/invalid/spec-1.1.0/common-16-0.toml	361	invalid	syntax_error	107
+file	upstream/toml-test/tests/invalid/spec-1.1.0/common-19-0.toml	290	invalid	syntax_error	113
+file	upstream/toml-test/tests/invalid/spec-1.1.0/common-2.toml	16	invalid	syntax_error	15
+file	upstream/toml-test/tests/invalid/spec-1.1.0/common-46-0.toml	175	invalid	clean	
+file	upstream/toml-test/tests/invalid/spec-1.1.0/common-46-1.toml	175	invalid	clean	
+file	upstream/toml-test/tests/invalid/spec-1.1.0/common-49-0.toml	66	invalid	clean	
+file	upstream/toml-test/tests/invalid/spec-1.1.0/common-5.toml	172	invalid	syntax_error	0
+file	upstream/toml-test/tests/invalid/spec-1.1.0/common-50-0.toml	66	invalid	clean	
+file	upstream/toml-test/tests/invalid/string/bad-byte-escape.toml	17	invalid	syntax_error	10
+file	upstream/toml-test/tests/invalid/string/bad-concat.toml	29	invalid	syntax_error	20
+file	upstream/toml-test/tests/invalid/string/bad-escape-01.toml	62	invalid	syntax_error	17
+file	upstream/toml-test/tests/invalid/string/bad-escape-02.toml	63	invalid	syntax_error	17
+file	upstream/toml-test/tests/invalid/string/bad-escape-03.toml	16	invalid	syntax_error	12
+file	upstream/toml-test/tests/invalid/string/bad-escape-04.toml	14	invalid	syntax_error	4
+file	upstream/toml-test/tests/invalid/string/bad-escape-05.toml	16	invalid	syntax_error	4
+file	upstream/toml-test/tests/invalid/string/bad-hex-esc-01.toml	24	invalid	syntax_error	17
+file	upstream/toml-test/tests/invalid/string/bad-hex-esc-02.toml	24	invalid	syntax_error	17
+file	upstream/toml-test/tests/invalid/string/bad-hex-esc-03.toml	22	invalid	syntax_error	17
+file	upstream/toml-test/tests/invalid/string/bad-hex-esc-04.toml	25	invalid	syntax_error	17
+file	upstream/toml-test/tests/invalid/string/bad-hex-esc-05.toml	24	invalid	syntax_error	16
+file	upstream/toml-test/tests/invalid/string/bad-multiline.toml	33	invalid	syntax_error	8
+file	upstream/toml-test/tests/invalid/string/bad-slash-escape.toml	62	invalid	syntax_error	17
+file	upstream/toml-test/tests/invalid/string/bad-uni-esc-01.toml	26	invalid	syntax_error	17
+file	upstream/toml-test/tests/invalid/string/bad-uni-esc-02.toml	26	invalid	syntax_error	17
+file	upstream/toml-test/tests/invalid/string/bad-uni-esc-03.toml	32	invalid	syntax_error	17
+file	upstream/toml-test/tests/invalid/string/bad-uni-esc-04.toml	29	invalid	syntax_error	17
+file	upstream/toml-test/tests/invalid/string/bad-uni-esc-05.toml	33	invalid	syntax_error	17
+file	upstream/toml-test/tests/invalid/string/bad-uni-esc-06.toml	78	invalid	syntax_error	17
+file	upstream/toml-test/tests/invalid/string/bad-uni-esc-07.toml	26	invalid	syntax_error	17
+file	upstream/toml-test/tests/invalid/string/bad-uni-esc-ml-01.toml	33	invalid	syntax_error	22
+file	upstream/toml-test/tests/invalid/string/bad-uni-esc-ml-02.toml	33	invalid	syntax_error	22
+file	upstream/toml-test/tests/invalid/string/bad-uni-esc-ml-03.toml	39	invalid	syntax_error	22
+file	upstream/toml-test/tests/invalid/string/bad-uni-esc-ml-04.toml	36	invalid	syntax_error	22
+file	upstream/toml-test/tests/invalid/string/bad-uni-esc-ml-05.toml	40	invalid	syntax_error	22
+file	upstream/toml-test/tests/invalid/string/bad-uni-esc-ml-06.toml	85	invalid	syntax_error	22
+file	upstream/toml-test/tests/invalid/string/bad-uni-esc-ml-07.toml	33	invalid	syntax_error	22
+file	upstream/toml-test/tests/invalid/string/basic-byte-escapes.toml	16	invalid	syntax_error	9
+file	upstream/toml-test/tests/invalid/string/basic-multiline-out-of-range-unicode-escape-01.toml	21	invalid	syntax_error	6
+file	upstream/toml-test/tests/invalid/string/basic-multiline-out-of-range-unicode-escape-02.toml	21	invalid	syntax_error	6
+file	upstream/toml-test/tests/invalid/string/basic-multiline-quotes.toml	50	invalid	syntax_error	45
+file	upstream/toml-test/tests/invalid/string/basic-multiline-unknown-escape.toml	13	invalid	syntax_error	6
+file	upstream/toml-test/tests/invalid/string/basic-out-of-range-unicode-escape-01.toml	17	invalid	syntax_error	4
+file	upstream/toml-test/tests/invalid/string/basic-out-of-range-unicode-escape-02.toml	17	invalid	syntax_error	4
+file	upstream/toml-test/tests/invalid/string/basic-unknown-escape.toml	9	invalid	syntax_error	4
+file	upstream/toml-test/tests/invalid/string/literal-multiline-quotes-01.toml	30	invalid	syntax_error	27
+file	upstream/toml-test/tests/invalid/string/literal-multiline-quotes-02.toml	42	invalid	syntax_error	28
+file	upstream/toml-test/tests/invalid/string/missing-quotes-array.toml	15	invalid	syntax_error	8
+file	upstream/toml-test/tests/invalid/string/missing-quotes-inline-table.toml	23	invalid	syntax_error	15
+file	upstream/toml-test/tests/invalid/string/missing-quotes.toml	13	invalid	syntax_error	7
+file	upstream/toml-test/tests/invalid/string/multiline-bad-escape-01.toml	15	invalid	syntax_error	6
+file	upstream/toml-test/tests/invalid/string/multiline-bad-escape-02.toml	49	invalid	syntax_error	40
+file	upstream/toml-test/tests/invalid/string/multiline-bad-escape-03.toml	49	invalid	syntax_error	40
+file	upstream/toml-test/tests/invalid/string/multiline-bad-escape-04.toml	20	invalid	syntax_error	14
+file	upstream/toml-test/tests/invalid/string/multiline-escape-space-01.toml	28	invalid	syntax_error	6
+file	upstream/toml-test/tests/invalid/string/multiline-escape-space-02.toml	29	invalid	syntax_error	8
+file	upstream/toml-test/tests/invalid/string/multiline-lit-no-close-01.toml	33	invalid	syntax_error	12
+file	upstream/toml-test/tests/invalid/string/multiline-lit-no-close-02.toml	6	invalid	syntax_error	4
+file	upstream/toml-test/tests/invalid/string/multiline-lit-no-close-03.toml	40	invalid	syntax_error	14
+file	upstream/toml-test/tests/invalid/string/multiline-lit-no-close-04.toml	21	invalid	syntax_error	8
+file	upstream/toml-test/tests/invalid/string/multiline-no-close-01.toml	33	invalid	syntax_error	12
+file	upstream/toml-test/tests/invalid/string/multiline-no-close-02.toml	6	invalid	syntax_error	4
+file	upstream/toml-test/tests/invalid/string/multiline-no-close-03.toml	40	invalid	syntax_error	14
+file	upstream/toml-test/tests/invalid/string/multiline-no-close-04.toml	21	invalid	syntax_error	8
+file	upstream/toml-test/tests/invalid/string/multiline-no-close-05.toml	21	invalid	syntax_error	8
+file	upstream/toml-test/tests/invalid/string/multiline-quotes-01.toml	24	invalid	syntax_error	22
+file	upstream/toml-test/tests/invalid/string/no-close-01.toml	42	invalid	syntax_error	18
+file	upstream/toml-test/tests/invalid/string/no-close-02.toml	29	invalid	syntax_error	21
+file	upstream/toml-test/tests/invalid/string/no-close-03.toml	42	invalid	syntax_error	18
+file	upstream/toml-test/tests/invalid/string/no-close-04.toml	29	invalid	syntax_error	21
+file	upstream/toml-test/tests/invalid/string/no-close-05.toml	61	invalid	syntax_error	38
+file	upstream/toml-test/tests/invalid/string/no-close-06.toml	48	invalid	syntax_error	41
+file	upstream/toml-test/tests/invalid/string/no-close-07.toml	61	invalid	syntax_error	38
+file	upstream/toml-test/tests/invalid/string/no-close-08.toml	48	invalid	syntax_error	41
+file	upstream/toml-test/tests/invalid/string/no-close-09.toml	49	invalid	syntax_error	45
+file	upstream/toml-test/tests/invalid/string/no-close-10.toml	49	invalid	syntax_error	45
+file	upstream/toml-test/tests/invalid/string/no-open-01.toml	7	invalid	syntax_error	4
+file	upstream/toml-test/tests/invalid/string/no-open-02.toml	9	invalid	syntax_error	5
+file	upstream/toml-test/tests/invalid/string/no-open-03.toml	7	invalid	syntax_error	4
+file	upstream/toml-test/tests/invalid/string/no-open-04.toml	9	invalid	syntax_error	5
+file	upstream/toml-test/tests/invalid/string/no-open-05.toml	9	invalid	syntax_error	4
+file	upstream/toml-test/tests/invalid/string/no-open-06.toml	11	invalid	syntax_error	5
+file	upstream/toml-test/tests/invalid/string/no-open-07.toml	9	invalid	syntax_error	4
+file	upstream/toml-test/tests/invalid/string/no-open-08.toml	11	invalid	syntax_error	5
+file	upstream/toml-test/tests/invalid/string/text-after-string.toml	44	invalid	syntax_error	40
+file	upstream/toml-test/tests/invalid/string/wrong-close.toml	39	invalid	syntax_error	19
+file	upstream/toml-test/tests/invalid/table/append-with-dotted-keys-01.toml	491	invalid	clean	
+file	upstream/toml-test/tests/invalid/table/append-with-dotted-keys-02.toml	262	invalid	clean	
+file	upstream/toml-test/tests/invalid/table/append-with-dotted-keys-03.toml	21	invalid	clean	
+file	upstream/toml-test/tests/invalid/table/append-with-dotted-keys-04.toml	97	invalid	clean	
+file	upstream/toml-test/tests/invalid/table/append-with-dotted-keys-05.toml	18	invalid	clean	
+file	upstream/toml-test/tests/invalid/table/append-with-dotted-keys-06.toml	14	invalid	clean	
+file	upstream/toml-test/tests/invalid/table/append-with-dotted-keys-07.toml	30	invalid	clean	
+file	upstream/toml-test/tests/invalid/table/append-with-dotted-keys-08.toml	87	invalid	clean	
+file	upstream/toml-test/tests/invalid/table/array-empty.toml	26	invalid	syntax_error	2
+file	upstream/toml-test/tests/invalid/table/array-implicit.toml	622	invalid	clean	
+file	upstream/toml-test/tests/invalid/table/array-no-close-01.toml	31	invalid	syntax_error	8
+file	upstream/toml-test/tests/invalid/table/array-no-close-02.toml	34	invalid	syntax_error	25
+file	upstream/toml-test/tests/invalid/table/array-no-close-03.toml	10	invalid	syntax_error	3
+file	upstream/toml-test/tests/invalid/table/array-no-close-04.toml	10	invalid	syntax_error	3
+file	upstream/toml-test/tests/invalid/table/array-no-close-05.toml	5	invalid	syntax_error	3
+file	upstream/toml-test/tests/invalid/table/array-no-close-06.toml	6	invalid	syntax_error	3
+file	upstream/toml-test/tests/invalid/table/bare-invalid-character-01.toml	12	invalid	syntax_error	1
+file	upstream/toml-test/tests/invalid/table/bare-invalid-character-02.toml	19	invalid	syntax_error	5
+file	upstream/toml-test/tests/invalid/table/dot.toml	10	invalid	syntax_error	1
+file	upstream/toml-test/tests/invalid/table/dotdot.toml	11	invalid	syntax_error	1
+file	upstream/toml-test/tests/invalid/table/duplicate-key-01.toml	21	invalid	clean	
+file	upstream/toml-test/tests/invalid/table/duplicate-key-02.toml	51	invalid	clean	
+file	upstream/toml-test/tests/invalid/table/duplicate-key-03.toml	45	invalid	clean	
+file	upstream/toml-test/tests/invalid/table/duplicate-key-04.toml	53	invalid	clean	
+file	upstream/toml-test/tests/invalid/table/duplicate-key-05.toml	64	invalid	clean	
+file	upstream/toml-test/tests/invalid/table/duplicate-key-06.toml	14	invalid	clean	
+file	upstream/toml-test/tests/invalid/table/duplicate-key-07.toml	14	invalid	clean	
+file	upstream/toml-test/tests/invalid/table/duplicate-key-08.toml	38	invalid	clean	
+file	upstream/toml-test/tests/invalid/table/duplicate-key-09.toml	34	invalid	clean	
+file	upstream/toml-test/tests/invalid/table/duplicate-key-10.toml	15	invalid	clean	
+file	upstream/toml-test/tests/invalid/table/duplicate-key-11.toml	16	invalid	clean	
+file	upstream/toml-test/tests/invalid/table/duplicate-key-12.toml	28	invalid	clean	
+file	upstream/toml-test/tests/invalid/table/duplicate-key-13.toml	16	invalid	clean	
+file	upstream/toml-test/tests/invalid/table/duplicate-key-14.toml	28	invalid	clean	
+file	upstream/toml-test/tests/invalid/table/empty-implicit-table.toml	19	invalid	syntax_error	9
+file	upstream/toml-test/tests/invalid/table/empty.toml	3	invalid	syntax_error	1
+file	upstream/toml-test/tests/invalid/table/equals-sign.toml	11	invalid	syntax_error	5
+file	upstream/toml-test/tests/invalid/table/llbrace.toml	11	invalid	syntax_error	2
+file	upstream/toml-test/tests/invalid/table/multiline-key-01.toml	18	invalid	syntax_error	3
+file	upstream/toml-test/tests/invalid/table/multiline-key-02.toml	18	invalid	syntax_error	3
+file	upstream/toml-test/tests/invalid/table/nested-brackets-close.toml	15	invalid	syntax_error	3
+file	upstream/toml-test/tests/invalid/table/nested-brackets-open.toml	15	invalid	syntax_error	2
+file	upstream/toml-test/tests/invalid/table/newline-01.toml	13	invalid	syntax_error	4
+file	upstream/toml-test/tests/invalid/table/newline-02.toml	15	invalid	syntax_error	1
+file	upstream/toml-test/tests/invalid/table/newline-03.toml	15	invalid	syntax_error	6
+file	upstream/toml-test/tests/invalid/table/newline-04.toml	14	invalid	syntax_error	5
+file	upstream/toml-test/tests/invalid/table/newline-05.toml	17	invalid	syntax_error	4
+file	upstream/toml-test/tests/invalid/table/no-close-01.toml	33	invalid	syntax_error	7
+file	upstream/toml-test/tests/invalid/table/no-close-02.toml	34	invalid	syntax_error	24
+file	upstream/toml-test/tests/invalid/table/no-close-03.toml	35	invalid	syntax_error	1
+file	upstream/toml-test/tests/invalid/table/no-close-04.toml	2	invalid	syntax_error	1
+file	upstream/toml-test/tests/invalid/table/no-close-05.toml	11	invalid	syntax_error	10
+file	upstream/toml-test/tests/invalid/table/no-close-06.toml	14	invalid	syntax_error	2
+file	upstream/toml-test/tests/invalid/table/no-close-07.toml	4	invalid	syntax_error	1
+file	upstream/toml-test/tests/invalid/table/no-close-08.toml	6	invalid	syntax_error	3
+file	upstream/toml-test/tests/invalid/table/no-close-09.toml	36	invalid	syntax_error	20
+file	upstream/toml-test/tests/invalid/table/overwrite-array-in-parent.toml	56	invalid	clean	
+file	upstream/toml-test/tests/invalid/table/overwrite-bool-with-array.toml	13	invalid	clean	
+file	upstream/toml-test/tests/invalid/table/overwrite-with-deep-table.toml	14	invalid	clean	
+file	upstream/toml-test/tests/invalid/table/redefine-01.toml	78	invalid	clean	
+file	upstream/toml-test/tests/invalid/table/redefine-02.toml	104	invalid	clean	
+file	upstream/toml-test/tests/invalid/table/redefine-03.toml	113	invalid	clean	
+file	upstream/toml-test/tests/invalid/table/rrbrace.toml	11	invalid	syntax_error	7
+file	upstream/toml-test/tests/invalid/table/super-twice.toml	14	invalid	clean	
+file	upstream/toml-test/tests/invalid/table/text-after-table.toml	31	invalid	syntax_error	8
+file	upstream/toml-test/tests/invalid/table/trailing-dot.toml	5	invalid	syntax_error	3
+file	upstream/toml-test/tests/invalid/table/whitespace.toml	14	invalid	syntax_error	9
+file	upstream/toml-test/tests/invalid/table/with-pound.toml	24	invalid	syntax_error	11
+file	upstream/toml-test/tests/valid/array/array-subtables.toml	55	valid	clean	
+file	upstream/toml-test/tests/valid/array/array.toml	202	valid	clean	
+file	upstream/toml-test/tests/valid/array/bool.toml	18	valid	clean	
+file	upstream/toml-test/tests/valid/array/empty.toml	21	valid	clean	
+file	upstream/toml-test/tests/valid/array/hetergeneous.toml	41	valid	clean	
+file	upstream/toml-test/tests/valid/array/mixed-int-array.toml	53	valid	clean	
+file	upstream/toml-test/tests/valid/array/mixed-int-float.toml	27	valid	clean	
+file	upstream/toml-test/tests/valid/array/mixed-int-string.toml	30	valid	clean	
+file	upstream/toml-test/tests/valid/array/mixed-string-table.toml	492	valid	clean	
+file	upstream/toml-test/tests/valid/array/nested-double.toml	40	valid	clean	
+file	upstream/toml-test/tests/valid/array/nested-inline-table.toml	19	valid	clean	
+file	upstream/toml-test/tests/valid/array/nested.toml	22	valid	clean	
+file	upstream/toml-test/tests/valid/array/nospaces.toml	15	valid	clean	
+file	upstream/toml-test/tests/valid/array/open-parent-table.toml	69	valid	clean	
+file	upstream/toml-test/tests/valid/array/string-quote-comma-01.toml	56	valid	clean	
+file	upstream/toml-test/tests/valid/array/string-quote-comma-02.toml	20	valid	clean	
+file	upstream/toml-test/tests/valid/array/string-with-comma-01.toml	52	valid	clean	
+file	upstream/toml-test/tests/valid/array/string-with-comma-02.toml	56	valid	clean	
+file	upstream/toml-test/tests/valid/array/strings.toml	67	valid	clean	
+file	upstream/toml-test/tests/valid/array/table-array-string-backslash.toml	31	valid	clean	
+file	upstream/toml-test/tests/valid/array/trailing-comma.toml	65	valid	clean	
+file	upstream/toml-test/tests/valid/bool/bool.toml	19	valid	clean	
+file	upstream/toml-test/tests/valid/comment/after-literal-no-ws.toml	71	valid	clean	
+file	upstream/toml-test/tests/valid/comment/at-eof.toml	85	valid	clean	
+file	upstream/toml-test/tests/valid/comment/at-eof2.toml	85	valid	clean	
+file	upstream/toml-test/tests/valid/comment/everywhere.toml	651	valid	clean	
+file	upstream/toml-test/tests/valid/comment/noeol.toml	43	valid	clean	
+file	upstream/toml-test/tests/valid/comment/nonascii.toml	32	valid	clean	
+file	upstream/toml-test/tests/valid/comment/tricky.toml	385	valid	clean	
+file	upstream/toml-test/tests/valid/datetime/datetime.toml	123	valid	clean	
+file	upstream/toml-test/tests/valid/datetime/edge.toml	192	valid	clean	
+file	upstream/toml-test/tests/valid/datetime/invalid-date-in-string.toml	18	valid	clean	
+file	upstream/toml-test/tests/valid/datetime/leap-year.toml	237	valid	clean	
+file	upstream/toml-test/tests/valid/datetime/local-date.toml	25	valid	clean	
+file	upstream/toml-test/tests/valid/datetime/local-time.toml	52	valid	clean	
+file	upstream/toml-test/tests/valid/datetime/local.toml	88	valid	clean	
+file	upstream/toml-test/tests/valid/datetime/milliseconds.toml	138	valid	clean	
+file	upstream/toml-test/tests/valid/datetime/no-seconds.toml	190	valid	syntax_error	68
+file	upstream/toml-test/tests/valid/datetime/timezone.toml	134	valid	clean	
+file	upstream/toml-test/tests/valid/empty-crlf.toml	2	valid	clean	
+file	upstream/toml-test/tests/valid/empty-lf.toml	1	valid	clean	
+file	upstream/toml-test/tests/valid/empty-nothing.toml	0	valid	clean	
+file	upstream/toml-test/tests/valid/empty-space.toml	1	valid	clean	
+file	upstream/toml-test/tests/valid/empty-tab.toml	1	valid	clean	
+file	upstream/toml-test/tests/valid/example.toml	91	valid	clean	
+file	upstream/toml-test/tests/valid/float/exponent-upper.toml	237	valid	clean	
+file	upstream/toml-test/tests/valid/float/exponent.toml	189	valid	clean	
+file	upstream/toml-test/tests/valid/float/float.toml	92	valid	clean	
+file	upstream/toml-test/tests/valid/float/inf-and-nan.toml	232	valid	clean	
+file	upstream/toml-test/tests/valid/float/long.toml	58	valid	clean	
+file	upstream/toml-test/tests/valid/float/max-int.toml	118	valid	clean	
+file	upstream/toml-test/tests/valid/float/underscore.toml	56	valid	clean	
+file	upstream/toml-test/tests/valid/float/zero.toml	138	valid	clean	
+file	upstream/toml-test/tests/valid/implicit-and-explicit-after.toml	37	valid	clean	
+file	upstream/toml-test/tests/valid/implicit-and-explicit-before.toml	37	valid	clean	
+file	upstream/toml-test/tests/valid/implicit-groups.toml	20	valid	clean	
+file	upstream/toml-test/tests/valid/inline-table/array-01.toml	200	valid	clean	
+file	upstream/toml-test/tests/valid/inline-table/array-02.toml	108	valid	clean	
+file	upstream/toml-test/tests/valid/inline-table/array-03.toml	46	valid	clean	
+file	upstream/toml-test/tests/valid/inline-table/bool.toml	26	valid	clean	
+file	upstream/toml-test/tests/valid/inline-table/empty.toml	195	valid	clean	
+file	upstream/toml-test/tests/valid/inline-table/end-in-bool.toml	70	valid	clean	
+file	upstream/toml-test/tests/valid/inline-table/inline-table.toml	179	valid	clean	
+file	upstream/toml-test/tests/valid/inline-table/key-dotted-01.toml	120	valid	clean	
+file	upstream/toml-test/tests/valid/inline-table/key-dotted-02.toml	52	valid	clean	
+file	upstream/toml-test/tests/valid/inline-table/key-dotted-03.toml	47	valid	clean	
+file	upstream/toml-test/tests/valid/inline-table/key-dotted-04.toml	65	valid	clean	
+file	upstream/toml-test/tests/valid/inline-table/key-dotted-05.toml	117	valid	clean	
+file	upstream/toml-test/tests/valid/inline-table/key-dotted-06.toml	58	valid	clean	
+file	upstream/toml-test/tests/valid/inline-table/key-dotted-07.toml	31	valid	clean	
+file	upstream/toml-test/tests/valid/inline-table/multiline.toml	88	valid	clean	
+file	upstream/toml-test/tests/valid/inline-table/nest.toml	372	valid	clean	
+file	upstream/toml-test/tests/valid/inline-table/newline-comment.toml	461	valid	syntax_error	105
+file	upstream/toml-test/tests/valid/inline-table/newline.toml	377	valid	syntax_error	88
+file	upstream/toml-test/tests/valid/inline-table/spaces.toml	298	valid	clean	
+file	upstream/toml-test/tests/valid/integer/float64-max.toml	151	valid	clean	
+file	upstream/toml-test/tests/valid/integer/integer.toml	53	valid	clean	
+file	upstream/toml-test/tests/valid/integer/literals.toml	151	valid	clean	
+file	upstream/toml-test/tests/valid/integer/long.toml	157	valid	clean	
+file	upstream/toml-test/tests/valid/integer/underscore.toml	25	valid	clean	
+file	upstream/toml-test/tests/valid/integer/zero.toml	122	valid	clean	
+file	upstream/toml-test/tests/valid/key/alphanum.toml	173	valid	clean	
+file	upstream/toml-test/tests/valid/key/case-sensitive.toml	203	valid	clean	
+file	upstream/toml-test/tests/valid/key/dotted-01.toml	73	valid	clean	
+file	upstream/toml-test/tests/valid/key/dotted-02.toml	324	valid	clean	
+file	upstream/toml-test/tests/valid/key/dotted-03.toml	95	valid	clean	
+file	upstream/toml-test/tests/valid/key/dotted-04.toml	63	valid	clean	
+file	upstream/toml-test/tests/valid/key/dotted-empty.toml	60	valid	clean	
+file	upstream/toml-test/tests/valid/key/empty-01.toml	13	valid	clean	
+file	upstream/toml-test/tests/valid/key/empty-02.toml	13	valid	clean	
+file	upstream/toml-test/tests/valid/key/empty-03.toml	5	valid	clean	
+file	upstream/toml-test/tests/valid/key/empty-04.toml	97	valid	clean	
+file	upstream/toml-test/tests/valid/key/empty-05.toml	135	valid	syntax_error	13
+file	upstream/toml-test/tests/valid/key/equals-nospace.toml	10	valid	clean	
+file	upstream/toml-test/tests/valid/key/escapes.toml	163	valid	clean	
+file	upstream/toml-test/tests/valid/key/like-date.toml	505	valid	clean	
+file	upstream/toml-test/tests/valid/key/numeric-01.toml	13	valid	clean	
+file	upstream/toml-test/tests/valid/key/numeric-02.toml	13	valid	clean	
+file	upstream/toml-test/tests/valid/key/numeric-03.toml	13	valid	clean	
+file	upstream/toml-test/tests/valid/key/numeric-04.toml	13	valid	clean	
+file	upstream/toml-test/tests/valid/key/numeric-05.toml	13	valid	clean	
+file	upstream/toml-test/tests/valid/key/numeric-06.toml	13	valid	clean	
+file	upstream/toml-test/tests/valid/key/numeric-07.toml	13	valid	clean	
+file	upstream/toml-test/tests/valid/key/numeric-08.toml	27	valid	clean	
+file	upstream/toml-test/tests/valid/key/quoted-dots.toml	135	valid	clean	
+file	upstream/toml-test/tests/valid/key/quoted-unicode.toml	250	valid	clean	
+file	upstream/toml-test/tests/valid/key/space.toml	156	valid	clean	
+file	upstream/toml-test/tests/valid/key/special-chars.toml	44	valid	clean	
+file	upstream/toml-test/tests/valid/key/special-word.toml	73	valid	clean	
+file	upstream/toml-test/tests/valid/key/start.toml	282	valid	clean	
+file	upstream/toml-test/tests/valid/key/zero.toml	4	valid	clean	
+file	upstream/toml-test/tests/valid/multibyte.toml	1156	valid	clean	
+file	upstream/toml-test/tests/valid/newline-crlf.toml	30	valid	clean	
+file	upstream/toml-test/tests/valid/newline-lf.toml	27	valid	clean	
+file	upstream/toml-test/tests/valid/spec-1.0.0/array-0.toml	437	valid	clean	
+file	upstream/toml-test/tests/valid/spec-1.0.0/array-1.toml	66	valid	clean	
+file	upstream/toml-test/tests/valid/spec-1.0.0/array-of-tables-0.toml	151	valid	clean	
+file	upstream/toml-test/tests/valid/spec-1.0.0/array-of-tables-1.toml	271	valid	clean	
+file	upstream/toml-test/tests/valid/spec-1.0.0/array-of-tables-2.toml	109	valid	clean	
+file	upstream/toml-test/tests/valid/spec-1.0.0/boolean-0.toml	27	valid	clean	
+file	upstream/toml-test/tests/valid/spec-1.0.0/comment-0.toml	122	valid	clean	
+file	upstream/toml-test/tests/valid/spec-1.0.0/float-0.toml	127	valid	clean	
+file	upstream/toml-test/tests/valid/spec-1.0.0/float-1.toml	27	valid	clean	
+file	upstream/toml-test/tests/valid/spec-1.0.0/float-2.toml	276	valid	clean	
+file	upstream/toml-test/tests/valid/spec-1.0.0/inline-table-0.toml	106	valid	clean	
+file	upstream/toml-test/tests/valid/spec-1.0.0/inline-table-1.toml	94	valid	clean	
+file	upstream/toml-test/tests/valid/spec-1.0.0/inline-table-2.toml	68	valid	clean	
+file	upstream/toml-test/tests/valid/spec-1.0.0/inline-table-3.toml	68	valid	clean	
+file	upstream/toml-test/tests/valid/spec-1.0.0/integer-0.toml	41	valid	clean	
+file	upstream/toml-test/tests/valid/spec-1.0.0/integer-1.toml	122	valid	clean	
+file	upstream/toml-test/tests/valid/spec-1.0.0/integer-2.toml	223	valid	clean	
+file	upstream/toml-test/tests/valid/spec-1.0.0/key-value-pair-0.toml	14	valid	clean	
+file	upstream/toml-test/tests/valid/spec-1.0.0/keys-0.toml	67	valid	clean	
+file	upstream/toml-test/tests/valid/spec-1.0.0/keys-1.toml	116	valid	clean	
+file	upstream/toml-test/tests/valid/spec-1.0.0/keys-3.toml	92	valid	clean	
+file	upstream/toml-test/tests/valid/spec-1.0.0/keys-4.toml	150	valid	clean	
+file	upstream/toml-test/tests/valid/spec-1.0.0/keys-5.toml	156	valid	clean	
+file	upstream/toml-test/tests/valid/spec-1.0.0/keys-6.toml	145	valid	clean	
+file	upstream/toml-test/tests/valid/spec-1.0.0/keys-7.toml	15	valid	clean	
+file	upstream/toml-test/tests/valid/spec-1.0.0/local-date-0.toml	17	valid	clean	
+file	upstream/toml-test/tests/valid/spec-1.0.0/local-date-time-0.toml	58	valid	clean	
+file	upstream/toml-test/tests/valid/spec-1.0.0/local-time-0.toml	34	valid	clean	
+file	upstream/toml-test/tests/valid/spec-1.0.0/offset-date-time-0.toml	98	valid	clean	
+file	upstream/toml-test/tests/valid/spec-1.0.0/offset-date-time-1.toml	28	valid	clean	
+file	upstream/toml-test/tests/valid/spec-1.0.0/string-0.toml	75	valid	clean	
+file	upstream/toml-test/tests/valid/spec-1.0.0/string-1.toml	45	valid	clean	
+file	upstream/toml-test/tests/valid/spec-1.0.0/string-2.toml	227	valid	clean	
+file	upstream/toml-test/tests/valid/spec-1.0.0/string-3.toml	275	valid	clean	
+file	upstream/toml-test/tests/valid/spec-1.0.0/string-4.toml	363	valid	clean	
+file	upstream/toml-test/tests/valid/spec-1.0.0/string-5.toml	174	valid	clean	
+file	upstream/toml-test/tests/valid/spec-1.0.0/string-6.toml	147	valid	clean	
+file	upstream/toml-test/tests/valid/spec-1.0.0/string-7.toml	292	valid	clean	
+file	upstream/toml-test/tests/valid/spec-1.0.0/table-0.toml	8	valid	clean	
+file	upstream/toml-test/tests/valid/spec-1.0.0/table-1.toml	88	valid	clean	
+file	upstream/toml-test/tests/valid/spec-1.0.0/table-2.toml	36	valid	clean	
+file	upstream/toml-test/tests/valid/spec-1.0.0/table-3.toml	160	valid	clean	
+file	upstream/toml-test/tests/valid/spec-1.0.0/table-4.toml	120	valid	clean	
+file	upstream/toml-test/tests/valid/spec-1.0.0/table-5.toml	62	valid	clean	
+file	upstream/toml-test/tests/valid/spec-1.0.0/table-6.toml	52	valid	clean	
+file	upstream/toml-test/tests/valid/spec-1.0.0/table-7.toml	136	valid	clean	
+file	upstream/toml-test/tests/valid/spec-1.0.0/table-8.toml	211	valid	clean	
+file	upstream/toml-test/tests/valid/spec-1.0.0/table-9.toml	177	valid	clean	
+file	upstream/toml-test/tests/valid/spec-1.1.0/common-0.toml	122	valid	clean	
+file	upstream/toml-test/tests/valid/spec-1.1.0/common-1.toml	14	valid	clean	
+file	upstream/toml-test/tests/valid/spec-1.1.0/common-10.toml	145	valid	clean	
+file	upstream/toml-test/tests/valid/spec-1.1.0/common-11.toml	15	valid	clean	
+file	upstream/toml-test/tests/valid/spec-1.1.0/common-12.toml	73	valid	syntax_error	6
+file	upstream/toml-test/tests/valid/spec-1.1.0/common-13.toml	45	valid	clean	
+file	upstream/toml-test/tests/valid/spec-1.1.0/common-14.toml	227	valid	clean	
+file	upstream/toml-test/tests/valid/spec-1.1.0/common-15.toml	275	valid	clean	
+file	upstream/toml-test/tests/valid/spec-1.1.0/common-16.toml	363	valid	clean	
+file	upstream/toml-test/tests/valid/spec-1.1.0/common-17.toml	174	valid	clean	
+file	upstream/toml-test/tests/valid/spec-1.1.0/common-18.toml	151	valid	clean	
+file	upstream/toml-test/tests/valid/spec-1.1.0/common-19.toml	292	valid	clean	
+file	upstream/toml-test/tests/valid/spec-1.1.0/common-20.toml	41	valid	clean	
+file	upstream/toml-test/tests/valid/spec-1.1.0/common-21.toml	122	valid	clean	
+file	upstream/toml-test/tests/valid/spec-1.1.0/common-22.toml	223	valid	clean	
+file	upstream/toml-test/tests/valid/spec-1.1.0/common-23.toml	127	valid	clean	
+file	upstream/toml-test/tests/valid/spec-1.1.0/common-24.toml	27	valid	clean	
+file	upstream/toml-test/tests/valid/spec-1.1.0/common-25.toml	276	valid	clean	
+file	upstream/toml-test/tests/valid/spec-1.1.0/common-26.toml	27	valid	clean	
+file	upstream/toml-test/tests/valid/spec-1.1.0/common-27.toml	133	valid	clean	
+file	upstream/toml-test/tests/valid/spec-1.1.0/common-28.toml	28	valid	clean	
+file	upstream/toml-test/tests/valid/spec-1.1.0/common-29.toml	55	valid	syntax_error	18
+file	upstream/toml-test/tests/valid/spec-1.1.0/common-3.toml	67	valid	clean	
+file	upstream/toml-test/tests/valid/spec-1.1.0/common-30.toml	87	valid	clean	
+file	upstream/toml-test/tests/valid/spec-1.1.0/common-31.toml	24	valid	syntax_error	17
+file	upstream/toml-test/tests/valid/spec-1.1.0/common-32.toml	17	valid	clean	
+file	upstream/toml-test/tests/valid/spec-1.1.0/common-33.toml	51	valid	clean	
+file	upstream/toml-test/tests/valid/spec-1.1.0/common-34.toml	12	valid	syntax_error	7
+file	upstream/toml-test/tests/valid/spec-1.1.0/common-35.toml	437	valid	clean	
+file	upstream/toml-test/tests/valid/spec-1.1.0/common-36.toml	66	valid	clean	
+file	upstream/toml-test/tests/valid/spec-1.1.0/common-37.toml	8	valid	clean	
+file	upstream/toml-test/tests/valid/spec-1.1.0/common-38.toml	88	valid	clean	
+file	upstream/toml-test/tests/valid/spec-1.1.0/common-39.toml	36	valid	clean	
+file	upstream/toml-test/tests/valid/spec-1.1.0/common-4.toml	116	valid	clean	
+file	upstream/toml-test/tests/valid/spec-1.1.0/common-40.toml	160	valid	clean	
+file	upstream/toml-test/tests/valid/spec-1.1.0/common-41.toml	120	valid	clean	
+file	upstream/toml-test/tests/valid/spec-1.1.0/common-42.toml	62	valid	clean	
+file	upstream/toml-test/tests/valid/spec-1.1.0/common-43.toml	52	valid	clean	
+file	upstream/toml-test/tests/valid/spec-1.1.0/common-44.toml	136	valid	clean	
+file	upstream/toml-test/tests/valid/spec-1.1.0/common-45.toml	211	valid	clean	
+file	upstream/toml-test/tests/valid/spec-1.1.0/common-46.toml	177	valid	clean	
+file	upstream/toml-test/tests/valid/spec-1.1.0/common-47.toml	300	valid	syntax_error	111
+file	upstream/toml-test/tests/valid/spec-1.1.0/common-48.toml	236	valid	clean	
+file	upstream/toml-test/tests/valid/spec-1.1.0/common-49.toml	68	valid	clean	
+file	upstream/toml-test/tests/valid/spec-1.1.0/common-50.toml	68	valid	clean	
+file	upstream/toml-test/tests/valid/spec-1.1.0/common-51.toml	148	valid	clean	
+file	upstream/toml-test/tests/valid/spec-1.1.0/common-52.toml	271	valid	clean	
+file	upstream/toml-test/tests/valid/spec-1.1.0/common-53.toml	109	valid	clean	
+file	upstream/toml-test/tests/valid/spec-1.1.0/common-6.toml	92	valid	clean	
+file	upstream/toml-test/tests/valid/spec-1.1.0/common-7.toml	153	valid	clean	
+file	upstream/toml-test/tests/valid/spec-1.1.0/common-8.toml	139	valid	clean	
+file	upstream/toml-test/tests/valid/spec-1.1.0/common-9.toml	156	valid	clean	
+file	upstream/toml-test/tests/valid/spec-example-1-compact.toml	376	valid	clean	
+file	upstream/toml-test/tests/valid/spec-example-1.toml	559	valid	clean	
+file	upstream/toml-test/tests/valid/string/basic-escape-01.toml	28	valid	clean	
+file	upstream/toml-test/tests/valid/string/basic-escape-02.toml	39	valid	clean	
+file	upstream/toml-test/tests/valid/string/basic-escape-03.toml	56	valid	clean	
+file	upstream/toml-test/tests/valid/string/empty.toml	12	valid	clean	
+file	upstream/toml-test/tests/valid/string/ends-in-whitespace-escape.toml	38	valid	clean	
+file	upstream/toml-test/tests/valid/string/escape-esc.toml	34	valid	syntax_error	6
+file	upstream/toml-test/tests/valid/string/escape-tricky.toml	328	valid	clean	
+file	upstream/toml-test/tests/valid/string/escaped-escape.toml	17	valid	clean	
+file	upstream/toml-test/tests/valid/string/escapes.toml	387	valid	clean	
+file	upstream/toml-test/tests/valid/string/hex-escape.toml	439	valid	syntax_error	53
+file	upstream/toml-test/tests/valid/string/multibyte-escape.toml	384	valid	clean	
+file	upstream/toml-test/tests/valid/string/multibyte.toml	212	valid	clean	
+file	upstream/toml-test/tests/valid/string/multiline-empty.toml	280	valid	clean	
+file	upstream/toml-test/tests/valid/string/multiline-escaped-crlf.toml	119	valid	clean	
+file	upstream/toml-test/tests/valid/string/multiline-quotes.toml	664	valid	clean	
+file	upstream/toml-test/tests/valid/string/multiline.toml	596	valid	clean	
+file	upstream/toml-test/tests/valid/string/nl.toml	115	valid	clean	
+file	upstream/toml-test/tests/valid/string/quoted-unicode.toml	332	valid	clean	
+file	upstream/toml-test/tests/valid/string/raw-empty.toml	11	valid	clean	
+file	upstream/toml-test/tests/valid/string/raw-multiline.toml	551	valid	clean	
+file	upstream/toml-test/tests/valid/string/raw.toml	437	valid	clean	
+file	upstream/toml-test/tests/valid/string/simple.toml	47	valid	clean	
+file	upstream/toml-test/tests/valid/string/start-mb.toml	195	valid	clean	
+file	upstream/toml-test/tests/valid/string/unicode-escape.toml	340	valid	clean	
+file	upstream/toml-test/tests/valid/string/with-pound.toml	113	valid	clean	
+file	upstream/toml-test/tests/valid/table/array-empty-name.toml	59	valid	clean	
+file	upstream/toml-test/tests/valid/table/array-empty.toml	6	valid	clean	
+file	upstream/toml-test/tests/valid/table/array-implicit-and-explicit-after.toml	25	valid	clean	
+file	upstream/toml-test/tests/valid/table/array-implicit.toml	37	valid	clean	
+file	upstream/toml-test/tests/valid/table/array-many.toml	163	valid	clean	
+file	upstream/toml-test/tests/valid/table/array-nest.toml	262	valid	clean	
+file	upstream/toml-test/tests/valid/table/array-one.toml	58	valid	clean	
+file	upstream/toml-test/tests/valid/table/array-table-array.toml	108	valid	clean	
+file	upstream/toml-test/tests/valid/table/array-within-dotted.toml	60	valid	clean	
+file	upstream/toml-test/tests/valid/table/empty-name.toml	39	valid	clean	
+file	upstream/toml-test/tests/valid/table/empty.toml	4	valid	clean	
+file	upstream/toml-test/tests/valid/table/keyword-with-values.toml	54	valid	clean	
+file	upstream/toml-test/tests/valid/table/keyword.toml	32	valid	clean	
+file	upstream/toml-test/tests/valid/table/names-with-values.toml	160	valid	clean	
+file	upstream/toml-test/tests/valid/table/names.toml	90	valid	clean	
+file	upstream/toml-test/tests/valid/table/no-eol-01.toml	36	valid	clean	
+file	upstream/toml-test/tests/valid/table/no-eol-02.toml	40	valid	clean	
+file	upstream/toml-test/tests/valid/table/sub-empty.toml	10	valid	clean	
+file	upstream/toml-test/tests/valid/table/sub.toml	99	valid	clean	
+file	upstream/toml-test/tests/valid/table/whitespace.toml	14	valid	clean	
+file	upstream/toml-test/tests/valid/table/with-literal-string.toml	41	valid	clean	
+file	upstream/toml-test/tests/valid/table/with-pound.toml	26	valid	clean	
+file	upstream/toml-test/tests/valid/table/with-single-quotes.toml	37	valid	clean	
+file	upstream/toml-test/tests/valid/table/without-super-with-values.toml	144	valid	clean	
+file	upstream/toml-test/tests/valid/table/without-super.toml	120	valid	clean	
+# summary	expected	files	bytes	clean_files	clean_bytes	syntax_errors	invalid_utf8	runtime_errors
+summary	valid	266	34133	255	32033	11	0	0
+summary	invalid	519	20690	88	6548	422	9	0
+summary	unspecified	14	8239	14	8239	0	0	0

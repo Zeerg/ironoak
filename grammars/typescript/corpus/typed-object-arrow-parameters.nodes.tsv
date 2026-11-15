@@ -1,0 +1,150 @@
+variable_declaration	const unsupported = ({a}: Type) => a;
+variable_declarators	unsupported = ({a}: Type) => a
+variable_declarator	unsupported = ({a}: Type) => a
+binding_pattern	unsupported
+optional_type	
+optional_initializer	= ({a}: Type) => a
+expression	({a}: Type) => a
+assignment_expression	({a}: Type) => a
+arrow_function	({a}: Type) => a
+(	(
+typed_object_arrow_parameter	{a}: Type
+candidate_object	{a}
+{	{
+candidate_object_properties	a
+shorthand_property	a
+identifier_name	a
+identifier	a
+identifier_token	a
+}	}
+:	:
+type	Type
+union_type	Type
+intersection_type	Type
+type_postfix	Type
+type_atom	Type
+type_qualified_name	Type
+type_identifier_name	Type
+type_identifier	Type
+identifier_token	Type
+)	)
+optional_return_type	
+=>	=>
+arrow_body	a
+statement_assignment	a
+statement_logical_or	a
+statement_logical_and	a
+statement_equality	a
+statement_compare	a
+statement_relational	a
+statement_additive	a
+statement_multiply	a
+statement_unary	a
+statement_postfix_expression	a
+statement_primary	a
+;	;
+const	const
+=	=
+arrow_function	({ item }: Shape) => item
+typed_object_arrow_parameter	{ item }: Shape
+candidate_object	{ item }
+candidate_object_properties	item
+shorthand_property	item
+type	Shape
+arrow_body	item
+arrow_function	({message,callback}: Message) => callback(message)
+typed_object_arrow_parameter	{message,callback}: Message
+candidate_object	{message,callback}
+candidate_object_properties	message,callback
+candidate_object_properties	callback
+shorthand_property	message
+shorthand_property	callback
+arrow_body	callback(message)
+statement_assignment	callback(message)
+statement_call_expression	callback(message)
+arrow_function	({message,callback,}: Message): Result => { return callback(message); }
+typed_object_arrow_parameter	{message,callback,}: Message
+candidate_object	{message,callback,}
+candidate_object_properties	message,callback,
+candidate_object_properties	callback,
+,	,
+optional_return_type	: Result
+type	Result
+arrow_body	{ return callback(message); }
+statement_block	{ return callback(message); }
+statements	return callback(message);
+return_statement	return callback(message);
+return	return
+expression	callback(message)
+call_expression	callback(message)
+arrow_function	({value,}: Box<Item>) => value
+typed_object_arrow_parameter	{value,}: Box<Item>
+candidate_object	{value,}
+candidate_object_properties	value,
+type	Box<Item>
+type_arguments	<Item>
+type_list	Item
+type	Item
+<	<
+>	>
+arrow_function	({value}: { value: Item }): Item => value
+typed_object_arrow_parameter	{value}: { value: Item }
+type	{ value: Item }
+final_property_signature	value: Item
+optional_return_type	: Item
+arrow_function	({compound}: (Item | Other) & Container): Item | Other => compound
+typed_object_arrow_parameter	{compound}: (Item | Other) & Container
+type	(Item | Other) & Container
+intersection_type	(Item | Other) & Container
+parenthesized_type	(Item | Other)
+parenthesized_union	Item | Other
+optional_return_type	: Item | Other
+type	Item | Other
+union_type	Item | Other
+type_postfix	Other
+arrow_function	({values}: Item[]) => values[0]
+typed_object_arrow_parameter	{values}: Item[]
+type	Item[]
+statement_postfix_expression	values[0]
+arrow_function	({handler}: (value: Item) => Item) => handler
+typed_object_arrow_parameter	{handler}: (value: Item) => Item
+type	(value: Item) => Item
+function_type	(value: Item) => Item
+arrow_function	({entry}: [Item, Other]) => entry
+typed_object_arrow_parameter	{entry}: [Item, Other]
+tuple_type	[Item, Other]
+tuple_element	Other
+arrow_function	({get,set,from,type,of,meta,$value,_value}: Context) => get
+typed_object_arrow_parameter	{get,set,from,type,of,meta,$value,_value}: Context
+shorthand_property	get
+shorthand_property	set
+shorthand_property	from
+shorthand_property	type
+shorthand_property	of
+shorthand_property	meta
+shorthand_property	$value
+shorthand_property	_value
+arrow_function	(/* head */ {entry, /* key */ other,}: /* type */ Box<Item>): /* return */ Item => entry
+typed_object_arrow_parameter	{entry, /* key */ other,}: /* type */ Box<Item>
+candidate_object	{entry, /* key */ other,}
+optional_return_type	: /* return */ Item
+arrow_function	({outer}: Outer) => ({inner}: Inner) => inner
+arrow_function	({inner}: Inner) => inner
+typed_object_arrow_parameter	{inner}: Inner
+statement_assignment	({inner}: Inner) => inner
+arrow_function	({item}: Row): Item => item
+typed_object_arrow_parameter	{item}: Row
+call_expression	items.map(({item}: Row): Item => item)
+arrow_function	({item}: Row) => { const result = item; return result; }
+statement_block	{ const result = item; return result; }
+return_statement	return result;
+arrow_function	({value}: Shape) => target = value
+statement_assignment	target = value
+statement_postfix_expression	target
+arrow_function	({value}: Shape) => ({ value })
+parenthesized_object_candidate	({ value })
+candidate_object	{ value }
+arrow_function	({old,}) => old
+parenthesized_object_candidate	({old,})
+parenthesized_object_candidate	({grouped})
+typed_arrow_parameter	[old]: Item[]

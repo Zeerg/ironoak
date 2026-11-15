@@ -1,0 +1,9 @@
+[package]
+name = "asast-rust"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+asast-abi.workspace = true
+asast-grammar.workspace = true

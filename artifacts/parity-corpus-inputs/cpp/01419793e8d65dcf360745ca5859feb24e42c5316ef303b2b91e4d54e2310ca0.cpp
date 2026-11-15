@@ -1,0 +1,3 @@
+
+void foo() try {} catch(...) {}
+

@@ -1,0 +1,20 @@
+interface Broken { <T(value: T): T; }
+type Broken = { <T>value: T): T };
+interface Broken { <T>(value: T: T; }
+type Broken = { <T>(value:): T };
+interface Broken { <T>(value: T):; }
+type Broken = { <T extends>(value: T): T };
+interface Broken { <T = >(value: T): T; }
+type Broken = { <T,, U>(value: T): U };
+interface Broken { <T>(left: T,, right: T): T; }
+type Broken = { <T>(value: T): T | };
+interface Broken { <T>(value: unknown): value is; }
+type Broken = { <T>(value: unknown): asserts value is };
+interface Unsupported { new <T>(value: T): Box<T>; }
+type Unsupported = { new <T>(value: T): Box<T> };
+interface Unsupported { <T>(value: T): T, }
+type Unsupported = { <T>(value: T): T, };
+interface Unsupported { <>(value: Item): Item; }
+type Unsupported = { <>(value: Item): Item };
+const unsupported = make<Item>();
+const unsupported = object.make<Item>();

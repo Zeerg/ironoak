@@ -1,0 +1,31 @@
+/* Malformed: true is not a binding name */ const true = value;
+/* Malformed: false is not a binding name */ let false = value;
+/* ValidTS unsupported: empty for/in declaration; native parse-only acceptance */ for (const in object) use(name);
+/* Malformed: missing for/in expression */ for (const name in) use(name);
+/* Malformed: missing for/in body */ for (const name in object)
+/* Malformed: for/await/in */ async function invalid() { for await (const name in object) use(name); }
+/* Malformed: unmatched else without a body */ for (let name in object) if (ok) else other(name);
+/* Malformed: duplicate method optional marker */ type Invalid = { disable??(setting: string): unknown };
+/* Malformed: missing method parameter type */ type Invalid = { disable?(setting:): unknown };
+/* Malformed: missing method return type */ type Invalid = { disable?(setting: string): };
+/* Malformed: adjacent methods without a separator */ interface Invalid { first() second() }
+/* Malformed: method body in an interface */ interface Invalid { disable() {} }
+/* Malformed: missing async field type */ class Invalid { async:; }
+/* Malformed: duplicate async field optional marker */ class Invalid { async??: boolean; }
+/* Malformed: missing async field initializer */ class Invalid { async = ; }
+/* Malformed: unclosed return regex */ function invalid() { return /unterminated; }
+/* Malformed: unclosed return class */ function invalid() { return /[abc/; }
+/* Malformed: incomplete return comment is not a regex */ function invalid() { return /*abc/; }
+/* Malformed: adjacent as belongs to flags */ function invalid() { return /plain/as Pattern; }
+/* ValidTS unsupported: async binding identifier */ const async = value;
+/* ValidTS unsupported: ordinary method named async */ class Unsupported { async() {} }
+/* ValidTS unsupported: optional untyped async field initializer */ class Unsupported { async? = true; }
+/* ValidTS unsupported: optional C-style clauses */ for (;;) use(value);
+/* ValidTS unsupported: member for/in binding */ for (object.name in values) use(object.name);
+/* ValidTS unsupported: bare for/in binding */ for (name in object) use(name);
+/* ValidTS unsupported: bare for/in binding with nearest else */ if (outer) for (name in object) if (inner) use(name); else other(name); else finish();
+/* ValidTS unsupported: bare for/in binding with unmatched body */ for (name in object) if (inner) use(name);
+/* ValidTS unsupported: unanchored regex in a template function */ const unsupported = `${function () { return /plain/; }}`;
+/* ValidTS unsupported: unanchored template operand */ const unsupported = `${/plain/.test(value)}`;
+/* ValidTS unsupported: unanchored statement */ /plain/.test(value);
+/* ValidTS unsupported: non-ASCII return regex */ function unsupported() { return /café/; }

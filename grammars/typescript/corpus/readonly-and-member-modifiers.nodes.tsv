@@ -1,0 +1,207 @@
+type_alias_declaration	type Plain = api.Box<Item>[];
+type_keyword	type
+identifier	Plain
+identifier_token	Plain
+=	=
+type	api.Box<Item>[]
+union_type	api.Box<Item>[]
+intersection_type	api.Box<Item>[]
+[	[
+]	]
+;	;
+.	.
+type_postfix	api.Box<Item>[]
+type_postfix	api.Box<Item>
+type_atom	api.Box<Item>
+type_atom	api.Box
+type_qualified_name	api.Box
+type_qualified_name	api
+type_identifier_name	api
+type_identifier	api
+identifier_token	api
+identifier	Box
+identifier_token	Box
+type_arguments	<Item>
+<	<
+>	>
+type_list	Item
+type	Item
+union_type	Item
+intersection_type	Item
+type_postfix	Item
+type_atom	Item
+type_qualified_name	Item
+type_identifier_name	Item
+type_identifier	Item
+identifier_token	Item
+variable_declaration	let pending!: Promise<void>;
+variable_declarator	pending!: Promise<void>
+!	!
+type	void
+union_type	void
+intersection_type	void
+type_postfix	void
+type_atom	void
+void_type_qualified_name	void
+void_type_identifier_name	void
+void_type_identifier	void
+void	void
+arrow_function	<T>(value: T) => value as T & { field: Item }
+assertion_target	T & { field: Item }
+assertion_intersection	T & { field: Item }
+type_assertion	T
+type_assertion	{ field: Item }
+class_modifiers	abstract
+abstract	abstract
+class_member	protected abstract close();
+member_modifiers	protected abstract
+member_modifiers	protected
+protected	protected
+identifier	close
+identifier_token	close
+(	(
+)	)
+class_member	public abstract listen(port: string | number, callback?: () => void): void;
+member_modifiers	public abstract
+member_modifiers	public
+public	public
+runtime_parameters	port: string | number, callback?: () => void
+runtime_parameter_list	port: string | number, callback?: () => void
+runtime_parameter_list	port: string | number
+runtime_parameter	port: string | number
+parameter	port: string | number
+runtime_parameter	callback?: () => void
+parameter	callback?: () => void
+optional_type	: () => void
+function_type	() => void
+optional_return_type	: void
+?	?
+,	,
+:	:
+class_member	abstract create<T extends Item>(value: T): Promise<T>;
+member_modifiers	abstract
+generic_parameters	<T extends Item>
+generic_parameter_list	T extends Item
+generic_parameter	T extends Item
+extends	extends
+runtime_parameters	value: T
+runtime_parameter_list	value: T
+runtime_parameter	value: T
+parameter	value: T
+optional_type	: T
+optional_return_type	: Promise<T>
+class_member	abstract prepare<T>();
+generic_parameters	<T>
+generic_parameter_list	T
+generic_parameter	T
+class_member	public abstract isValid(file?: T): boolean | Promise<boolean>;
+runtime_parameters	file?: T
+runtime_parameter_list	file?: T
+runtime_parameter	file?: T
+parameter	file?: T
+optional_return_type	: boolean | Promise<boolean>
+variable_declaration	let override = 1;
+variable_declarators	override = 1
+variable_declarator	override = 1
+binding_pattern	override
+identifier_name	override
+identifier	override
+override	override
+optional_initializer	= 1
+number	1
+statement_expression	override
+statement_assignment	override
+statement_logical_or	override
+statement_logical_and	override
+statement_equality	override
+statement_compare	override
+statement_relational	override
+statement_additive	override
+statement_multiply	override
+statement_unary	override
+statement_postfix_expression	override
+statement_primary	override
+object_literal	{ override }
+candidate_object	{ override }
+candidate_object_properties	override
+shorthand_property	override
+nonshorthand_property	override: value
+object_method	overrideMethod() { return override; }
+postfix_expression	object.override
+property_name	override
+object_binding_pattern	{ override: renamed }
+binding_property	override: renamed
+object_binding_pattern	{ override }
+binding_property	override
+arrow_function	({override}) => override
+parenthesized_object_candidate	({override})
+object_candidate_expression	{override}
+object_candidate_assignment_expression	{override}
+object_candidate_logical_or_expression	{override}
+object_candidate_logical_and_expression	{override}
+object_candidate_equality_expression	{override}
+object_candidate_comparison_expression	{override}
+object_candidate_relational_expression	{override}
+object_candidate_additive_expression	{override}
+object_candidate_multiplicative_expression	{override}
+object_candidate_unary_expression	{override}
+object_candidate_postfix_expression	{override}
+object_candidate_primary_expression	{override}
+candidate_object	{override}
+=>	=>
+arrow_body	override
+arrow_function	override => override
+class_member	override() {}
+class_member	override<T>() {}
+class_member	override: string;
+class_member	public override() {}
+class_member	override override() {}
+member_modifiers	override
+class_member	protected override method(value: Item): Item { return value; }
+member_modifiers	protected override
+runtime_parameters	value: Item
+runtime_parameter_list	value: Item
+runtime_parameter	value: Item
+parameter	value: Item
+optional_return_type	: Item
+property_signature	override: Item;
+method_signature	override(): Item;
+class_member	get(): void {}
+class_member	set(value: Item) {}
+class_member	void(): void {}
+get_accessor	get state(): boolean { return true; }
+set_accessor	set state(value: boolean) { record(value); }
+setter_parameter	value: boolean
+get	get
+set	set
+statement_block	{}
+expression	override / divisor / 2
+assignment_expression	override / divisor / 2
+logical_or_expression	override / divisor / 2
+logical_and_expression	override / divisor / 2
+equality_expression	override / divisor / 2
+comparison_expression	override / divisor / 2
+relational_expression	override / divisor / 2
+additive_expression	override / divisor / 2
+multiplicative_expression	override / divisor / 2
+multiplicative_expression	override / divisor
+multiplicative_expression	override
+unary_expression	override
+postfix_expression	override
+primary_expression	override
+/	/
+regular_expression	/^override$/
+regular_expression_start	/^
+regular_expression_body	override$
+regular_expression_item	override$
+regular_expression_character	override$
+regular_expression_text	override$
+regular_expression_end	/
+postfix_expression	/^override$/.test
+call_expression	/^override$/.test(value)
+primary_expression	[first, second]
+candidate_array_elements	first, second
+arrow_function	(override: Item) => override
+typed_arrow_parameters	override: Item
+typed_arrow_parameter	override: Item
+parenthesized_identifier_expression	override

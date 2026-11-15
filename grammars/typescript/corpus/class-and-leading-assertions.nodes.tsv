@@ -1,0 +1,313 @@
+variable_declaration	const Anonymous = class implements Contract { method() {} };
+variable_declarators	Anonymous = class implements Contract { method() {} }
+variable_declarator	Anonymous = class implements Contract { method() {} }
+binding_pattern	Anonymous
+identifier_name	Anonymous
+identifier	Anonymous
+identifier_token	Anonymous
+optional_type	
+optional_initializer	= class implements Contract { method() {} }
+expression	class implements Contract { method() {} }
+assignment_expression	class implements Contract { method() {} }
+logical_or_expression	class implements Contract { method() {} }
+logical_and_expression	class implements Contract { method() {} }
+equality_expression	class implements Contract { method() {} }
+comparison_expression	class implements Contract { method() {} }
+relational_expression	class implements Contract { method() {} }
+additive_expression	class implements Contract { method() {} }
+multiplicative_expression	class implements Contract { method() {} }
+unary_expression	class implements Contract { method() {} }
+postfix_expression	class implements Contract { method() {} }
+primary_expression	class implements Contract { method() {} }
+class_expression	class implements Contract { method() {} }
+class	class
+class_expression_implements	implements Contract
+implements	implements
+type_list	Contract
+type	Contract
+union_type	Contract
+intersection_type	Contract
+type_postfix	Contract
+type_atom	Contract
+type_qualified_name	Contract
+type_identifier_name	Contract
+type_identifier	Contract
+identifier_token	Contract
+class_members	method() {}
+class_members	
+class_member	method() {}
+member_modifiers	
+identifier	method
+identifier_token	method
+runtime_parameters	
+optional_return_type	
+statement_block	{}
+statements	
+const	const
+=	=
+(	(
+)	)
+{	{
+}	}
+;	;
+class_expression	class Local implements Contract {}
+identifier	Local
+identifier_token	Local
+class_expression	class extends Base implements Left, Right {}
+class_expression_extends	extends Base
+extends	extends
+type	Base
+union_type	Base
+intersection_type	Base
+type_postfix	Base
+type_atom	Base
+type_qualified_name	Base
+type_identifier_name	Base
+type_identifier	Base
+identifier_token	Base
+class_expression_implements	implements Left, Right
+type_list	Left, Right
+type_list	Left
+type	Left
+type	Right
+,	,
+class_expression	class LocalDerived extends api.Base<Item> implements api.Contract<Item>, Other { field: Item; }
+identifier	LocalDerived
+class_expression_extends	extends api.Base<Item>
+type	api.Base<Item>
+union_type	api.Base<Item>
+intersection_type	api.Base<Item>
+type_postfix	api.Base<Item>
+type_atom	api.Base<Item>
+type_atom	api.Base
+type_qualified_name	api.Base
+type_qualified_name	api
+type_identifier_name	api
+type_identifier	api
+identifier_token	api
+identifier	Base
+.	.
+type_arguments	<Item>
+<	<
+>	>
+type_list	Item
+type	Item
+class_expression_implements	implements api.Contract<Item>, Other
+type_list	api.Contract<Item>, Other
+type_list	api.Contract<Item>
+type	api.Contract<Item>
+type_arguments	<Item>
+type	Other
+class_members	field: Item;
+class_member	field: Item;
+class_expression	class extends make(Base) implements Contract { constructor() { super(); } }
+class_expression_extends	extends make(Base)
+type_qualified_name	make
+arguments	(Base)
+class_member	constructor() { super(); }
+statement_call_expression	super()
+class_expression	class FactoryClass extends api.make(Base, options,) implements Contract {}
+class_expression_extends	extends api.make(Base, options,)
+arguments	(Base, options,)
+class_expression	class extends Base implements Contract {}
+argument	class implements Contract {}
+nonshorthand_property	useClass: class Provider implements Contract {}
+parenthesized_primary_expression	class GroupedClass extends Base implements Contract {}
+return_statement	return class implements MiddlewareConfigProxy { method() {} };
+class_declaration	class Decorated { @dec field!: number; }
+class_modifiers	
+identifier	Decorated
+class_extends	
+implements_list	
+class_members	@dec field!: number;
+class_member	@dec field!: number;
+decorators	@dec
+decorator	@dec
+@	@
+qualified_name	dec
+identifier_name	dec
+identifier	dec
+identifier_token	dec
+identifier	field
+identifier_token	field
+!	!
+:	:
+type	number
+union_type	number
+intersection_type	number
+type_postfix	number
+type_atom	number
+type_qualified_name	number
+type_identifier_name	number
+type_identifier	number
+identifier_token	number
+class_member	@dec public field!: number;
+member_modifiers	public
+public	public
+class_member	@dec static count!: number;
+member_modifiers	static
+static	static
+identifier	count
+class_member	@dec readonly payload!: api.Box<Item>[];
+member_modifiers	readonly
+readonly	readonly
+type	api.Box<Item>[]
+union_type	api.Box<Item>[]
+intersection_type	api.Box<Item>[]
+type_postfix	api.Box<Item>[]
+type_postfix	api.Box<Item>
+type_atom	api.Box<Item>
+type_atom	api.Box
+type_qualified_name	api.Box
+class_member	@dec callback!: () => void;
+function_type	() => void
+parameters	
+class_member	@Type(() => Number) @IsInt() limit!: number;
+decorators	@Type(() => Number) @IsInt()
+decorators	@Type(() => Number)
+decorator	@Type(() => Number)
+decorator	@IsInt()
+arguments	(() => Number)
+arrow_function	() => Number
+arguments	()
+identifier	limit
+class_expression	class implements Contract { @dec field!: Item; }
+class_member	@dec field!: Item;
+expression	value as | A
+assignment_expression	value as | A
+logical_or_expression	value as | A
+logical_and_expression	value as | A
+equality_expression	value as | A
+comparison_expression	value as | A
+asserted_comparison_expression	value as | A
+relational_expression	value
+additive_expression	value
+multiplicative_expression	value
+unary_expression	value
+postfix_expression	value
+primary_expression	value
+identifier_name	value
+identifier	value
+identifier_token	value
+as	as
+assertion_target	| A
+leading_assertion_union	| A
+|	|
+assertion_intersection	A
+type_assertion	A
+type_qualified_name	A
+type_identifier_name	A
+type_identifier	A
+identifier_token	A
+assertion_target	| A | B
+leading_assertion_union	| A | B
+assertion_union	A | B
+assertion_intersection	B
+type_assertion	B
+type_qualified_name	B
+type_identifier_name	B
+type_identifier	B
+identifier_token	B
+assertion_target	& A & B
+leading_assertion_intersection	& A & B
+&	&
+assertion_intersection	A & B
+assertion_target	& A
+leading_assertion_intersection	& A
+assertion_target	| A & B | C
+leading_assertion_union	| A & B | C
+assertion_union	A & B | C
+assertion_intersection	C
+type_assertion	C
+type_qualified_name	C
+type_identifier_name	C
+type_identifier	C
+identifier_token	C
+assertion_target	| typeof api.source[] | Other
+leading_assertion_union	| typeof api.source[] | Other
+assertion_union	typeof api.source[] | Other
+assertion_intersection	typeof api.source[]
+type_assertion	typeof api.source[]
+type_assertion	typeof api.source
+typeof	typeof
+qualified_name	api.source
+qualified_name	api
+identifier_name	api
+identifier	api
+identifier	source
+identifier_token	source
+[	[
+]	]
+assertion_target	| keyof T[P][] | Other
+leading_assertion_union	| keyof T[P][] | Other
+assertion_union	keyof T[P][] | Other
+assertion_intersection	keyof T[P][]
+keyof_type_assertion	keyof T[P][]
+keyof_type	keyof T[P][]
+keyof	keyof
+type_postfix	T[P][]
+type_postfix	T[P]
+type_postfix	T
+type_atom	T
+type_qualified_name	T
+type_identifier_name	T
+type_identifier	T
+identifier_token	T
+type	P
+union_type	P
+intersection_type	P
+type_postfix	P
+type_atom	P
+type_qualified_name	P
+type_identifier_name	P
+type_identifier	P
+identifier_token	P
+assertion_target	| [A, B,][][0] | C
+leading_assertion_union	| [A, B,][][0] | C
+assertion_union	[A, B,][][0] | C
+assertion_intersection	[A, B,][][0]
+type_assertion	[A, B,][][0]
+type_assertion	[A, B,][]
+type_assertion	[A, B,]
+tuple_type	[A, B,]
+trailing_tuple_elements	A, B,
+tuple_elements	A, B
+tuple_elements	A
+tuple_element	A
+tuple_element	B
+type	0
+number	0
+assertion_target	& Options['key'] & Contract
+leading_assertion_intersection	& Options['key'] & Contract
+assertion_intersection	Options['key'] & Contract
+type_assertion	Options['key']
+type_assertion	Options
+type	'key'
+string	'key'
+assertion_union	'ready' | 'done'
+type_assertion	'ready'
+type_assertion	'done'
+type_assertion	const
+statement_asserted_compare	value as | A | B
+statement_asserted_compare	value as & A & B
+parenthesized_comparison_expression	value as | A | B
+parenthesized_comparison_expression	value as & A & B
+asserted_comparison_expression	value as & A & B
+array_value_comparison_expression	value as | A
+array_value_comparison_expression	value as & B
+asserted_comparison_expression	value as & B
+nonshorthand_property	value: source as | A | B
+return_statement	return value as | A | B;
+arrow_body	input as & A & B
+asserted_comparison_expression	value as | A | B as & C
+asserted_comparison_expression	value as | A | B
+assertion_target	& C
+leading_assertion_intersection	& C
+leading_assertion_union	| First | Second
+leading_assertion_intersection	& First & Second
+type_assertion	[A, B][0]
+type_assertion	typeof api.source[]
+class_expression	class extends Base { method() {} }
+function_type_assertion	() => Item
+function_assertion_intersection	() => Item
+arrow_function	async (item = 0) => item

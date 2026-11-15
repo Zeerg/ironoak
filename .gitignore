@@ -1,0 +1,12 @@
+/target/
+/grammars/*/target/
+/tools/benchmark/target/
+/artifacts/*
+!/artifacts/parity-corpus/
+!/artifacts/parity-corpus-inputs/
+!/artifacts/parity-corpus-manifests/
+!/artifacts/coverage-final-all/
+!/artifacts/cpp-all-wave36-format-inl-balanced-linkage-stage*
+!/artifacts/cpp-all-wave36-core-header-*.log
+/tools/**/__pycache__/
+*.dSYM/

@@ -1,0 +1,268 @@
+variable_declaration	let rejection!: Promise<void>;
+variable_declarators	rejection!: Promise<void>
+variable_declarator	rejection!: Promise<void>
+identifier_name	rejection
+identifier	rejection
+type	Promise<void>
+union_type	Promise<void>
+intersection_type	Promise<void>
+type_postfix	Promise<void>
+type_atom	Promise<void>
+type_atom	Promise
+type_qualified_name	Promise
+type_identifier_name	Promise
+type_identifier	Promise
+type_arguments	<void>
+type_list	void
+type	void
+variable_declarator	failLoad!: (err: unknown) => void
+type	(err: unknown) => void
+function_type	(err: unknown) => void
+parameters	err: unknown
+parameter_list	err: unknown
+parameter	err: unknown
+optional_type	: unknown
+type	unknown
+variable_declarator	callback!: () => void
+function_type	() => void
+variable_declarators	first!: Item, ordinary: Item = value, second!: api.Box<Item>[]
+variable_declarator	first!: Item
+variable_declarator	ordinary: Item = value
+binding_pattern	ordinary
+optional_type	: Item
+optional_initializer	= value
+variable_declarator	second!: api.Box<Item>[]
+type	api.Box<Item>[]
+type_postfix	api.Box<Item>[]
+variable_declaration	var pending!: Promise<void>;
+export_declaration	export let exported!: Item;
+variable_declarator	exported!: Item
+parameter	callback?: () => void
+optional_type	: () => void
+function_type	() => void
+class_member	public listen(port: string | number, callback?: () => void): void;
+runtime_parameter	callback?: () => void
+arrow_function	<T>(value: T) => value
+generic_parameters	<T>
+generic_parameter_list	T
+generic_parameter	T
+typed_arrow_parameters	value: T
+typed_arrow_parameter	value: T
+parenthesized_identifier_expression	value
+identifier_name	value
+type	T
+union_type	T
+intersection_type	T
+type_postfix	T
+type_atom	T
+type_qualified_name	T
+type_identifier_name	T
+type_identifier	T
+expression	<T>(value: T) => value
+assignment_expression	<T>(value: T) => value
+arrow_body	value
+statement_assignment	value
+statement_logical_or	value
+statement_logical_and	value
+statement_equality	value
+statement_compare	value
+statement_relational	value
+statement_additive	value
+statement_multiply	value
+statement_unary	value
+statement_postfix_expression	value
+statement_primary	value
+arrow_function	<T extends PassThrough>(request: T) => request as T & { socket: EventEmitter; }
+generic_parameters	<T extends PassThrough>
+generic_parameter	T extends PassThrough
+type	PassThrough
+typed_arrow_parameter	request: T
+arrow_body	request as T & { socket: EventEmitter; }
+statement_asserted_compare	request as T & { socket: EventEmitter; }
+assertion_target	T & { socket: EventEmitter; }
+assertion_intersection	T & { socket: EventEmitter; }
+assertion_intersection	T
+type_assertion	T
+type_assertion	{ socket: EventEmitter; }
+interface_members	socket: EventEmitter;
+property_signature	socket: EventEmitter;
+arrow_function	<T extends Writable>(request: T): T & { socket: EventEmitter } => { return request as T & { socket: EventEmitter }; }
+generic_parameters	<T extends Writable>
+optional_return_type	: T & { socket: EventEmitter }
+type	T & { socket: EventEmitter }
+intersection_type	T & { socket: EventEmitter }
+arrow_body	{ return request as T & { socket: EventEmitter }; }
+statement_block	{ return request as T & { socket: EventEmitter }; }
+return_statement	return request as T & { socket: EventEmitter };
+assertion_intersection	T & { socket: EventEmitter }
+type_assertion	{ socket: EventEmitter }
+final_property_signature	socket: EventEmitter
+arrow_function	<T, U = Item>(left: T, right: U): T | U => left
+generic_parameters	<T, U = Item>
+generic_parameter_list	T, U = Item
+generic_parameter	U = Item
+typed_arrow_parameters	left: T, right: U
+typed_arrow_parameter	left: T
+untyped_arrow_tail	right: U
+untyped_arrow_parameter	right: U
+typed_arrow_parameter	right: U
+optional_return_type	: T | U
+type	T | U
+union_type	T | U
+arrow_function	<T extends Base = Derived>(value: T) => value
+generic_parameter	T extends Base = Derived
+arrow_function	<T,>(value: T,) => value
+trailing_generic_parameter_list	T,
+typed_arrow_parameters	value: T,
+arrow_function	<T>(value: T) => <U>(other: U) => other
+arrow_function	<U>(other: U) => other
+arrow_body	<U>(other: U) => other
+statement_assignment	<U>(other: U) => other
+generic_parameters	<U>
+typed_arrow_parameter	other: U
+statement_call_expression	consume(<T>(value: T) => value)
+argument	<T>(value: T) => value
+statement_expression	<T>(value: T) => value
+parenthesized_assignment_expression	<T>(value: T) => value
+arrow_function	<T>(value: T) => ({value})
+parenthesized_object_candidate	({value})
+object_candidate_expression	{value}
+object_candidate_assignment_expression	{value}
+object_candidate_logical_or_expression	{value}
+object_candidate_logical_and_expression	{value}
+object_candidate_equality_expression	{value}
+object_candidate_comparison_expression	{value}
+object_candidate_relational_expression	{value}
+object_candidate_additive_expression	{value}
+object_candidate_multiplicative_expression	{value}
+object_candidate_unary_expression	{value}
+object_candidate_postfix_expression	{value}
+object_candidate_primary_expression	{value}
+candidate_object	{value}
+shorthand_property	value
+expression	request as First & Second & Third
+assignment_expression	request as First & Second & Third
+logical_or_expression	request as First & Second & Third
+logical_and_expression	request as First & Second & Third
+equality_expression	request as First & Second & Third
+comparison_expression	request as First & Second & Third
+asserted_comparison_expression	request as First & Second & Third
+relational_expression	request
+additive_expression	request
+multiplicative_expression	request
+unary_expression	request
+postfix_expression	request
+primary_expression	request
+assertion_target	First & Second & Third
+assertion_intersection	First & Second & Third
+assertion_intersection	First & Second
+assertion_intersection	First
+type_assertion	First
+type_assertion	Second
+type_assertion	Third
+type_qualified_name	First
+type_identifier_name	First
+type_identifier	First
+assertion_target	api.Box<Item>[] & { raw: Item; }
+assertion_intersection	api.Box<Item>[] & { raw: Item; }
+type_assertion	api.Box<Item>[]
+type_assertion	api.Box<Item>
+type_arguments	<Item>
+type_assertion	{ raw: Item; }
+assertion_target	Left | Middle & Right | Final & Tail
+assertion_union	Left | Middle & Right | Final & Tail
+assertion_union	Left | Middle & Right
+assertion_intersection	Left
+assertion_intersection	Middle & Right
+assertion_intersection	Middle
+assertion_intersection	Final & Tail
+assertion_intersection	Final
+type_assertion	Middle
+type_assertion	Right
+type_assertion	Final
+type_assertion	Tail
+assertion_union	PureFirst | PureSecond
+assertion_intersection	PureFirst
+assertion_intersection	PureSecond
+type_assertion	PureFirst
+type_assertion	PureSecond
+assertion_target	Single
+assertion_intersection	Single
+type_assertion	Single
+asserted_comparison_expression	request as unknown
+asserted_comparison_expression	request as unknown as First & Second | Third
+asserted_comparison_expression	request as unknown as First & Second | Third as Final & Last
+assertion_union	First & Second | Third
+assertion_intersection	Final & Last
+statement_expression	request as StatementFirst & StatementSecond
+statement_assignment	request as StatementFirst & StatementSecond
+statement_logical_or	request as StatementFirst & StatementSecond
+statement_logical_and	request as StatementFirst & StatementSecond
+statement_equality	request as StatementFirst & StatementSecond
+statement_compare	request as StatementFirst & StatementSecond
+statement_asserted_compare	request as StatementFirst & StatementSecond
+statement_relational	request
+statement_additive	request
+statement_multiply	request
+statement_unary	request
+statement_postfix_expression	request
+statement_primary	request
+assertion_intersection	StatementFirst & StatementSecond
+statement_asserted_compare	request as unknown
+statement_asserted_compare	request as unknown as StatementFirst & StatementSecond | StatementThird
+statement_asserted_compare	request as unknown as StatementFirst & StatementSecond | StatementThird as StatementFinal & StatementLast
+assertion_union	StatementFirst & StatementSecond | StatementThird
+assertion_intersection	StatementFinal & StatementLast
+parenthesized_assignment_expression	request as GroupFirst & GroupSecond | GroupThird
+parenthesized_logical_or_expression	request as GroupFirst & GroupSecond | GroupThird
+parenthesized_logical_and_expression	request as GroupFirst & GroupSecond | GroupThird
+parenthesized_equality_expression	request as GroupFirst & GroupSecond | GroupThird
+parenthesized_comparison_expression	request as GroupFirst & GroupSecond | GroupThird
+asserted_comparison_expression	request as GroupFirst & GroupSecond | GroupThird
+assertion_union	GroupFirst & GroupSecond | GroupThird
+assertion_intersection	GroupFirst & GroupSecond
+postfix_expression	(request as unknown as MemberFirst & MemberSecond).raw
+asserted_comparison_expression	request as unknown as MemberFirst & MemberSecond
+assertion_intersection	MemberFirst & MemberSecond
+equality_expression	ready === request as EqualFirst & EqualSecond
+statement_equality	ready === request as StatementEqualFirst & StatementEqualSecond
+logical_and_expression	ready && request as LogicalFirst & LogicalSecond
+logical_and_expression	request as AndFirst & AndSecond && other
+logical_or_expression	request as FallbackFirst & FallbackSecond || other
+logical_or_expression	request as LogicalTarget || other
+assertion_target	LogicalTarget
+type_assertion	LogicalTarget
+nullish_expression	request as NullishFirst & NullishSecond ?? other
+conditional_expression	ready ? request as ThenFirst & ThenSecond : request as ElseFirst & ElseSecond
+relational_expression	request < limit
+assertion_intersection	CompareFirst & CompareSecond
+assertion_intersection	{ raw: Item; } & Other
+arrow_function	request => request as CallbackFirst & CallbackSecond
+arrow_function	async request => request as AsyncFirst & AsyncSecond
+statement_asserted_compare	request as CallbackFirst & CallbackSecond
+return_statement	return request as ReturnFirst & ReturnSecond;
+parenthesized_comparison_expression	{value} as ObjectFirst & ObjectSecond
+assertion_intersection	ObjectFirst & ObjectSecond
+assertion_target	const
+type_assertion	const
+variable_declarator	ordinaryValue: Item = value
+binding_pattern	ordinaryValue
+relational_expression	value < limit
+parenthesized_relational_expression	value < limit
+arrow_function	({value}) => value
+arrow_function	(value = source) => value
+arrow_function	(...values) => values
+non_null_expression	request!
+additive_expression	left + right * count
+multiplicative_expression	right * count
+!	!
+:	:
+<	<
+>	>
+=>	=>
+&	&
+|	|
+as	as
+||	||
+&&	&&
+??	??

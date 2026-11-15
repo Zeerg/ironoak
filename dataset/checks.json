@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "checks": [
+    {"id":"fastapi","setup":[["uv","sync","--locked","--project","dataset/python/examples/fastapi-taskboard"]],"commands":[["uv","run","--locked","--no-sync","--project","dataset/python/examples/fastapi-taskboard","pytest","dataset/python/examples/fastapi-taskboard/tests","-q"]]},
+    {"id":"flask","setup":[["uv","sync","--locked","--project","dataset/python/examples/flask-notes"]],"commands":[["uv","run","--locked","--no-sync","--project","dataset/python/examples/flask-notes","pytest","dataset/python/examples/flask-notes/tests","-q"]]},
+    {"id":"gin","setup":[["go","-C","dataset/go/examples/gin-taskboard","mod","download"]],"commands":[["go","-C","dataset/go/examples/gin-taskboard","test","-race","./..."]]},
+    {"id":"echo","setup":[["go","-C","dataset/go/examples/echo-bookstore","mod","download"]],"commands":[["go","-C","dataset/go/examples/echo-bookstore","test","-race","./..."]]},
+    {"id":"axum","setup":[["cargo","fetch","--locked","--manifest-path","dataset/rust/examples/axum-taskboard/Cargo.toml"]],"commands":[["cargo","test","--locked","--manifest-path","dataset/rust/examples/axum-taskboard/Cargo.toml"]]},
+    {"id":"actix","setup":[["cargo","fetch","--locked","--manifest-path","dataset/rust/examples/actix-catalog/Cargo.toml"]],"commands":[["cargo","test","--locked","--manifest-path","dataset/rust/examples/actix-catalog/Cargo.toml"]]},
+    {"id":"nest","setup":[["npm","--prefix","dataset/typescript/examples/nest-taskboard","ci","--ignore-scripts"]],"commands":[["npm","--prefix","dataset/typescript/examples/nest-taskboard","test"]]},
+    {"id":"hono","setup":[["npm","--prefix","dataset/typescript/examples/hono-bookstore","ci","--ignore-scripts"]],"commands":[["npm","--prefix","dataset/typescript/examples/hono-bookstore","test"]]},
+    {"id":"laravel","setup":[["composer","--no-scripts","--no-plugins","--working-dir=dataset/php/examples/laravel-taskboard","install","--no-interaction","--prefer-dist"]],"commands":[["php","dataset/php/examples/laravel-taskboard/tests/run.php"]]},
+    {"id":"symfony","setup":[["composer","--no-scripts","--no-plugins","--working-dir=dataset/php/examples/symfony-catalog","install","--no-interaction","--prefer-dist"]],"commands":[["php","dataset/php/examples/symfony-catalog/tests/run.php"]]},
+    {"id":"cjson","setup":[],"commands":[["cmake","-S","dataset/c/examples/cjson-taskboard","-B","artifacts/dataset-build/cjson-taskboard","-DCMAKE_BUILD_TYPE=Debug"],["cmake","--build","artifacts/dataset-build/cjson-taskboard"],["ctest","--test-dir","artifacts/dataset-build/cjson-taskboard","--output-on-failure"]]},
+    {"id":"log-query","setup":[],"commands":[["cmake","-S","dataset/c/examples/log-query","-B","artifacts/dataset-build/log-query","-DCMAKE_BUILD_TYPE=Debug"],["cmake","--build","artifacts/dataset-build/log-query"],["ctest","--test-dir","artifacts/dataset-build/log-query","--output-on-failure"]]},
+    {"id":"bash","setup":[],"commands":[["bash","dataset/bash/examples/test_all.sh"]]},
+    {"id":"json","setup":[],"commands":[["python3.12","-m","unittest","discover","-s","dataset/json/examples","-p","test_*.py","-v"]]},
+    {"id":"toml","setup":[],"commands":[["python3.12","-m","unittest","discover","-s","dataset/toml/examples","-p","test_*.py","-v"]]},
+    {"id":"sql","setup":[],"commands":[["python3.12","-m","unittest","discover","-s","dataset/sql/examples","-p","test_*.py","-v"]]},
+    {"id":"html","setup":[],"commands":[["python3.12","-m","unittest","discover","-s","dataset/html/examples","-p","test_*.py","-v"]]}
+  ]
+}

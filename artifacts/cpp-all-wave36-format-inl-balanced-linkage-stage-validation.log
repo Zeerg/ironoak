@@ -1,0 +1,21 @@
+debug reference files 73 bytes 2580986 clean 68 1262059 runtime 0
+release reference files 73 bytes 2580986 clean 68 1262059 runtime 0
+remaining source upstream/fmt/include/fmt/core.h bytes 103096 status rejected
+new clean reference upstream/fmt/include/fmt/format-inl.h bytes 83843 nodes 101147
+remaining source upstream/fmt/include/fmt/format.h bytes 173746 status rejected
+remaining source upstream/fmt/test/format-test.cc bytes 113151 status rejected
+remaining source upstream/fmt/test/gtest/gmock/gmock.h bytes 454768 status rejected
+remaining source upstream/fmt/test/gtest/gtest/gtest.h bytes 474166 status rejected
+remaining reference 5 1318927
+debug upstream files 179 bytes 27784 clean 100 9887 runtime 0
+release upstream files 179 bytes 27784 clean 100 9887 runtime 0
+new clean upstream 460f49fcd560e978c7ac604d86da5d25485c755b3bb93389e41e87bf0cf273bc.cpp bytes 66 nodes 116
+remaining upstream 79 17897
+All179 official input bytes and source hashes match canonical corpus metadata.
+All197 coverage tests pass. All166 prior inputs1188037B, seven original scopes, and nine Google fragments remain exact.
+Original format-inl.h83843B101147nodes passes complete-tree, grammar-image, length-changing real-body edit/reparse/fresh guards.
+Template scope, constexpr aggregates, balanced conditional branches, template imports, matched labels, goto macro tokens, extern-C prefixes and malformed controls pass.
+All20 C++ unit tests pass:13 grammar and7 native tests. Doc failures0.
+All11 source and19 C publication pins pass. Shared compiler/runtime remain independently qualified and unchanged. No grammar trace remains.
+Complete73/179 debug and release profiles agree. All paths, bytes, reference fields, and prior clean node counts remain.
+Next prior-image audit files 168 bytes 1271946

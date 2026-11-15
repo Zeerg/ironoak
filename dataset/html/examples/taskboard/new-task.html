@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>New-task form</title>
+  <link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header>
+    <p>Harbor taskboard</p>
+    <nav aria-label="Primary"><ul>
+      <li><a href="../index.html">Home</a></li>
+      <li><a href="board.html">Tasks</a></li>
+      <li><a href="new-task.html" aria-current="page">New-task form</a></li>
+      <li><a href="../docs/accessibility.html">Accessibility guide</a></li>
+    </ul></nav>
+  </header>
+  <main id="main" tabindex="-1">
+    <h1>New task</h1>
+    <p id="form-note" class="notice">This form shows native controls. Submit opens the sample task. It does not save entered data.</p>
+    <form action="task-detail.html" method="get" aria-describedby="form-note">
+      <input type="hidden" name="project_id" value="prj_harbor">
+      <fieldset>
+        <legend>Task details</legend>
+        <label for="task-title">Title (required)</label>
+        <input id="task-title" name="title" type="text" value="Publish release notes" maxlength="200" required aria-describedby="title-hint">
+        <p id="title-hint" class="hint">Use 1 to 200 characters. Start with an action.</p>
+        <label for="task-owner">Owner</label>
+        <select id="task-owner" name="assignee_id">
+          <option value="">Unassigned</option>
+          <option value="usr_maya" selected>Maya Chen</option>
+          <option value="usr_theo">Theo Okafor</option>
+        </select>
+        <label for="task-due">Due date</label>
+        <input id="task-due" name="due_date" type="date" value="2026-11-04" aria-describedby="due-hint">
+        <p id="due-hint" class="hint">The example API uses 17:00 UTC on the selected date.</p>
+        <label for="task-notes">Review notes</label>
+        <textarea id="task-notes" name="notes" rows="4">Include the migration and recovery steps.</textarea>
+      </fieldset>
+      <fieldset>
+        <legend>Labels</legend>
+        <label for="label-docs"><input id="label-docs" name="labels" type="checkbox" value="docs" checked>Documentation</label>
+        <label for="label-release"><input id="label-release" name="labels" type="checkbox" value="release" checked>Release</label>
+        <label for="label-accessibility"><input id="label-accessibility" name="labels" type="checkbox" value="accessibility">Accessibility</label>
+      </fieldset>
+      <p>New tasks start with status todo and version 1.</p>
+      <button type="submit">Open sample task</button>
+      <button type="reset">Reset form</button>
+    </form>
+    <p><a href="board.html">Cancel and return to the board</a></p>
+  </main>
+  <footer><p>Static form demonstration. Do not enter private information.</p></footer>
+</body>
+</html>

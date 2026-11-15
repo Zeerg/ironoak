@@ -1,0 +1,180 @@
+type	usize
+type_path	usize
+type_path_segment	usize
+identifier	usize
+type_alias	type ErrorRef = &'static (dyn std::error::Error + 'static);
+type	&'static (dyn std::error::Error + 'static)
+&	&
+lifetime	'a
+type	(dyn std::error::Error + 'static)
+grouped_type	(dyn std::error::Error + 'static)
+(	(
+)	)
+grouped_dynamic_type	dyn std::error::Error + 'static
+dynamic_trait_object_type	dyn std::error::Error + 'static
+keyword_dyn	dyn
+type_bounds	std::error::Error + 'static
+type_bounds	std::error::Error
+type_path	std::error::Error
+type_path	std::error
+type_path	std
+type_path_segment	std
+type_path_segment	error
+type_path_segment	Error
+identifier	std
+identifier	error
+identifier	Error
+::	::
++	+
+lifetime	'static
+type_alias	type ErrorFactory = fn() -> Option<&(dyn std::error::Error + 'static)>;
+type	fn() -> Option<&(dyn std::error::Error + 'static)>
+function_pointer_type	fn() -> Option<&(dyn std::error::Error + 'static)>
+type_no_bounds	Option<&(dyn std::error::Error + 'static)>
+type_path	Option<&(dyn std::error::Error + 'static)>
+type_path_segment	Option<&(dyn std::error::Error + 'static)>
+type_arguments	<&(dyn std::error::Error + 'static)>
+type_argument_list	&(dyn std::error::Error + 'static)
+type_argument	&(dyn std::error::Error + 'static)
+type	&(dyn std::error::Error + 'static)
+type_alias	type BareErrorFactory = fn() -> (dyn std::error::Error + 'static);
+function_pointer_type	fn() -> (dyn std::error::Error + 'static)
+type_no_bounds	(dyn std::error::Error + 'static)
+type_alias	type Callback = fn(usize, &(dyn std::error::Error + 'static)) -> usize;
+function_type_parameters	usize, &(dyn std::error::Error + 'static)
+function_type_parameter_list	usize, &(dyn std::error::Error + 'static)
+function_type_parameter_list	usize
+type_no_bounds	usize
+type_alias	type OldUnit = ();
+type	()
+type_alias	type OldTuple = (usize,);
+type	(usize,)
+type_alias	type OldPair = (usize, bool);
+type	(usize, bool)
+type_alias	type OldTriple = (usize, bool, String);
+type	(usize, bool, String)
+function_item	fn source(value: &(dyn std::error::Error + 'static)) -> Option<&(dyn std::error::Error + 'static)> { None }
+parameter	value: &(dyn std::error::Error + 'static)
+type	Option<&(dyn std::error::Error + 'static)>
+parameters	#[cfg(feature = "parameters")] #[allow(unused)] value: usize, #[allow(unused)] other: usize, plain: usize
+parameter_list	#[cfg(feature = "parameters")] #[allow(unused)] value: usize, #[allow(unused)] other: usize, plain: usize
+parameter_list	#[cfg(feature = "parameters")] #[allow(unused)] value: usize, #[allow(unused)] other: usize
+parameter_list	#[cfg(feature = "parameters")] #[allow(unused)] value: usize
+parameter	#[cfg(feature = "parameters")] #[allow(unused)] value: usize
+parameter	#[allow(unused)] value: usize
+parameter	value: usize
+parameter_attributes	#[cfg(feature = "parameters")]
+outer_attribute	#[cfg(feature = "parameters")]
+meta_item	cfg(feature = "parameters")
+meta_items	feature = "parameters"
+meta_item	feature = "parameters"
+string	"parameters"
+parameter_attributes	#[allow(unused)]
+outer_attribute	#[allow(unused)]
+meta_item	allow(unused)
+meta_items	unused
+meta_item	unused
+pattern	value
+path	value
+identifier	value
+:	:
+parameter	#[allow(unused)] other: usize
+parameter	other: usize
+parameter	plain: usize
+parameter	#[allow(unused)] (left, right): (usize, usize)
+parameter	(left, right): (usize, usize)
+pattern	(left, right)
+tuple_pattern	(left, right)
+type	(usize, usize)
+parameter	#[cfg(feature = "parameters")] #[allow(unused)] &self
+parameter	#[allow(unused)] &self
+parameter	&self
+parameter	#[allow(unused)] value: usize
+parameter	value: usize
+parameter	#[allow(unused)] &mut self
+parameter	&mut self
+keyword_self	self
+keyword_mut	mut
+parameter	#[allow(unused)] self
+parameter	self
+parameter	#[allow(unused)] self: Service
+parameter	self: Service
+pattern	self
+type	Service
+trait_method	fn inspect(#[allow(unused)] &self, #[allow(unused)] value: usize);
+parameters	#[allow(unused)] &self, #[allow(unused)] value: usize
+block_function_item	async fn generic<T>(value: T) { let _ = value; }
+statement	async fn generic<T>(value: T) { let _ = value; }
+keyword_async	async
+keyword_fn	fn
+identifier	generic
+<	<
+>	>
+generic_parameter_list	T
+generic_parameter	T
+parameters	value: T
+parameter_list	value: T
+parameter	value: T
+type	T
+type_path	T
+type_path_segment	T
+block	{ let _ = value; }
+statements	let _ = value;
+statement	let _ = value;
+let_statement	let _ = value
+local_initializer	value
+expression	value
+assignment_expression	value
+logical_or_expression	value
+logical_and_expression	value
+comparison_expression	value
+nonrange_comparison_expression	value
+bitwise_or_expression	value
+bitwise_xor_expression	value
+bitwise_and_expression	value
+additive_expression	value
+multiplicative_expression	value
+cast_expression	value
+unary_expression	value
+postfix_expression	value
+primary_expression	value
+block_function_item	async fn returning<T>(value: T) -> T { value }
+statement	async fn returning<T>(value: T) -> T { value }
+->	->
+block	{ value }
+block_tail	value
+statement_expression	value
+statement_assignment_expression	value
+statement_logical_or_expression	value
+statement_logical_and_expression	value
+statement_comparison_expression	value
+statement_nonrange_comparison_expression	value
+statement_bitwise_or_expression	value
+statement_bitwise_xor_expression	value
+statement_bitwise_and_expression	value
+statement_additive_expression	value
+statement_multiplicative_expression	value
+statement_cast_expression	value
+statement_unary_expression	value
+statement_postfix_expression	value
+statement_primary_expression	value
+block_function_item	async fn old_where<T>(value: T) where T: Clone { let _ = value; }
+block_function_item	async fn old_return_where<T>(value: T) -> T where T: Clone { value }
+where_clause	where T: Clone
+where_predicates	T: Clone
+where_predicate	T: Clone
+type_bounds	Clone
+type_path	Clone
+attributed_statement	#[allow(unused)] async fn marked<T>(#[allow(unused)] value: T) -> T { value }
+statement_attributes	#[allow(unused)]
+block_function_item	async fn marked<T>(#[allow(unused)] value: T) -> T { value }
+parameter	#[allow(unused)] value: T
+block_function_item	async fn lifetimes<'a, T>(value: &'a T) -> &'a T { value }
+generic_parameter_list	'a, T
+generic_parameter	'a
+parameter	value: &'a T
+type	&'a T
+block_function_item	fn old_generic<T>(value: T) -> T { value }
+block_function_item	async fn old_plain(value: usize) -> usize { value }
+function_item	async fn old_top<T>(value: T) -> T { value }
+function_item	async fn old_top_unit<T>(value: T) { let _ = value; }

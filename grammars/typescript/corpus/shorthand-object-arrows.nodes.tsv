@@ -1,0 +1,82 @@
+arrow_function	({message}) => message
+arrow_function	({message,callback}) => callback(message)
+arrow_function	({message,callback,}) => { return callback(message); }
+arrow_function	({message,}) => ({ message })
+arrow_function	({message,callback}) => ({ message, callback })
+arrow_function	({get,set,from,type,of,meta,$value,_value}) => get
+parenthesized_object_candidate	({message})
+parenthesized_object_candidate	({message,callback})
+parenthesized_object_candidate	({message,callback,})
+parenthesized_object_candidate	({message,})
+parenthesized_object_candidate	({a})
+object_candidate_expression	{message,callback}
+object_candidate_assignment_expression	{message,callback}
+object_candidate_logical_or_expression	{message,callback}
+object_candidate_logical_and_expression	{message,callback}
+object_candidate_equality_expression	{message,callback}
+object_candidate_comparison_expression	{message,callback}
+object_candidate_relational_expression	{message,callback}
+object_candidate_additive_expression	{message,callback}
+object_candidate_multiplicative_expression	{message,callback}
+object_candidate_unary_expression	{message,callback}
+object_candidate_postfix_expression	{message,callback}
+object_candidate_primary_expression	{message,callback}
+candidate_object	{message,callback}
+candidate_object_properties	message,callback
+candidate_object_properties	callback
+shorthand_property	message
+shorthand_property	callback
+identifier_name	message
+identifier_name	callback
+identifier	message
+identifier_token	message
+(	(
+)	)
+{	{
+}	}
+,	,
+=>	=>
+shorthand_property	get
+shorthand_property	set
+shorthand_property	from
+shorthand_property	type
+shorthand_property	of
+shorthand_property	meta
+shorthand_property	$value
+shorthand_property	_value
+primary_expression	{a,}
+object_literal	{a,}
+candidate_object	{a,}
+candidate_object_properties	a,
+object_literal	{a,key:value,tail}
+noncandidate_object	{a,key:value,tail}
+noncandidate_object_properties	a,key:value,tail
+noncandidate_object_properties	key:value,tail
+nonshorthand_property	key:value
+object_property_tail	,tail
+object_property	tail
+shorthand_property	tail
+noncandidate_object	{}
+parenthesized_primary_expression	{}
+parenthesized_primary_expression	({a})
+statement_primary	({a})
+parenthesized_postfix_expression	{a}.field
+parenthesized_postfix_expression	{a}[key]
+call_expression	{a}()
+parenthesized_additive_expression	{a}+other
+nullish_expression	{a}??other
+parenthesized_comparison_expression	{a} as Type
+parenthesized_conditional_expression	{a}?left:right
+parenthesized_assignment_expression	{a}=source
+nonshorthand_property	method(){}
+object_method	method(){}
+object_method	"method"(){}
+object_method	[key](){}
+computed_property	[key]
+spread_property	...source
+nonshorthand_property	"key":value
+nonshorthand_property	try:value
+nonshorthand_property	catch:value
+nonshorthand_property	finally:value
+return_statement	return callback(message);
+identifier_assignment	value = {a}

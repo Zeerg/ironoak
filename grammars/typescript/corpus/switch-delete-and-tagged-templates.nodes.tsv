@@ -1,0 +1,255 @@
+switch_statement	switch (value) {}
+switch_statement	switch (value) { case 1: break; default: delete client.value; }
+switch_clauses	case 1: break; default: delete client.value;
+switch_clause	case 1: break;
+switch_clause	default: delete client.value;
+statements	break;
+statement	break;
+matched_statement	break;
+non_if_statement	break;
+break_statement	break;
+switch	switch
+case	case
+default	default
+break	break
+(	(
+)	)
+{	{
+}	}
+:	:
+;	;
+expression	value
+assignment_expression	value
+logical_or_expression	value
+logical_and_expression	value
+equality_expression	value
+comparison_expression	value
+relational_expression	value
+additive_expression	value
+multiplicative_expression	value
+unary_expression	value
+postfix_expression	value
+primary_expression	value
+identifier_name	value
+identifier	value
+identifier_token	value
+switch_clause	case 1:
+switch_clause	case 2: work();
+switch_clause	default:
+switch_clause	case 3:
+switch_clause	default: first();
+switch_clause	default: second();
+number	1
+statement_expression	delete client.value
+statement_assignment	delete client.value
+statement_logical_or	delete client.value
+statement_logical_and	delete client.value
+statement_equality	delete client.value
+statement_compare	delete client.value
+statement_relational	delete client.value
+statement_additive	delete client.value
+statement_multiply	delete client.value
+statement_unary	delete client.value
+delete	delete
+unary_expression	client.value
+postfix_expression	client.value
+postfix_expression	client
+primary_expression	client
+identifier_name	client
+identifier	client
+identifier_token	client
+property_name	value
+.	.
+statement_unary	delete value
+statement_unary	delete (left + right)
+primary_expression	(left + right)
+parenthesized_assignment_expression	left + right
+parenthesized_logical_or_expression	left + right
+parenthesized_logical_and_expression	left + right
+parenthesized_equality_expression	left + right
+parenthesized_comparison_expression	left + right
+parenthesized_relational_expression	left + right
+parenthesized_additive_expression	left + right
+statement_unary	delete client?.value
+postfix_expression	client?.value
+?.	?.
+variable_declaration	const removed = delete client.value;
+variable_declarators	removed = delete client.value
+variable_declarator	removed = delete client.value
+binding_pattern	removed
+optional_initializer	= delete client.value
+expression	delete client.value
+assignment_expression	delete client.value
+logical_or_expression	delete client.value
+logical_and_expression	delete client.value
+equality_expression	delete client.value
+comparison_expression	delete client.value
+relational_expression	delete client.value
+additive_expression	delete client.value
+multiplicative_expression	delete client.value
+unary_expression	delete client.value
+primary_expression	(delete client.value)
+parenthesized_assignment_expression	delete client.value
+parenthesized_logical_or_expression	delete client.value
+parenthesized_logical_and_expression	delete client.value
+parenthesized_equality_expression	delete client.value
+parenthesized_comparison_expression	delete client.value
+parenthesized_relational_expression	delete client.value
+parenthesized_additive_expression	delete client.value
+parenthesized_multiplicative_expression	delete client.value
+parenthesized_unary_expression	delete client.value
+unary_expression	delete delete value
+unary_expression	delete value
+unary_expression	!delete client.value
+additive_expression	delete client.value + count
+asserted_comparison_expression	delete client.value as Result
+conditional_expression	ready ? delete client.value : delete other.value
+return_statement	return delete client.value;
+arrow_function	() => delete client.value
+arrow_body	delete client.value
+array_value_expression	delete client.value
+array_value_assignment_expression	delete client.value
+array_value_logical_or_expression	delete client.value
+array_value_logical_and_expression	delete client.value
+array_value_equality_expression	delete client.value
+array_value_comparison_expression	delete client.value
+array_value_relational_expression	delete client.value
+array_value_additive_expression	delete client.value
+array_value_multiplicative_expression	delete client.value
+array_value_unary_expression	delete client.value
+multiplicative_expression	delete client.value / count
+nonshorthand_property	switch: value
+nonshorthand_property	case: value
+nonshorthand_property	default: value
+nonshorthand_property	break: value
+nonshorthand_property	delete: value
+property_keyword_identifier_name	delete
+property_keyword_identifier	delete
+property_name	switch
+property_name	case
+property_name	default
+property_name	break
+property_name	delete
+property_signature	switch: Item;
+property_signature	case?: Item;
+property_signature	readonly default: Item;
+method_signature	break(): Item;
+method_signature	delete?(): Item;
+final_property_signature	delete?: Item
+class_member	switch: Item;
+class_member	case?: Item;
+class_member	default = value;
+class_member	break!: Item;
+class_member	delete: Item = value;
+class_member	delete() {}
+class_member	declare delete: Item;
+class_member	delete(): Item;
+class_member	delete<T>(item: T): T;
+class_member	async delete(): Promise<Item> { return value; }
+class_member	delete<T>(item: T): T { return item; }
+class_member	@decorate public delete: Item;
+class_member	@decorate public delete(): Item { return value; }
+binding_property	delete: renamed
+binding_property	default: fallbackValue = fallback
+qualified_name	api.delete
+type_qualified_name	api.delete
+type_assertion	api.delete
+statement_tagged_template_expression	String.raw`plain\ntext`
+statement_taggable_postfix_expression	String.raw
+statement_postfix_expression	String
+statement_primary	String
+property_name	raw
+statement_tagged_template_expression	tag`a${value / count}b`
+statement_taggable_postfix_expression	tag
+statement_primary	tag
+template_string	`a${value / count}b`
+template_parts	a${value / count}b
+template_substitution	${value / count}
+template_text	a
+template_text	b
+${	${
+`	`
+statement_multiply	tag`a${value / count}b` / count
+tagged_template_expression	tag`x`
+taggable_postfix_expression	tag
+primary_expression	tag
+identifier_name	tag
+identifier	tag
+identifier_token	tag
+template_string	`x`
+template_parts	x
+template_text	x
+postfix_expression	tag`x`
+unary_expression	tag`x`
+multiplicative_expression	tag`x`
+additive_expression	tag`x`
+relational_expression	tag`x`
+comparison_expression	tag`x`
+equality_expression	tag`x`
+logical_and_expression	tag`x`
+logical_or_expression	tag`x`
+assignment_expression	tag`x`
+expression	tag`x`
+multiplicative_expression	tag`x` / count
+call_expression	tag`x`(argument)
+arguments	(argument)
+postfix_expression	tag`x`.length
+tagged_template_expression	tag`x``y`
+taggable_postfix_expression	tag`x`
+template_string	`y`
+tagged_template_expression	1`x`
+taggable_postfix_expression	1
+primary_expression	1
+tagged_template_expression	(left + right)`x`
+taggable_postfix_expression	(left + right)
+tagged_template_expression	tag!`x`
+taggable_postfix_expression	tag!
+non_null_expression	tag!
+postfix_expression	tag
+!	!
+tagged_template_expression	(value++)`x`
+taggable_postfix_expression	(value++)
+primary_expression	(value++)
+parenthesized_postfix_expression	value++
+parenthesized_assignment_expression	tag`x`
+parenthesized_logical_or_expression	tag`x`
+parenthesized_logical_and_expression	tag`x`
+parenthesized_equality_expression	tag`x`
+parenthesized_comparison_expression	tag`x`
+parenthesized_relational_expression	tag`x`
+parenthesized_additive_expression	tag`x`
+parenthesized_multiplicative_expression	tag`x`
+parenthesized_unary_expression	tag`x`
+parenthesized_postfix_expression	tag`x`
+array_value_expression	tag`x`
+array_value_assignment_expression	tag`x`
+array_value_logical_or_expression	tag`x`
+array_value_logical_and_expression	tag`x`
+array_value_equality_expression	tag`x`
+array_value_comparison_expression	tag`x`
+array_value_relational_expression	tag`x`
+array_value_additive_expression	tag`x`
+array_value_multiplicative_expression	tag`x`
+array_value_unary_expression	tag`x`
+array_value_postfix_expression	tag`x`
+statement_tagged_template_expression	tag`x`
+statement_taggable_postfix_expression	tag
+statement_postfix_expression	tag`x`
+statement_unary	tag`x`
+statement_multiply	tag`x`
+statement_additive	tag`x`
+statement_relational	tag`x`
+statement_compare	tag`x`
+statement_equality	tag`x`
+statement_logical_and	tag`x`
+statement_logical_or	tag`x`
+statement_assignment	tag`x`
+statement_expression	tag`x`
+tagged_template_expression	inner`b${value / count}c`
+template_string	`b${value / count}c`
+taggable_postfix_expression	client?.tag
+taggable_postfix_expression	client?.()
+taggable_postfix_expression	client?.[key]
+tagged_template_expression	client?.tag`x`
+tagged_template_expression	client?.()`x`
+tagged_template_expression	client?.[key]`x`

@@ -1,0 +1,32 @@
+type_assertion	unknown
+type_assertion	TRequest
+type_assertion	StatementRequest
+type_assertion	GroupedRequest
+type_assertion	MemberRequest
+type_assertion	EqualRequest
+type_assertion	StatementEqualRequest
+type_assertion	LogicalRequest
+type_assertion	FallbackRequest
+type_assertion	CallbackRequest
+type_assertion	api.Box<Item>
+type_assertion	api.Box<Item>[]
+type_arguments	<Item>
+type_assertion	{ raw: Item; }
+type_assertion	const
+type_assertion	number
+type_assertion	ReturnedRequest
+type_assertion	MiddleRequest
+type_assertion	FinalRequest
+parenthesized_comparison_expression	request as unknown as GroupedRequest
+parenthesized_comparison_expression	request as unknown as MemberRequest
+postfix_expression	(request as unknown as MemberRequest).raw
+statement_equality	ready === request as unknown as StatementEqualRequest
+asserted_comparison_expression	request as unknown
+asserted_comparison_expression	request as unknown as TRequest
+asserted_comparison_expression	request as unknown as MiddleRequest
+asserted_comparison_expression	request as unknown as MiddleRequest as FinalRequest
+statement_asserted_compare	request as unknown
+statement_asserted_compare	request as unknown as StatementRequest
+statement_asserted_compare	request as unknown as CallbackRequest
+arrow_function	request => request as unknown as CallbackRequest
+return_statement	return request as unknown as ReturnedRequest;

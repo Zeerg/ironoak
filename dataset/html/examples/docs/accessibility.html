@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Harbor accessibility review guide</title>
+  <link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header>
+    <p>Harbor documentation</p>
+    <nav aria-label="Primary"><ul>
+      <li><a href="../index.html">Home</a></li>
+      <li><a href="../taskboard/new-task.html">New-task form</a></li>
+      <li><a href="api-guide.html">API guide</a></li>
+      <li><a href="accessibility.html" aria-current="page">Accessibility guide</a></li>
+    </ul></nav>
+  </header>
+  <main id="main" tabindex="-1">
+    <h1>Manual accessibility review</h1>
+    <p>The structural test finds some authoring errors. It cannot prove accessible behavior or HTML5 conformance.</p>
+    <section aria-labelledby="keyboard-heading">
+      <h2 id="keyboard-heading">Keyboard checks</h2>
+      <ol class="steps">
+        <li>Press Tab from the page start. Confirm that the skip link becomes visible.</li>
+        <li>Activate the skip link. Confirm that focus moves to the main content.</li>
+        <li>Visit each link and control. Confirm that focus remains visible.</li>
+        <li>Open each details element with the keyboard. Confirm that its text becomes available.</li>
+        <li>Submit an empty required title. Confirm that the browser identifies the title field.</li>
+      </ol>
+    </section>
+    <section aria-labelledby="reading-heading">
+      <h2 id="reading-heading">Reading and layout checks</h2>
+      <ul>
+        <li>Use a screen reader to inspect page landmarks and heading order.</li>
+        <li>Confirm that each form control has the expected spoken label.</li>
+        <li>Confirm that table headers identify each price, quantity, and stock value.</li>
+        <li>Read the SVG description without its colors. Confirm that all three counts remain clear.</li>
+        <li>Zoom to 200 percent. Confirm that content remains readable and controls remain usable.</li>
+        <li>Use a narrow window. Confirm that wide tables can scroll without hiding surrounding text.</li>
+      </ul>
+    </section>
+    <details open>
+      <summary>Record the review result</summary>
+      <p>Task 102 belongs to Theo Okafor. Record the browser, assistive technology, and failed step for each issue.</p>
+      <p>Do not mark the review complete from a parser result alone.</p>
+    </details>
+    <p><a href="../taskboard/board.html">Return to the release board</a></p>
+  </main>
+  <footer><p>Review instructions, not a certification or conformance claim.</p></footer>
+</body>
+</html>

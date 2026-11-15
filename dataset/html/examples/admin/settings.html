@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Harbor service settings</title>
+  <link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header>
+    <p>Harbor administration</p>
+    <nav aria-label="Primary"><ul>
+      <li><a href="../index.html">Home</a></li>
+      <li><a href="../taskboard/board.html">Tasks</a></li>
+      <li><a href="settings.html" aria-current="page">Settings</a></li>
+      <li><a href="../docs/api-guide.html">API guide</a></li>
+    </ul></nav>
+  </header>
+  <main id="main" tabindex="-1">
+    <h1>Service settings</h1>
+    <p id="settings-note" class="notice">This form is a static control example. Submit reloads this sample. It does not change service settings.</p>
+    <form action="settings.html" method="get" aria-describedby="settings-note">
+      <fieldset>
+        <legend>Release defaults</legend>
+        <label for="project-name">Project name (required)</label>
+        <input id="project-name" name="project_name" type="text" value="Harbor release" maxlength="80" required>
+        <label for="page-size">Default task page size</label>
+        <input id="page-size" name="page_size" type="number" value="20" min="1" max="100" required aria-describedby="page-size-hint">
+        <p id="page-size-hint" class="hint">Use 1 to 100 tasks per page.</p>
+        <label for="log-level">Log level</label>
+        <select id="log-level" name="log_level"><option value="INFO" selected>Info</option><option value="WARNING">Warning</option><option value="ERROR">Error</option></select>
+        <label for="audit-enabled"><input id="audit-enabled" name="audit_enabled" type="checkbox" value="true" checked>Record audit events</label>
+      </fieldset>
+      <fieldset>
+        <legend>New member role</legend>
+        <label for="role-contributor"><input id="role-contributor" name="default_role" type="radio" value="contributor" checked>Contributor</label>
+        <label for="role-reader"><input id="role-reader" name="default_role" type="radio" value="reader">Read only</label>
+      </fieldset>
+      <button type="submit">Reload sample settings</button>
+      <button type="reset">Reset form</button>
+    </form>
+    <section aria-labelledby="members-heading">
+      <h2 id="members-heading">Project access</h2>
+      <div class="table-wrap"><table>
+        <caption>Current Harbor release members</caption>
+        <thead><tr><th scope="col">Member</th><th scope="col">Role</th><th scope="col">Task access</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Maya Chen</th><td>Maintainer</td><td>Read, create, update, and manage members</td></tr>
+          <tr><th scope="row">Theo Okafor</th><td>Contributor</td><td>Read, create, and update</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+    <details>
+      <summary>Recent audit record</summary>
+      <p><time datetime="2026-11-01T10:00:00Z">1 November 2026, 10:00 UTC</time>: Maya changed task 101 from todo to in progress.</p>
+      <p>Event ID: <code>evt_042</code>. Task version: 2.</p>
+    </details>
+  </main>
+  <footer><p>No credentials are requested. Query values stay in the local sample URL.</p></footer>
+</body>
+</html>

@@ -1,0 +1,20 @@
+interface Broken { new (value: Item: Item; }
+type Broken = { new (: Item): Item };
+interface Broken { new (value:): Item; }
+type Broken = { new (value: Item): };
+interface Broken { new (value: Item) => Item; }
+type Broken = { new (value: Item): Item {} };
+interface Broken { new (left: Item,, right: Item): Item; }
+type Broken = { new (...: Item[]): Item };
+interface Broken { new (value?:): Item; }
+type Broken = { new (value: Item): Item | };
+interface Broken { new (value: unknown): value is; }
+type Broken = { new (value: unknown): asserts value is };
+interface Unsupported { new <T>(value: T): Box<T>; }
+type Unsupported = { new <T>(value: T): Box<T> };
+interface Unsupported { new (value: Item): Item, }
+type Unsupported = { new (value: Item): Item, };
+interface Unsupported { new <T>(): T; }
+type Unsupported = { new <T>(): T };
+type Unsupported = (new () => Item);
+type Unsupported = new <T>(value: T) => Box<T>;

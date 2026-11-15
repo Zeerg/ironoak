@@ -1,0 +1,15 @@
+[package]
+name = "asast-java"
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+crate-type = ["rlib", "cdylib"]
+
+[dependencies]
+asast-abi = { path = "../../crates/abi" }
+asast-grammar = { path = "../../crates/grammar" }
+
+[dev-dependencies]
+asast = { path = "../../crates/asast" }
+

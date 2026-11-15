@@ -1,0 +1,5 @@
+framework	language	repository	revision	local_directory	extensions
+axum	rust	https://github.com/tokio-rs/axum.git	86aa6153e47b7862737acdcfe3a0eb3a162b939a	artifacts/framework-axum	rs
+bash-it	bash	https://github.com/Bash-it/bash-it.git	ee8396b5a049ae648b9a75575507984d27a119bb	artifacts/framework-bash-it	sh,bash
+laravel	php	https://github.com/laravel/framework.git	d794ce96ed2f08906e88619de1ae4b22746f2a0e	artifacts/framework-laravel	php
+nestjs	typescript	https://github.com/nestjs/nest.git	4f5d894b478331b322f87cc32fb6642fe8d49026	artifacts/framework-nest	ts

@@ -1,0 +1,3 @@
+
+unsigned const char *c;
+

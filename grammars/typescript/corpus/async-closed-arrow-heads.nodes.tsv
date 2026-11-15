@@ -1,0 +1,263 @@
+expression	async (i = 0) => i
+assignment_expression	async (i = 0) => i
+arrow_function	async (i = 0) => i
+parenthesized_default_assignment	(i = 0)
+identifier_assignment	i = 0
+parenthesized_identifier_expression	i
+identifier_name	i
+identifier	i
+identifier_token	i
+assignment_expression	0
+logical_or_expression	0
+logical_and_expression	0
+equality_expression	0
+comparison_expression	0
+relational_expression	0
+additive_expression	0
+multiplicative_expression	0
+unary_expression	0
+postfix_expression	0
+primary_expression	0
+number	0
+optional_return_type	
+arrow_body	i
+statement_assignment	i
+statement_logical_or	i
+statement_logical_and	i
+statement_equality	i
+statement_compare	i
+statement_relational	i
+statement_additive	i
+statement_multiply	i
+statement_unary	i
+statement_postfix_expression	i
+statement_primary	i
+async	async
+(	(
+)	)
+=	=
+=>	=>
+;	;
+arrow_function	async (i = ready ? start : fallback): Row => i
+parenthesized_default_assignment	(i = ready ? start : fallback)
+identifier_assignment	i = ready ? start : fallback
+assignment_expression	ready ? start : fallback
+conditional_expression	ready ? start : fallback
+logical_or_expression	ready
+identifier_name	ready
+expression	start
+assignment_expression	fallback
+?	?
+:	:
+optional_return_type	: Row
+type	Row
+arrow_function	async (i = 0): Promise<Row> => i
+optional_return_type	: Promise<Row>
+type_arguments	<Row>
+<	<
+>	>
+arrow_function	async ({prefix,path}) => path
+parenthesized_object_candidate	({prefix,path})
+object_candidate_expression	{prefix,path}
+object_candidate_assignment_expression	{prefix,path}
+object_candidate_logical_or_expression	{prefix,path}
+object_candidate_logical_and_expression	{prefix,path}
+object_candidate_equality_expression	{prefix,path}
+object_candidate_comparison_expression	{prefix,path}
+object_candidate_relational_expression	{prefix,path}
+object_candidate_additive_expression	{prefix,path}
+object_candidate_multiplicative_expression	{prefix,path}
+object_candidate_unary_expression	{prefix,path}
+object_candidate_postfix_expression	{prefix,path}
+object_candidate_primary_expression	{prefix,path}
+candidate_object	{prefix,path}
+candidate_object_properties	prefix,path
+candidate_object_properties	path
+shorthand_property	prefix
+shorthand_property	path
+identifier_name	prefix
+identifier	prefix
+identifier_token	prefix
+identifier_name	path
+{	{
+}	}
+,	,
+arrow_body	path
+statement_assignment	path
+arrow_function	async ({groups,array}) => array
+arrow_function	async ({value}) => value
+arrow_function	async ({a}) => a
+arrow_function	async ({a,}) => a
+candidate_object_properties	a,
+arrow_function	async ({override}) => override
+arrow_function	async ({value}): Box<Item | Other[]> => value
+optional_return_type	: Box<Item | Other[]>
+type	Box<Item | Other[]>
+union_type	Box<Item | Other[]>
+intersection_type	Box<Item | Other[]>
+type_postfix	Box<Item | Other[]>
+type_atom	Box<Item | Other[]>
+type_atom	Box
+type_qualified_name	Box
+type_identifier_name	Box
+type_identifier	Box
+identifier_token	Box
+type_arguments	<Item | Other[]>
+type_list	Item | Other[]
+type	Item | Other[]
+union_type	Item | Other[]
+union_type	Item
+intersection_type	Item
+type_postfix	Item
+type_atom	Item
+type_qualified_name	Item
+type_identifier_name	Item
+type_identifier	Item
+identifier_token	Item
+intersection_type	Other[]
+type_postfix	Other[]
+type_postfix	Other
+type_atom	Other
+type_qualified_name	Other
+type_identifier_name	Other
+type_identifier	Other
+identifier_token	Other
+|	|
+arrow_function	async ([x]) => x
+arrow_function	async ([value]) => value
+arrow_function	async ([first,,second,]): Row => first
+parenthesized_object_candidate	([first,,second,])
+object_candidate_expression	[first,,second,]
+object_candidate_assignment_expression	[first,,second,]
+object_candidate_logical_or_expression	[first,,second,]
+object_candidate_logical_and_expression	[first,,second,]
+object_candidate_equality_expression	[first,,second,]
+object_candidate_comparison_expression	[first,,second,]
+object_candidate_relational_expression	[first,,second,]
+object_candidate_additive_expression	[first,,second,]
+object_candidate_multiplicative_expression	[first,,second,]
+object_candidate_unary_expression	[first,,second,]
+object_candidate_postfix_expression	[first,,second,]
+object_candidate_primary_expression	[first,,second,]
+candidate_array	[first,,second,]
+candidate_array_elements	first,,second,
+candidate_array_tail	,,second,
+candidate_array_elements	,second,
+candidate_array_elements	second,
+candidate_array_tail	,
+candidate_array_elements	
+array_identifier_expression	first
+array_identifier_assignment_expression	first
+array_identifier_logical_or_expression	first
+array_identifier_logical_and_expression	first
+array_identifier_equality_expression	first
+array_identifier_comparison_expression	first
+array_identifier_relational_expression	first
+array_identifier_additive_expression	first
+array_identifier_multiplicative_expression	first
+array_identifier_unary_expression	first
+array_identifier_postfix_expression	first
+array_identifier_primary_expression	first
+identifier_name	first
+identifier	first
+identifier_token	first
+array_identifier_expression	second
+[	[
+]	]
+arrow_function	async ([]) => value
+candidate_array	[]
+arrow_function	async ([,,]) => value
+candidate_array	[,,]
+arrow_function	async (i = 0, next) => next
+untyped_arrow_tail	next
+untyped_arrow_parameter	next
+identifier_name	next
+arrow_function	async (i = 0, next: Item, ...rest) => next
+untyped_arrow_tail	next: Item, ...rest
+untyped_arrow_parameter	next: Item
+typed_arrow_parameter	next: Item
+parenthesized_identifier_expression	next
+type	Item
+untyped_arrow_tail	...rest
+untyped_rest_arrow_parameter	...rest
+parenthesized_identifier_expression	rest
+identifier_name	rest
+.	.
+arrow_body	next
+statement_assignment	next
+arrow_function	async (i = 0, next,): Promise<Item> => next
+untyped_arrow_tail	next,
+optional_return_type	: Promise<Item>
+type_arguments	<Item>
+arrow_function	async (value = source): value is Item => true
+parenthesized_default_assignment	(value = source)
+identifier_assignment	value = source
+optional_return_type	: value is Item
+type_predicate	value is Item
+identifier_name	value
+is	is
+arrow_body	true
+statement_assignment	true
+true	true
+arrow_function	async ({value}): value is Item => true
+arrow_function	async (value = source): asserts value => {}
+optional_return_type	: asserts value
+assertion_predicate	asserts value
+assertion_parameter_name	value
+assertion_parameter_identifier	value
+assertion_parameter_token	value
+asserts_token	asserts
+arrow_function	async ({value}): asserts value is Item => {}
+optional_return_type	: asserts value is Item
+assertion_predicate	asserts value is Item
+assertion_type_predicate	value is Item
+arrow_body	{}
+statement_block	{}
+statements	
+arrow_function	async ([value]): [Item, Other] => value
+optional_return_type	: [Item, Other]
+type	[Item, Other]
+tuple_type	[Item, Other]
+arrow_function	async (i = 0) => { return i; }
+arrow_body	{ return i; }
+statement_block	{ return i; }
+return_statement	return i;
+expression	i
+return	return
+arrow_function	async ({value}) => ({value})
+arrow_body	({value})
+statement_assignment	({value})
+statement_primary	({value})
+candidate_object	{value}
+statement_call_expression	consume(async ({value}) => value)
+argument	async ({value}) => value
+statement_expression	async ([value]) => value
+statement_assignment	async ([value]) => value
+arrow_function	async (i = 0) => value as [Item, Other]
+arrow_body	value as [Item, Other]
+statement_assignment	value as [Item, Other]
+statement_asserted_compare	value as [Item, Other]
+assertion_target	[Item, Other]
+assertion_intersection	[Item, Other]
+type_assertion	[Item, Other]
+as	as
+arrow_function	async /* head */ (i /* bind */ = /* init */ 0) /* close */ => i
+parenthesized_default_assignment	(i /* bind */ = /* init */ 0)
+identifier_assignment	i /* bind */ = /* init */ 0
+arrow_function	async ({value}) => `${value}`
+arrow_body	`${value}`
+template_string	`${value}`
+arrow_function	async ([value]) => /^ok/.test(value)
+arrow_body	/^ok/.test(value)
+statement_call_expression	/^ok/.test(value)
+regular_expression	/^ok/
+property_name	test
+arrow_function	(i = 0) => i
+arrow_function	({value}) => value
+arrow_function	([value]) => value
+arrow_function	async value => value
+arrow_function	async (value): Item => value
+arrow_function	async (value: Item): Item => value
+typed_arrow_parameters	value: Item
+typed_arrow_parameter	value: Item
+optional_return_type	: Item

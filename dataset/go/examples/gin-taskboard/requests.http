@@ -1,0 +1,29 @@
+### Health
+GET http://127.0.0.1:8080/health
+
+### Create a task
+POST http://127.0.0.1:8080/api/tasks
+Content-Type: application/json
+
+{"title":"Write tests","description":"cover handlers","priority":2}
+
+### Filter and paginate tasks
+GET http://127.0.0.1:8080/api/tasks?status=todo&q=tests&limit=10&offset=0
+
+### Read a task
+GET http://127.0.0.1:8080/api/tasks/1
+
+### Replace a task
+PUT http://127.0.0.1:8080/api/tasks/1
+Content-Type: application/json
+
+{"title":"Write tests","description":"complete","status":"done","priority":2}
+
+### Show a validation error
+POST http://127.0.0.1:8080/api/tasks
+Content-Type: application/json
+
+{"title":" ","priority":0}
+
+### Delete a task
+DELETE http://127.0.0.1:8080/api/tasks/1

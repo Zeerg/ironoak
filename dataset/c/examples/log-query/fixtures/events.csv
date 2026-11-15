@@ -1,0 +1,7 @@
+timestamp,level,service,duration_ms,message
+2024-02-29T12:00:00Z,INFO,api,75,request accepted
+2024-02-29T12:01:00Z,WARN,api,200,"retry, queued"
+2024-02-29T12:02:00Z,ERROR,worker,900,"disk said ""full"""
+2024-02-29T12:03:00Z,DEBUG,api,12,trace complete
+2024-02-29T12:04:00Z,INFO,worker,100,batch complete
+2024-02-29T12:05:00Z,WARN,worker,300,slow batch

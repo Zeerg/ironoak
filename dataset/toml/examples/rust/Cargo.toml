@@ -1,0 +1,27 @@
+[workspace]
+members = ["apps/taskboard", "crates/task-domain"]
+default-members = ["apps/taskboard"]
+resolver = "2"
+
+[workspace.package]
+version = "1.0.0"
+edition = "2021"
+rust-version = "1.80"
+license = "MIT"
+publish = false
+
+[workspace.dependencies]
+task-domain = { path = "crates/task-domain" }
+
+[profile.dev]
+debug = 1
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = "debuginfo"
+
+# The source targets are omitted from this configuration-only bundle.
+[workspace.metadata.harbor]
+project_id = "prj_harbor"
+database = ":memory:"

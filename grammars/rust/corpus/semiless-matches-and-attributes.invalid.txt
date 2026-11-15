@@ -1,0 +1,17 @@
+fn bad(value: usize) { match value { _ => value } + 1 }
+fn bad(value: usize) { match value { _ => () } + 1; }
+fn bad(value: usize) { value identity(value); }
+fn bad(value: usize) { 1 let next = value; }
+fn bad(value: usize) { match value { _ => () } value let next = value; }
+fn bad(value: usize) { match value { _ => value }.field let next = value; }
+fn bad(value: usize) { match value { _ => value }.0 identity(value); }
+fn bad(value: usize) { match value { _ => value }.method() identity(value); }
+fn bad(value: usize) { match value { _ => value }? let next = value; }
+fn bad(value: usize) { match value { _ => value }.field + 1 identity(value); }
+fn bad(value: usize) { #[cfg(all())] identity(value) let next = value; }
+fn bad(value: usize) { #[cfg(all())] match value { _ => value }.field let next = value; }
+fn bad(value: usize) { match value { _ value } }
+fn bad(value: usize) { match value { 0 => 1 1 => 2 } }
+fn bad(value: usize) { match value { _ => } }
+fn bad(value: usize) { match value { _ if => 1 } }
+fn bad(value: usize) { #[cfg(all())] match value { _ => 1, _ } }

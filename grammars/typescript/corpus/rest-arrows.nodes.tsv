@@ -1,0 +1,35 @@
+symbol	text
+arrow_function	(...args) => ({ args })
+arrow_function	(value, ...args) => value
+arrow_function	(value = 0, ...args) => invoke(value, ...args)
+arrow_function	(first, value = 0, ...args) => invoke(first, value, ...args)
+arrow_function	(value: number, ...args) => invoke(value, ...args)
+arrow_function	async (...args) => ({ args })
+arrow_function	async (value, ...args) => invoke(value, ...args)
+arrow_function	(...args): unknown[] => { return args; }
+arrow_function	(...args)=>({})
+arrow_function	(...from) => from
+arrow_function	(...args: unknown[]) => invoke(...args)
+arrow_function	(value, ...args: unknown[]) => invoke(value, ...args)
+arrow_function	(value = 0) => value
+arrow_function	(value: number, tail = 1) => value
+arrow_function	async (value: number): number => value
+arrow_function	(first, value: number, last) => value
+arrow_function	(value, tail,) => value
+untyped_rest_arrow_parameter	...args
+untyped_rest_arrow_parameter	...from
+untyped_arrow_parameter	value = 0
+typed_arrow_parameter	value: number
+typed_arrow_parameter	...args: unknown[]
+identifier_assignment	value = 0
+identifier_assignment	tail = 1
+candidate_object	{ args }
+noncandidate_object	{}
+nonshorthand_property	get: (...args)=>({})
+statement_block	{ return args; }
+return_statement	return args;
+type	unknown[]
+spread_element	...args
+call_expression	invoke(...args, value)
+parenthesized_postfix_expression	obj.value
+parenthesized_postfix_expression	items[0]

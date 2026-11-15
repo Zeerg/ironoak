@@ -1,0 +1,34 @@
+   Compiling asast-cpp v0.1.0 (/Users/tom/asast/grammars/cpp)
+    Finished `release` profile [optimized] target(s) in 15.89s
+     Running unittests src/lib.rs (target/release/deps/asast_cpp-517f99aa7f0836e3)
+
+running 20 tests
+test tests::native_committed_shift_probe_keeps_images_and_reparses ... ok
+test tests::native_prefix_alternative_checks_utf8_boundaries ... ok
+test tests::native_longest_match_probe_preserves_shift_tokens ... ok
+test tests::native_prefix_alternative_preserves_raw_reductions ... ok
+test tests::native_contextual_names_keep_source_bound_types ... ok
+test tests::native_shift_owner_probe_requires_agreement_per_state_and_terminal ... ok
+test tests::native_prefix_alternative_keeps_actions_spans_images_and_reparses ... ok
+test tests::grammar_is_immutable_and_has_named_root ... ok
+test tests::structured_declarations_classes_and_function_bodies_keep_source ... ok
+test tests::include_and_pragma_directives_are_structured_without_expansion ... ok
+test tests::switch_labels_and_fallthrough_statements_are_structured ... ok
+test tests::declared_class_and_template_parameter_names_are_types ... ok
+test tests::class_constructors_destructors_and_operators_are_named_nodes ... ok
+test tests::lambda_capture_parameters_and_body_are_retained ... ok
+test tests::class_templates_retain_parameter_and_definition_nodes ... ok
+test tests::expressions_and_statements_are_structured_and_malformed_input_is_reported ... ok
+test tests::dependent_qualified_type_keeps_its_node_span_and_rejects_malformed_name ... ok
+test tests::grammar_image_loads_and_reparse_matches_a_fresh_parse ... ok
+test tests::declaration_for_initializer_is_structured_and_reparse_matches_fresh_parse ... ok
+test tests::fmt_float_fuzzer_uses_structured_qualified_types_linkage_and_templates ... ok
+
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.67s
+
+   Doc-tests asast_cpp
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

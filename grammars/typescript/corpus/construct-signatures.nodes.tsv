@@ -1,0 +1,150 @@
+statement	interface Unsupported { new (value: Item): Item; }
+declaration	interface Unsupported { new (value: Item): Item; }
+interface_declaration	interface Unsupported { new (value: Item): Item; }
+interface	interface
+{	{
+}	}
+interface_members	new (value: Item): Item;
+interface_member_list	new (value: Item): Item;
+property_signature	new (value: Item): Item;
+construct_signature	new (value: Item): Item;
+new	new
+(	(
+runtime_parameters	value: Item
+runtime_parameter_list	value: Item
+runtime_parameter	value: Item
+parameter	value: Item
+identifier_name	value
+identifier	value
+identifier_token	value
+optional_type	: Item
+:	:
+type	Item
+union_type	Item
+intersection_type	Item
+type_postfix	Item
+type_atom	Item
+type_qualified_name	Item
+type_identifier_name	Item
+type_identifier	Item
+identifier_token	Item
+optional_initializer	
+)	)
+optional_return_type	: Item
+;	;
+type_alias_declaration	type Unsupported = { new (value: Item): Item };
+type_keyword	type
+=	=
+type	{ new (value: Item): Item }
+final_property_signature	new (value: Item): Item
+final_construct_signature	new (value: Item): Item
+interface_members	new (value: Item): Item
+property_signature	new (): Item;
+construct_signature	new (): Item;
+runtime_parameters	
+final_construct_signature	new (): Item
+final_property_signature	new (): Item
+export_declaration	export interface Type<T> { new (...args: any[]): T; }
+interface_declaration	interface Type<T> { new (...args: any[]): T; }
+generic_parameters	<T>
+generic_parameter	T
+construct_signature	new (...args: any[]): T;
+runtime_parameters	...args: any[]
+runtime_parameter	...args: any[]
+parameter	...args: any[]
+.	.
+type	any[]
+[	[
+]	]
+optional_return_type	: T
+interface_declaration	interface FinalConstruct { new (value: Item): Item }
+property_signature	new (value?: Item): Item;
+construct_signature	new (value?: Item): Item;
+runtime_parameters	value?: Item
+parameter	value?: Item
+?	?
+construct_signature	new (...values: Item[]): Box<Item>;
+runtime_parameters	...values: Item[]
+parameter	...values: Item[]
+optional_return_type	: Box<Item>
+type_arguments	<Item>
+<	<
+>	>
+construct_signature	new ({ value }: Box<Item>): Item;
+runtime_parameter	{ value }: Box<Item>
+object_binding_pattern	{ value }
+binding_properties	value
+binding_property	value
+final_construct_signature	new ([other]: Item[]): Item
+runtime_parameter	[other]: Item[]
+array_binding_pattern	[other]
+array_binding_contents	other
+binding_element	other
+binding_pattern	other
+property_signature	new (left: Item, right?: Other,): Pair<Item, Other>;
+construct_signature	new (left: Item, right?: Other,): Pair<Item, Other>;
+runtime_parameters	left: Item, right?: Other,
+trailing_runtime_parameter_list	left: Item, right?: Other,
+runtime_parameter_list	left: Item, right?: Other
+runtime_parameter	left: Item
+runtime_parameter	right?: Other
+,	,
+optional_return_type	: Pair<Item, Other>
+type_arguments	<Item, Other>
+type_list	Item, Other
+construct_signature	new (cb: () => string): () => Item;
+parameter	cb: () => string
+type	() => string
+function_type	() => string
+parameters	
+=>	=>
+optional_return_type	: () => Item
+function_type	() => Item
+construct_signature	new (): Item | void;
+optional_return_type	: Item | void
+type	Item | void
+union_type	Item | void
+|	|
+type_postfix	void
+void	void
+construct_signature	new (value: Item);
+property_signature	new (value: Item);
+optional_return_type	
+final_construct_signature	new ()
+final_property_signature	new ()
+property_signature	new /* head */ (value: /* input */ Item): /* output */ Item;
+construct_signature	new /* head */ (value: /* input */ Item): /* output */ Item;
+runtime_parameter	value: /* input */ Item
+optional_return_type	: /* output */ Item
+index_signature	[key: string]: Item;
+construct_signature	new (item: Item): Item;
+property_signature	new (item: Item): Item;
+call_signature	(item: Item): Item;
+method_signature	method(value: Item): Item;
+final_construct_signature	new (index: number,): Item
+final_property_signature	new (index: number,): Item
+runtime_parameters	index: number,
+construct_signature	new (value: unknown): value is Item;
+property_signature	new (value: unknown): value is Item;
+optional_return_type	: value is Item
+type_predicate	value is Item
+is	is
+construct_signature	new (value: unknown): asserts value;
+property_signature	new (value: unknown): asserts value;
+optional_return_type	: asserts value
+assertion_predicate	asserts value
+asserts_token	asserts
+assertion_parameter_name	value
+assertion_parameter_identifier	value
+assertion_parameter_token	value
+final_construct_signature	new (value: unknown): asserts value is Item
+final_property_signature	new (value: unknown): asserts value is Item
+assertion_predicate	asserts value is Item
+assertion_type_predicate	value is Item
+constructor_type	new (value: Item) => Result
+parameters	value: Item
+type	Result
+class_declaration	class ConstructorControl { constructor(value: Item) {} }
+class_member	constructor(value: Item) {}
+member_modifiers	
+statement_block	{}

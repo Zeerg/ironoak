@@ -1,0 +1,161 @@
+{
+  "grammars": [
+    {
+      "bytes": 4109741,
+      "files": 76,
+      "language": "python",
+      "licenses": [
+        "LICENSE"
+      ],
+      "repository": "https://github.com/tree-sitter/tree-sitter-python.git",
+      "revision": "293fdc02038ee2bf0e2e206711b69c90ac0d413f",
+      "snapshot": "artifacts/parity-corpus-snapshots/python",
+      "tag": "v0.25.0",
+      "tree_sha256": "831f42eecd4e0a618e0efb275e09dafa7a1c527af10c7cfdab4105adf707ab70"
+    },
+    {
+      "bytes": 2251983,
+      "files": 62,
+      "language": "go",
+      "licenses": [
+        "LICENSE"
+      ],
+      "repository": "https://github.com/tree-sitter/tree-sitter-go.git",
+      "revision": "1547678a9da59885853f5f5cc8a99cc203fa2e2c",
+      "snapshot": "artifacts/parity-corpus-snapshots/go",
+      "tag": "v0.25.0",
+      "tree_sha256": "52f24f8bdace96517ab92a2e6362f0bf1af8762e83db619936f5b76b3219a187"
+    },
+    {
+      "bytes": 4750922,
+      "files": 71,
+      "language": "c",
+      "licenses": [
+        "LICENSE"
+      ],
+      "repository": "https://github.com/tree-sitter/tree-sitter-c.git",
+      "revision": "b780e47fc780ddc8da13afa35a3f4ed5c157823d",
+      "snapshot": "artifacts/parity-corpus-snapshots/c",
+      "tag": "v0.24.2",
+      "tree_sha256": "60044bcc4767ffe868512e8bc60bf74ec49c3d1d5c71f76d97d3b6c6cf07a17b"
+    },
+    {
+      "bytes": 232187,
+      "files": 60,
+      "language": "html",
+      "licenses": [
+        "LICENSE"
+      ],
+      "repository": "https://github.com/tree-sitter/tree-sitter-html.git",
+      "revision": "5a5ca8551a179998360b4a4ca2c0f366a35acc03",
+      "snapshot": "artifacts/parity-corpus-snapshots/html",
+      "tag": "v0.23.2",
+      "tree_sha256": "c798d1a120d265bab9c7042afb2f2903afc23b1328d9b19c91d58d409fbec835"
+    },
+    {
+      "bytes": 3760089,
+      "files": 74,
+      "language": "javascript",
+      "licenses": [
+        "LICENSE"
+      ],
+      "repository": "https://github.com/tree-sitter/tree-sitter-javascript.git",
+      "revision": "44c892e0be055ac465d5eeddae6d3e194424e7de",
+      "snapshot": "artifacts/parity-corpus-snapshots/javascript",
+      "tag": "v0.25.0",
+      "tree_sha256": "a4d830e7ca2c469fec87d792106ed5d9da3bc81953a27253688300adef11530f"
+    },
+    {
+      "bytes": 10477272,
+      "files": 66,
+      "language": "bash",
+      "licenses": [
+        "LICENSE"
+      ],
+      "repository": "https://github.com/tree-sitter/tree-sitter-bash.git",
+      "revision": "a06c2e4415e9bc0346c6b86d401879ffb44058f7",
+      "snapshot": "artifacts/parity-corpus-snapshots/bash",
+      "tag": "v0.25.1",
+      "tree_sha256": "432db4365b160fe309ec10ac20e62f1b2fec1f1532a8a1958fe4e6c818408b3b"
+    },
+    {
+      "bytes": 7231602,
+      "files": 68,
+      "language": "rust",
+      "licenses": [
+        "LICENSE"
+      ],
+      "repository": "https://github.com/tree-sitter/tree-sitter-rust.git",
+      "revision": "77a3747266f4d621d0757825e6b11edcbf991ca5",
+      "snapshot": "artifacts/parity-corpus-snapshots/rust",
+      "tag": "v0.24.2",
+      "tree_sha256": "b1daefbbb735c1c2b7aa6067a123fc3a3eddb0dcd63278dc68050108b384f969"
+    },
+    {
+      "bytes": 15457662,
+      "files": 100,
+      "language": "php",
+      "licenses": [
+        "LICENSE"
+      ],
+      "repository": "https://github.com/tree-sitter/tree-sitter-php.git",
+      "revision": "58d5643086ae60e93a3746cca648363ee97c8761",
+      "snapshot": "artifacts/parity-corpus-snapshots/php",
+      "tag": "v0.25.1",
+      "tree_sha256": "57a7870db2172ccbd36622d39b7678b3e4e97ce2271e26cae653c81942736a9c"
+    },
+    {
+      "bytes": 18966968,
+      "files": 83,
+      "language": "typescript",
+      "licenses": [
+        "LICENSE"
+      ],
+      "repository": "https://github.com/tree-sitter/tree-sitter-typescript.git",
+      "revision": "f975a621f4e7f532fe322e13c4f79495e0a7b2e7",
+      "snapshot": "artifacts/parity-corpus-snapshots/typescript",
+      "tag": "v0.23.2",
+      "tree_sha256": "651b995c6e10d7bd07cf2799fe84f554e0c98c7e1365b4466b658502d39a695d"
+    },
+    {
+      "bytes": 3071516,
+      "files": 56,
+      "language": "java",
+      "licenses": [
+        "LICENSE"
+      ],
+      "repository": "https://github.com/tree-sitter/tree-sitter-java.git",
+      "revision": "94703d5a6bed02b98e438d7cad1136c01a60ba2c",
+      "snapshot": "artifacts/parity-corpus-snapshots/java",
+      "tag": "v0.23.5",
+      "tree_sha256": "d800005b73ae89672455608fda8c07a4b8db6c0442f786e49e7bac60e011c1b0"
+    },
+    {
+      "bytes": 18314261,
+      "files": 75,
+      "language": "cpp",
+      "licenses": [
+        "LICENSE"
+      ],
+      "repository": "https://github.com/tree-sitter/tree-sitter-cpp.git",
+      "revision": "f41e1a044c8a84ea9fa8577fdd2eab92ec96de02",
+      "snapshot": "artifacts/parity-corpus-snapshots/cpp",
+      "tag": "v0.23.4",
+      "tree_sha256": "bb22b52271df303655b060901daf3005b8a8c1f78422f428fc740b0e83bb4c36"
+    },
+    {
+      "bytes": 30634858,
+      "files": 83,
+      "language": "csharp",
+      "licenses": [
+        "LICENSE"
+      ],
+      "repository": "https://github.com/tree-sitter/tree-sitter-c-sharp.git",
+      "revision": "cac6d5fb595f5811a076336682d5d595ac1c9e85",
+      "snapshot": "artifacts/parity-corpus-snapshots/csharp",
+      "tag": "v0.23.5",
+      "tree_sha256": "365964f0bca1316cc3f8f94d3cf6a42b1ca9c910940a15ee975c097052912ee9"
+    }
+  ],
+  "schema_version": 1
+}

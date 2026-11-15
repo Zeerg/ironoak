@@ -1,0 +1,3 @@
+
+a.map(|b: usize| b.push(c));
+

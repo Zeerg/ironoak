@@ -1,0 +1,13 @@
+[package]
+name = "asast-csharp"
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+
+[dependencies]
+asast-abi = { path = "../../crates/abi" }
+asast-grammar = { path = "../../crates/grammar" }
+
+[dev-dependencies]
+asast = { path = "../../crates/asast" }
+

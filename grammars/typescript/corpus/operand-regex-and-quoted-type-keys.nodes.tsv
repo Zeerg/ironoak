@@ -1,0 +1,312 @@
+type_alias_declaration	type Keys = { 'x-y': string; 'z'?: number };
+type_keyword	type
+identifier	Keys
+identifier_token	Keys
+=	=
+;	;
+type	{ 'x-y': string; 'z'?: number }
+union_type	{ 'x-y': string; 'z'?: number }
+intersection_type	{ 'x-y': string; 'z'?: number }
+type_postfix	{ 'x-y': string; 'z'?: number }
+type_atom	{ 'x-y': string; 'z'?: number }
+{	{
+}	}
+interface_members	'x-y': string; 'z'?: number
+interface_member_list	'x-y': string;
+property_signature	'x-y': string;
+string	'x-y'
+optional_type	: string
+:	:
+type	string
+union_type	string
+intersection_type	string
+type_postfix	string
+type_atom	string
+type_qualified_name	string
+type_identifier_name	string
+type_identifier	string
+identifier_token	string
+final_property_signature	'z'?: number
+string	'z'
+?	?
+type	number
+type_qualified_name	number
+type_identifier_name	number
+type_identifier	number
+identifier_token	number
+interface_declaration	interface Headers { readonly 'x-y'?: string; 'final': number }
+interface	interface
+identifier	Headers
+identifier_token	Headers
+interface_members	readonly 'x-y'?: string; 'final': number
+interface_member_list	readonly 'x-y'?: string;
+property_signature	readonly 'x-y'?: string;
+readonly	readonly
+final_property_signature	'final': number
+string	'final'
+property_signature	"first": string,
+property_signature	'optional'?: number,
+property_signature	'loose',
+property_signature	"looseOptional"?,
+string	"first"
+string	'optional'
+string	'loose'
+string	"looseOptional"
+optional_type	
+,	,
+final_property_signature	'last': boolean
+property_signature	readonly "required": string;
+property_signature	readonly 'loose';
+property_signature	readonly "looseOptional"?;
+final_property_signature	"tail"?: api.Value
+type	api.Value
+type_qualified_name	api.Value
+type_qualified_name	api
+identifier	Value
+identifier_token	Value
+property_signature	old?: string;
+identifier_name	old
+identifier	old
+property_signature	readonly current: number;
+final_property_signature	final: boolean
+property_signature	void?: number,
+void_type_identifier_name	void
+void_type_identifier	void
+void	void
+statement	const path = /a[}/]b\/c/gi;
+variable_declaration	const path = /a[}/]b\/c/gi;
+variable_declarators	path = /a[}/]b\/c/gi
+variable_declarator	path = /a[}/]b\/c/gi
+binding_pattern	path
+identifier_name	path
+identifier	path
+identifier_token	path
+optional_initializer	= /a[}/]b\/c/gi
+const	const
+expression	/a[}/]b\/c/gi
+assignment_expression	/a[}/]b\/c/gi
+logical_or_expression	/a[}/]b\/c/gi
+logical_and_expression	/a[}/]b\/c/gi
+equality_expression	/a[}/]b\/c/gi
+comparison_expression	/a[}/]b\/c/gi
+relational_expression	/a[}/]b\/c/gi
+additive_expression	/a[}/]b\/c/gi
+multiplicative_expression	/a[}/]b\/c/gi
+unary_expression	/a[}/]b\/c/gi
+postfix_expression	/a[}/]b\/c/gi
+primary_expression	/a[}/]b\/c/gi
+regular_expression	/a[}/]b\/c/gi
+general_regular_expression_start	/
+regular_expression_body	
+regular_expression_body	a
+regular_expression_body	a[}/]
+regular_expression_body	a[}/]b
+regular_expression_body	a[}/]b\/
+regular_expression_body	a[}/]b\/c
+regular_expression_item	a
+regular_expression_item	[}/]
+regular_expression_item	b
+regular_expression_item	\/
+regular_expression_item	c
+regular_expression_character	a
+regular_expression_character	b
+regular_expression_character	c
+regular_expression_initial_text	a
+regular_expression_text	b
+regular_expression_text	c
+regular_expression_escape	\/
+regular_expression_escape_token	\/
+regular_expression_class	[}/]
+regular_expression_class_start	[
+regular_expression_class_end	]
+regular_expression_class_body	
+regular_expression_class_body	}/
+regular_expression_class_item	}/
+regular_expression_class_character	}/
+regular_expression_class_text	}/
+regular_expression_end	/gi
+regular_expression	/plain/
+regular_expression	/a*b/
+regular_expression_character	a*b
+regular_expression_initial_text	a*b
+regular_expression	/ *abc/
+regular_expression_character	 *abc
+regular_expression_initial_text	 *abc
+regular_expression	/\d+$/
+regular_expression_body	\d
+regular_expression_body	\d+$
+regular_expression_escape	\d
+regular_expression_escape_token	\d
+regular_expression_character	+$
+regular_expression_text	+$
+regular_expression	/=x/
+regular_expression_body	=x
+regular_expression_item	=x
+regular_expression_character	=x
+regular_expression_initial_text	=x
+regular_expression_end	/
+regular_expression	/^old$/
+regular_expression_start	/^
+regular_expression_body	old$
+regular_expression	/[a\]\/\\]tail/
+regular_expression_class	[a\]\/\\]
+regular_expression_class_body	a
+regular_expression_class_body	a\]
+regular_expression_class_body	a\]\/
+regular_expression_class_body	a\]\/\\
+regular_expression_class_item	a
+regular_expression_class_item	\]
+regular_expression_class_item	\/
+regular_expression_class_item	\\
+regular_expression_class_character	a
+regular_expression_class_text	a
+regular_expression_class_escape	\]
+regular_expression_class_escape	\/
+regular_expression_class_escape	\\
+regular_expression_class_escape_token	\]
+regular_expression_class_escape_token	\/
+regular_expression_class_escape_token	\\
+regular_expression_text	tail
+regular_expression	/a b\tc/
+regular_expression_initial_text	a b
+regular_expression_escape	\t
+regular_expression_escape_token	\t
+regular_expression	/a\/\*b\*\/c/
+regular_expression_escape	\*
+regular_expression_escape_token	\*
+regular_expression_end	/dgimsy
+regular_expression_end	/u
+regular_expression_end	/v
+regular_expression_end	/z
+regular_expression_end	/2g
+regular_expression_end	/$flag_Name
+regular_expression_end	/as
+regular_expression_end	/$x_2
+asserted_comparison_expression	/value/ as Pattern
+assertion_target	Pattern
+assertion_intersection	Pattern
+type_assertion	Pattern
+as	as
+relational_expression	/value/ in patterns
+in	in
+relational_expression	/value/ instanceof Pattern
+instanceof	instanceof
+parenthesized_assignment_expression	/plain/
+parenthesized_logical_or_expression	/plain/
+parenthesized_logical_and_expression	/plain/
+parenthesized_equality_expression	/plain/
+parenthesized_comparison_expression	/plain/
+parenthesized_relational_expression	/plain/
+parenthesized_additive_expression	/plain/
+parenthesized_multiplicative_expression	/plain/
+parenthesized_unary_expression	/plain/
+parenthesized_postfix_expression	/plain/
+parenthesized_primary_expression	/plain/
+(	(
+)	)
+arguments	(/path/, /=x/, /^old$/, total / count)
+argument_list	/path/, /=x/, /^old$/, total / count
+argument	/path/
+argument	/=x/
+argument	/^old$/
+statement_call_expression	consume(/path/, /=x/, /^old$/, total / count)
+statement_postfix_expression	consume(/path/, /=x/, /^old$/, total / count)
+noncandidate_array	[/x/, /^y$/, total / count]
+noncandidate_array_elements	/x/, /^y$/, total / count
+array_value_expression	/x/
+array_value_assignment_expression	/x/
+array_value_logical_or_expression	/x/
+array_value_logical_and_expression	/x/
+array_value_equality_expression	/x/
+array_value_comparison_expression	/x/
+array_value_relational_expression	/x/
+array_value_additive_expression	/x/
+array_value_multiplicative_expression	/x/
+array_value_unary_expression	/x/
+array_value_postfix_expression	/x/
+array_value_primary_expression	/x/
+[	[
+]	]
+nonshorthand_property	pattern: /object/
+conditional_expression	ready ? value : /fallback/
+arrow_function	() => /arrow/
+arrow_body	/arrow/
+=>	=>
+regular_expression	/block/
+regular_expression	/line/
+expression	total / count / scale
+assignment_expression	total / count / scale
+logical_or_expression	total / count / scale
+logical_and_expression	total / count / scale
+equality_expression	total / count / scale
+comparison_expression	total / count / scale
+relational_expression	total / count / scale
+additive_expression	total / count / scale
+multiplicative_expression	total / count / scale
+multiplicative_expression	total / count
+multiplicative_expression	total
+unary_expression	total
+postfix_expression	total
+primary_expression	total
+identifier_name	total
+identifier	total
+identifier_token	total
+unary_expression	count
+postfix_expression	count
+primary_expression	count
+/	/
+statement_multiply	total / count / scale
+statement_multiply	total / count
+statement_multiply	total
+statement_unary	total
+statement_postfix_expression	total
+statement_primary	total
+multiplicative_expression	/x/ /y
+regular_expression	/x/
+identifier_name	y
+multiplicative_expression	(/wrapped/) / count
+multiplicative_expression	consume(/path/) / scale
+call_expression	consume(/path/)
+multiplicative_expression	[/x/] / scale
+multiplicative_expression	{ pattern: /x/ } / scale
+multiplicative_expression	8 / count
+number	8
+multiplicative_expression	"value" / count
+string	"value"
+multiplicative_expression	/flags/$x_2 / count
+statement_assignment	division /= count
+compound_assignment_operator	/=
+/=	/=
+multiplicative_expression	`text` / count
+template_string	`text`
+template_parts	text
+template_text	text
+`	`
+multiplicative_expression	`outer ${/^x$/.test(name)} ${`inner ${name}`} end` / 2
+template_string	`outer ${/^x$/.test(name)} ${`inner ${name}`} end`
+template_substitution	${/^x$/.test(name)}
+${	${
+regular_expression	/^x$/
+regular_expression_start	/^
+regular_expression_body	x$
+call_expression	/^x$/.test(name)
+postfix_expression	/^x$/.test
+property_name	test
+arguments	(name)
+template_substitution	${`inner ${name}`}
+template_string	`inner ${name}`
+template_substitution	${name}
+template_substitution	${wrap(/^nested$/, `inner ${value}`)}
+call_expression	wrap(/^nested$/, `inner ${value}`)
+regular_expression	/^nested$/
+regular_expression	/root/
+template_substitution	${function () { return /^function[}/]$/.test(value); }}
+function_expression	function () { return /^function[}/]$/.test(value); }
+return_statement	return /^function[}/]$/.test(value);
+regular_expression	/^function[}/]$/
+template_substitution	${total / count / scale}
+return_statement	return /^return$/.test(value);
+regular_expression	/^return$/
+multiplicative_expression	/^old$/ / count
+multiplicative_expression	total / /^divisor$/.test(value)
+regular_expression	/^divisor$/

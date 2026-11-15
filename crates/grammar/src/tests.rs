@@ -1,0 +1,1477 @@
+use super::*;
+
+fn lr_context_grammar(
+    merge: bool,
+    lr1_only: bool,
+    limits: Limits,
+) -> Result<OwnedGrammar, CompileError> {
+    let mut g = GrammarBuilder::new();
+    g.merge_compatible_states(merge).limits(limits);
+    let [p, q, c, x, y] =
+        (*b"pqcxy").map(|byte| g.terminal(char::from(byte).to_string(), Regex::byte(byte), true));
+    let source = g.nonterminal("source", true);
+    let a = g.nonterminal("A", true);
+    g.production(source, [p, a, x]);
+    g.production(source, [q, a, y]);
+    g.production(a, [c]);
+    if lr1_only {
+        let b = g.nonterminal("B", true);
+        g.production(source, [p, b, y]);
+        g.production(source, [q, b, x]);
+        g.production(b, [c]);
+    }
+    g.start(source);
+    g.compile()
+}
+
+#[test]
+fn compatible_states_keep_prefix_and_lr1_contexts() {
+    for lr1_only in [false, true] {
+        let build = |merge| lr_context_grammar(merge, lr1_only, Limits::default()).unwrap();
+        let canonical = build(false);
+        let compact = build(true);
+        assert_eq!(compact.to_bytes(), build(true).to_bytes());
+        if lr1_only {
+            assert_eq!(compact.as_abi().state_count, canonical.as_abi().state_count);
+        } else {
+            assert!(compact.as_abi().state_count < canonical.as_abi().state_count);
+        }
+        for width in 0..=4 {
+            for mut pattern in 0..5usize.pow(width) {
+                let mut input = vec![b'p'; width as usize];
+                for byte in &mut input {
+                    *byte = b"pqcxy"[pattern % 5];
+                    pattern /= 5;
+                }
+                let tokens = lex(&canonical, &input).unwrap();
+                assert_eq!(
+                    accepts(&compact, &tokens),
+                    accepts(&canonical, &tokens),
+                    "lr1_only={lr1_only} input={input:?}"
+                );
+            }
+        }
+        for input in [b"pcx", b"qcy"] {
+            assert!(accepts(&compact, &lex(&compact, input).unwrap()));
+        }
+        for input in [b"pcy", b"qcx"] {
+            assert_eq!(accepts(&compact, &lex(&compact, input).unwrap()), lr1_only);
+        }
+    }
+}
+
+#[test]
+fn compatible_states_propagate_recursive_nullable_lookaheads() {
+    let build = |merge| {
+        let mut g = GrammarBuilder::new();
+        g.merge_compatible_states(merge);
+        let [p, q, r, c, x, y] = (*b"pqrcxy")
+            .map(|byte| g.terminal(char::from(byte).to_string(), Regex::byte(byte), true));
+        let source = g.nonterminal("source", true);
+        let a = g.nonterminal("A", true);
+        g.production(source, [p, a, x]);
+        g.production(source, [q, r, a, y]);
+        g.production(a, [c, a]);
+        g.production(a, []);
+        g.start(source);
+        g.compile().unwrap()
+    };
+    let canonical = build(false);
+    let compact = build(true);
+    assert!(compact.as_abi().state_count < canonical.as_abi().state_count);
+    for input in ["px", "qry", "pcx", "qrcy", "pccccx", "qrccccy"] {
+        assert!(accepts(
+            &canonical,
+            &lex(&canonical, input.as_bytes()).unwrap()
+        ));
+        assert!(accepts(&compact, &lex(&compact, input.as_bytes()).unwrap()));
+    }
+    for input in ["pcy", "qrcx", "pc", "qr", "pcccxq", "qrccccyx"] {
+        assert!(!accepts(
+            &compact,
+            &lex(&compact, input.as_bytes()).unwrap()
+        ));
+    }
+}
+
+#[test]
+fn compatible_states_check_item_growth_and_other_limits() {
+    let build = |limits| lr_context_grammar(true, false, limits);
+    assert!(
+        build(Limits {
+            max_lr_items: 14,
+            ..Limits::default()
+        })
+        .is_ok()
+    );
+    for (limits, expected) in [
+        (
+            Limits {
+                max_lr_items: 13,
+                ..Limits::default()
+            },
+            "LR items",
+        ),
+        (
+            Limits {
+                max_lr_states: 1,
+                ..Limits::default()
+            },
+            "LR states",
+        ),
+        (
+            Limits {
+                max_table_entries: 1,
+                ..Limits::default()
+            },
+            "table entries",
+        ),
+    ] {
+        assert!(
+            matches!(build(limits), Err(CompileError::LimitExceeded { resource, .. }) if resource == expected)
+        );
+    }
+}
+
+#[test]
+fn compatible_states_retain_explicit_conflict_checks() {
+    let build = |allow| {
+        let mut g = GrammarBuilder::new();
+        g.merge_compatible_states(true);
+        let token = g.terminal("c", Regex::byte(b'c'), true);
+        let source = g.nonterminal("source", true);
+        let a = g.nonterminal("A", true);
+        let b = g.nonterminal("B", true);
+        g.production(source, [a]);
+        g.production(source, [b]);
+        let left = g.production_id(a, [token]);
+        let right = g.production_id(b, [token]);
+        if allow {
+            g.allow_conflict(left, right, Symbol::EOF);
+        }
+        g.start(source);
+        g.compile()
+    };
+    assert!(matches!(build(false), Err(CompileError::Conflict { .. })));
+    let grammar = build(true).unwrap();
+    assert!(accepts(&grammar, &lex(&grammar, b"c").unwrap()));
+    assert_eq!(grammar.to_bytes(), build(true).unwrap().to_bytes());
+}
+
+#[test]
+fn layout_flags_require_complete_distinct_terminal_roles() {
+    let mut grammar = GrammarBuilder::new();
+    let newline = grammar.terminal("NEWLINE", Regex::byte(b'\n'), false);
+    grammar.set_symbol_flags(newline, asast_abi::SYMBOL_NEWLINE);
+    let document = grammar.nonterminal("document", true);
+    grammar.production(document, [newline]);
+    grammar.start(document);
+    assert!(matches!(
+        grammar.compile(),
+        Err(CompileError::InvalidGrammar(_))
+    ));
+
+    let mut grammar = GrammarBuilder::new();
+    let word = grammar.terminal("word", Regex::byte(b'a'), true);
+    grammar.set_symbol_flags(word, asast_abi::SYMBOL_OPEN | asast_abi::SYMBOL_CLOSE);
+    let document = grammar.nonterminal("document", true);
+    grammar.production(document, [word]);
+    grammar.start(document);
+    assert!(matches!(
+        grammar.compile(),
+        Err(CompileError::InvalidGrammar(_))
+    ));
+}
+
+fn single_token(pattern: Regex) -> Result<OwnedGrammar, CompileError> {
+    let mut builder = GrammarBuilder::new();
+    let token = builder.terminal("token", pattern, true);
+    let document = builder.nonterminal("document", true);
+    builder.production(document, [token]);
+    builder.start(document);
+    builder.compile()
+}
+
+fn lex(grammar: &OwnedGrammar, source: &[u8]) -> Option<Vec<u32>> {
+    let abi = grammar.as_abi();
+    let mut tokens = Vec::new();
+    let mut position = 0;
+    while position < source.len() {
+        let mut state = 0usize;
+        let mut cursor = position;
+        let mut accepted = None;
+        while cursor < source.len() {
+            let next = grammar._lex_transitions[state * 256 + source[cursor] as usize];
+            if next == asast_abi::NONE {
+                break;
+            }
+            state = next as usize;
+            cursor += 1;
+            let token = grammar._lex_accepts[state];
+            if token != asast_abi::NONE {
+                accepted = Some((token, cursor));
+            }
+        }
+        let (token, end) = accepted?;
+        if grammar._symbol_flags[token as usize] & asast_abi::SYMBOL_SKIP == 0 {
+            tokens.push(token);
+        }
+        position = end;
+    }
+    assert_eq!(grammar._lex_accepts.len(), abi.lexer_state_count as usize);
+    Some(tokens)
+}
+
+fn accepts(grammar: &OwnedGrammar, tokens: &[u32]) -> bool {
+    let abi = grammar.as_abi();
+    let mut stack = vec![0usize];
+    let mut position = 0;
+    for _ in 0..10_000 {
+        let state = *stack.last().unwrap();
+        let token = tokens.get(position).copied().unwrap_or(asast_abi::EOF);
+        let action = grammar._parse_actions[state * abi.terminal_count as usize + token as usize];
+        if action == asast_abi::ACCEPT {
+            return position == tokens.len();
+        }
+        if action > 0 {
+            if position == tokens.len() {
+                return false;
+            }
+            stack.push((action - 1) as usize);
+            position += 1;
+        } else if action < 0 {
+            let production = grammar._productions[(-action - 1) as usize];
+            if production.rhs_len as usize >= stack.len() {
+                return false;
+            }
+            stack.truncate(stack.len() - production.rhs_len as usize);
+            let next = grammar._parse_gotos[*stack.last().unwrap()
+                * abi.nonterminal_count as usize
+                + (production.lhs - abi.terminal_count) as usize];
+            if next == asast_abi::NONE {
+                return false;
+            }
+            stack.push(next as usize);
+        } else {
+            return false;
+        }
+    }
+    panic!("test parser step limit reached");
+}
+
+#[test]
+fn rejects_nullable_tokens() {
+    for pattern in [
+        Regex::Empty,
+        Regex::literal(""),
+        Regex::byte(b'a').optional(),
+        Regex::choice([Regex::byte(b'a'), Regex::Empty]),
+        Regex::sequence([Regex::Empty, Regex::byte(b'a').zero_or_more()]),
+    ] {
+        assert!(matches!(
+            single_token(pattern),
+            Err(CompileError::NullableToken { .. })
+        ));
+    }
+}
+
+#[test]
+fn rejects_nullable_skip_tokens() {
+    let mut builder = GrammarBuilder::new();
+    let document = builder.nonterminal("document", true);
+    builder.skip("space", Regex::byte(b' ').zero_or_more());
+    builder.production(document, []);
+    builder.start(document);
+    assert!(
+        matches!(builder.compile(), Err(CompileError::NullableToken { token }) if token == "space")
+    );
+}
+
+#[test]
+fn rejects_shift_reduce_conflict() {
+    let mut builder = GrammarBuilder::new();
+    let atom = builder.terminal("atom", Regex::byte(b'a'), true);
+    let expression = builder.nonterminal("expression", true);
+    builder.production(expression, [expression, expression]);
+    builder.production(expression, [atom]);
+    builder.start(expression);
+    let error = builder
+        .compile()
+        .err()
+        .expect("ambiguous grammar must fail");
+    assert!(matches!(error, CompileError::Conflict { .. }));
+    assert!(error.to_string().contains("LR(1) conflict"));
+}
+
+#[test]
+fn rejects_reduce_reduce_conflict() {
+    let mut builder = GrammarBuilder::new();
+    let token = builder.terminal("token", Regex::byte(b'a'), true);
+    let document = builder.nonterminal("document", true);
+    let a = builder.nonterminal("a", false);
+    let b = builder.nonterminal("b", false);
+    builder.production(document, [a]);
+    builder.production(document, [b]);
+    builder.production(a, [token]);
+    builder.production(b, [token]);
+    builder.start(document);
+    assert!(
+        matches!(builder.compile(), Err(CompileError::Conflict { existing, incoming, .. })
+        if existing < 0 && incoming < 0)
+    );
+}
+
+#[test]
+fn committed_shifts_remove_retries_and_preserve_other_ambiguities() {
+    for unrelated in [false, true] {
+        let mut g = GrammarBuilder::new();
+        let allocate = g.terminal("allocate", Regex::byte(b'n'), false);
+        let type_token = g.terminal("type", Regex::byte(b'T'), true);
+        let value = g.terminal("value", Regex::byte(b'x'), true);
+        let star = g.terminal("star", Regex::byte(b'*'), false);
+        let qualifier = g.terminal("qualifier", Regex::byte(b'q'), false);
+        let semi = g.terminal("semi", Regex::byte(b';'), false);
+        let lp = g.terminal("lp", Regex::byte(b'('), false);
+        let rp = g.terminal("rp", Regex::byte(b')'), false);
+        let document = g.nonterminal("document", true);
+        let expr = g.nonterminal("expression", true);
+        let atom = g.nonterminal("atom", true);
+        let ty = g.nonterminal("type_id", true);
+        let pointers = g.nonterminal("pointers", true);
+        g.production(document, [expr, semi]);
+        g.production(expr, [atom]);
+        g.production(expr, [expr, star, atom]);
+        g.production(atom, [allocate, ty]);
+        g.production(atom, [value]);
+        g.production(atom, [lp, expr, rp]);
+        let plain = g.production_id(ty, [type_token]);
+        let pointer_type = g.production_id(ty, [type_token, pointers]);
+        let first = g.production_id(pointers, [star]);
+        let qualified = g.production_id(pointers, [star, qualifier]);
+        let repeated = g.production_id(pointers, [pointers, star]);
+        g.commit_shift(plain, first, star);
+        g.commit_shift(plain, qualified, star);
+        g.commit_shift(pointer_type, repeated, star);
+        if unrelated {
+            let marker = g.terminal("marker", Regex::byte(b'v'), false);
+            let left = g.nonterminal("left", false);
+            let right = g.nonterminal("right", false);
+            let a = g.production_id(left, [value]);
+            let b = g.production_id(right, [value]);
+            g.production(document, [marker, left, semi]);
+            g.production(document, [marker, right, semi]);
+            g.allow_conflict(a, b, semi);
+        }
+        g.start(document);
+        let grammar = g.compile().unwrap();
+        assert_eq!(
+            grammar.as_abi().abi_version,
+            if unrelated {
+                asast_abi::AMBIGUITY_ABI_VERSION
+            } else {
+                asast_abi::ABI_VERSION
+            }
+        );
+        assert!(grammar.as_prefix_abi().is_none());
+        assert_eq!(grammar._conflicts.len(), usize::from(unrelated));
+        let decoded = OwnedGrammar::from_bytes(&grammar.to_bytes()).unwrap();
+        assert_eq!(grammar._parse_actions, decoded._parse_actions);
+        assert_eq!(grammar._choices, decoded._choices);
+        for source in [b"nT;".as_slice(), b"nT*;", b"nT**;", b"nT*q;", b"(nT)*x;"] {
+            assert!(accepts(&decoded, &lex(&decoded, source).unwrap()));
+        }
+        assert!(!accepts(&decoded, &lex(&decoded, b"nT*x;").unwrap()));
+        assert!(!accepts(&decoded, &lex(&decoded, b"nT**x;").unwrap()));
+    }
+}
+
+#[test]
+fn committed_shifts_require_all_owners_and_reduce_reduce_annotations() {
+    for (all_owners, allow_pair) in [(false, true), (true, false), (true, true)] {
+        let mut g = GrammarBuilder::new();
+        let token = g.terminal("token", Regex::byte(b't'), false);
+        let next = g.terminal("next", Regex::byte(b's'), false);
+        let tail = g.terminal("tail", Regex::byte(b'x'), false);
+        let extra = g.terminal("extra", Regex::byte(b'q'), false);
+        let document = g.nonterminal("document", true);
+        let shifted = g.nonterminal("shifted", true);
+        let left = g.nonterminal("left", true);
+        let right = g.nonterminal("right", true);
+        g.production(document, [shifted, tail]);
+        g.production(document, [left, next]);
+        g.production(document, [right, next]);
+        let a = g.production_id(shifted, [token, next]);
+        let b = g.production_id(shifted, [token, next, extra]);
+        let left_rule = g.production_id(left, [token]);
+        let right_rule = g.production_id(right, [token]);
+        g.commit_shift(left_rule, a, next);
+        g.commit_shift(right_rule, a, next);
+        g.commit_shift(right_rule, b, next);
+        if all_owners {
+            g.commit_shift(left_rule, b, next);
+        } else {
+            g.allow_conflict(left_rule, a, next);
+        }
+        if allow_pair {
+            g.allow_conflict(left_rule, right_rule, next);
+        }
+        g.start(document);
+        let result = g.compile();
+        if all_owners && allow_pair {
+            let grammar = result.unwrap();
+            assert!(grammar._conflicts.is_empty());
+            assert!(accepts(&grammar, &lex(&grammar, b"tsx").unwrap()));
+            assert!(accepts(&grammar, &lex(&grammar, b"tsqx").unwrap()));
+            assert!(!accepts(&grammar, &lex(&grammar, b"ts").unwrap()));
+        } else {
+            assert!(matches!(result, Err(CompileError::Conflict { .. })));
+        }
+    }
+}
+
+#[test]
+fn committed_shifts_validate_handles_terminals_and_duplicates() {
+    for case in 0..6 {
+        let mut g = GrammarBuilder::new();
+        let token = g.terminal("token", Regex::byte(b't'), false);
+        let other = g.terminal("other", Regex::byte(b'x'), false);
+        let document = g.nonterminal("document", true);
+        let rule = g.production_id(document, [token]);
+        match case {
+            0 => {
+                g.commit_shift(ProductionId(usize::MAX), rule, token);
+            }
+            1 => {
+                g.commit_shift(rule, ProductionId(usize::MAX), token);
+            }
+            2 => {
+                g.commit_shift(rule, rule, document);
+            }
+            3 => {
+                g.commit_shift(rule, rule, other);
+            }
+            4 => {
+                g.commit_shift(rule, rule, token);
+                g.commit_shift(rule, rule, token);
+            }
+            _ => {
+                g.commit_shift(rule, rule, Symbol(usize::MAX));
+            }
+        }
+        g.start(document);
+        assert!(matches!(g.compile(), Err(CompileError::InvalidGrammar(_))));
+    }
+}
+
+#[test]
+fn uses_maximal_munch_declaration_order_and_skip_flags() {
+    let mut builder = GrammarBuilder::new();
+    let keyword = builder.terminal("if", Regex::literal("if"), true);
+    let document = builder.nonterminal("document", true);
+    let identifier = builder.terminal("identifier", Regex::range(b'a', b'z').one_or_more(), true);
+    let space = builder.skip("space", Regex::bytes(b" \t").one_or_more());
+    builder.production(document, [keyword, identifier]);
+    builder.start(document);
+    let grammar = builder.compile().unwrap();
+    let keyword_id = grammar.symbol_id(keyword).unwrap();
+    let identifier_id = grammar.symbol_id(identifier).unwrap();
+    assert_eq!(keyword_id, 2);
+    assert_eq!(identifier_id, 3);
+    assert_eq!(grammar.symbol_id(space), Some(4));
+    assert_eq!(grammar.symbol_id(document), Some(5));
+    assert_eq!(
+        lex(&grammar, b"if iffy"),
+        Some(vec![keyword_id, identifier_id])
+    );
+    assert!(accepts(&grammar, &lex(&grammar, b"if\tiffy").unwrap()));
+    assert!(!accepts(&grammar, &lex(&grammar, b"iffy if").unwrap()));
+    assert_eq!(lex(&grammar, b"@"), None);
+}
+
+#[test]
+fn canonical_lr1_handles_a_non_slr_grammar() {
+    // S -> L '=' R | R; L -> '*' R | 'id'; R -> L.
+    let mut builder = GrammarBuilder::new();
+    let id = builder.terminal("id", Regex::byte(b'i'), true);
+    let star = builder.terminal("*", Regex::byte(b'*'), false);
+    let equal = builder.terminal("=", Regex::byte(b'='), false);
+    let s = builder.nonterminal("S", true);
+    let l = builder.nonterminal("L", true);
+    let r = builder.nonterminal("R", true);
+    builder.production(s, [l, equal, r]);
+    builder.production(s, [r]);
+    builder.production(l, [star, r]);
+    builder.production(l, [id]);
+    builder.production(r, [l]);
+    builder.start(s);
+    let grammar = builder.compile().unwrap();
+    for source in ["i", "i=i", "*i=i", "i=**i"] {
+        assert!(
+            accepts(&grammar, &lex(&grammar, source.as_bytes()).unwrap()),
+            "{source}"
+        );
+    }
+}
+
+#[test]
+fn nullable_productions_keep_lr1_lookaheads() {
+    let mut builder = GrammarBuilder::new();
+    let a = builder.terminal("a", Regex::byte(b'a'), true);
+    let b = builder.terminal("b", Regex::byte(b'b'), true);
+    let document = builder.nonterminal("document", true);
+    let optional = builder.nonterminal("optional", false);
+    builder.production(document, [optional, b]);
+    builder.production(optional, []);
+    builder.production(optional, [a]);
+    builder.start(document);
+    let grammar = builder.compile().unwrap();
+    assert!(accepts(&grammar, &lex(&grammar, b"b").unwrap()));
+    assert!(accepts(&grammar, &lex(&grammar, b"ab").unwrap()));
+    assert!(!accepts(&grammar, &lex(&grammar, b"a").unwrap()));
+}
+
+#[test]
+fn bounded_repetition_and_byte_sets() {
+    let grammar = single_token(Regex::sequence([
+        Regex::bytes(b"xy"),
+        Regex::range(b'0', b'9').repeat(2, Some(3)),
+        Regex::byte(b'!').optional(),
+    ]))
+    .unwrap();
+    assert!(accepts(&grammar, &lex(&grammar, b"x01!").unwrap()));
+    assert!(accepts(&grammar, &lex(&grammar, b"y123").unwrap()));
+    assert_eq!(lex(&grammar, b"x1"), None);
+    assert_eq!(lex(&grammar, b"x1234"), None);
+}
+
+#[test]
+fn limits_and_invalid_patterns_return_errors() {
+    assert!(matches!(
+        single_token(Regex::range(b'z', b'a')),
+        Err(CompileError::InvalidRegex { .. })
+    ));
+    assert!(matches!(
+        single_token(Regex::byte(b'a').repeat(2, Some(1))),
+        Err(CompileError::InvalidRegex { .. })
+    ));
+    let mut builder = GrammarBuilder::new();
+    let token = builder.terminal("token", Regex::byte(b'a'), true);
+    let document = builder.nonterminal("document", true);
+    builder.production(document, [token]);
+    builder.start(document);
+    builder.limits(Limits {
+        max_dfa_states: 1,
+        ..Limits::default()
+    });
+    assert!(matches!(
+        builder.compile(),
+        Err(CompileError::LimitExceeded {
+            resource: "DFA states",
+            ..
+        })
+    ));
+}
+
+#[test]
+fn owns_stable_utf8_names_and_is_send_sync() {
+    fn assert_send_sync<T: Send + Sync>() {}
+    assert_send_sync::<OwnedGrammar>();
+    let mut builder = GrammarBuilder::new();
+    let word = builder.terminal("文字", Regex::literal("a"), true);
+    let document = builder.nonterminal("document", true);
+    builder.production(document, [word]);
+    builder.start(document);
+    let original = builder.compile().unwrap();
+    let header = original.as_abi() as *const Grammar;
+    let names = original.as_abi().symbol_names;
+    let moved = Box::new(original);
+    assert_eq!(header, moved.as_abi() as *const Grammar);
+    assert_eq!(names, moved.as_abi().symbol_names);
+    // SAFETY: The immutable name storage belongs to `moved` and remains alive.
+    let name = unsafe { &*names.add(2) };
+    let bytes = unsafe { std::slice::from_raw_parts(name.data, name.len) };
+    assert_eq!(std::str::from_utf8(bytes).unwrap(), "文字");
+}
+
+#[test]
+fn mode_dfas_switch_tokens_and_publish_abi2() {
+    let mut builder = GrammarBuilder::new();
+    let backtick = builder.terminal("backtick", Regex::byte(b'`'), true);
+    let marker = builder.terminal("marker", Regex::literal("${"), true);
+    let identifier = builder.terminal("identifier", Regex::byte(b'y'), true);
+    let close = builder.terminal("close", Regex::byte(b'}'), true);
+    let document = builder.nonterminal("document", true);
+    builder.production(document, [backtick, marker, identifier, close, backtick]);
+    builder.start(document);
+    let template = builder.lexer_mode("template");
+    let expression = builder.lexer_mode("expression");
+    builder.set_token_modes(backtick, &[LexerMode::DEFAULT, template]);
+    builder.set_token_modes(marker, &[template]);
+    builder.copy_lexer_mode(LexerMode::DEFAULT, expression);
+    builder.set_token_modes(identifier, &[expression]);
+    builder.set_token_modes(close, &[expression]);
+    builder.mode_action(
+        LexerMode::DEFAULT,
+        backtick,
+        ModeAction {
+            operation: asast_abi::MODE_PUSH,
+            target: template.0 as u32,
+        },
+    );
+    builder.mode_action(
+        template,
+        marker,
+        ModeAction {
+            operation: asast_abi::MODE_PUSH,
+            target: expression.0 as u32,
+        },
+    );
+    builder.mode_action(
+        expression,
+        close,
+        ModeAction {
+            operation: asast_abi::MODE_POP,
+            target: 0,
+        },
+    );
+    builder.mode_action(
+        template,
+        backtick,
+        ModeAction {
+            operation: asast_abi::MODE_POP,
+            target: 0,
+        },
+    );
+    let grammar = builder.compile().unwrap();
+    let mode_abi = grammar.as_mode_abi().unwrap();
+    assert_eq!(grammar.as_abi().abi_version, asast_abi::MODE_ABI_VERSION);
+    assert_eq!(mode_abi.mode_count, 3);
+    let starts = unsafe {
+        std::slice::from_raw_parts(mode_abi.mode_start_states, mode_abi.mode_count as usize)
+    };
+    let actions = unsafe {
+        std::slice::from_raw_parts(
+            mode_abi.mode_actions,
+            mode_abi.mode_count as usize * grammar.as_abi().terminal_count as usize,
+        )
+    };
+    let mut stack = vec![LexerMode::DEFAULT.0];
+    let mut position = 0;
+    let mut output = Vec::new();
+    let source = b"`${y}`";
+    while position < source.len() {
+        let mode = *stack.last().unwrap();
+        let mut state = starts[mode] as usize;
+        let mut cursor = position;
+        let mut accepted = None;
+        while cursor < source.len() {
+            let next = grammar._lex_transitions[state * 256 + source[cursor] as usize];
+            if next == asast_abi::NONE {
+                break;
+            }
+            state = next as usize;
+            cursor += 1;
+            if grammar._lex_accepts[state] != asast_abi::NONE {
+                accepted = Some((grammar._lex_accepts[state], cursor));
+            }
+        }
+        let (symbol, end) = accepted.unwrap();
+        output.push(symbol);
+        let action = actions[mode * grammar.as_abi().terminal_count as usize + symbol as usize];
+        match action.operation {
+            asast_abi::MODE_STAY => {}
+            asast_abi::MODE_PUSH => stack.push(action.target as usize),
+            asast_abi::MODE_POP => {
+                stack.pop();
+            }
+            _ => panic!("unexpected action"),
+        }
+        position = end;
+    }
+    assert_eq!(
+        output,
+        [backtick, marker, identifier, close, backtick].map(|s| grammar.symbol_id(s).unwrap())
+    );
+    assert_eq!(stack, [LexerMode::DEFAULT.0]);
+}
+
+#[test]
+fn rejects_invalid_mode_actions_and_incomplete_layout() {
+    let mut builder = GrammarBuilder::new();
+    let token = builder.terminal("token", Regex::byte(b'a'), true);
+    let document = builder.nonterminal("document", true);
+    builder.production(document, [token]);
+    builder.start(document);
+    builder.lexer_mode("expression");
+    builder.mode_action(
+        LexerMode::DEFAULT,
+        Symbol::EOF,
+        ModeAction {
+            operation: asast_abi::MODE_POP,
+            target: 0,
+        },
+    );
+    assert!(matches!(
+        builder.compile(),
+        Err(CompileError::InvalidGrammar(_))
+    ));
+
+    let mut builder = GrammarBuilder::new();
+    let newline = builder.terminal("newline", Regex::byte(b'\n'), false);
+    builder.set_symbol_flags(newline, asast_abi::SYMBOL_NEWLINE);
+    let document = builder.nonterminal("document", true);
+    builder.production(document, [newline]);
+    builder.start(document);
+    builder.lexer_mode("expression");
+    assert!(matches!(
+        builder.compile(),
+        Err(CompileError::InvalidGrammar(_))
+    ));
+}
+
+#[test]
+fn prefix_actions_check_the_shortest_possible_match() {
+    for (pattern, minimum) in [
+        (Regex::literal("abcd"), 4),
+        (Regex::bytes(b"ab"), 1),
+        (Regex::byte(b'a').repeat(2, Some(4)), 2),
+        (
+            Regex::choice([Regex::literal("abcd"), Regex::literal("ab")]),
+            2,
+        ),
+        (
+            Regex::sequence([Regex::literal("a"), Regex::byte(b'b').one_or_more()]),
+            2,
+        ),
+        (Regex::choice([Regex::choice([]), Regex::literal("ab")]), 2),
+    ] {
+        for prefix in 1..=minimum + 1 {
+            let mut builder = GrammarBuilder::new();
+            let token = builder.terminal("token", pattern.clone(), true);
+            let document = builder.nonterminal("document", true);
+            builder.production(document, [token]);
+            builder.start(document);
+            builder.lexer_mode("second");
+            builder.mode_action(
+                LexerMode::DEFAULT,
+                token,
+                ModeAction::default().with_prefix(prefix),
+            );
+            assert_eq!(
+                builder.compile().is_ok(),
+                prefix <= minimum,
+                "{pattern:?}: {prefix}"
+            );
+        }
+    }
+}
+
+#[test]
+fn rejects_mode_configuration_without_an_extra_mode() {
+    let mut builder = GrammarBuilder::new();
+    let token = builder.terminal("token", Regex::byte(b'a'), true);
+    let document = builder.nonterminal("document", true);
+    builder.production(document, [token]);
+    builder.start(document);
+    builder.mode_action(LexerMode::DEFAULT, token, ModeAction::default());
+    assert!(matches!(
+        builder.compile(),
+        Err(CompileError::InvalidGrammar(_))
+    ));
+
+    let mut builder = GrammarBuilder::new();
+    let token = builder.terminal("token", Regex::byte(b'a'), true);
+    let document = builder.nonterminal("document", true);
+    builder.production(document, [token]);
+    builder.start(document);
+    builder.set_token_modes(token, &[]);
+    assert!(matches!(
+        builder.compile(),
+        Err(CompileError::InvalidGrammar(_))
+    ));
+
+    let grammar = single_token(Regex::byte(b'a')).unwrap();
+    assert_eq!(grammar.as_abi().abi_version, asast_abi::ABI_VERSION);
+    assert!(grammar.as_mode_abi().is_none());
+}
+
+#[test]
+fn switch_and_enter_actions_check_each_target_mode() {
+    for (operation, target, valid) in [
+        (asast_abi::MODE_SWITCH, 1, true),
+        (asast_abi::MODE_SWITCH, 2, false),
+        (asast_abi::MODE_ENTER, 1 << 16, true),
+        (asast_abi::MODE_ENTER, 1, true),
+        (asast_abi::MODE_ENTER, 2, false),
+        (asast_abi::MODE_ENTER, 2 << 16, false),
+        (asast_abi::MODE_BEGIN, 0, true),
+        (asast_abi::MODE_BEGIN, 1, true),
+        (asast_abi::MODE_BEGIN, 2, true),
+        (asast_abi::MODE_BEGIN, 3, false),
+    ] {
+        let mut builder = GrammarBuilder::new();
+        let token = builder.terminal("token", Regex::byte(b'a'), true);
+        let document = builder.nonterminal("document", true);
+        builder.production(document, [token]);
+        builder.start(document);
+        builder.lexer_mode("second");
+        builder.mode_action(LexerMode::DEFAULT, token, ModeAction { operation, target });
+        assert_eq!(builder.compile().is_ok(), valid, "{operation} {target}");
+    }
+}
+
+#[test]
+fn capture_delimiter_resolves_symbolic_close() {
+    let mut builder = GrammarBuilder::new();
+    let close = builder.terminal("close", Regex::byte(b'}'), true);
+    let token = builder.terminal("delimiter", Regex::byte(b'!'), true);
+    let document = builder.nonterminal("document", true);
+    builder.production(document, [token, close]);
+    builder.start(document);
+    let body = builder.lexer_mode("body");
+    builder.capture_delimiter(
+        LexerMode::DEFAULT,
+        token,
+        body,
+        close,
+        asast_abi::CAPTURE_TRIM_PAIR
+            | asast_abi::CAPTURE_STRIP_TABS
+            | asast_abi::CAPTURE_IDENTIFIER_BOUNDARY
+            | asast_abi::CAPTURE_VALIDATE_INDENT,
+    );
+    let grammar = builder.compile().unwrap();
+    let abi = grammar.as_mode_abi().unwrap();
+    let count = grammar.as_abi().terminal_count as usize;
+    let actions =
+        unsafe { std::slice::from_raw_parts(abi.mode_actions, abi.mode_count as usize * count) };
+    let action = actions[grammar.symbol_id(token).unwrap() as usize];
+    assert_eq!(action.operation, asast_abi::MODE_CAPTURE);
+    assert_eq!(action.target & 0xff, body.id());
+    assert_eq!(
+        (action.target >> 8) & 0xffff,
+        grammar.symbol_id(close).unwrap()
+    );
+    assert_eq!(action.target & (15 << 24), 15 << 24);
+}
+
+#[test]
+fn symbolic_capture_rejects_eof_skip_and_bad_mode() {
+    for end_kind in [0, 1] {
+        let mut builder = GrammarBuilder::new();
+        let token = builder.terminal("delimiter", Regex::byte(b'!'), true);
+        let close = builder.terminal("close", Regex::byte(b'}'), true);
+        let skip = builder.skip("skip", Regex::byte(b' '));
+        let document = builder.nonterminal("document", true);
+        builder.production(document, [token, close]);
+        builder.start(document);
+        let body = builder.lexer_mode("body");
+        let end = if end_kind == 0 { Symbol::EOF } else { skip };
+        builder.capture_delimiter(LexerMode::DEFAULT, token, body, end, 0);
+        assert!(matches!(
+            builder.compile(),
+            Err(CompileError::InvalidGrammar(_))
+        ));
+    }
+    let mut builder = GrammarBuilder::new();
+    let token = builder.terminal("delimiter", Regex::byte(b'!'), true);
+    let close = builder.terminal("close", Regex::byte(b'}'), true);
+    let document = builder.nonterminal("document", true);
+    builder.production(document, [token, close]);
+    builder.start(document);
+    builder.lexer_mode("body");
+    builder.capture_delimiter(LexerMode::DEFAULT, token, LexerMode(8), close, 0);
+    assert!(matches!(
+        builder.compile(),
+        Err(CompileError::InvalidGrammar(_))
+    ));
+}
+
+#[test]
+fn symbolic_capture_rejects_unknown_flags() {
+    let mut builder = GrammarBuilder::new();
+    let token = builder.terminal("delimiter", Regex::byte(b'!'), true);
+    let close = builder.terminal("close", Regex::byte(b'}'), true);
+    let document = builder.nonterminal("document", true);
+    builder.production(document, [token, close]);
+    builder.start(document);
+    let body = builder.lexer_mode("body");
+    builder.capture_delimiter(LexerMode::DEFAULT, token, body, close, 1 << 28);
+    assert!(matches!(
+        builder.compile(),
+        Err(CompileError::InvalidGrammar(_))
+    ));
+}
+
+#[test]
+fn raw_capture_action_checks_packed_fields() {
+    for target in [1, 2 | (1 << 28), 2 | (3 << 8), 2] {
+        let mut builder = GrammarBuilder::new();
+        let token = builder.terminal("token", Regex::byte(b'a'), true);
+        let document = builder.nonterminal("document", true);
+        builder.production(document, [token]);
+        builder.start(document);
+        builder.lexer_mode("body");
+        builder.mode_action(
+            LexerMode::DEFAULT,
+            token,
+            ModeAction {
+                operation: asast_abi::MODE_CAPTURE,
+                target,
+            },
+        );
+        assert!(matches!(
+            builder.compile(),
+            Err(CompileError::InvalidGrammar(_))
+        ));
+    }
+}
+
+#[test]
+fn precompiled_binary_image_round_trips_standard_and_mode_grammars() {
+    let mut builder = GrammarBuilder::new();
+    let word = builder.terminal("word", Regex::range(b'a', b'z').one_or_more(), true);
+    builder.skip("space", Regex::byte(b' ').one_or_more());
+    let document = builder.nonterminal("document", true);
+    builder.production(document, [word]);
+    builder.start(document);
+    let grammar = builder.compile().unwrap();
+    let bytes = grammar.to_bytes();
+    let restored = OwnedGrammar::from_bytes(&bytes).unwrap();
+    assert_eq!(grammar.as_abi().abi_version, asast_abi::ABI_VERSION);
+    assert!(grammar.as_prefix_abi().is_none());
+    assert!(restored.as_prefix_abi().is_none());
+    assert_eq!(restored.to_bytes(), bytes);
+    assert_eq!(restored.symbol_id(word), grammar.symbol_id(word));
+    assert_eq!(restored.as_abi().state_count, grammar.as_abi().state_count);
+
+    let mut mode_builder = GrammarBuilder::new();
+    let open = mode_builder.terminal("open", Regex::byte(b'{'), false);
+    let close = mode_builder.terminal("close", Regex::byte(b'}'), false);
+    let inner = mode_builder.lexer_mode("inner");
+    mode_builder.set_token_modes(close, &[inner]);
+    mode_builder.mode_action(
+        LexerMode::DEFAULT,
+        open,
+        ModeAction {
+            operation: asast_abi::MODE_PUSH,
+            target: inner.id(),
+        },
+    );
+    mode_builder.mode_action(
+        inner,
+        close,
+        ModeAction {
+            operation: asast_abi::MODE_POP,
+            target: 0,
+        },
+    );
+    let root = mode_builder.nonterminal("document", true);
+    mode_builder.production(root, [open, close]);
+    mode_builder.start(root);
+    let mode_grammar = mode_builder.compile().unwrap();
+    assert_eq!(
+        mode_grammar.as_abi().abi_version,
+        asast_abi::MODE_ABI_VERSION
+    );
+    assert!(mode_grammar.as_prefix_abi().is_none());
+    let mode_bytes = mode_grammar.to_bytes();
+    let restored_mode = OwnedGrammar::from_bytes(&mode_bytes).unwrap();
+    assert_eq!(restored_mode.to_bytes(), mode_bytes);
+    assert_eq!(
+        restored_mode.as_mode_abi().unwrap().mode_count,
+        mode_grammar.as_mode_abi().unwrap().mode_count
+    );
+
+    assert!(OwnedGrammar::from_bytes(b"short").is_err());
+    let mut trailing = bytes.clone();
+    trailing.push(0);
+    assert!(OwnedGrammar::from_bytes(&trailing).is_err());
+}
+
+#[test]
+fn context_metadata_round_trips_and_keeps_class_terminal_unlexed() {
+    let mut b = GrammarBuilder::new();
+    let kw = b.terminal("kw", Regex::literal("type"), false);
+    let id = b.terminal("id", Regex::range(b'a', b'z').one_or_more(), true);
+    let class = b.terminal("type_name", Regex::choice([]), true);
+    let lbrace = b.terminal("lbrace", Regex::byte(b'{'), false);
+    let rbrace = b.terminal("rbrace", Regex::byte(b'}'), false);
+    let decl = b.nonterminal("decl", true);
+    let block = b.nonterminal("block", true);
+    let root = b.nonterminal("root", true);
+    b.production(root, [decl, class])
+        .production(root, [block])
+        .production(decl, [kw, id])
+        .production(block, [lbrace, id, rbrace])
+        .classify_names(id)
+        .bind_name(decl, 1, class)
+        .scope_on_shift(block, lbrace, 0, 1)
+        .pop_scope_on_reduce(block, 1)
+        .start(root);
+    let g = b.compile().unwrap();
+    let c = g.as_context_abi().unwrap();
+    assert_eq!(c.modes.common.abi_version, asast_abi::CONTEXT_ABI_VERSION);
+    assert_eq!(c.classifier_count, 1);
+    assert_eq!(unsafe { *c.classifiers }, g.symbol_id(id).unwrap());
+    let reductions = unsafe {
+        std::slice::from_raw_parts(
+            c.reduction_actions,
+            c.modes.common.production_count as usize,
+        )
+    };
+    assert!(
+        reductions
+            .iter()
+            .any(|a| a.operation == asast_abi::REDUCE_BIND
+                && a.child_index == 1
+                && a.symbol == g.symbol_id(class).unwrap())
+    );
+    assert!(
+        reductions
+            .iter()
+            .any(|a| a.operation == asast_abi::REDUCE_POP && a.count == 1)
+    );
+    let scope = unsafe {
+        std::slice::from_raw_parts(
+            c.scope_actions,
+            c.modes.common.state_count as usize * c.modes.common.terminal_count as usize,
+        )
+    };
+    assert!(scope.contains(&(1 << 16)));
+    let actions = unsafe {
+        std::slice::from_raw_parts(
+            c.modes.common.parse_actions,
+            c.modes.common.state_count as usize * c.modes.common.terminal_count as usize,
+        )
+    };
+    let raw_id = g.symbol_id(id).unwrap() as usize;
+    let class_id = g.symbol_id(class).unwrap() as usize;
+    assert!(
+        actions
+            .chunks(c.modes.common.terminal_count as usize)
+            .any(|row| row[class_id] < 0 && row[raw_id] == row[class_id])
+    );
+    let accepts = unsafe {
+        std::slice::from_raw_parts(
+            c.modes.common.lex_accepts,
+            c.modes.common.lexer_state_count as usize,
+        )
+    };
+    assert!(!accepts.contains(&g.symbol_id(class).unwrap()));
+    let bytes = g.to_bytes();
+    let restored = OwnedGrammar::from_bytes(&bytes).unwrap();
+    assert_eq!(restored.to_bytes(), bytes);
+    assert!(restored.as_context_abi().is_some());
+    assert!(restored.as_prefix_abi().is_none());
+}
+
+#[test]
+fn context_metadata_rejects_bad_indexes_and_targets() {
+    for (index, skip_target) in [(1, false), (0, true)] {
+        let mut b = GrammarBuilder::new();
+        let token = b.terminal("token", Regex::byte(b'x'), true);
+        let target = if skip_target {
+            b.skip("target", Regex::byte(b'y'))
+        } else {
+            b.terminal("target", Regex::choice([]), true)
+        };
+        let lhs = b.nonterminal("lhs", true);
+        b.production(lhs, [token])
+            .bind_name(lhs, index, target)
+            .start(lhs);
+        assert!(matches!(b.compile(), Err(CompileError::InvalidGrammar(_))));
+    }
+}
+
+#[test]
+fn scope_shift_conflicts_with_unannotated_item_on_same_shift() {
+    let mut b = GrammarBuilder::new();
+    let token = b.terminal("token", Regex::byte(b'x'), false);
+    let left = b.nonterminal("left", true);
+    let right = b.nonterminal("right", true);
+    let root = b.nonterminal("root", true);
+    b.production(root, [left])
+        .production(root, [right])
+        .production(left, [token])
+        .production(right, [token])
+        .scope_on_shift(left, token, 0, 1)
+        .start(root);
+    assert!(matches!(b.compile(), Err(CompileError::InvalidGrammar(_))));
+}
+
+fn prefix_builder(pattern: Regex) -> (GrammarBuilder, Symbol, Symbol, Symbol) {
+    let mut builder = GrammarBuilder::new();
+    let raw = builder.terminal("raw", pattern, true);
+    let root = builder.nonterminal("root", true);
+    let replacement = builder.terminal("replacement", Regex::byte(b'>'), false);
+    builder
+        .production(root, [raw])
+        .production(root, [replacement])
+        .start(root);
+    (builder, raw, replacement, root)
+}
+
+#[test]
+fn prefix_alternatives_require_a_strictly_shorter_match() {
+    for (pattern, minimum) in [
+        (Regex::literal("abcd"), 4),
+        (Regex::bytes(b"ab"), 1),
+        (Regex::byte(b'a').repeat(2, Some(4)), 2),
+        (
+            Regex::choice([Regex::literal("abcd"), Regex::literal("ab")]),
+            2,
+        ),
+        (
+            Regex::sequence([Regex::byte(b'a'), Regex::byte(b'b').one_or_more()]),
+            2,
+        ),
+        (Regex::choice([Regex::choice([]), Regex::literal("ab")]), 2),
+        (Regex::choice([]), 0),
+    ] {
+        for prefix in 0..=minimum + 1 {
+            let (mut builder, raw, replacement, _) = prefix_builder(pattern.clone());
+            builder.prefix_alternative(raw, replacement, prefix);
+            assert_eq!(
+                builder.compile().is_ok(),
+                prefix > 0 && prefix < minimum,
+                "{pattern:?}: {prefix}"
+            );
+        }
+    }
+}
+
+#[test]
+fn prefix_alternatives_reject_bad_symbols_roles_duplicates_and_chains() {
+    for case in 0..16 {
+        let (mut builder, raw, replacement, root) = prefix_builder(Regex::literal(">>"));
+        let skip = builder.skip("space", Regex::literal("  "));
+        let other = builder.terminal("other", Regex::literal(">>>"), false);
+        let (from, to) = match case {
+            0 => (Symbol::EOF, replacement),
+            1 => (Symbol::ERROR, replacement),
+            2 => (root, replacement),
+            3 => (Symbol(usize::MAX), replacement),
+            4 => (skip, replacement),
+            5 => (raw, Symbol::EOF),
+            6 => (raw, Symbol::ERROR),
+            7 => (raw, root),
+            8 => (raw, Symbol(usize::MAX)),
+            9 => (raw, skip),
+            10 => (raw, raw),
+            _ => (raw, replacement),
+        };
+        builder.prefix_alternative(from, to, 1);
+        match case {
+            11 => {
+                builder.prefix_alternative(raw, replacement, 1);
+            }
+            12 => {
+                builder.set_symbol_flags(raw, asast_abi::SYMBOL_OPEN);
+            }
+            13 => {
+                builder.set_symbol_flags(replacement, asast_abi::SYMBOL_CLOSE);
+            }
+            14 => {
+                builder.prefix_alternative(other, raw, 1);
+            }
+            15 => {
+                builder.prefix_alternatives.clear();
+                builder
+                    .prefix_alternative(raw, other, 1)
+                    .prefix_alternative(other, raw, 1);
+            }
+            _ => {}
+        }
+        assert!(
+            matches!(builder.compile(), Err(CompileError::InvalidGrammar(_))),
+            "case {case}"
+        );
+    }
+}
+
+#[test]
+fn prefix_alternatives_require_default_actions_in_every_mode() {
+    for use_raw in [false, true] {
+        for mode_index in 0..3 {
+            for action in [
+                ModeAction::default(),
+                ModeAction::default().with_prefix(1),
+                ModeAction {
+                    operation: asast_abi::MODE_POP,
+                    target: 0,
+                },
+            ] {
+                let (mut builder, raw, replacement, _) = prefix_builder(Regex::literal(">>"));
+                let second = builder.lexer_mode("second");
+                let inactive = builder.lexer_mode("inactive");
+                builder.copy_lexer_mode(LexerMode::DEFAULT, second);
+                builder.mode_action(
+                    [LexerMode::DEFAULT, second, inactive][mode_index],
+                    if use_raw { raw } else { replacement },
+                    action,
+                );
+                builder.prefix_alternative(raw, replacement, 1);
+                assert_eq!(builder.compile().is_ok(), action == ModeAction::default());
+            }
+        }
+    }
+}
+
+#[test]
+fn prefix_alternatives_exclude_names_regardless_of_configuration_order() {
+    for prefix_first in [false, true] {
+        for classifier in [false, true] {
+            for use_raw in [false, true] {
+                let (mut builder, raw, replacement, root) = prefix_builder(Regex::literal(">>"));
+                if prefix_first {
+                    builder.prefix_alternative(raw, replacement, 1);
+                }
+                let symbol = if use_raw { raw } else { replacement };
+                if classifier {
+                    builder.classify_names(symbol);
+                } else {
+                    builder.bind_name(root, 0, symbol);
+                }
+                if !prefix_first {
+                    builder.prefix_alternative(raw, replacement, 1);
+                }
+                assert!(matches!(
+                    builder.compile(),
+                    Err(CompileError::InvalidGrammar(_))
+                ));
+            }
+        }
+    }
+}
+
+#[test]
+fn prefix_alternatives_reject_layout_even_on_unmapped_terminals() {
+    let (mut builder, raw, replacement, _) = prefix_builder(Regex::literal(">>"));
+    for (name, byte, flag) in [
+        ("newline", b'\n', asast_abi::SYMBOL_NEWLINE),
+        ("indent", b'\t', asast_abi::SYMBOL_INDENT),
+        ("dedent", b'\r', asast_abi::SYMBOL_DEDENT),
+    ] {
+        let token = builder.terminal(name, Regex::byte(byte), false);
+        builder.set_symbol_flags(token, flag);
+    }
+    builder.prefix_alternative(raw, replacement, 1);
+    assert!(matches!(
+        builder.compile(),
+        Err(CompileError::InvalidGrammar(_))
+    ));
+}
+
+#[test]
+fn prefix_metadata_round_trips_with_and_without_modes_and_conflicts() {
+    for modes in [false, true] {
+        for conflicts in [false, true] {
+            let (mut builder, raw, replacement, root) = prefix_builder(Regex::literal(">>"));
+            if conflicts {
+                let token = builder.terminal("token", Regex::byte(b'x'), true);
+                let left = builder.nonterminal("left", false);
+                let right = builder.nonterminal("right", false);
+                builder.production(root, [left]).production(root, [right]);
+                let first = builder.production_id(left, [token]);
+                let second = builder.production_id(right, [token]);
+                builder.allow_conflict(first, second, Symbol::EOF);
+            }
+            if modes {
+                let second = builder.lexer_mode("second");
+                builder.copy_lexer_mode(LexerMode::DEFAULT, second);
+            }
+            builder.prefix_alternative(raw, replacement, 1);
+            let grammar = builder.compile().unwrap();
+            let header = grammar.as_abi() as *const Grammar;
+            let grammar = Box::new(grammar);
+            assert_eq!(grammar.as_abi().abi_version, asast_abi::PREFIX_ABI_VERSION);
+            assert_eq!(grammar.as_abi() as *const Grammar, header);
+            let prefix = grammar.as_prefix_abi().unwrap();
+            assert_eq!(
+                header.cast::<PrefixGrammar>(),
+                prefix as *const PrefixGrammar
+            );
+            assert!(std::ptr::eq(
+                grammar.as_context_abi().unwrap(),
+                &prefix.ambiguity.context
+            ));
+            assert!(std::ptr::eq(
+                grammar.as_ambiguity_abi().unwrap(),
+                &prefix.ambiguity
+            ));
+            let count = grammar.as_abi().terminal_count as usize;
+            let alternatives =
+                unsafe { std::slice::from_raw_parts(prefix.prefix_alternatives, count) };
+            assert_eq!(
+                alternatives[grammar.symbol_id(raw).unwrap() as usize],
+                PrefixAlternative {
+                    symbol: grammar.symbol_id(replacement).unwrap(),
+                    prefix_bytes: 1
+                }
+            );
+            assert_eq!(
+                alternatives[grammar.symbol_id(replacement).unwrap() as usize],
+                PrefixAlternative::default()
+            );
+            assert_eq!(grammar._scope_actions.len(), grammar._parse_actions.len());
+            assert_eq!(grammar._conflict_lookup.len(), grammar._parse_actions.len());
+            assert_eq!(prefix.ambiguity.conflict_count > 0, conflicts);
+            if !conflicts {
+                assert!(grammar._choices.is_empty());
+                assert!(grammar._conflict_lookup.iter().all(|&entry| entry == 0));
+            }
+            let bytes = grammar.to_bytes();
+            let restored = OwnedGrammar::from_bytes(&bytes).unwrap();
+            assert_eq!(restored.to_bytes(), bytes);
+            assert_eq!(restored._prefix_alternatives, grammar._prefix_alternatives);
+            assert_eq!(
+                (restored.as_abi() as *const Grammar).cast::<PrefixGrammar>(),
+                restored.as_prefix_abi().unwrap() as *const PrefixGrammar
+            );
+        }
+    }
+}
+
+fn set_image_prefix(
+    bytes: &mut [u8],
+    terminal_count: usize,
+    raw: usize,
+    symbol: u32,
+    prefix_bytes: u32,
+) {
+    let offset = bytes.len() - terminal_count * 8 + raw * 8;
+    bytes[offset..offset + 4].copy_from_slice(&symbol.to_le_bytes());
+    bytes[offset + 4..offset + 8].copy_from_slice(&prefix_bytes.to_le_bytes());
+}
+
+#[test]
+fn prefix_images_reject_malformed_missing_and_chained_maps() {
+    let (mut builder, raw, replacement, root) = prefix_builder(Regex::literal(">>"));
+    let other = builder.terminal("other", Regex::literal(">>>"), false);
+    builder.prefix_alternative(raw, replacement, 1);
+    let grammar = builder.compile().unwrap();
+    let raw = grammar.symbol_id(raw).unwrap();
+    let replacement = grammar.symbol_id(replacement).unwrap();
+    let other = grammar.symbol_id(other).unwrap();
+    let count = grammar.as_abi().terminal_count as usize;
+    let bytes = grammar.to_bytes();
+    for (from, to, length) in [
+        (0, replacement, 1),
+        (1, replacement, 1),
+        (raw, 0, 1),
+        (raw, 1, 1),
+        (raw, grammar.symbol_id(root).unwrap(), 1),
+        (raw, asast_abi::NONE, 1),
+        (raw, replacement, 0),
+        (raw, raw, 1),
+        (raw, replacement, u32::MAX),
+        (raw, asast_abi::NONE, 0),
+        (replacement, raw, 1),
+        (other, raw, 1),
+    ] {
+        let mut malformed = bytes.clone();
+        set_image_prefix(&mut malformed, count, from as usize, to, length);
+        assert!(
+            matches!(
+                OwnedGrammar::from_bytes(&malformed),
+                Err(CompileError::InvalidGrammar(_))
+            ),
+            "{from} -> {to}, {length}"
+        );
+    }
+    for removed in [1, count * 8] {
+        assert!(OwnedGrammar::from_bytes(&bytes[..bytes.len() - removed]).is_err());
+    }
+    let mut large = bytes;
+    set_image_prefix(&mut large, count, raw as usize, replacement, u32::MAX - 1);
+    assert!(OwnedGrammar::from_bytes(&large).is_ok());
+}
+
+#[test]
+fn prefix_images_reject_roles_modes_classifiers_and_binding_targets() {
+    for case in 0..10 {
+        for use_raw in [false, true] {
+            let (mut builder, raw, replacement, root) = prefix_builder(Regex::literal(">>"));
+            let identifier = builder.terminal("id", Regex::byte(b'i'), true);
+            let class = builder.terminal("class", Regex::choice([]), true);
+            let second = builder.lexer_mode("second");
+            builder.copy_lexer_mode(LexerMode::DEFAULT, second);
+            builder
+                .classify_names(identifier)
+                .bind_name(root, 0, class)
+                .prefix_alternative(raw, replacement, 1);
+            let mut grammar = builder.compile().unwrap();
+            let id = grammar
+                .symbol_id(if use_raw { raw } else { replacement })
+                .unwrap() as usize;
+            let identifier_id = grammar.symbol_id(identifier).unwrap() as usize;
+            let count = grammar.as_abi().terminal_count as usize;
+            match case {
+                0 => grammar._symbol_flags[id] |= asast_abi::SYMBOL_SKIP,
+                1 => grammar._symbol_flags[id] |= asast_abi::SYMBOL_OPEN,
+                2 => grammar._symbol_flags[id] |= asast_abi::SYMBOL_CLOSE,
+                3 => grammar._symbol_flags[identifier_id] |= asast_abi::SYMBOL_NEWLINE,
+                4 => grammar._classifiers[0] = id as u32,
+                5 => grammar._reduction_actions[0].symbol = id as u32,
+                6 | 7 => {
+                    grammar._mode_actions.as_mut().unwrap()[(case - 6) * count + id] =
+                        ModeAction::default().with_prefix(1)
+                }
+                _ => {
+                    grammar._mode_actions.as_mut().unwrap()[(case - 8) * count + id] = ModeAction {
+                        operation: asast_abi::MODE_POP,
+                        target: 0,
+                    }
+                }
+            }
+            assert!(
+                matches!(
+                    OwnedGrammar::from_bytes(&grammar.to_bytes()),
+                    Err(CompileError::InvalidGrammar(_))
+                ),
+                "case {case}, raw {use_raw}"
+            );
+        }
+    }
+}
+
+#[test]
+fn prefix_images_preserve_legacy_context_bytes_and_zero_conflict_rules() {
+    let build = |prefix| {
+        let (mut builder, raw, replacement, root) = prefix_builder(Regex::literal(">>"));
+        builder.pop_scope_on_reduce(root, 1);
+        if prefix {
+            builder.prefix_alternative(raw, replacement, 1);
+        }
+        builder.compile().unwrap()
+    };
+    let legacy = build(false);
+    let prefix = build(true);
+    assert_eq!(legacy.as_abi().abi_version, asast_abi::CONTEXT_ABI_VERSION);
+    assert!(legacy.as_prefix_abi().is_none());
+    let bytes = prefix.to_bytes();
+    let map_len = prefix.as_abi().terminal_count as usize * 8;
+    let ambiguity_len = 8 + prefix._conflict_lookup.len() * 4;
+    let mut legacy_bytes = bytes[..bytes.len() - map_len - ambiguity_len].to_vec();
+    legacy_bytes[8..12].copy_from_slice(&asast_abi::CONTEXT_ABI_VERSION.to_le_bytes());
+    assert_eq!(legacy_bytes, legacy.to_bytes());
+    assert_eq!(
+        OwnedGrammar::from_bytes(&legacy_bytes).unwrap().to_bytes(),
+        legacy_bytes
+    );
+    let mut empty_abi4 = bytes[..bytes.len() - map_len].to_vec();
+    empty_abi4[8..12].copy_from_slice(&asast_abi::AMBIGUITY_ABI_VERSION.to_le_bytes());
+    assert!(OwnedGrammar::from_bytes(&empty_abi4).is_err());
+    let mut unused_choice = bytes.clone();
+    let ambiguity_offset = bytes.len() - map_len - ambiguity_len;
+    unused_choice[ambiguity_offset + 4..ambiguity_offset + 8].copy_from_slice(&1u32.to_le_bytes());
+    unused_choice.splice(
+        bytes.len() - map_len..bytes.len() - map_len,
+        (-1i32).to_le_bytes(),
+    );
+    assert!(OwnedGrammar::from_bytes(&unused_choice).is_err());
+    let mut bad_lookup = bytes;
+    let lookup_offset = bad_lookup.len() - map_len - prefix._conflict_lookup.len() * 4;
+    bad_lookup[lookup_offset..lookup_offset + 4].copy_from_slice(&1u32.to_le_bytes());
+    assert!(OwnedGrammar::from_bytes(&bad_lookup).is_err());
+}

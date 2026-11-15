@@ -1,0 +1,14 @@
+{
+  "project": "harbor-taskboard-fixtures",
+  "mode": "offline",
+  "base_directory": "..",
+  "inputs": ["api/*.json", "schemas/*.json", "events/*.json", "fixtures/*.json"],
+  "output_directory": "build-preview",
+  "steps": [
+    {"name": "parse", "tool": "python-json", "reject_duplicate_keys": true},
+    {"name": "check-links", "allow_remote_references": false},
+    {"name": "copy", "preserve_paths": true}
+  ],
+  "limits": {"max_document_bytes": 65536, "max_tasks_per_page": 100},
+  "features": {"network": false, "minify": false, "source_maps": false}
+}

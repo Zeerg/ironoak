@@ -1,0 +1,12 @@
+<?php function bad(): First& {}
+<?php function bad(): &Second {}
+<?php function bad(): First&&Second {}
+<?php function bad(): ?First&Second {}
+<?php function bad(): First&Second|Third {}
+<?php $value instanceof $holder->;
+<?php $value instanceof $holder->type();
+<?php $value instanceof $holder->type->;
+<?php $array = ['key' => &];
+<?php $array = ['key' => &1];
+<?php $array = ['key' => &($value)];
+<?php $array = ['key' => &$holder->];

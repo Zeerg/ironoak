@@ -1,0 +1,13 @@
+crates/abi/src/lib.rs OK
+crates/asast/asm/aarch64.S OK
+crates/grammar/src/lib.rs OK
+crates/grammar/src/parser.rs OK
+crates/grammar/src/tests.rs OK
+crates/asast/src/lib.rs OK
+crates/asast/src/extension.rs OK
+crates/asast/src/prefix_tests.rs OK
+grammars/cpp/src/lib.rs OK
+crates/asast/tests/coverage_cpp.rs OK
+crates/asast/tests/runtime.rs OK
+Only C++ grammar and coverage differ from CPP192.
+All11 frozen sources,19 C publication pins, and4 independently qualified shared sources pass.

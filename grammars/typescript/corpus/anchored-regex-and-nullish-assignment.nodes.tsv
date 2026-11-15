@@ -1,0 +1,304 @@
+statement	const contentType = /^application\/json/;
+variable_declaration	const contentType = /^application\/json/;
+variable_declarators	contentType = /^application\/json/
+variable_declarator	contentType = /^application\/json/
+binding_pattern	contentType
+identifier_name	contentType
+identifier	contentType
+identifier_token	contentType
+optional_initializer	= /^application\/json/
+const	const
+=	=
+;	;
+expression	/^application\/json/
+assignment_expression	/^application\/json/
+logical_or_expression	/^application\/json/
+logical_and_expression	/^application\/json/
+equality_expression	/^application\/json/
+comparison_expression	/^application\/json/
+relational_expression	/^application\/json/
+additive_expression	/^application\/json/
+multiplicative_expression	/^application\/json/
+unary_expression	/^application\/json/
+postfix_expression	/^application\/json/
+primary_expression	/^application\/json/
+regular_expression	/^application\/json/
+regular_expression_start	/^
+regular_expression_body	application
+regular_expression_body	application\/
+regular_expression_body	application\/json
+regular_expression_item	application
+regular_expression_item	\/
+regular_expression_item	json
+regular_expression_character	application
+regular_expression_character	json
+regular_expression_text	application
+regular_expression_text	json
+regular_expression_escape	\/
+regular_expression_escape_token	\/
+regular_expression_end	/
+regular_expression	/^\d+$/
+regular_expression_body	\d
+regular_expression_body	\d+$
+regular_expression_item	\d
+regular_expression_escape	\d
+regular_expression_escape_token	\d
+regular_expression_character	+$
+regular_expression_text	+$
+regular_expression	/^a[bc/]d$/gi
+regular_expression_body	a
+regular_expression_body	a[bc/]
+regular_expression_body	a[bc/]d$
+regular_expression_item	a
+regular_expression_item	[bc/]
+regular_expression_item	d$
+regular_expression_character	a
+regular_expression_character	d$
+regular_expression_text	a
+regular_expression_text	d$
+regular_expression_class	[bc/]
+regular_expression_class_start	[
+regular_expression_class_body	bc/
+regular_expression_class_item	bc/
+regular_expression_class_character	bc/
+regular_expression_class_text	bc/
+regular_expression_class_end	]
+regular_expression_end	/gi
+regular_expression	/^$/
+regular_expression_body	$
+regular_expression_item	$
+regular_expression_character	$
+regular_expression_text	$
+regular_expression	/^/
+regular_expression_body	
+regular_expression	/^[]$/
+regular_expression_body	[]
+regular_expression_body	[]$
+regular_expression_item	[]
+regular_expression_class	[]
+regular_expression_class_body	
+regular_expression	/^0[box]/i
+regular_expression_class	[box]
+regular_expression_class_body	box
+regular_expression_class_character	box
+regular_expression_class_text	box
+regular_expression_end	/i
+regular_expression	/^[a\]\/\\]$/
+regular_expression_body	[a\]\/\\]
+regular_expression_body	[a\]\/\\]$
+regular_expression_class	[a\]\/\\]
+regular_expression_class_body	a
+regular_expression_class_body	a\]
+regular_expression_class_body	a\]\/
+regular_expression_class_body	a\]\/\\
+regular_expression_class_item	a
+regular_expression_class_item	\]
+regular_expression_class_item	\/
+regular_expression_class_item	\\
+regular_expression_class_character	a
+regular_expression_class_text	a
+regular_expression_class_escape	\]
+regular_expression_class_escape	\/
+regular_expression_class_escape	\\
+regular_expression_class_escape_token	\]
+regular_expression_class_escape_token	\/
+regular_expression_class_escape_token	\\
+regular_expression	/^a b\tc$/
+regular_expression_text	a b
+regular_expression_escape	\t
+regular_expression_text	c$
+regular_expression	/^a\/\*b\*\/c$/
+regular_expression_escape	\*
+regular_expression_escape_token	\*
+regular_expression	/^(ab|cd){1,2}$/
+regular_expression_text	(ab|cd){1,2}$
+regular_expression_end	/dgimsy
+regular_expression_end	/u
+regular_expression_end	/v
+regular_expression	/^flags$/z
+regular_expression_end	/z
+regular_expression	/^flags$/2g
+regular_expression_end	/2g
+regular_expression	/^flags$/$flag_Name
+regular_expression_end	/$flag_Name
+regular_expression	/^flags$/as
+regular_expression_end	/as
+asserted_comparison_expression	/^value$/ as Pattern
+relational_expression	/^value$/ in patterns
+non_if_statement	/^start$/.test(value);
+matched_statement	/^start$/.test(value);
+statement_expression	/^start$/.test(value)
+statement_assignment	/^start$/.test(value)
+statement_logical_or	/^start$/.test(value)
+statement_logical_and	/^start$/.test(value)
+statement_equality	/^start$/.test(value)
+statement_compare	/^start$/.test(value)
+statement_relational	/^start$/.test(value)
+statement_additive	/^start$/.test(value)
+statement_multiply	/^start$/.test(value)
+statement_unary	/^start$/.test(value)
+statement_postfix_expression	/^start$/.test(value)
+statement_call_expression	/^start$/.test(value)
+statement_postfix_expression	/^start$/.test
+statement_postfix_expression	/^start$/
+statement_primary	/^start$/
+regular_expression	/^start$/
+regular_expression_body	start$
+regular_expression_character	start$
+regular_expression_text	start$
+property_name	test
+identifier_name	test
+identifier	test
+identifier_token	test
+.	.
+arguments	(value)
+argument_list	value
+argument	value
+(	(
+)	)
+statement_primary	(/^grouped$/)
+parenthesized_assignment_expression	/^grouped$/
+parenthesized_logical_or_expression	/^grouped$/
+parenthesized_logical_and_expression	/^grouped$/
+parenthesized_equality_expression	/^grouped$/
+parenthesized_comparison_expression	/^grouped$/
+parenthesized_relational_expression	/^grouped$/
+parenthesized_additive_expression	/^grouped$/
+parenthesized_multiplicative_expression	/^grouped$/
+parenthesized_unary_expression	/^grouped$/
+parenthesized_postfix_expression	/^grouped$/
+parenthesized_primary_expression	/^grouped$/
+regular_expression	/^grouped$/
+primary_expression	(/^wrapped$/)
+parenthesized_primary_expression	/^wrapped$/
+postfix_expression	/^member$/.test
+call_expression	/^member$/.test(value)
+statement_call_expression	consume(/^argument$/)
+argument	/^argument$/
+regular_expression	/^argument$/
+return_statement	return /^return$/.test(value);
+regular_expression	/^return$/
+expression	total / count / scale
+assignment_expression	total / count / scale
+logical_or_expression	total / count / scale
+logical_and_expression	total / count / scale
+equality_expression	total / count / scale
+comparison_expression	total / count / scale
+relational_expression	total / count / scale
+additive_expression	total / count / scale
+multiplicative_expression	total / count / scale
+multiplicative_expression	total / count
+multiplicative_expression	total
+unary_expression	total
+postfix_expression	total
+primary_expression	total
+identifier_name	total
+identifier	total
+identifier_token	total
+unary_expression	count
+/	/
+statement_expression	total / count / scale / unit
+statement_assignment	total / count / scale / unit
+statement_logical_or	total / count / scale / unit
+statement_logical_and	total / count / scale / unit
+statement_equality	total / count / scale / unit
+statement_compare	total / count / scale / unit
+statement_relational	total / count / scale / unit
+statement_additive	total / count / scale / unit
+statement_multiply	total / count / scale / unit
+statement_multiply	total / count / scale
+statement_multiply	total / count
+statement_multiply	total
+statement_unary	total
+statement_postfix_expression	total
+statement_primary	total
+parenthesized_assignment_expression	total / count / scale
+parenthesized_logical_or_expression	total / count / scale
+parenthesized_logical_and_expression	total / count / scale
+parenthesized_equality_expression	total / count / scale
+parenthesized_comparison_expression	total / count / scale
+parenthesized_relational_expression	total / count / scale
+parenthesized_additive_expression	total / count / scale
+parenthesized_multiplicative_expression	total / count / scale
+multiplicative_expression	/^number$/ / count
+regular_expression	/^number$/
+multiplicative_expression	total / /^divisor$/.test(value)
+regular_expression	/^divisor$/
+template_string	`${/^a{1}\/b$/.test(value)}`
+template_parts	${/^a{1}\/b$/.test(value)}
+template_substitution	${/^a{1}\/b$/.test(value)}
+expression	/^a{1}\/b$/.test(value)
+call_expression	/^a{1}\/b$/.test(value)
+regular_expression	/^a{1}\/b$/
+regular_expression_body	a{1}
+regular_expression_body	a{1}\/
+regular_expression_body	a{1}\/b$
+regular_expression_text	a{1}
+regular_expression_text	b$
+`	`
+${	${
+}	}
+template_string	`outer ${/^a[}/]b{1}\/c$/gi.test(value)} ${`inner ${value}`} end`
+template_substitution	${/^a[}/]b{1}\/c$/gi.test(value)}
+regular_expression	/^a[}/]b{1}\/c$/gi
+regular_expression_body	a[}/]
+regular_expression_body	a[}/]b{1}
+regular_expression_body	a[}/]b{1}\/
+regular_expression_body	a[}/]b{1}\/c$
+regular_expression_class	[}/]
+regular_expression_class_body	}/
+regular_expression_class_item	}/
+regular_expression_class_character	}/
+regular_expression_class_text	}/
+regular_expression_text	b{1}
+template_substitution	${`inner ${value}`}
+template_string	`inner ${value}`
+template_substitution	${value}
+template_text	outer
+template_text	inner
+template_text	 end
+object_literal	{ pattern: /^object{1}$/, nested: `inner ${/^nested$/.test(value)}` }
+regular_expression	/^object{1}$/
+regular_expression	/^nested$/
+arrow_function	() => /^arrow$/
+arrow_body	/^arrow$/
+statement_primary	/^arrow$/
+regular_expression	/^property$/
+statement_expression	cache ??= /^fallback$/
+statement_assignment	cache ??= /^fallback$/
+statement_postfix_expression	cache
+statement_primary	cache
+compound_assignment_operator	??=
+??=	??=
+assignment_expression	/^fallback$/
+logical_or_expression	/^fallback$/
+logical_and_expression	/^fallback$/
+equality_expression	/^fallback$/
+comparison_expression	/^fallback$/
+relational_expression	/^fallback$/
+additive_expression	/^fallback$/
+multiplicative_expression	/^fallback$/
+unary_expression	/^fallback$/
+postfix_expression	/^fallback$/
+primary_expression	/^fallback$/
+regular_expression	/^fallback$/
+expression	cache ??= /^initializer$/
+assignment_expression	cache ??= /^initializer$/
+postfix_expression	cache
+primary_expression	cache
+regular_expression	/^initializer$/
+expression	(cache ??= /^parenthesized$/)
+primary_expression	(cache ??= /^parenthesized$/)
+parenthesized_assignment_expression	cache ??= /^parenthesized$/
+assignment_expression	/^parenthesized$/
+regular_expression	/^parenthesized$/
+statement_assignment	cache ??= other ??= /^chain$/
+assignment_expression	other ??= /^chain$/
+assignment_expression	/^chain$/
+expression	count ??= 1
+assignment_expression	count ??= 1
+number	1
+parenthesized_assignment_expression	cache ??= /^statementGroup$/
+statement_assignment	division /= count
+compound_assignment_operator	/=
+/=	/=

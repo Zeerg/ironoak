@@ -1,0 +1,6 @@
+<p><?php $value = ; ?></p>
+<p><?= ?></p>
+<p><?= $value + ?></p>
+<p><?php if (true) { ?>text
+<p><?php foreach ($values as ) { ?>text<?php } ?>
+<p><?php echo 1 + ?>text

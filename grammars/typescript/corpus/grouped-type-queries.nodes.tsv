@@ -1,0 +1,205 @@
+export_declaration	export type LogLevel = (typeof LOG_LEVELS)[number];
+export	export
+declaration	type LogLevel = (typeof LOG_LEVELS)[number];
+type_alias_declaration	type LogLevel = (typeof LOG_LEVELS)[number];
+type_keyword	type
+identifier	LogLevel
+identifier_token	LogLevel
+=	=
+type	(typeof LOG_LEVELS)[number]
+union_type	(typeof LOG_LEVELS)[number]
+intersection_type	(typeof LOG_LEVELS)[number]
+type_postfix	(typeof LOG_LEVELS)[number]
+type_postfix	(typeof LOG_LEVELS)
+parenthesized_type_query	(typeof LOG_LEVELS)
+(	(
+typeof_type_query	typeof LOG_LEVELS
+typeof	typeof
+qualified_name	LOG_LEVELS
+identifier_name	LOG_LEVELS
+identifier	LOG_LEVELS
+identifier_token	LOG_LEVELS
+)	)
+[	[
+type	number
+union_type	number
+intersection_type	number
+type_postfix	number
+type_atom	number
+type_qualified_name	number
+type_identifier_name	number
+type_identifier	number
+identifier_token	number
+]	]
+;	;
+type_alias_declaration	type Simple = (typeof value);
+type	(typeof value)
+union_type	(typeof value)
+intersection_type	(typeof value)
+type_postfix	(typeof value)
+parenthesized_type_query	(typeof value)
+typeof_type_query	typeof value
+qualified_name	value
+identifier_name	value
+identifier	value
+identifier_token	value
+parenthesized_type_query	(typeof api.value)
+typeof_type_query	typeof api.value
+qualified_name	api.value
+qualified_name	api
+identifier_name	api
+identifier	api
+identifier_token	api
+.	.
+parenthesized_type_query	(typeof api.logs.LEVELS)
+typeof_type_query	typeof api.logs.LEVELS
+qualified_name	api.logs.LEVELS
+qualified_name	api.logs
+identifier	logs
+identifier_token	logs
+identifier	LEVELS
+identifier_token	LEVELS
+type	(typeof values)[]
+type_postfix	(typeof values)[]
+type_postfix	(typeof values)
+parenthesized_type_query	(typeof values)
+typeof_type_query	typeof values
+qualified_name	values
+identifier_name	values
+identifier	values
+identifier_token	values
+type_postfix	(typeof values)[Key]
+type	Key
+type_qualified_name	Key
+type_identifier_name	Key
+type_identifier	Key
+identifier_token	Key
+type_postfix	(typeof api.values)[number][]
+type_postfix	(typeof api.values)[number]
+type_postfix	(typeof api.values)
+parenthesized_type_query	(typeof api.values)
+typeof_type_query	typeof api.values
+qualified_name	api.values
+type_postfix	(typeof values)[][number]
+type_postfix	(typeof api.values)[Key][Other]
+type_postfix	(typeof api.values)[Key]
+type	Other
+type_identifier	Other
+identifier_token	Other
+type_postfix	(typeof values)[][]
+type	Box<(typeof value)>
+type_postfix	Box<(typeof value)>
+type_atom	Box<(typeof value)>
+type_atom	Box
+type_qualified_name	Box
+type_identifier_name	Box
+type_identifier	Box
+identifier_token	Box
+type_arguments	<(typeof value)>
+<	<
+type_list	(typeof value)
+>	>
+type_arguments	<(typeof api.values)[number], Other>
+type_list	(typeof api.values)[number], Other
+type_list	(typeof api.values)[number]
+,	,
+type	(typeof value) | Other
+union_type	(typeof value) | Other
+|	|
+type	Base & (typeof api.value)
+union_type	Base & (typeof api.value)
+intersection_type	Base & (typeof api.value)
+intersection_type	Base
+type_postfix	Base
+type_atom	Base
+type_identifier	Base
+&	&
+type	keyof (typeof api.value)[Key][]
+union_type	keyof (typeof api.value)[Key][]
+intersection_type	keyof (typeof api.value)[Key][]
+keyof_type	keyof (typeof api.value)[Key][]
+keyof	keyof
+type_postfix	(typeof api.value)[Key][]
+type_postfix	(typeof api.value)[Key]
+tuple_type	[(typeof first), (typeof api.second)[number]]
+tuple_elements	(typeof first), (typeof api.second)[number]
+tuple_elements	(typeof first)
+tuple_element	(typeof first)
+parenthesized_type_query	(typeof first)
+typeof_type_query	typeof first
+qualified_name	first
+tuple_element	(typeof api.second)[number]
+parenthesized_type_query	(typeof api.second)
+typeof_type_query	typeof api.second
+qualified_name	api.second
+type_postfix	(typeof api.second)[number]
+function_type	(item: (typeof value)) => (typeof api.values)[number]
+parameters	item: (typeof value)
+parameter_list	item: (typeof value)
+parameter	item: (typeof value)
+identifier_name	item
+identifier	item
+identifier_token	item
+optional_type	: (typeof value)
+optional_initializer	
+=>	=>
+type	(typeof api.values)[number]
+runtime_parameters	item: (typeof value)
+runtime_parameter_list	item: (typeof value)
+runtime_parameter	item: (typeof value)
+optional_return_type	: (typeof value)
+return_statement	return item;
+variable_declaration	let annotated: (typeof api.values)[number];
+variable_declarator	annotated: (typeof api.values)[number]
+binding_pattern	annotated
+optional_type	: (typeof api.values)[number]
+property_signature	field: (typeof value);
+method_signature	get(): (typeof api.values)[number];
+generic_parameters	<T = (typeof value)>
+generic_parameter_list	T = (typeof value)
+generic_parameter	T = (typeof value)
+satisfies_expression	value satisfies (typeof api.value)
+asserted_comparison_expression	value satisfies (typeof api.value)
+comparison_expression	value satisfies (typeof api.value)
+equality_expression	value satisfies (typeof api.value)
+logical_and_expression	value satisfies (typeof api.value)
+logical_or_expression	value satisfies (typeof api.value)
+assignment_expression	value satisfies (typeof api.value)
+expression	value satisfies (typeof api.value)
+satisfies_token	satisfies
+relational_expression	value
+additive_expression	value
+multiplicative_expression	value
+unary_expression	value
+postfix_expression	value
+primary_expression	value
+type	(typeof api.value)
+satisfies_expression	values satisfies (typeof api.values)[number][]
+type	(typeof api.values)[number][]
+assertion_target	() => (typeof api.value)
+function_assertion_intersection	() => (typeof api.value)
+function_type_assertion	() => (typeof api.value)
+function_type	() => (typeof api.value)
+parameters	
+as	as
+assertion_target	[(typeof value), Other]
+assertion_intersection	[(typeof value), Other]
+type_assertion	[(typeof value), Other]
+tuple_type	[(typeof value), Other]
+tuple_elements	(typeof value), Other
+satisfies_expression	value as unknown satisfies (typeof api.value)
+asserted_comparison_expression	value as unknown
+assertion_target	unknown
+type_assertion	unknown
+type_atom	typeof api.value
+type_postfix	typeof api.value
+type	(Left | Right)[]
+parenthesized_type	(Left | Right)
+parenthesized_union	Left | Right
+type_atom	(Left | Right)
+type_postfix	(Left | Right)[]
+assertion_target	typeof api.value
+assertion_intersection	typeof api.value
+type_assertion	typeof api.value
+expression	typeof value
+unary_expression	typeof value

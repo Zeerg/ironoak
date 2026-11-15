@@ -1,0 +1,21 @@
+type Invalid = (typeof value)<Item>;
+type Invalid = (typeof);
+type Invalid = (typeof api.);
+type Invalid = (typeof value;
+type Invalid = (typeof value)[;
+type Invalid = (typeof value Item);
+type Invalid = (typeof value)[Key;
+type Invalid = (typeof value) |;
+type Invalid = Base & (typeof);
+type Invalid = Box<(typeof)>;
+function invalid(item: (typeof value) {}
+const invalid = value satisfies (typeof api.);
+type Invalid = (typeof value)[]<Item>;
+type Invalid = (typeof value)[Key]<Item>;
+type Invalid = (typeof value).Member;
+type Unsupported = ((typeof value));
+type Unsupported = ((typeof value))[number];
+const unsupported = value as (typeof api.value);
+const unsupported = value as (typeof api.value)[];
+const unsupported = value as (typeof api.value)[Key];
+type Unsupported = readonly (typeof value)[];

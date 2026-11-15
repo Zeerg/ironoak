@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "next_id": 4,
+  "tasks": [
+    {"id": 1, "title": "Write release notes", "owner": "Ada", "priority": 2, "done": false},
+    {"id": 2, "title": "Review CSV parser", "owner": "Lin", "priority": 1, "done": true},
+    {"id": 3, "title": "Test JSON round-trip", "owner": "Ada", "priority": 3, "done": false}
+  ]
+}

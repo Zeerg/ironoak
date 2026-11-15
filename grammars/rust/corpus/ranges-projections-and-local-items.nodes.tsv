@@ -1,0 +1,134 @@
+full_range_expression	..
+expression	..
+assignment_expression	..
+logical_or_expression	..
+logical_and_expression	..
+comparison_expression	..
+condition_expression	..
+condition_assignment_expression	..
+condition_logical_or_expression	..
+condition_logical_and_expression	..
+condition_comparison_expression	..
+statement_expression	..
+statement_assignment_expression	..
+statement_logical_or_expression	..
+statement_logical_and_expression	..
+statement_comparison_expression	..
+..	..
+unary_expression	&b"payload"[..]
+postfix_expression	b"payload"[..]
+byte_string	b"payload"
+statement_postfix_expression	values[..]
+statement_expression	&values[..]
+qualified_expression	<&str as Decode>::decode
+expression	<&str as Decode>::decode
+assignment_expression	<&str as Decode>::decode
+logical_or_expression	<&str as Decode>::decode
+logical_and_expression	<&str as Decode>::decode
+comparison_expression	<&str as Decode>::decode
+additive_expression	<&str as Decode>::decode
+multiplicative_expression	<&str as Decode>::decode
+unary_expression	<&str as Decode>::decode
+postfix_expression	<&str as Decode>::decode
+primary_expression	<&str as Decode>::decode
+condition_expression	<&str as Decode>::decode
+condition_assignment_expression	<&str as Decode>::decode
+condition_logical_or_expression	<&str as Decode>::decode
+condition_logical_and_expression	<&str as Decode>::decode
+condition_comparison_expression	<&str as Decode>::decode
+condition_additive_expression	<&str as Decode>::decode
+condition_multiplicative_expression	<&str as Decode>::decode
+condition_unary_expression	<&str as Decode>::decode
+condition_postfix_expression	<&str as Decode>::decode
+condition_primary_expression	<&str as Decode>::decode
+statement_expression	<&str as Decode>::decode
+statement_assignment_expression	<&str as Decode>::decode
+statement_logical_or_expression	<&str as Decode>::decode
+statement_logical_and_expression	<&str as Decode>::decode
+statement_comparison_expression	<&str as Decode>::decode
+statement_additive_expression	<&str as Decode>::decode
+statement_multiplicative_expression	<&str as Decode>::decode
+statement_unary_expression	<&str as Decode>::decode
+statement_postfix_expression	<&str as Decode>::decode
+statement_primary_expression	<&str as Decode>::decode
+postfix_expression	<&str as Decode>::decode(text)
+condition_postfix_expression	<&str as Decode>::decode(text)
+statement_postfix_expression	<&str as Decode>::decode(text)
+qualified_expression	<&str as serde::Deserialize>::deserialize
+postfix_expression	<&str as serde::Deserialize>::deserialize(text)?
+qualified_expression	<Worker<T> as Service<Request<Vec<u8>>>>::poll_ready
+statement_postfix_expression	<Worker<T> as Service<Request<Vec<u8>>>>::poll_ready(worker, request)
+qualified_type	<Record as Source>::Output
+qualified_expression	<Record as Source>::end
+comparison_expression	0.. <Record as Source>::end
+statement_comparison_expression	0.. <Record as Source>::end
+nonrange_comparison_expression	<Record as Source>::end < 4
+nonrange_comparison_expression	<&str as Decode>::decode
+condition_nonrange_comparison_expression	<&str as Decode>::decode
+statement_nonrange_comparison_expression	<&str as Decode>::decode
+type	(usize, bool, String)
+type	(usize, bool, String,)
+type_no_bounds	(usize, bool, String)
+type_no_bounds	(usize, bool, String,)
+type	(usize, bool)
+type	(usize,)
+function_pointer_type	fn() -> (usize, bool, String)
+const_item	const EMPTY: () = {};
+const_item	const COUNT: usize = { let value = 2; value };
+block	{ let value = 2; value }
+statements	let value = 2;
+statement	let value = 2;
+block_tail	value
+statement_expression	value
+let_statement	let value = 2
+const_item	const SETUP: () = { struct Local; impl Local { fn marker() -> usize { 1 } } };
+block	{ struct Local; impl Local { fn marker() -> usize { 1 } } }
+impl_item	impl Local { fn marker() -> usize { 1 } }
+function_item	fn marker() -> usize { 1 }
+attributed_statement	#[cfg(all())] impl Source for Local { type Output = usize; }
+statement_attributes	#[cfg(all())]
+outer_attribute	#[cfg(all())]
+impl_item	impl Source for Local { type Output = usize; }
+items	type Output = usize;
+type_alias	type Output = usize;
+attributed_statement	#[allow(dead_code)] #[inline] fn nested<T>(value: T) -> T where T: Clone { value }
+statement_attributes	#[allow(dead_code)] #[inline]
+block_function_item	fn nested<T>(value: T) -> T where T: Clone { value }
+where_predicate	T: Clone
+attributed_statement	#[cfg(all())] async fn nested_async<T>(value: T) -> T where T: Clone { value }
+block_function_item	async fn nested_async<T>(value: T) -> T where T: Clone { value }
+const_item	const LOCAL: usize = { let next = 3; next };
+block	{ let next = 3; next }
+const_item	const OLD_COUNT: usize = 3_000_000;
+expression	3_000_000
+assignment_expression	3_000_000
+logical_or_expression	3_000_000
+logical_and_expression	3_000_000
+comparison_expression	3_000_000
+additive_expression	3_000_000
+multiplicative_expression	3_000_000
+unary_expression	3_000_000
+postfix_expression	3_000_000
+primary_expression	3_000_000
+integer	3_000_000
+integer	0b0001
+integer	0b_10__01_
+comparison_expression	start..start + 1
+comparison_expression	start..=start + 2
+comparison_expression	start..
+bare_match_expression	match value { _ => () }
+bare_match_assignment_expression	match value { _ => () }
+bare_match_logical_or_expression	match value { _ => () }
+bare_match_logical_and_expression	match value { _ => () }
+bare_match_comparison_expression	match value { _ => () }
+bare_match_additive_expression	match value { _ => () }
+bare_match_multiplicative_expression	match value { _ => () }
+bare_match_unary_expression	match value { _ => () }
+bare_match_postfix_expression	match value { _ => () }
+bare_match_primary_expression	match value { _ => () }
+bare_match_continuation	(value)
+statement_primary_expression	(value)
+statement_expression	match value { record => record }.field + 1
+statement_postfix_expression	match value { record => record }.field
+bare_match_postfix_expression	match value { record => record }
+expression	match value { _ => value } + 1

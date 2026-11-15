@@ -1,0 +1,6 @@
+
+<?php
+
+$statement = match ($a) {
+};
+

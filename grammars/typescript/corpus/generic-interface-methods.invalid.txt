@@ -1,0 +1,20 @@
+/* Malformed: missing generic method return */ interface Invalid { method<T>(value: T):; }
+/* Malformed: missing parameter type */ interface Invalid { method<T>(value:): T; }
+/* Malformed: generic parameters before method name */ interface Invalid { <T>method(value: T): T; }
+/* Malformed: unclosed generic parameters */ interface Invalid { method<T(value: T): T; }
+/* Malformed: missing constraint type */ interface Invalid { method<T extends>(value: T): T; }
+/* Malformed: missing default type */ interface Invalid { method<T = >(value: T): T; }
+/* Malformed: repeated generic comma */ interface Invalid { method<T,, U>(value: T): U; }
+/* Malformed: missing closing parameter parenthesis */ type Invalid = { method<T>(value: T: T; };
+/* Malformed: missing opening parameter parenthesis */ type Invalid = { method<T>value: T): T };
+/* Malformed: missing union operand */ interface Invalid { method<T>(value: T): T |; }
+/* Malformed: missing intersection operand */ type Invalid = { method<T>(value: T): T & };
+/* Malformed: missing constructor return type */ type Invalid = { method<T>(value: T): new (input: T) => };
+/* ValidTS unsupported: optional generic method */ interface Unsupported { method?<T>(value: T): T; }
+/* ValidTS unsupported: final optional generic method */ type Unsupported = { method?<T>(value: T): T };
+/* Malformed: missing generic interface call return type */ interface Unsupported { <T>(value: T): ; }
+/* Malformed: missing generic object call return type */ type Unsupported = { <T>(value: T): };
+/* ValidTS unsupported: static generic method name */ interface Unsupported { static<T>(value: T): T; }
+/* ValidTS unsupported: default generic method name */ type Unsupported = { default<T>(value: T): T; };
+/* ValidTS unsupported: computed generic method name */ interface Unsupported { [key]<T>(value: T): T; }
+/* ValidTS unsupported: try generic method name */ interface Unsupported { try<T>(value: T): T; }

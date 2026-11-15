@@ -1,0 +1,21 @@
+/* Malformed: missing grouped type close. */ type Bad = (usize;
+/* Malformed: missing grouped type open. */ type Bad = usize);
+/* Malformed: missing referenced type. */ type Bad = &;
+/* Valid Rust syntax; unsupported contextual dyn path. */ type Limit = &(dyn);
+/* Valid Rust syntax; unsupported trailing trait-bound plus. */ type Limit = &(dyn Error +);
+/* Malformed: missing grouped function return type. */ type Bad = fn() -> (;
+/* Malformed: missing parameter colon. */ fn bad(value &(usize)) {}
+/* Malformed: attribute between pattern and colon. */ fn bad(value #[allow(unused)]: usize) {}
+/* Malformed: inner attribute on a parameter. */ fn bad(#![cfg(feature = "parameters")] value: usize) {}
+/* Malformed: missing attributed parameter. */ fn bad(#[allow(unused)]) {}
+/* Malformed: missing parameter attribute close. */ fn bad(#[allow(unused) value: usize) {}
+/* Malformed: missing comma between attributed parameters. */ fn bad(#[allow(unused)] first: usize #[allow(unused)] second: usize) {}
+/* Malformed: missing async generic list close. */ fn bad() { async fn inner<T(value: T) {} }
+/* Malformed: missing async generic return type. */ fn bad() { async fn inner<T>(value: T) -> {} }
+/* Malformed: missing async generic body close. */ fn bad() { async fn inner<T>(value: T) { }
+/* Malformed: attribute after a reference marker. */ fn bad(value: &#[allow(unused)] usize) {}
+/* Valid Rust syntax; unsupported grouped trait bound. */ fn limit<T: (Clone)>(value: T) {}
+/* Valid Rust syntax; unsupported grouped cast target. */ fn limit(value: usize) { let _ = value as (u64); }
+/* Valid Rust syntax; unsupported parameter attribute token tree. */ fn limit(#[custom(key: value)] value: usize) {}
+/* Valid Rust syntax; unsupported grouped scalar type. */ type Scalar = (usize);
+/* Valid Rust syntax; unsupported nested grouped type. */ type Nested = ((usize));

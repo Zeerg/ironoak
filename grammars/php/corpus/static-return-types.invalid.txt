@@ -1,0 +1,5 @@
+<?php class X { public function f(): static static {} }
+<?php class X { public function f() { return function (): static; } }
+<?php class X { public function f() { return function (): { return new static; }; } }
+<?php class X { public function f() { return fn (): static =>; } }
+<?php class X { public function f() { return static function (): static => new static; } }

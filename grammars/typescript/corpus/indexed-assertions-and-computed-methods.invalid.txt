@@ -1,0 +1,9 @@
+const invalid = value as Type[;
+const invalid = value as Type['key';
+const invalid = value as Type['key' 'other'];
+const invalid = value as Type[0] |;
+/* unsupported computed overload */ class Invalid { @Get() [key](value: Item) }
+class Invalid { @Get() [key(value: Item) {} }
+const invalid = (value): value is => value;
+const invalid = (value): value is Method value;
+/* unsupported single-name predicate arrow */ const unsupported = (value): value is Method => typeof value === 'number';

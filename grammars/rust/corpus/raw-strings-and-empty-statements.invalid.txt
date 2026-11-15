@@ -1,0 +1,29 @@
+/* Malformed: missing zero-hash raw closer. */ fn bad() { let value = r"missing; }
+/* Malformed: missing one-hash raw closer. */ fn bad() { let value = r#"missing"; }
+/* Malformed: missing two-hash raw closer. */ fn bad() { let value = r##"missing"#; }
+/* Malformed: missing three-hash raw closer. */ fn bad() { let value = r###"missing"##; }
+/* Malformed: missing zero-hash raw byte closer. */ fn bad() { let value = br"missing; }
+/* Malformed: missing one-hash raw byte closer. */ fn bad() { let value = br#"missing"; }
+/* Malformed: missing two-hash raw byte closer. */ fn bad() { let value = br##"missing"#; }
+/* Malformed: missing three-hash raw byte closer. */ fn bad() { let value = br###"missing"##; }
+/* Malformed: extra closing hash. */ fn bad() { let value = r#"value"##; }
+/* Malformed: extra raw byte closing hash. */ fn bad() { let value = br##"value"###; }
+/* Malformed: text after the first raw closer. */ fn bad() { let value = r#"first"# second"#; }
+/* Malformed: text after the first raw byte closer. */ fn bad() { let value = br##"first"## second"##; }
+/* Malformed: non-ASCII raw byte payload. */ fn bad() { let value = br#"café"#; }
+/* Malformed: lone underscore raw suffix. */ fn bad() { let value = r#"value"#_; }
+/* Malformed: lone underscore raw byte suffix. */ fn bad() { let value = br##"value"##_; }
+/* Malformed: lone underscore raw suffix inside a macro. */ tokens!(r#"value"#_);
+/* Malformed: lone underscore raw byte suffix inside a macro. */ tokens!(br##"value"##_);
+/* Malformed: digit starts a raw suffix. */ fn bad() { let value = r"value"1; }
+/* Malformed: digit starts a raw byte suffix. */ fn bad() { let value = br"value"1; }
+/* Malformed: empty statement outside a block. */ ;
+/* Malformed: outer attribute on an empty statement. */ fn bad() { #[allow(unused)] ; }
+/* Malformed: attributed empty statement after a control block. */ fn bad() { if true {} #[allow(unused)] ; }
+/* Malformed: addition after a block and an empty statement. */ fn bad() { { 1 }; +2; }
+/* Malformed: missing block close after an empty statement. */ fn bad() { ;
+/* Malformed: empty local initializer. */ fn bad() { let value = ; }
+/* Valid Rust syntax; unsupported four-hash raw string. */ fn limit() { let value = r####"value"####; }
+/* Valid Rust syntax; unsupported four-hash raw byte string. */ fn limit() { let value = br####"value"####; }
+/* Valid Rust syntax; unsupported grouped block after an empty statement. */ fn limit() { ; ({ 1 }); }
+/* Valid Rust syntax; unsupported block postfix after an empty statement. */ fn limit() { ; { 1 }.count(); }

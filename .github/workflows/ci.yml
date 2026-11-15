@@ -1,0 +1,127 @@
+name: checks
+
+on: [push, pull_request]
+
+jobs:
+  native:
+    strategy:
+      matrix:
+        os: [macos-15, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+          cache: false
+      - uses: actions/checkout@v4
+        with:
+          repository: nst/JSONTestSuite
+          ref: 1ef36fa01286573e846ac449e8683f8833c5b26a
+          path: artifacts/json-testsuite
+      - uses: actions/checkout@v4
+        with:
+          repository: toml-lang/toml-test
+          ref: 96fd088448ec0f4d9f061c730ed7854399c46faf
+          path: artifacts/toml-test
+      - uses: actions/checkout@v4
+        with:
+          repository: pallets/itsdangerous
+          ref: 672971d66a2ef9f85151e53283113f33d642dabd
+          path: artifacts/coverage-python-itsdangerous
+      - uses: actions/checkout@v4
+        with:
+          repository: golang/example
+          ref: 7f05d217867b2af52b0a28c6d1c91df97e1b5b39
+          path: artifacts/coverage-go-example
+      - uses: actions/checkout@v4
+        with:
+          repository: c-testsuite/c-testsuite
+          ref: 5c7275656d751de0e68b2d340a95b5681858ed07
+          path: artifacts/coverage-c-testsuite
+      - run: cargo fmt --all --check
+      - run: cargo clippy --workspace --all-targets -- -D warnings
+      - run: cargo run -p asast-bash --example generate_corpus -- --check
+      - run: cargo test --workspace
+      - run: cargo test -p asast --example grammar_coverage
+      - run: python3 -m unittest discover -s tools -p 'test_*.py' -v
+      - run: python3 -m unittest discover -s tools/parity -p 'test_*.py' -v
+      - run: cargo test --manifest-path tools/benchmark/Cargo.toml --bin parity
+      - run: python3 tools/dataset.py fetch
+      - run: python3 tools/dataset.py verify
+      - run: python3 tools/dataset.py check json toml sql html
+      - run: cargo test --workspace --release
+      - run: cargo build --workspace --release
+      - name: Scan Complete Pinned Corpora
+        run: |
+          cargo build -p asast --release --example grammar_coverage
+          python3 tools/dataset.py scan --baseline-dir dataset/coverage --report-dir artifacts/coverage-dataset
+      - name: Compare Complete Tree-sitter Inputs
+        run: |
+          cargo build --manifest-path tools/benchmark/Cargo.toml --release --bin parity
+          python3 tools/parity/corpus.py fetch
+          python3 tools/parity/corpus.py extract
+          python3 tools/parity/corpus.py verify
+          for language in python javascript go rust typescript java cpp csharp php c bash html; do
+            tools/benchmark/target/release/parity "$language" "dataset/$language" "artifacts/coverage-dataset/$language-all.inputs.txt" > "artifacts/coverage-dataset/$language-reference.tsv" 2> "artifacts/coverage-dataset/$language-reference.log"
+            python3 tools/parity_report.py "artifacts/coverage-dataset/$language-reference.tsv" "dataset/$language" "artifacts/coverage-dataset/$language-all.inputs.txt"
+            tools/benchmark/target/release/parity "$language" "artifacts/parity-corpus-inputs/$language" "artifacts/parity-corpus-manifests/$language.inputs.txt" > "artifacts/coverage-dataset/$language-upstream.tsv" 2> "artifacts/coverage-dataset/$language-upstream.log"
+            python3 tools/parity_report.py "artifacts/coverage-dataset/$language-upstream.tsv" "artifacts/parity-corpus-inputs/$language" "artifacts/parity-corpus-manifests/$language.inputs.txt"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: corpus-coverage-${{ matrix.os }}
+          path: artifacts/coverage-dataset
+      - run: cargo run -p asast --release --example grammar_coverage -- json artifacts/json-testsuite/test_parsing
+      - run: |
+          awk '/^valid\// { print }' artifacts/toml-test/tests/files-toml-1.0.0 > artifacts/toml-valid-1.0.0.txt
+          cargo run -p asast --release --example grammar_coverage -- toml artifacts/toml-test/tests artifacts/toml-valid-1.0.0.txt
+      - run: |
+          cargo run -p asast --release --example grammar_coverage -- python artifacts/coverage-python-itsdangerous > artifacts/coverage-python-ci.tsv
+          awk -F '\t' '$1 == "summary" && $2 == "unspecified" { ok = ($3 == 15 && $4 == 59563 && $3 == $5 && $4 == $6) } END { exit !ok }' artifacts/coverage-python-ci.tsv
+      - run: |
+          cargo run -p asast --release --example grammar_coverage -- go artifacts/coverage-go-example > artifacts/coverage-go-ci.tsv
+          awk -F '\t' '$1 == "summary" && $2 == "unspecified" { ok = ($3 == 37 && $4 == 85068 && $3 == $5 && $4 == $6) } END { exit !ok }' artifacts/coverage-go-ci.tsv
+      - run: |
+          cargo run -p asast --release --example grammar_coverage -- c artifacts/coverage-c-testsuite > artifacts/coverage-c-ci.tsv
+          awk -F '\t' '$1 == "summary" && $2 == "unspecified" { ok = ($3 == 220 && $4 == 99776 && $5 >= 189 && $6 >= 74523 && $8 == 0 && $9 == 0) } END { exit !ok }' artifacts/coverage-c-ci.tsv
+          python3 tools/dataset.py compare dataset/coverage/c-testsuite.tsv artifacts/coverage-c-ci.tsv
+      - run: cargo run -p asast --release -- examples/sample.json --stats
+      - run: cargo run -p asast --release -- --language bash examples/sample.bash --stats
+      - run: cargo run -p asast --release -- --language python grammars/python/corpus/valid.py --stats
+      - run: cargo run -p asast --release -- --language rust grammars/rust/corpus/valid.rs --stats
+      - run: rustfmt --check --edition 2024 grammars/rust/corpus/valid.rs
+      - run: cargo run -p asast --release --example incremental
+      - if: runner.os == 'macOS'
+        run: cargo run -p asast --release -- --grammar ./target/release/libasast_json.dylib examples/sample.json
+      - if: runner.os == 'Linux'
+        run: cargo run -p asast --release -- --grammar ./target/release/libasast_json.so examples/sample.json
+      - if: runner.os == 'macOS'
+        run: cargo run -p asast --release -- --grammar ./target/release/libasast_bash_extension.dylib examples/sample.bash
+      - if: runner.os == 'Linux'
+        run: cargo run -p asast --release -- --grammar ./target/release/libasast_bash_extension.so examples/sample.bash
+      - if: runner.os == 'macOS'
+        run: cargo run -p asast --release -- --grammar ./target/release/libasast_python_extension.dylib grammars/python/corpus/valid.py
+      - if: runner.os == 'macOS'
+        run: cargo run -p asast --release -- --grammar ./target/release/libasast_rust_extension.dylib grammars/rust/corpus/valid.rs
+      - if: runner.os == 'Linux'
+        run: cargo run -p asast --release -- --grammar ./target/release/libasast_python_extension.so grammars/python/corpus/valid.py
+      - if: runner.os == 'Linux'
+        run: cargo run -p asast --release -- --grammar ./target/release/libasast_rust_extension.so grammars/rust/corpus/valid.rs
+      - if: runner.os == 'macOS'
+        run: |
+          cargo run -p asast --release -- --grammar ./target/release/libasast_go_extension.dylib grammars/go/corpus/valid.go
+          cargo run -p asast --release -- --grammar ./target/release/libasast_toml_extension.dylib grammars/toml/corpus/valid.toml
+          cargo run -p asast --release -- --grammar ./target/release/libasast_c_extension.dylib grammars/c/corpus/valid.c
+      - if: runner.os == 'Linux'
+        run: |
+          cargo run -p asast --release -- --grammar ./target/release/libasast_go_extension.so grammars/go/corpus/valid.go
+          cargo run -p asast --release -- --grammar ./target/release/libasast_toml_extension.so grammars/toml/corpus/valid.toml
+          cargo run -p asast --release -- --grammar ./target/release/libasast_c_extension.so grammars/c/corpus/valid.c

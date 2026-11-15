@@ -1,0 +1,62 @@
+bare_match_expression	match value { _ => value }
+bare_match_assignment_expression	match value { _ => value }
+bare_match_logical_or_expression	match value { _ => value }
+bare_match_logical_and_expression	match value { _ => value }
+bare_match_comparison_expression	match value { _ => value }
+bare_match_additive_expression	match value { _ => value }
+bare_match_multiplicative_expression	match value { _ => value }
+bare_match_unary_expression	match value { _ => value }
+bare_match_postfix_expression	match value { _ => value }
+bare_match_primary_expression	match value { _ => value }
+match_expression	match value { _ => value }
+statement_expression	result
+statement_assignment_expression	result
+statement_logical_or_expression	result
+statement_logical_and_expression	result
+statement_comparison_expression	result
+statement_additive_expression	result
+statement_multiplicative_expression	result
+statement_unary_expression	result
+statement_postfix_expression	result
+statement_primary_expression	result
+statement_expression	match value { _ => Record { field: value } }.field + 1
+statement_postfix_expression	match value { _ => Record { field: value } }.field
+bare_match_postfix_expression	match value { _ => Record { field: value } }
+bare_match_primary_expression	match value { _ => Record { field: value } }
+statement_postfix_expression	match value { _ => (value,) }.0
+statement_postfix_expression	match value { _ => Record { field: value } }.method().field
+statement_postfix_expression	match value { _ => Record { field: value } }.choose::<usize>(value).method().field
+statement_postfix_expression	match value { _ => Record { field: value } }.callback()(value)
+statement_postfix_expression	match value { _ => Collection { values: vec![value] } }.values[0]
+statement_postfix_expression	match value { _ => result(value) }?
+statement_postfix_expression	match value { _ => Ok::<Record, ()>(Record { field: value }) }?.method().field
+statement_postfix_expression	match value { _ => Ok::<(usize,), ()>((value,)) }?.0
+statement_postfix_expression	match value { _ => async move { value } }.await
+statement_postfix_expression	match value { _ => async move { result(value) } }.await?
+attributed_statement	#[cfg(all())] match value { _ => () };
+attributed_statement	#[cfg(all())] record.method();
+attributed_statement	#[cfg(all())] identity(value);
+attributed_statement	#[cfg(all())] return value;
+attributed_statement	#[cfg(all())] return;
+statement_expression	value + 1
+statement_expression	(value)
+statement_expression	[value]
+statement_expression	-1
+statement_expression	*borrowed
+statement_expression	&value
+expression	match value { _ => value } + 1
+expression	match value { _ => value } + 3
+expression	match value { _ => value } + 4
+expression	match value { _ => value } + 5
+expression	match value { _ => value } + 6
+assignment_expression	match value { _ => value } + 2
+multiplicative_expression	match value { _ => value } * 2
+primary_expression	match value { _ => value }
+statement_assignment_expression	total = match value { _ => value } + 2
+comparison_expression	value..match value { _ => value }
+comparison_expression	value..=match value { _ => value }
+comparison_expression	value < match value { _ => value }
+logical_or_expression	false || match value { _ => true }
+logical_and_expression	true && match value { _ => false }
+unary_expression	-match value { _ => 1 }
+statement_expression	(match value { _ => value }) + 1

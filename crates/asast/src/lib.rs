@@ -1,0 +1,2045 @@
+//! An AArch64 assembly parser with Rust grammar extensions.
+//!
+//! Rust owns buffers, validates tables, and loads extensions. The assembly
+//! runtime performs lexing, LR parsing, recovery, and token-cache invalidation.
+//! A separate assembly structural index extracts Python declarations without an AST.
+
+mod extension;
+#[cfg(test)]
+mod prefix_tests;
+mod python_index;
+
+pub use asast_abi::{Edit, NODE_ERROR, NODE_HAS_ERROR, NODE_NAMED, Node};
+pub use extension::Extension;
+pub use python_index::{
+    PY_ASYNC_FUNCTION, PY_CLASS, PY_FUNCTION, PythonDeclaration, PythonIndexer,
+};
+
+use asast_abi as abi;
+use std::{cell::RefCell, fmt, slice, str, sync::OnceLock};
+
+thread_local! {
+    static RECYCLED_ARENA: RefCell<(Vec<Node>, String)> = const { RefCell::new((Vec::new(), String::new())) };
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Error(pub String);
+
+impl fmt::Display for Error {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        self.0.fmt(f)
+    }
+}
+
+impl std::error::Error for Error {}
+
+/// A borrowed, validated grammar. Its tables must outlive every parser and tree.
+#[derive(Clone, Copy)]
+pub struct Language<'g> {
+    grammar: &'g abi::Grammar,
+    context: Option<&'g abi::ContextGrammar>,
+}
+
+impl Language<'static> {
+    pub fn java() -> Self {
+        static LANGUAGE: OnceLock<Language<'static>> = OnceLock::new();
+        // The extension owns its immutable tables for the process lifetime.
+        *LANGUAGE.get_or_init(|| unsafe {
+            Self::from_raw(asast_java::grammar()).expect("valid built-in Java grammar")
+        })
+    }
+
+    pub fn cpp() -> Self {
+        static LANGUAGE: OnceLock<Language<'static>> = OnceLock::new();
+        *LANGUAGE.get_or_init(|| {
+            Self::from_grammar(asast_cpp::tables()).expect("valid built-in C++ grammar")
+        })
+    }
+
+    pub fn csharp() -> Self {
+        static LANGUAGE: OnceLock<Language<'static>> = OnceLock::new();
+        *LANGUAGE.get_or_init(|| {
+            Self::from_grammar(asast_csharp::owned_grammar()).expect("valid built-in C# grammar")
+        })
+    }
+
+    pub fn php() -> Self {
+        static LANGUAGE: OnceLock<Language<'static>> = OnceLock::new();
+        // The extension owns its immutable tables for the process lifetime.
+        *LANGUAGE.get_or_init(|| unsafe {
+            Self::from_mode_raw(asast_php::mode_grammar()).expect("valid built-in PHP grammar")
+        })
+    }
+
+    pub fn php_only() -> Self {
+        static LANGUAGE: OnceLock<Language<'static>> = OnceLock::new();
+        // The extension owns its immutable tables for the process lifetime.
+        *LANGUAGE.get_or_init(|| unsafe {
+            Self::from_mode_raw(asast_php::php_only_mode_grammar())
+                .expect("valid built-in PHP-only grammar")
+        })
+    }
+
+    pub fn typescript() -> Self {
+        static LANGUAGE: OnceLock<Language<'static>> = OnceLock::new();
+        *LANGUAGE.get_or_init(|| {
+            Self::from_grammar(asast_typescript::tables())
+                .expect("valid built-in TypeScript grammar")
+        })
+    }
+
+    pub fn javascript() -> Self {
+        static LANGUAGE: OnceLock<Language<'static>> = OnceLock::new();
+        *LANGUAGE.get_or_init(|| {
+            Self::from_grammar(asast_typescript::javascript_tables())
+                .expect("valid built-in JavaScript grammar")
+        })
+    }
+
+    pub fn python() -> Self {
+        static LANGUAGE: OnceLock<Language<'static>> = OnceLock::new();
+        // The extension owns its immutable tables for the process lifetime.
+        *LANGUAGE.get_or_init(|| unsafe {
+            Self::from_mode_raw(asast_python::mode_grammar())
+                .expect("valid built-in Python grammar")
+        })
+    }
+
+    pub fn rust() -> Self {
+        static LANGUAGE: OnceLock<Language<'static>> = OnceLock::new();
+        // The extension owns its immutable tables for the process lifetime.
+        *LANGUAGE.get_or_init(|| unsafe {
+            Self::from_raw(asast_rust::grammar()).expect("valid built-in Rust grammar")
+        })
+    }
+
+    pub fn bash() -> Self {
+        static LANGUAGE: OnceLock<Language<'static>> = OnceLock::new();
+        // The built-in extension owns its immutable tables for the process lifetime.
+        *LANGUAGE.get_or_init(|| unsafe {
+            Self::from_mode_raw(asast_bash::mode_grammar()).expect("valid built-in Bash grammar")
+        })
+    }
+
+    pub fn json() -> Self {
+        static LANGUAGE: OnceLock<Language<'static>> = OnceLock::new();
+        // The built-in extension owns its immutable tables for the process lifetime.
+        *LANGUAGE.get_or_init(|| unsafe {
+            Self::from_raw(asast_json::grammar()).expect("valid built-in JSON grammar")
+        })
+    }
+
+    pub fn go() -> Self {
+        static LANGUAGE: OnceLock<Language<'static>> = OnceLock::new();
+        *LANGUAGE.get_or_init(|| {
+            Self::from_grammar(asast_go::tables()).expect("valid built-in Go grammar")
+        })
+    }
+
+    pub fn c() -> Self {
+        static LANGUAGE: OnceLock<Language<'static>> = OnceLock::new();
+        *LANGUAGE.get_or_init(|| {
+            Self::from_grammar(asast_c::tables()).expect("valid built-in C grammar")
+        })
+    }
+
+    pub fn sql() -> Self {
+        static LANGUAGE: OnceLock<Language<'static>> = OnceLock::new();
+        *LANGUAGE.get_or_init(|| unsafe {
+            Self::from_raw(asast_sql::grammar()).expect("valid built-in SQL grammar")
+        })
+    }
+
+    pub fn html() -> Self {
+        static LANGUAGE: OnceLock<Language<'static>> = OnceLock::new();
+        *LANGUAGE.get_or_init(|| unsafe {
+            Self::from_mode_raw(asast_html::mode_grammar()).expect("valid built-in HTML grammar")
+        })
+    }
+
+    pub fn toml() -> Self {
+        static LANGUAGE: OnceLock<Language<'static>> = OnceLock::new();
+        *LANGUAGE.get_or_init(|| unsafe {
+            Self::from_mode_raw(asast_toml::mode_grammar()).expect("valid built-in TOML grammar")
+        })
+    }
+
+    pub fn by_name(name: &str) -> Option<Self> {
+        match name {
+            "json" => Some(Self::json()),
+            "bash" => Some(Self::bash()),
+            "python" => Some(Self::python()),
+            "rust" => Some(Self::rust()),
+            "php" => Some(Self::php()),
+            "php_only" => Some(Self::php_only()),
+            "typescript" => Some(Self::typescript()),
+            "javascript" => Some(Self::javascript()),
+            "java" => Some(Self::java()),
+            "cpp" => Some(Self::cpp()),
+            "csharp" => Some(Self::csharp()),
+            "go" => Some(Self::go()),
+            "c" => Some(Self::c()),
+            "sql" => Some(Self::sql()),
+            "html" => Some(Self::html()),
+            "toml" => Some(Self::toml()),
+            _ => None,
+        }
+    }
+}
+
+/// Owns a precompiled binary grammar image (`ASASTG01`) loaded without NFA/DFA or LR(1) compilation.
+pub struct PrecompiledGrammar(asast_grammar::OwnedGrammar);
+
+impl PrecompiledGrammar {
+    pub fn from_bytes(bytes: &[u8]) -> Result<Self, Error> {
+        let owned =
+            asast_grammar::OwnedGrammar::from_bytes(bytes).map_err(|e| Error(e.to_string()))?;
+        let _ = Language::from_grammar(&owned)?;
+        Ok(Self(owned))
+    }
+
+    pub fn load(path: impl AsRef<std::path::Path>) -> Result<Self, Error> {
+        let bytes = std::fs::read(path).map_err(|e| Error(e.to_string()))?;
+        Self::from_bytes(&bytes)
+    }
+
+    pub fn save(&self, path: impl AsRef<std::path::Path>) -> Result<(), Error> {
+        std::fs::write(path, self.0.to_bytes()).map_err(|e| Error(e.to_string()))
+    }
+
+    pub fn language(&self) -> Language<'_> {
+        Language::from_grammar(&self.0).expect("validated on construction")
+    }
+}
+
+impl<'g> Language<'g> {
+    pub fn from_grammar(grammar: &'g asast_grammar::OwnedGrammar) -> Result<Self, Error> {
+        // OwnedGrammar keeps all table allocations alive and immutable.
+        unsafe {
+            if let Some(grammar) = grammar.as_prefix_abi() {
+                return Self::from_prefix_raw(grammar);
+            }
+            match grammar.as_ambiguity_abi() {
+                Some(grammar) => Self::from_ambiguity_raw(grammar),
+                None => match grammar.as_context_abi() {
+                    Some(grammar) => Self::from_context_raw(grammar),
+                    None => match grammar.as_mode_abi() {
+                        Some(grammar) => Self::from_mode_raw(grammar),
+                        None => Self::from_raw(grammar.as_abi()),
+                    },
+                },
+            }
+        }
+    }
+
+    /// Validate a foreign grammar descriptor.
+    ///
+    /// # Safety
+    /// Every table pointer must reference the stated number of initialized entries.
+    /// Names must reference readable bytes. All storage must remain immutable and
+    /// valid for `'g`. Extensions are trusted native code, not a security sandbox.
+    pub unsafe fn from_raw(grammar: &'g abi::Grammar) -> Result<Self, Error> {
+        unsafe { Self::validate_common(grammar, abi::ABI_VERSION) }
+    }
+
+    /// Validate a foreign ABI2 grammar with immutable mode tables.
+    ///
+    /// # Safety
+    /// The common tables must meet `from_raw` requirements. Mode pointers must
+    /// reference the stated number of initialized entries for the same lifetime.
+    pub unsafe fn from_mode_raw(grammar: &'g abi::ModeGrammar) -> Result<Self, Error> {
+        let language = unsafe { Self::validate_common(&grammar.common, abi::MODE_ABI_VERSION)? };
+        unsafe { Self::validate_mode_tables(grammar)? };
+        Ok(language)
+    }
+
+    /// Validate a foreign ABI3 grammar with scoped-name tables.
+    ///
+    /// # Safety
+    /// All tables must reference initialized entries and remain valid for `'g`.
+    pub unsafe fn from_context_raw(grammar: &'g abi::ContextGrammar) -> Result<Self, Error> {
+        unsafe { Self::validate_context_tables(grammar, abi::CONTEXT_ABI_VERSION)? };
+        Ok(Self {
+            grammar: &grammar.modes.common,
+            context: Some(grammar),
+        })
+    }
+
+    /// Validate an ABI4 grammar with explicitly bounded ambiguities.
+    ///
+    /// # Safety
+    /// All descriptor tables must reference initialized immutable entries for
+    /// the borrow lifetime.
+    pub unsafe fn from_ambiguity_raw(grammar: &'g abi::AmbiguityGrammar) -> Result<Self, Error> {
+        unsafe { Self::validate_ambiguity_tables(grammar, abi::AMBIGUITY_ABI_VERSION)? };
+        Ok(Self {
+            grammar: &grammar.context.modes.common,
+            context: Some(&grammar.context),
+        })
+    }
+
+    /// Validate an ABI5 grammar with parser-selected prefix tokens.
+    ///
+    /// # Safety
+    /// All descriptor tables must reference initialized immutable entries for
+    /// the borrow lifetime. The prefix map must contain one entry per terminal.
+    pub unsafe fn from_prefix_raw(grammar: &'g abi::PrefixGrammar) -> Result<Self, Error> {
+        unsafe { Self::validate_ambiguity_tables(&grammar.ambiguity, abi::PREFIX_ABI_VERSION)? };
+        let context = &grammar.ambiguity.context;
+        let modes = &context.modes;
+        let common = &modes.common;
+        let flags = unsafe { table(common.symbol_flags, common.symbol_count, 1)? };
+        if flags.iter().any(|&flag| {
+            flag & (abi::SYMBOL_NEWLINE | abi::SYMBOL_INDENT | abi::SYMBOL_DEDENT) != 0
+        }) {
+            return Err(Error("ABI5 does not support layout grammars".into()));
+        }
+        let alternatives = unsafe { table(grammar.prefix_alternatives, common.terminal_count, 1)? };
+        let classifiers = unsafe { table(context.classifiers, context.classifier_count, 1)? };
+        let reductions = unsafe { table(context.reduction_actions, common.production_count, 1)? };
+        let mode_actions =
+            unsafe { table(modes.mode_actions, modes.mode_count, common.terminal_count)? };
+        let mut enabled = false;
+        for (raw, alternative) in alternatives.iter().enumerate() {
+            if (alternative.symbol == abi::NONE) != (alternative.prefix_bytes == 0)
+                || alternative.prefix_bytes == u32::MAX
+            {
+                return Err(Error("invalid ABI5 prefix entry".into()));
+            }
+            if alternative.symbol == abi::NONE {
+                continue;
+            }
+            if raw < 2
+                || !(2..common.terminal_count).contains(&alternative.symbol)
+                || alternative.symbol as usize == raw
+            {
+                return Err(Error("invalid ABI5 prefix terminals".into()));
+            }
+            if alternatives[alternative.symbol as usize] != abi::PrefixAlternative::default() {
+                return Err(Error("ABI5 prefix entries must be one-step".into()));
+            }
+            for symbol in [raw as u32, alternative.symbol] {
+                if flags[symbol as usize] & !abi::SYMBOL_NAMED != 0
+                    || classifiers.contains(&symbol)
+                    || reductions.iter().any(|action| {
+                        action.operation == abi::REDUCE_BIND && action.symbol == symbol
+                    })
+                    || mode_actions
+                        .chunks_exact(common.terminal_count as usize)
+                        .any(|row| row[symbol as usize] != abi::ModeAction::default())
+                {
+                    return Err(Error(
+                        "ABI5 prefix terminals must have no lexer or name effects".into(),
+                    ));
+                }
+            }
+            enabled = true;
+        }
+        if !enabled {
+            return Err(Error("ABI5 requires at least one prefix entry".into()));
+        }
+        Ok(Self {
+            grammar: common,
+            context: Some(context),
+        })
+    }
+
+    unsafe fn validate_ambiguity_tables(
+        grammar: &'g abi::AmbiguityGrammar,
+        version: u32,
+    ) -> Result<(), Error> {
+        let context = &grammar.context;
+        let modes = &context.modes;
+        let common = &modes.common;
+        unsafe { Self::validate_context_tables(context, version)? };
+        let actions = unsafe {
+            table(
+                common.parse_actions,
+                common.state_count,
+                common.terminal_count,
+            )?
+        };
+        let lookup = unsafe {
+            table(
+                grammar.conflict_lookup,
+                common.state_count,
+                common.terminal_count,
+            )?
+        };
+        let conflicts = unsafe { table(grammar.conflicts, grammar.conflict_count, 1)? };
+        let choices = unsafe { table(grammar.choices, grammar.choice_count, 1)? };
+        if version == abi::AMBIGUITY_ABI_VERSION
+            && (conflicts.is_empty() || grammar.choice_count == 0)
+        {
+            return Err(Error("ABI4 requires at least one conflict cell".into()));
+        }
+        if conflicts.is_empty() && !choices.is_empty() {
+            return Err(Error("invalid ABI5 empty conflict dimensions".into()));
+        }
+        let mut expected_lookup = vec![0; lookup.len()];
+        for (index, cell) in conflicts.iter().enumerate() {
+            if cell.state >= common.state_count || cell.terminal >= common.terminal_count {
+                return Err(Error("invalid ABI4 conflict cell coordinates".into()));
+            }
+            let slot =
+                cell.state as usize * common.terminal_count as usize + cell.terminal as usize;
+            let end = (cell.first_choice as usize)
+                .checked_add(cell.choice_count as usize)
+                .filter(|&end| end <= choices.len())
+                .ok_or_else(|| Error("invalid ABI4 choice range".into()))?;
+            if cell.choice_count < 2 || expected_lookup[slot] != 0 {
+                return Err(Error("invalid ABI4 conflict cell dimensions".into()));
+            }
+            expected_lookup[slot] = index as u32 + 1;
+            let alternatives = &choices[cell.first_choice as usize..end];
+            if alternatives[0] != actions[slot]
+                || alternatives
+                    .iter()
+                    .enumerate()
+                    .any(|(choice_index, &action)| {
+                        alternatives[..choice_index].contains(&action)
+                            || action == 0
+                            || action == abi::ACCEPT
+                            || (action > 0
+                                && (action as u32 > common.state_count
+                                    || cell.terminal == abi::EOF))
+                            || (action < 0
+                                && (-i64::from(action) - 1) >= common.production_count as i64)
+                    })
+            {
+                return Err(Error("invalid ABI4 conflict alternatives".into()));
+            }
+        }
+        if lookup != expected_lookup {
+            return Err(Error("invalid ABI4 dense conflict lookup".into()));
+        }
+        Ok(())
+    }
+
+    unsafe fn validate_context_tables(
+        grammar: &'g abi::ContextGrammar,
+        version: u32,
+    ) -> Result<(), Error> {
+        let modes = &grammar.modes;
+        let g = &modes.common;
+        let _ = unsafe { Self::validate_common(g, version)? };
+        if grammar.reserved != 0 || modes.reserved != 0 || modes.mode_count > abi::MAX_LEXER_MODES {
+            return Err(Error("invalid context grammar dimensions".into()));
+        }
+        if modes.mode_count > 0 {
+            unsafe { Self::validate_mode_tables(modes)? };
+        }
+        let classifiers = if grammar.classifier_count == 0 {
+            &[]
+        } else {
+            unsafe { table(grammar.classifiers, grammar.classifier_count, 1)? }
+        };
+        let productions = unsafe { table(g.productions, g.production_count, 1)? };
+        let flags = unsafe { table(g.symbol_flags, g.symbol_count, 1)? };
+        if classifiers.iter().any(|&symbol| {
+            !(2..g.terminal_count).contains(&symbol)
+                || flags[symbol as usize] & abi::SYMBOL_SKIP != 0
+        }) || classifiers
+            .iter()
+            .enumerate()
+            .any(|(index, symbol)| classifiers[..index].contains(symbol))
+        {
+            return Err(Error("invalid name classifier table".into()));
+        }
+        let reductions = unsafe { table(grammar.reduction_actions, g.production_count, 1)? };
+        for (action, production) in reductions.iter().zip(productions) {
+            let valid = match action.operation {
+                abi::REDUCE_NONE => {
+                    action.child_index == 0 && action.symbol == 0 && action.count == 0
+                }
+                abi::REDUCE_BIND => {
+                    action.child_index < production.rhs_len
+                        && (2..g.terminal_count).contains(&action.symbol)
+                        && flags[action.symbol as usize] & abi::SYMBOL_SKIP == 0
+                        && action.count == 0
+                }
+                abi::REDUCE_POP => {
+                    action.child_index == 0
+                        && action.symbol == 0
+                        && (1..=65535).contains(&action.count)
+                }
+                _ => false,
+            };
+            if !valid {
+                return Err(Error("invalid name reduction action".into()));
+            }
+        }
+        let scopes = unsafe { table(grammar.scope_actions, g.state_count, g.terminal_count)? };
+        let actions = unsafe { table(g.parse_actions, g.state_count, g.terminal_count)? };
+        if scopes
+            .iter()
+            .zip(actions)
+            .any(|(&scope, &action)| scope != 0 && (action <= 0 || action == abi::ACCEPT))
+        {
+            return Err(Error("scope action is not attached to a shift".into()));
+        }
+        Ok(())
+    }
+
+    unsafe fn validate_mode_tables(grammar: &'g abi::ModeGrammar) -> Result<(), Error> {
+        let g = &grammar.common;
+        if grammar.mode_count == 0
+            || grammar.mode_count > abi::MAX_LEXER_MODES
+            || grammar.reserved != 0
+        {
+            return Err(Error("invalid lexer mode dimensions".into()));
+        }
+        let starts = unsafe { table(grammar.mode_start_states, grammar.mode_count, 1)? };
+        let actions = unsafe { table(grammar.mode_actions, grammar.mode_count, g.terminal_count)? };
+        let accepts = unsafe { table(g.lex_accepts, g.lexer_state_count, 1)? };
+        let flags = unsafe { table(g.symbol_flags, g.symbol_count, 1)? };
+        if starts
+            .iter()
+            .any(|&s| s >= g.lexer_state_count || accepts[s as usize] != abi::NONE)
+            || actions.iter().enumerate().any(|(i, action)| {
+                let operation = action.operation & abi::MODE_OPERATION_MASK;
+                operation > abi::MODE_BEGIN
+                    || (matches!(operation, abi::MODE_PUSH | abi::MODE_SWITCH)
+                        && action.target >= grammar.mode_count)
+                    || (operation == abi::MODE_ENTER
+                        && ((action.target & 0xffff) >= grammar.mode_count
+                            || (action.target >> 16) >= grammar.mode_count))
+                    || (operation == abi::MODE_BEGIN && action.target > grammar.mode_count)
+                    || (operation == abi::MODE_CAPTURE
+                        && (action.target >> 28 != 0
+                            || (action.target & 255) >= grammar.mode_count
+                            || !(2..g.terminal_count).contains(&((action.target >> 8) & 0xffff))
+                            || flags[((action.target >> 8) & 0xffff) as usize] & abi::SYMBOL_SKIP
+                                != 0))
+                    || (!matches!(
+                        operation,
+                        abi::MODE_PUSH
+                            | abi::MODE_SWITCH
+                            | abi::MODE_ENTER
+                            | abi::MODE_CAPTURE
+                            | abi::MODE_BEGIN
+                    ) && action.target != 0)
+                    || (i % (g.terminal_count as usize) < 2
+                        && *action != abi::ModeAction::default())
+            })
+        {
+            return Err(Error("invalid lexer mode tables or actions".into()));
+        }
+        let _ = flags;
+        Ok(())
+    }
+
+    unsafe fn validate_common(grammar: &'g abi::Grammar, version: u32) -> Result<Self, Error> {
+        if grammar.abi_version != version {
+            return Err(Error("grammar ABI version mismatch".into()));
+        }
+        let g = grammar;
+        if g.terminal_count < 2
+            || g.nonterminal_count == 0
+            || g.terminal_count.checked_add(g.nonterminal_count) != Some(g.symbol_count)
+            || g.state_count == 0
+            || g.lexer_state_count == 0
+            || g.start_symbol < g.terminal_count
+            || g.start_symbol >= g.symbol_count
+        {
+            return Err(Error("invalid grammar dimensions or start symbol".into()));
+        }
+        // The caller guarantees the allocation lengths. Check values before assembly uses them.
+        let transitions = unsafe { table(g.lex_transitions, g.lexer_state_count, 256)? };
+        let accepts = unsafe { table(g.lex_accepts, g.lexer_state_count, 1)? };
+        let actions = unsafe { table(g.parse_actions, g.state_count, g.terminal_count)? };
+        let gotos = unsafe { table(g.parse_gotos, g.state_count, g.nonterminal_count)? };
+        let productions = unsafe { table(g.productions, g.production_count, 1)? };
+        let flags = unsafe { table(g.symbol_flags, g.symbol_count, 1)? };
+        let names = unsafe { table(g.symbol_names, g.symbol_count, 1)? };
+        if accepts[0] != abi::NONE
+            || transitions
+                .iter()
+                .any(|&s| s != abi::NONE && s >= g.lexer_state_count)
+            || accepts
+                .iter()
+                .any(|&s| s != abi::NONE && !(2..g.terminal_count).contains(&s))
+            || gotos.iter().any(|&s| s != abi::NONE && s >= g.state_count)
+            || productions
+                .iter()
+                .any(|p| !(g.terminal_count..g.symbol_count).contains(&p.lhs))
+            || flags.iter().any(|&f| f & !abi::SYMBOL_FLAGS != 0)
+            || flags[..2].iter().any(|&f| f & abi::SYMBOL_SKIP != 0)
+            || flags[g.terminal_count as usize..]
+                .iter()
+                .any(|&f| f & abi::SYMBOL_SKIP != 0)
+        {
+            return Err(Error(
+                "invalid lexer, production, goto, or symbol table".into(),
+            ));
+        }
+        let mut layout = [0; 3];
+        for (index, &flag) in flags.iter().enumerate() {
+            let special = flag & !(abi::SYMBOL_NAMED | abi::SYMBOL_SKIP);
+            if special.count_ones() > 1
+                || (special != 0
+                    && (index < 2
+                        || index >= g.terminal_count as usize
+                        || flag & abi::SYMBOL_SKIP != 0))
+            {
+                return Err(Error("invalid layout symbol flags".into()));
+            }
+            for (count, bit) in
+                layout
+                    .iter_mut()
+                    .zip([abi::SYMBOL_NEWLINE, abi::SYMBOL_INDENT, abi::SYMBOL_DEDENT])
+            {
+                *count += usize::from(flag & bit != 0);
+            }
+        }
+        if layout != [0, 0, 0] && layout != [1, 1, 1] {
+            return Err(Error(
+                "layout requires one NEWLINE, INDENT, and DEDENT token".into(),
+            ));
+        }
+        for row in actions.chunks_exact(g.terminal_count as usize) {
+            for (col, &action) in row.iter().enumerate() {
+                if action == 0 {
+                    continue;
+                }
+                if action == abi::ACCEPT {
+                    if col != abi::EOF as usize {
+                        return Err(Error("accept action must use EOF".into()));
+                    }
+                } else if action > 0 {
+                    if action as u32 > g.state_count || col == 0 {
+                        return Err(Error("invalid shift action".into()));
+                    }
+                } else if (-(action as i64) - 1) >= g.production_count as i64 {
+                    return Err(Error("invalid reduce action".into()));
+                }
+            }
+        }
+        for name in names {
+            if name.data.is_null() || name.len > isize::MAX as usize {
+                return Err(Error("invalid symbol name".into()));
+            }
+            str::from_utf8(unsafe { slice::from_raw_parts(name.data, name.len) })
+                .map_err(|_| Error("symbol names must use UTF-8".into()))?;
+        }
+        Ok(Self {
+            grammar,
+            context: None,
+        })
+    }
+
+    pub fn symbol_count(self) -> u32 {
+        self.grammar.symbol_count
+    }
+
+    fn has_ambiguity(self) -> bool {
+        matches!(
+            self.grammar.abi_version,
+            abi::AMBIGUITY_ABI_VERSION | abi::PREFIX_ABI_VERSION
+        )
+    }
+
+    pub fn symbol_name(self, symbol: u32) -> Option<&'g str> {
+        if symbol >= self.grammar.symbol_count {
+            return None;
+        }
+        // Validation checked all names. The language borrow keeps their owner alive.
+        let name = unsafe { &*self.grammar.symbol_names.add(symbol as usize) };
+        Some(unsafe { str::from_utf8_unchecked(slice::from_raw_parts(name.data, name.len)) })
+    }
+
+    pub fn symbol_for_name(self, name: &str) -> Option<u32> {
+        (0..self.grammar.symbol_count).find(|&sym| self.symbol_name(sym) == Some(name))
+    }
+
+    /// Serializes this validated language into the `ASASTG01` binary image format.
+    pub fn to_bytes(self) -> Vec<u8> {
+        let g = self.grammar;
+        let mode_grammar = if self.context.is_some() || g.abi_version == abi::MODE_ABI_VERSION {
+            Some(unsafe { &*(g as *const abi::Grammar as *const abi::ModeGrammar) })
+        } else {
+            None
+        };
+        let mode_count = mode_grammar.map_or(0, |m| m.mode_count);
+        let mut out = Vec::new();
+        out.extend_from_slice(b"ASASTG01");
+        for field in [
+            g.abi_version,
+            g.symbol_count,
+            g.terminal_count,
+            g.nonterminal_count,
+            g.state_count,
+            g.production_count,
+            g.lexer_state_count,
+            g.start_symbol,
+            mode_count,
+            g.symbol_count,
+        ] {
+            out.extend_from_slice(&field.to_le_bytes());
+        }
+        for id in 0..g.symbol_count {
+            out.extend_from_slice(&id.to_le_bytes());
+        }
+        let transitions =
+            unsafe { slice::from_raw_parts(g.lex_transitions, g.lexer_state_count as usize * 256) };
+        for &t in transitions {
+            out.extend_from_slice(&t.to_le_bytes());
+        }
+        let accepts = unsafe { slice::from_raw_parts(g.lex_accepts, g.lexer_state_count as usize) };
+        for &a in accepts {
+            out.extend_from_slice(&a.to_le_bytes());
+        }
+        let actions = unsafe {
+            slice::from_raw_parts(
+                g.parse_actions,
+                g.state_count as usize * g.terminal_count as usize,
+            )
+        };
+        for &a in actions {
+            out.extend_from_slice(&a.to_le_bytes());
+        }
+        let gotos = unsafe {
+            slice::from_raw_parts(
+                g.parse_gotos,
+                g.state_count as usize * g.nonterminal_count as usize,
+            )
+        };
+        for &goto in gotos {
+            out.extend_from_slice(&goto.to_le_bytes());
+        }
+        let productions =
+            unsafe { slice::from_raw_parts(g.productions, g.production_count as usize) };
+        for p in productions {
+            out.extend_from_slice(&p.lhs.to_le_bytes());
+            out.extend_from_slice(&p.rhs_len.to_le_bytes());
+        }
+        let flags = unsafe { slice::from_raw_parts(g.symbol_flags, g.symbol_count as usize) };
+        for &f in flags {
+            out.extend_from_slice(&f.to_le_bytes());
+        }
+        for sym in 0..g.symbol_count {
+            let s = self.symbol_name(sym).unwrap_or("");
+            out.extend_from_slice(&(s.len() as u32).to_le_bytes());
+            out.extend_from_slice(s.as_bytes());
+        }
+        if let Some(m) = mode_grammar.filter(|m| m.mode_count != 0) {
+            let starts =
+                unsafe { slice::from_raw_parts(m.mode_start_states, m.mode_count as usize) };
+            for &s in starts {
+                out.extend_from_slice(&s.to_le_bytes());
+            }
+            let mode_actions = unsafe {
+                slice::from_raw_parts(
+                    m.mode_actions,
+                    m.mode_count as usize * g.terminal_count as usize,
+                )
+            };
+            for a in mode_actions {
+                out.extend_from_slice(&a.operation.to_le_bytes());
+                out.extend_from_slice(&a.target.to_le_bytes());
+            }
+        }
+        if let Some(context) = self.context {
+            out.extend_from_slice(&context.classifier_count.to_le_bytes());
+            let classifiers = if context.classifier_count == 0 {
+                &[]
+            } else {
+                unsafe {
+                    slice::from_raw_parts(context.classifiers, context.classifier_count as usize)
+                }
+            };
+            for &symbol in classifiers {
+                out.extend_from_slice(&symbol.to_le_bytes());
+            }
+            let reductions = if g.production_count == 0 {
+                &[]
+            } else {
+                unsafe {
+                    slice::from_raw_parts(context.reduction_actions, g.production_count as usize)
+                }
+            };
+            for action in reductions {
+                for field in [
+                    action.operation,
+                    action.child_index,
+                    action.symbol,
+                    action.count,
+                ] {
+                    out.extend_from_slice(&field.to_le_bytes());
+                }
+            }
+            for &action in unsafe {
+                slice::from_raw_parts(
+                    context.scope_actions,
+                    g.state_count as usize * g.terminal_count as usize,
+                )
+            } {
+                out.extend_from_slice(&action.to_le_bytes());
+            }
+        }
+        if self.has_ambiguity() {
+            let ambiguity = unsafe { &*(g as *const abi::Grammar as *const abi::AmbiguityGrammar) };
+            out.extend_from_slice(&ambiguity.conflict_count.to_le_bytes());
+            out.extend_from_slice(&ambiguity.choice_count.to_le_bytes());
+            for &entry in unsafe {
+                slice::from_raw_parts(
+                    ambiguity.conflict_lookup,
+                    g.state_count as usize * g.terminal_count as usize,
+                )
+            } {
+                out.extend_from_slice(&entry.to_le_bytes());
+            }
+            for cell in unsafe {
+                table(ambiguity.conflicts, ambiguity.conflict_count, 1)
+                    .expect("validated conflict table")
+            } {
+                for value in [
+                    cell.state,
+                    cell.terminal,
+                    cell.first_choice,
+                    cell.choice_count,
+                ] {
+                    out.extend_from_slice(&value.to_le_bytes());
+                }
+            }
+            for &choice in unsafe {
+                table(ambiguity.choices, ambiguity.choice_count, 1)
+                    .expect("validated ambiguity choices")
+            } {
+                out.extend_from_slice(&choice.to_le_bytes());
+            }
+        }
+        if g.abi_version == abi::PREFIX_ABI_VERSION {
+            let prefix = unsafe { &*(g as *const abi::Grammar as *const abi::PrefixGrammar) };
+            for alternative in unsafe {
+                slice::from_raw_parts(prefix.prefix_alternatives, g.terminal_count as usize)
+            } {
+                out.extend_from_slice(&alternative.symbol.to_le_bytes());
+                out.extend_from_slice(&alternative.prefix_bytes.to_le_bytes());
+            }
+        }
+        out
+    }
+}
+
+unsafe fn table<'a, T>(ptr: *const T, rows: u32, columns: u32) -> Result<&'a [T], Error> {
+    let len = (rows as usize)
+        .checked_mul(columns as usize)
+        .filter(|&n| n <= isize::MAX as usize / size_of::<T>())
+        .ok_or_else(|| Error("grammar table is too large".into()))?;
+    if len == 0 {
+        return Ok(unsafe {
+            slice::from_raw_parts(std::ptr::NonNull::<T>::dangling().as_ptr(), 0)
+        });
+    }
+    if ptr.is_null() || !ptr.is_aligned() {
+        return Err(Error("null or unaligned grammar table".into()));
+    }
+    Ok(unsafe { slice::from_raw_parts(ptr, len) })
+}
+
+#[derive(Clone, Copy, Debug)]
+pub struct Limits {
+    pub nodes: u32,
+    pub stack: u32,
+    pub tokens: u32,
+}
+
+impl Default for Limits {
+    fn default() -> Self {
+        Self {
+            nodes: 65_536,
+            stack: 16_384,
+            tokens: 65_536,
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Statistics {
+    /// Bytes inspected by the DFA, including lookahead and repeated inspection.
+    pub lexed_bytes: u32,
+    /// Cached tokens consumed, including skipped tokens.
+    pub reused_tokens: u32,
+    pub errors: u32,
+}
+
+pub struct Parser<'g> {
+    language: Language<'g>,
+    nodes: Vec<Node>,
+    node_capacity: usize,
+    stack: Vec<abi::StackEntry>,
+    tokens: Vec<abi::Token>,
+    name_bindings: Vec<abi::NameBinding>,
+    name_scopes: Vec<u32>,
+    ambiguity_decisions: Vec<abi::AmbiguityDecision>,
+    ambiguity_attempt_capacity: u32,
+    token_count: u32,
+    previous_source: Option<String>,
+}
+
+impl<'g> Parser<'g> {
+    pub fn new(language: Language<'g>) -> Self {
+        Self::with_limits(language, Limits::default())
+    }
+
+    pub fn with_limits(language: Language<'g>, limits: Limits) -> Self {
+        Self::with_ambiguity_bounds(language, limits, limits.stack, limits.tokens)
+    }
+
+    /// Set separate bounds for ABI4 and ABI5 branches and full parse attempts.
+    pub fn with_ambiguity_bounds(
+        language: Language<'g>,
+        limits: Limits,
+        decision_capacity: u32,
+        attempt_capacity: u32,
+    ) -> Self {
+        let node_capacity = limits.nodes as usize;
+        let has_context = language.context.is_some();
+        Self {
+            language,
+            nodes: vec![Node::default(); node_capacity],
+            node_capacity,
+            stack: vec![abi::StackEntry::default(); limits.stack as usize],
+            tokens: vec![abi::Token::default(); limits.tokens as usize],
+            name_bindings: if has_context {
+                vec![abi::NameBinding::default(); limits.tokens as usize]
+            } else {
+                Vec::new()
+            },
+            name_scopes: if has_context {
+                vec![0; limits.stack as usize]
+            } else {
+                Vec::new()
+            },
+            ambiguity_decisions: if language.has_ambiguity() {
+                vec![abi::AmbiguityDecision::default(); decision_capacity as usize]
+            } else {
+                Vec::new()
+            },
+            ambiguity_attempt_capacity: attempt_capacity,
+            token_count: 0,
+            previous_source: None,
+        }
+    }
+
+    /// Parse without reusing tokens from an earlier source.
+    pub fn parse(&mut self, source: &str) -> Result<Tree<'g>, Error> {
+        self.run(source, None)
+    }
+
+    /// Reuse the unaffected token prefix after one verified UTF-8 byte edit.
+    /// ABI4 and ABI5 always use fresh lexing.
+    /// LR parsing and node construction run again. Node IDs are not stable.
+    pub fn reparse(&mut self, source: &str, edit: Edit) -> Result<Tree<'g>, Error> {
+        let old = self
+            .previous_source
+            .as_deref()
+            .ok_or_else(|| Error("reparse requires a successful earlier parse".into()))?;
+        let start = edit.start_byte as usize;
+        let old_end = edit.old_end_byte as usize;
+        let new_end = edit.new_end_byte as usize;
+        if start > old_end
+            || start > new_end
+            || old.get(..start).is_none()
+            || old.get(old_end..).is_none()
+            || source.get(..start).is_none()
+            || source.get(new_end..).is_none()
+            || old[..start] != source[..start]
+            || old[old_end..] != source[new_end..]
+        {
+            return Err(Error(
+                "edit does not describe the source change or splits UTF-8".into(),
+            ));
+        }
+        self.run(source, Some(edit))
+    }
+
+    fn run(&mut self, source: &str, edit: Option<Edit>) -> Result<Tree<'g>, Error> {
+        if source.len() > u32::MAX as usize {
+            return Err(Error("source exceeds the 32-bit byte-offset limit".into()));
+        }
+        let has_ambiguity = self.language.has_ambiguity();
+        let mut tree_source = String::new();
+        if self.nodes.len() < self.node_capacity {
+            RECYCLED_ARENA.with(|slot| {
+                let mut recycled = slot.borrow_mut();
+                if recycled.0.capacity() >= self.node_capacity {
+                    self.nodes = std::mem::take(&mut recycled.0);
+                    // SAFETY: `Node` is a Copy #[repr(C)] POD struct of u32s initialized up to capacity.
+                    unsafe {
+                        self.nodes.set_len(self.node_capacity);
+                    }
+                }
+                tree_source = std::mem::take(&mut recycled.1);
+            });
+            if self.nodes.len() < self.node_capacity {
+                self.nodes.resize(self.node_capacity, Node::default());
+            }
+        } else {
+            RECYCLED_ARENA.with(|slot| {
+                tree_source = std::mem::take(&mut slot.borrow_mut().1);
+            });
+        }
+        let mut context = abi::Context {
+            grammar: self.language.grammar,
+            source: source.as_ptr(),
+            source_len: source.len() as u64,
+            nodes: self.nodes.as_mut_ptr(),
+            node_capacity: self.node_capacity as u32,
+            node_count: 0,
+            stack: self.stack.as_mut_ptr(),
+            stack_capacity: self.stack.len() as u32,
+            stack_len: 0,
+            tokens: self.tokens.as_mut_ptr(),
+            token_capacity: self.tokens.len() as u32,
+            token_count: if edit.is_some() && !has_ambiguity {
+                self.token_count
+            } else {
+                0
+            },
+            root: abi::NONE,
+            error_count: 0,
+            status: 0,
+            lexed_bytes: 0,
+            reused_tokens: 0,
+            last_error_byte: abi::NONE,
+        };
+        if let Some(edit) = edit.filter(|_| !has_ambiguity) {
+            context.source_len = self.previous_source.as_ref().unwrap().len() as u64;
+            // Source bytes are not read during cache invalidation.
+            let status = unsafe { abi::asast_invalidate(&mut context, &edit) };
+            if status != abi::OK {
+                return Err(runtime_error(status));
+            }
+            context.source_len = source.len() as u64;
+        }
+        // Buffers are disjoint, initialized, and correctly sized. Tables were validated.
+        let mut names = abi::NameState {
+            bindings: self.name_bindings.as_mut_ptr(),
+            binding_capacity: self.name_bindings.len() as u32,
+            binding_count: 0,
+            scopes: self.name_scopes.as_mut_ptr(),
+            scope_capacity: self.name_scopes.len() as u32,
+            scope_count: 0,
+        };
+        let mut ambiguity = abi::AmbiguityState {
+            decisions: self.ambiguity_decisions.as_mut_ptr(),
+            decision_capacity: self.ambiguity_decisions.len() as u32,
+            decision_count: 0,
+            active_depth: 0,
+            attempt_capacity: self.ambiguity_attempt_capacity,
+            attempts: 0,
+            reserved: 0,
+        };
+        let status = unsafe {
+            if has_ambiguity {
+                abi::asast_parse_ambiguous(&mut context, &mut names, &mut ambiguity)
+            } else if self.language.context.is_some() {
+                abi::asast_parse_context(&mut context, &mut names)
+            } else if self.language.grammar.abi_version == abi::MODE_ABI_VERSION {
+                abi::asast_parse_modes(&mut context)
+            } else {
+                abi::asast_parse(&mut context)
+            }
+        };
+        if status != abi::OK {
+            self.token_count = 0;
+            self.previous_source = None;
+            return Err(runtime_error(status));
+        }
+        self.token_count = context.token_count;
+        match &mut self.previous_source {
+            Some(prev) => {
+                prev.clear();
+                prev.push_str(source);
+            }
+            None => {
+                self.previous_source = Some(source.into());
+            }
+        }
+        tree_source.clear();
+        tree_source.push_str(source);
+        let mut nodes = std::mem::take(&mut self.nodes);
+        nodes.truncate(context.node_count as usize);
+        Ok(Tree {
+            language: self.language,
+            source: tree_source,
+            nodes,
+            root: context.root,
+            statistics: Statistics {
+                lexed_bytes: context.lexed_bytes,
+                reused_tokens: context.reused_tokens,
+                errors: context.error_count,
+            },
+            line_starts: OnceLock::new(),
+        })
+    }
+}
+
+fn runtime_error(status: u32) -> Error {
+    Error(
+        match status {
+            abi::INVALID_ABI => "grammar ABI version mismatch",
+            abi::INVALID_ARGUMENT => "invalid runtime argument",
+            abi::NODE_CAPACITY => "node arena exhausted; increase Limits.nodes",
+            abi::STACK_CAPACITY => "parse stack exhausted; increase Limits.stack",
+            abi::TOKEN_CAPACITY => "token arena exhausted; increase Limits.tokens",
+            abi::INVALID_TABLE => "invalid grammar table or token cache",
+            abi::MODE_CAPACITY => "lexer mode stack or delimiter depth exhausted",
+            abi::NAME_BINDING_CAPACITY => "name binding capacity exhausted; increase Limits.tokens",
+            abi::NAME_SCOPE_CAPACITY => "name scope capacity exhausted; increase Limits.stack",
+            abi::AMBIGUITY_CAPACITY => "ambiguity decision or attempt capacity exhausted",
+            _ => "unknown assembly runtime status",
+        }
+        .into(),
+    )
+}
+
+/// Zero-based line (`row`) and byte-offset-in-line (`column`) coordinate.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct Point {
+    pub row: usize,
+    pub column: usize,
+}
+
+pub struct Tree<'g> {
+    language: Language<'g>,
+    source: String,
+    nodes: Vec<Node>,
+    root: u32,
+    statistics: Statistics,
+    line_starts: OnceLock<Vec<usize>>,
+}
+
+impl Drop for Tree<'_> {
+    fn drop(&mut self) {
+        if self.nodes.capacity() > 0 || self.source.capacity() > 0 {
+            let nodes = std::mem::take(&mut self.nodes);
+            let source = std::mem::take(&mut self.source);
+            let _ = RECYCLED_ARENA.try_with(|slot| {
+                if let Ok(mut recycled) = slot.try_borrow_mut() {
+                    if nodes.capacity() >= recycled.0.capacity() {
+                        recycled.0 = nodes;
+                    }
+                    if source.capacity() >= recycled.1.capacity() {
+                        recycled.1 = source;
+                    }
+                }
+            });
+        }
+    }
+}
+
+impl<'g> Tree<'g> {
+    pub fn root(&self) -> NodeRef<'_, 'g> {
+        NodeRef {
+            tree: self,
+            id: self.root,
+        }
+    }
+
+    pub fn walk(&self) -> TreeCursor<'_, 'g> {
+        self.root().walk()
+    }
+
+    fn line_starts(&self) -> &[usize] {
+        self.line_starts.get_or_init(|| {
+            let mut starts = vec![0usize];
+            for (idx, b) in self.source.bytes().enumerate() {
+                if b == b'\n' {
+                    starts.push(idx + 1);
+                }
+            }
+            starts
+        })
+    }
+
+    pub fn line_count(&self) -> usize {
+        self.line_starts().len()
+    }
+
+    /// Converts a byte offset into a zero-based `(row, column)` [`Point`] in `O(log lines)`.
+    pub fn point_for_byte(&self, byte: usize) -> Point {
+        let clamped = byte.min(self.source.len());
+        let starts = self.line_starts();
+        let row = starts
+            .partition_point(|&start| start <= clamped)
+            .saturating_sub(1);
+        Point {
+            row,
+            column: clamped - starts[row],
+        }
+    }
+
+    /// Converts a zero-based `(row, column)` [`Point`] into a byte offset.
+    pub fn byte_for_point(&self, point: Point) -> Option<usize> {
+        let starts = self.line_starts();
+        let line_start = *starts.get(point.row)?;
+        let line_end = starts
+            .get(point.row + 1)
+            .map_or(self.source.len(), |&next| next.saturating_sub(1));
+        let offset = line_start.checked_add(point.column)?;
+        (offset <= line_end).then_some(offset)
+    }
+
+    pub fn query_kind(&self, kind: &str) -> impl Iterator<Item = NodeRef<'_, 'g>> {
+        let target_symbol = self.language.symbol_for_name(kind);
+        self.nodes
+            .iter()
+            .enumerate()
+            .filter(move |(_, node)| Some(node.symbol) == target_symbol)
+            .map(move |(id, _)| NodeRef {
+                tree: self,
+                id: id as u32,
+            })
+    }
+
+    /// Executes a compiled S-expression [`Query`] over this syntax tree in preorder.
+    pub fn query<'a>(&'a self, query: &'a Query) -> Vec<QueryMatch<'a, 'g>> {
+        let mut matches = Vec::new();
+        let mut cursor = self.walk();
+        loop {
+            let node_id = cursor.current;
+            for (pattern_index, pattern) in query.patterns.iter().enumerate() {
+                let mut captures = Vec::new();
+                if query.match_node(self, node_id, pattern, &mut captures) {
+                    matches.push(QueryMatch {
+                        pattern_index,
+                        root: NodeRef {
+                            tree: self,
+                            id: node_id,
+                        },
+                        captures,
+                    });
+                }
+            }
+            if !cursor.step_preorder() {
+                break;
+            }
+        }
+        matches
+    }
+
+    pub fn source(&self) -> &str {
+        &self.source
+    }
+
+    pub fn nodes(&self) -> &[Node] {
+        &self.nodes
+    }
+
+    pub fn statistics(&self) -> Statistics {
+        self.statistics
+    }
+
+    pub fn errors(&self) -> impl Iterator<Item = NodeRef<'_, 'g>> {
+        self.nodes
+            .iter()
+            .enumerate()
+            .filter(|(_, node)| node.flags & NODE_ERROR != 0 && node.symbol == abi::ERROR)
+            .map(|(id, _)| NodeRef {
+                tree: self,
+                id: id as u32,
+            })
+    }
+
+    /// Format all nodes without recursion, including anonymous punctuation.
+    pub fn sexp(&self) -> String {
+        let mut output = String::new();
+        let mut pending = vec![(self.root, false)];
+        while let Some((id, close)) = pending.pop() {
+            if close {
+                output.push(')');
+                continue;
+            }
+            if !output.is_empty() && !output.ends_with('(') {
+                output.push(' ');
+            }
+            let node = &self.nodes[id as usize];
+            output.push('(');
+            let name = self.language.symbol_name(node.symbol).unwrap_or("?");
+            if name.chars().all(|c| c.is_ascii_alphanumeric() || c == '_') {
+                output.push_str(name);
+            } else {
+                output.push_str(&format!("{name:?}"));
+            }
+            pending.push((id, true));
+            let mut children = Vec::new();
+            let mut child = node.first_child;
+            while child != abi::NONE {
+                children.push(child);
+                child = self.nodes[child as usize].next_sibling;
+            }
+            pending.extend(children.into_iter().rev().map(|id| (id, false)));
+        }
+        output
+    }
+}
+
+#[derive(Clone, Copy)]
+pub struct NodeRef<'t, 'g> {
+    tree: &'t Tree<'g>,
+    id: u32,
+}
+
+impl<'t, 'g> NodeRef<'t, 'g> {
+    pub fn id(self) -> u32 {
+        self.id
+    }
+
+    pub fn data(self) -> &'t Node {
+        &self.tree.nodes[self.id as usize]
+    }
+
+    pub fn kind(self) -> &'g str {
+        self.tree
+            .language
+            .symbol_name(self.data().symbol)
+            .unwrap_or("?")
+    }
+
+    pub fn byte_range(self) -> std::ops::Range<usize> {
+        self.data().start_byte as usize..self.data().end_byte as usize
+    }
+
+    pub fn start_position(self) -> Point {
+        self.tree.point_for_byte(self.data().start_byte as usize)
+    }
+
+    pub fn end_position(self) -> Point {
+        self.tree.point_for_byte(self.data().end_byte as usize)
+    }
+
+    /// Error tokens can cover part of a UTF-8 code point, so text is byte-oriented.
+    pub fn text(self) -> &'t [u8] {
+        &self.tree.source.as_bytes()[self.byte_range()]
+    }
+
+    pub fn is_named(self) -> bool {
+        self.data().flags & NODE_NAMED != 0
+    }
+
+    pub fn has_error(self) -> bool {
+        self.data().flags & (NODE_ERROR | NODE_HAS_ERROR) != 0
+    }
+
+    pub fn parent(self) -> Option<Self> {
+        self.relative(self.data().parent)
+    }
+
+    pub fn next_sibling(self) -> Option<Self> {
+        self.relative(self.data().next_sibling)
+    }
+
+    pub fn next_named_sibling(self) -> Option<Self> {
+        let mut cur = self.next_sibling();
+        while let Some(node) = cur {
+            if node.is_named() {
+                return Some(node);
+            }
+            cur = node.next_sibling();
+        }
+        None
+    }
+
+    pub fn walk(self) -> TreeCursor<'t, 'g> {
+        TreeCursor {
+            tree: self.tree,
+            current: self.id,
+            root: self.id,
+            depth: 0,
+        }
+    }
+
+    /// Returns the smallest descendant node that spans `start..end`.
+    pub fn descendant_for_byte_range(self, start: usize, end: usize) -> Self {
+        let mut best = self;
+        let mut cursor = self.walk();
+        loop {
+            let current = cursor.node();
+            let range = current.byte_range();
+            if range.start <= start && end <= range.end {
+                best = current;
+                if cursor.goto_first_child() {
+                    continue;
+                }
+            }
+            if cursor.goto_next_sibling() {
+                continue;
+            }
+            while cursor.goto_parent() {
+                if cursor.goto_next_sibling() {
+                    break;
+                }
+            }
+            if cursor.depth() == 0 {
+                break;
+            }
+        }
+        best
+    }
+
+    /// Returns the smallest named descendant node that spans `start..end`.
+    pub fn named_descendant_for_byte_range(self, start: usize, end: usize) -> Self {
+        let mut node = self.descendant_for_byte_range(start, end);
+        while !node.is_named() {
+            let Some(parent) = node.parent() else {
+                break;
+            };
+            node = parent;
+        }
+        node
+    }
+
+    pub fn children(self) -> Children<'t, 'g> {
+        Children {
+            node: self.relative(self.data().first_child),
+        }
+    }
+
+    pub fn named_children(self) -> impl Iterator<Item = Self> {
+        self.children().filter(|child| child.is_named())
+    }
+
+    pub fn child(self, index: u32) -> Option<Self> {
+        // The tree owns the immutable arena for the duration of this call.
+        self.relative(unsafe {
+            abi::asast_node_child(
+                self.tree.nodes.as_ptr(),
+                self.tree.nodes.len() as u32,
+                self.id,
+                index,
+            )
+        })
+    }
+
+    fn relative(self, id: u32) -> Option<Self> {
+        (id != abi::NONE).then_some(Self {
+            tree: self.tree,
+            id,
+        })
+    }
+}
+
+pub struct Children<'t, 'g> {
+    node: Option<NodeRef<'t, 'g>>,
+}
+
+impl<'t, 'g> Iterator for Children<'t, 'g> {
+    type Item = NodeRef<'t, 'g>;
+
+    fn next(&mut self) -> Option<Self::Item> {
+        let node = self.node?;
+        self.node = node.relative(node.data().next_sibling);
+        Some(node)
+    }
+}
+
+/// Zero-allocation cursor over the flat arena of a [`Tree`].
+#[derive(Clone, Copy)]
+pub struct TreeCursor<'t, 'g> {
+    tree: &'t Tree<'g>,
+    current: u32,
+    root: u32,
+    depth: u32,
+}
+
+impl<'t, 'g> TreeCursor<'t, 'g> {
+    pub fn node(&self) -> NodeRef<'t, 'g> {
+        NodeRef {
+            tree: self.tree,
+            id: self.current,
+        }
+    }
+
+    pub fn depth(&self) -> u32 {
+        self.depth
+    }
+
+    pub fn reset(&mut self, node: NodeRef<'t, 'g>) {
+        self.current = node.id;
+        self.root = node.id;
+        self.depth = 0;
+    }
+
+    pub fn goto_first_child(&mut self) -> bool {
+        let child = self.tree.nodes[self.current as usize].first_child;
+        if child == abi::NONE {
+            return false;
+        }
+        self.current = child;
+        self.depth += 1;
+        true
+    }
+
+    pub fn goto_first_named_child(&mut self) -> bool {
+        let mut child = self.tree.nodes[self.current as usize].first_child;
+        while child != abi::NONE {
+            if self.tree.nodes[child as usize].flags & NODE_NAMED != 0 {
+                self.current = child;
+                self.depth += 1;
+                return true;
+            }
+            child = self.tree.nodes[child as usize].next_sibling;
+        }
+        false
+    }
+
+    pub fn goto_first_child_for_byte(&mut self, byte: usize) -> Option<u32> {
+        let mut child = self.tree.nodes[self.current as usize].first_child;
+        let mut index = 0u32;
+        while child != abi::NONE {
+            let data = &self.tree.nodes[child as usize];
+            if data.end_byte as usize > byte {
+                self.current = child;
+                self.depth += 1;
+                return Some(index);
+            }
+            child = data.next_sibling;
+            index += 1;
+        }
+        None
+    }
+
+    pub fn goto_next_sibling(&mut self) -> bool {
+        if self.depth == 0 {
+            return false;
+        }
+        let sibling = self.tree.nodes[self.current as usize].next_sibling;
+        if sibling == abi::NONE {
+            return false;
+        }
+        self.current = sibling;
+        true
+    }
+
+    pub fn goto_next_named_sibling(&mut self) -> bool {
+        if self.depth == 0 {
+            return false;
+        }
+        let mut sibling = self.tree.nodes[self.current as usize].next_sibling;
+        while sibling != abi::NONE {
+            if self.tree.nodes[sibling as usize].flags & NODE_NAMED != 0 {
+                self.current = sibling;
+                return true;
+            }
+            sibling = self.tree.nodes[sibling as usize].next_sibling;
+        }
+        false
+    }
+
+    pub fn goto_parent(&mut self) -> bool {
+        if self.depth == 0 || self.current == self.root {
+            return false;
+        }
+        let parent = self.tree.nodes[self.current as usize].parent;
+        if parent == abi::NONE {
+            return false;
+        }
+        self.current = parent;
+        self.depth -= 1;
+        true
+    }
+
+    /// Advances to the next node in preorder traversal within the cursor's root subtree.
+    pub fn step_preorder(&mut self) -> bool {
+        if self.goto_first_child() || self.goto_next_sibling() {
+            return true;
+        }
+        while self.goto_parent() {
+            if self.goto_next_sibling() {
+                return true;
+            }
+        }
+        false
+    }
+}
+
+#[derive(Clone, Debug)]
+enum PatternMatcher {
+    Symbol(u32),
+    AnyNamed,
+}
+
+#[derive(Clone, Debug)]
+struct PatternNode {
+    matcher: PatternMatcher,
+    capture: Option<usize>,
+    children: Vec<PatternNode>,
+}
+
+/// A compiled structural S-expression query for a [`Language`].
+#[derive(Clone, Debug)]
+pub struct Query {
+    patterns: Vec<PatternNode>,
+    capture_names: Vec<String>,
+}
+
+/// A single `@capture` binding produced by a [`QueryMatch`].
+#[derive(Clone, Copy)]
+pub struct QueryCapture<'t, 'g> {
+    pub index: usize,
+    pub name: &'t str,
+    pub node: NodeRef<'t, 'g>,
+}
+
+/// A structural match of a top-level pattern in a [`Query`].
+pub struct QueryMatch<'t, 'g> {
+    pub pattern_index: usize,
+    pub root: NodeRef<'t, 'g>,
+    pub captures: Vec<QueryCapture<'t, 'g>>,
+}
+
+impl Query {
+    pub fn new(language: Language<'_>, source: &str) -> Result<Self, Error> {
+        let mut parser = QueryParser {
+            language,
+            bytes: source.as_bytes(),
+            pos: 0,
+            capture_names: Vec::new(),
+        };
+        let mut patterns = Vec::new();
+        parser.skip_ws();
+        while parser.pos < parser.bytes.len() {
+            patterns.push(parser.parse_node()?);
+            parser.skip_ws();
+        }
+        if patterns.is_empty() {
+            return Err(Error("query must contain at least one pattern".into()));
+        }
+        Ok(Self {
+            patterns,
+            capture_names: parser.capture_names,
+        })
+    }
+
+    pub fn capture_names(&self) -> &[String] {
+        &self.capture_names
+    }
+
+    pub fn pattern_count(&self) -> usize {
+        self.patterns.len()
+    }
+
+    fn match_node<'a, 'g>(
+        &'a self,
+        tree: &'a Tree<'g>,
+        node_id: u32,
+        pattern: &PatternNode,
+        captures: &mut Vec<QueryCapture<'a, 'g>>,
+    ) -> bool {
+        let node = &tree.nodes[node_id as usize];
+        match pattern.matcher {
+            PatternMatcher::Symbol(sym) => {
+                if node.symbol != sym {
+                    return false;
+                }
+            }
+            PatternMatcher::AnyNamed => {
+                if node.flags & NODE_NAMED == 0 {
+                    return false;
+                }
+            }
+        }
+        let checkpoint = captures.len();
+        if let Some(cap_idx) = pattern.capture {
+            captures.push(QueryCapture {
+                index: cap_idx,
+                name: &self.capture_names[cap_idx],
+                node: NodeRef { tree, id: node_id },
+            });
+        }
+        if !pattern.children.is_empty() {
+            let mut effective_children = Vec::new();
+            Self::collect_effective_children(
+                &tree.nodes,
+                node.first_child,
+                &mut effective_children,
+            );
+            if !self.match_children(tree, &effective_children, &pattern.children, captures) {
+                captures.truncate(checkpoint);
+                return false;
+            }
+        }
+        true
+    }
+
+    fn collect_effective_children(nodes: &[Node], first_child: u32, out: &mut Vec<u32>) {
+        let mut child = first_child;
+        while child != abi::NONE {
+            let data = &nodes[child as usize];
+            if data.flags & NODE_NAMED == 0 && data.first_child != abi::NONE {
+                Self::collect_effective_children(nodes, data.first_child, out);
+            } else {
+                out.push(child);
+            }
+            child = data.next_sibling;
+        }
+    }
+
+    fn match_children<'a, 'g>(
+        &'a self,
+        tree: &'a Tree<'g>,
+        ast_children: &[u32],
+        pat_children: &[PatternNode],
+        captures: &mut Vec<QueryCapture<'a, 'g>>,
+    ) -> bool {
+        let Some((first_pat, rest_pats)) = pat_children.split_first() else {
+            return true;
+        };
+        let checkpoint = captures.len();
+        for (idx, &child_id) in ast_children.iter().enumerate() {
+            if self.match_node(tree, child_id, first_pat, captures) {
+                if self.match_children(tree, &ast_children[idx + 1..], rest_pats, captures) {
+                    return true;
+                }
+                captures.truncate(checkpoint);
+            }
+        }
+        false
+    }
+}
+
+struct QueryParser<'g, 's> {
+    language: Language<'g>,
+    bytes: &'s [u8],
+    pos: usize,
+    capture_names: Vec<String>,
+}
+
+impl<'g, 's> QueryParser<'g, 's> {
+    fn skip_ws(&mut self) {
+        while self.pos < self.bytes.len() {
+            match self.bytes[self.pos] {
+                b' ' | b'\t' | b'\r' | b'\n' => self.pos += 1,
+                b';' => {
+                    while self.pos < self.bytes.len() && self.bytes[self.pos] != b'\n' {
+                        self.pos += 1;
+                    }
+                }
+                _ => break,
+            }
+        }
+    }
+
+    fn parse_node(&mut self) -> Result<PatternNode, Error> {
+        self.skip_ws();
+        let Some(&b) = self.bytes.get(self.pos) else {
+            return Err(Error("unexpected end of query".into()));
+        };
+        let mut node = if b == b'(' {
+            self.pos += 1;
+            self.skip_ws();
+            let matcher = if self.bytes.get(self.pos) == Some(&b'"') {
+                let lit = self.parse_quoted()?;
+                let sym = self
+                    .language
+                    .symbol_for_name(&lit)
+                    .ok_or_else(|| Error(format!("unknown query token {lit:?}")))?;
+                PatternMatcher::Symbol(sym)
+            } else {
+                let ident = self.parse_ident()?;
+                if ident == "_" {
+                    PatternMatcher::AnyNamed
+                } else {
+                    let sym = self
+                        .language
+                        .symbol_for_name(ident)
+                        .ok_or_else(|| Error(format!("unknown query node kind {ident:?}")))?;
+                    PatternMatcher::Symbol(sym)
+                }
+            };
+            let mut children = Vec::new();
+            loop {
+                self.skip_ws();
+                match self.bytes.get(self.pos) {
+                    Some(b')') => {
+                        self.pos += 1;
+                        break;
+                    }
+                    Some(_) => children.push(self.parse_node()?),
+                    None => return Err(Error("unclosed '(' in query".into())),
+                }
+            }
+            PatternNode {
+                matcher,
+                capture: None,
+                children,
+            }
+        } else if b == b'"' {
+            let lit = self.parse_quoted()?;
+            let sym = self
+                .language
+                .symbol_for_name(&lit)
+                .ok_or_else(|| Error(format!("unknown query token {lit:?}")))?;
+            PatternNode {
+                matcher: PatternMatcher::Symbol(sym),
+                capture: None,
+                children: Vec::new(),
+            }
+        } else if b == b'_' {
+            self.pos += 1;
+            PatternNode {
+                matcher: PatternMatcher::AnyNamed,
+                capture: None,
+                children: Vec::new(),
+            }
+        } else {
+            return Err(Error(format!(
+                "unexpected character {:?} at query byte {}",
+                b as char, self.pos
+            )));
+        };
+        self.skip_ws();
+        if self.bytes.get(self.pos) == Some(&b'@') {
+            self.pos += 1;
+            let cap_name = self.parse_ident()?;
+            let idx = self
+                .capture_names
+                .iter()
+                .position(|n| n == cap_name)
+                .unwrap_or_else(|| {
+                    let next = self.capture_names.len();
+                    self.capture_names.push(cap_name.to_owned());
+                    next
+                });
+            node.capture = Some(idx);
+        }
+        Ok(node)
+    }
+
+    fn parse_ident(&mut self) -> Result<&'s str, Error> {
+        let start = self.pos;
+        while let Some(&b) = self.bytes.get(self.pos) {
+            if b.is_ascii_alphanumeric() || matches!(b, b'_' | b'.' | b'-') {
+                self.pos += 1;
+            } else {
+                break;
+            }
+        }
+        if self.pos == start {
+            return Err(Error(format!(
+                "expected identifier at query byte {}",
+                self.pos
+            )));
+        }
+        str::from_utf8(&self.bytes[start..self.pos]).map_err(|_| Error("invalid UTF-8".into()))
+    }
+
+    fn parse_quoted(&mut self) -> Result<String, Error> {
+        self.pos += 1; // skip opening '"'
+        let mut out = String::new();
+        while self.pos < self.bytes.len() {
+            let b = self.bytes[self.pos];
+            self.pos += 1;
+            if b == b'"' {
+                return Ok(out);
+            }
+            if b == b'\\' {
+                let Some(&esc) = self.bytes.get(self.pos) else {
+                    return Err(Error("unterminated escape in query string".into()));
+                };
+                self.pos += 1;
+                out.push(esc as char);
+            } else {
+                out.push(b as char);
+            }
+        }
+        Err(Error("unterminated string literal in query".into()))
+    }
+}
+
+/// Returns a pointer to a built-in language's immutable ABI grammar descriptor, or null if unknown.
+///
+/// # Safety
+/// `name_ptr` must reference `name_len` readable bytes when `name_len > 0`.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn asast_language_builtin(
+    name_ptr: *const u8,
+    name_len: usize,
+) -> *const abi::Grammar {
+    if name_ptr.is_null() {
+        return std::ptr::null();
+    }
+    let bytes = unsafe { slice::from_raw_parts(name_ptr, name_len) };
+    let Ok(name) = str::from_utf8(bytes) else {
+        return std::ptr::null();
+    };
+    Language::by_name(name).map_or(std::ptr::null(), |lang| lang.grammar)
+}
+
+/// Creates a new heap-allocated [`Parser`] for the given ABI1 or ABI2 grammar descriptor.
+/// Returns null if the grammar descriptor is null or fails table validation.
+///
+/// # Safety
+/// `grammar` must point to a valid, immutable `asast_abi::Grammar` (or `ModeGrammar` when
+/// `abi_version == MODE_ABI_VERSION`) that outlives the returned parser and all trees it produces.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn asast_parser_new(grammar: *const abi::Grammar) -> *mut Parser<'static> {
+    if grammar.is_null() {
+        return std::ptr::null_mut();
+    }
+    let g_ref = unsafe { &*grammar };
+    let language = unsafe {
+        if g_ref.abi_version == abi::MODE_ABI_VERSION {
+            Language::from_mode_raw(&*(grammar as *const abi::ModeGrammar))
+        } else {
+            Language::from_raw(g_ref)
+        }
+    };
+    match language {
+        Ok(lang) => Box::into_raw(Box::new(Parser::new(lang))),
+        Err(_) => std::ptr::null_mut(),
+    }
+}
+
+/// Frees a [`Parser`] created by [`asast_parser_new`].
+///
+/// # Safety
+/// `parser` must be either null or a valid pointer returned by [`asast_parser_new`].
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn asast_parser_free(parser: *mut Parser<'static>) {
+    if !parser.is_null() {
+        drop(unsafe { Box::from_raw(parser) });
+    }
+}
+
+/// Parses UTF-8 `source_ptr[..source_len]` using `parser`, returning a heap-allocated [`Tree`] or null on error.
+///
+/// # Safety
+/// `parser` must be a valid pointer from [`asast_parser_new`], and `source_ptr` must reference `source_len` readable bytes.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn asast_parser_parse(
+    parser: *mut Parser<'static>,
+    source_ptr: *const u8,
+    source_len: usize,
+) -> *mut Tree<'static> {
+    if parser.is_null() || (source_ptr.is_null() && source_len > 0) {
+        return std::ptr::null_mut();
+    }
+    let bytes = if source_len == 0 {
+        &[][..]
+    } else {
+        unsafe { slice::from_raw_parts(source_ptr, source_len) }
+    };
+    let Ok(source) = str::from_utf8(bytes) else {
+        return std::ptr::null_mut();
+    };
+    let parser_ref = unsafe { &mut *parser };
+    match parser_ref.parse(source) {
+        Ok(tree) => Box::into_raw(Box::new(tree)),
+        Err(_) => std::ptr::null_mut(),
+    }
+}
+
+/// Incrementally reparses UTF-8 `source_ptr[..source_len]` after `edit`, returning a new [`Tree`] or null on error.
+///
+/// # Safety
+/// `parser` and `edit` must be valid non-null pointers, and `source_ptr` must reference `source_len` readable bytes.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn asast_parser_reparse(
+    parser: *mut Parser<'static>,
+    source_ptr: *const u8,
+    source_len: usize,
+    edit: *const abi::Edit,
+) -> *mut Tree<'static> {
+    if parser.is_null() || edit.is_null() || (source_ptr.is_null() && source_len > 0) {
+        return std::ptr::null_mut();
+    }
+    let bytes = if source_len == 0 {
+        &[][..]
+    } else {
+        unsafe { slice::from_raw_parts(source_ptr, source_len) }
+    };
+    let Ok(source) = str::from_utf8(bytes) else {
+        return std::ptr::null_mut();
+    };
+    let parser_ref = unsafe { &mut *parser };
+    let edit_val = unsafe { *edit };
+    match parser_ref.reparse(source, edit_val) {
+        Ok(tree) => Box::into_raw(Box::new(tree)),
+        Err(_) => std::ptr::null_mut(),
+    }
+}
+
+/// Frees a [`Tree`] returned by [`asast_parser_parse`] or [`asast_parser_reparse`].
+///
+/// # Safety
+/// `tree` must be null or a valid pointer returned by [`asast_parser_parse`] / [`asast_parser_reparse`].
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn asast_tree_free(tree: *mut Tree<'static>) {
+    if !tree.is_null() {
+        drop(unsafe { Box::from_raw(tree) });
+    }
+}
+
+/// Returns the root node index of `tree`, or `asast_abi::NONE` if `tree` is null.
+///
+/// # Safety
+/// `tree` must be null or a valid pointer to a [`Tree`].
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn asast_tree_root(tree: *const Tree<'static>) -> u32 {
+    if tree.is_null() {
+        return abi::NONE;
+    }
+    unsafe { (*tree).root }
+}
+
+/// Returns a pointer to the contiguous [`Node`] arena of `tree` and writes the node count to `count_out` (if non-null).
+///
+/// # Safety
+/// `tree` must be null or a valid pointer to a [`Tree`]. `count_out`, if non-null, must be writable.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn asast_tree_nodes(
+    tree: *const Tree<'static>,
+    count_out: *mut u32,
+) -> *const Node {
+    if tree.is_null() {
+        if !count_out.is_null() {
+            unsafe { *count_out = 0 };
+        }
+        return std::ptr::null();
+    }
+    let t = unsafe { &*tree };
+    if !count_out.is_null() {
+        unsafe { *count_out = t.nodes.len() as u32 };
+    }
+    t.nodes.as_ptr()
+}
+
+/// Returns `true` if `tree` is null or its root node contains syntax errors.
+///
+/// # Safety
+/// `tree` must be null or a valid pointer to a [`Tree`].
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn asast_tree_has_error(tree: *const Tree<'static>) -> bool {
+    if tree.is_null() {
+        return true;
+    }
+    unsafe { (*tree).root().has_error() }
+}
+
+/// Resolves `byte` into zero-based `(row, column)` coordinates and writes them to `row_out` and `col_out`.
+///
+/// # Safety
+/// `tree` must be a valid pointer to a [`Tree`], and `row_out` / `col_out` (if non-null) must be writable.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn asast_tree_point_for_byte(
+    tree: *const Tree<'static>,
+    byte: usize,
+    row_out: *mut usize,
+    col_out: *mut usize,
+) {
+    if tree.is_null() {
+        return;
+    }
+    let point = unsafe { (*tree).point_for_byte(byte) };
+    if !row_out.is_null() {
+        unsafe { *row_out = point.row };
+    }
+    if !col_out.is_null() {
+        unsafe { *col_out = point.column };
+    }
+}

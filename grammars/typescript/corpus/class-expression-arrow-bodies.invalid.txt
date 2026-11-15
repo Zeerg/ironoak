@@ -1,0 +1,20 @@
+/* Malformed: missing class body */ const invalid = () => class;
+/* Malformed: missing field initializer */ const invalid = () => class { field = ; };
+/* Malformed: missing class closing brace */ const invalid = () => class {
+/* Malformed: missing named class body */ const invalid = () => class Named;
+/* Malformed: missing field type */ const invalid = () => class { field: ; };
+/* Malformed: missing method parameter */ const invalid = () => class { method(,) {} };
+/* Malformed: missing method body close */ const invalid = () => class { method() {
+/* Malformed: missing implements member */ const invalid = () => class implements , Contract {};
+/* Malformed: incomplete qualified heritage */ const invalid = () => class extends api. {};
+/* Malformed: missing arrow token */ const invalid = () class {};
+/* Malformed: missing typed arrow parameter type */ const invalid = (item:) => class {};
+/* Malformed: missing generic arrow parameter */ const invalid = <T>(,) => class {};
+/* ValidTS unsupported: direct class property access */ const unsupported = () => class {}.name;
+/* ValidTS unsupported: direct class index access */ const unsupported = () => class {}[key];
+/* ValidTS unsupported: direct class call */ const unsupported = () => class {}();
+/* ValidTS unsupported: direct class assertion */ const unsupported = () => class {} as Factory;
+/* ValidTS unsupported: direct class satisfies expression */ const unsupported = () => class {} satisfies Factory;
+/* ValidTS unsupported: generic class expression */ const unsupported = () => class Named<T> {};
+/* ValidTS unsupported: trailing implements comma */ const unsupported = () => class implements Contract, {};
+/* ValidTS unsupported: object heritage operand; native parse-only form */ const unsupported = () => class extends {};

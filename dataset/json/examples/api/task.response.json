@@ -1,0 +1,12 @@
+{
+  "id": "task_101",
+  "project_id": "prj_harbor",
+  "title": "Publish release notes",
+  "status": "in_progress",
+  "assignee_id": "usr_maya",
+  "labels": ["docs", "release"],
+  "due_at": "2026-11-04T17:00:00Z",
+  "created_at": "2026-11-01T09:00:00Z",
+  "updated_at": "2026-11-01T10:00:00Z",
+  "version": 2
+}

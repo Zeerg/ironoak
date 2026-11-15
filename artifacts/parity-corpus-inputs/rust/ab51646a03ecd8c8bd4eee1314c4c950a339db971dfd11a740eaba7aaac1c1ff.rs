@@ -1,0 +1,10 @@
+
+match x {
+  Person{name, age} if age < 5 => ("toddler", name),
+  Person{name: adult_name, age: _} => ("adult", adult_name),
+}
+
+match y {
+  Bar::T1(_, Some::<isize>(x)) => println!("{x}"),
+}
+

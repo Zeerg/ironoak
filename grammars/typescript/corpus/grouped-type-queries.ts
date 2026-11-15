@@ -1,0 +1,30 @@
+export type LogLevel = (typeof LOG_LEVELS)[number];
+type Simple = (typeof value);
+type Qualified = (typeof api.value);
+type Deep = (typeof api.logs.LEVELS);
+type ArrayQuery = (typeof values)[];
+type IndexedQuery = (typeof values)[Key];
+type IndexThenArray = (typeof api.values)[number][];
+type ArrayThenIndex = (typeof values)[][number];
+type MultipleIndices = (typeof api.values)[Key][Other];
+type MultipleArrays = (typeof values)[][];
+type GenericArgument = Box<(typeof value)>;
+type GenericIndexed = Box<(typeof api.values)[number], Other>;
+type UnionQuery = (typeof value) | Other;
+type IntersectionQuery = Base & (typeof api.value);
+type KeyQuery = keyof (typeof api.value)[Key][];
+type TupleQuery = [(typeof first), (typeof api.second)[number]];
+type FunctionQuery = (item: (typeof value)) => (typeof api.values)[number];
+function readQuery(item: (typeof value)): (typeof value) { return item; }
+let annotated: (typeof api.values)[number];
+interface QueryOwner { field: (typeof value); get(): (typeof api.values)[number]; }
+type Defaulted<T = (typeof value)> = T;
+const checked = value satisfies (typeof api.value);
+const checkedItems = values satisfies (typeof api.values)[number][];
+const assertedReturn = handler as () => (typeof api.value);
+const assertedTuple = value as [(typeof value), Other];
+const mixed = value as unknown satisfies (typeof api.value);
+type BareControl = typeof api.value;
+type GroupControl = (Left | Right)[];
+const assertionControl = value as typeof api.value;
+const expressionControl = typeof value;

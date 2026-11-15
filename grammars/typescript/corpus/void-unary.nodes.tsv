@@ -1,0 +1,239 @@
+statement_expression	void setup()
+statement_assignment	void setup()
+statement_logical_or	void setup()
+statement_logical_and	void setup()
+statement_equality	void setup()
+statement_compare	void setup()
+statement_relational	void setup()
+statement_additive	void setup()
+statement_multiply	void setup()
+statement_unary	void setup()
+unary_expression	setup()
+postfix_expression	setup()
+call_expression	setup()
+postfix_expression	setup
+primary_expression	setup
+identifier_name	setup
+identifier	setup
+identifier_token	setup
+arguments	()
+(	(
+)	)
+;	;
+statement_unary	void client.setup()
+call_expression	client.setup()
+postfix_expression	client.setup
+property_name	setup
+.	.
+statement_unary	void client?.setup()
+call_expression	client?.setup()
+postfix_expression	client?.setup
+?.	?.
+variable_declaration	const discarded = void setup();
+variable_declarators	discarded = void setup()
+variable_declarator	discarded = void setup()
+binding_pattern	discarded
+optional_initializer	= void setup()
+expression	void setup()
+assignment_expression	void setup()
+logical_or_expression	void setup()
+logical_and_expression	void setup()
+equality_expression	void setup()
+comparison_expression	void setup()
+relational_expression	void setup()
+additive_expression	void setup()
+multiplicative_expression	void setup()
+unary_expression	void setup()
+primary_expression	(void setup())
+parenthesized_assignment_expression	void setup()
+parenthesized_logical_or_expression	void setup()
+parenthesized_logical_and_expression	void setup()
+parenthesized_equality_expression	void setup()
+parenthesized_comparison_expression	void setup()
+parenthesized_relational_expression	void setup()
+parenthesized_additive_expression	void setup()
+parenthesized_multiplicative_expression	void setup()
+parenthesized_unary_expression	void setup()
+unary_expression	void (setup())
+primary_expression	(setup())
+parenthesized_postfix_expression	setup()
+parenthesized_primary_expression	(void setup())
+unary_expression	void void setup()
+unary_expression	!void setup()
+!	!
+additive_expression	void setup() + value
++	+
+equality_expression	void setup() === value
+===	===
+asserted_comparison_expression	void setup() as Result
+assertion_target	Result
+assertion_intersection	Result
+type_assertion	Result
+as	as
+conditional_expression	ready ? void setup() : void cleanup()
+assignment_expression	void cleanup()
+?	?
+:	:
+arguments	(void setup(), (void cleanup()))
+argument_list	void setup(), (void cleanup())
+argument	void setup()
+argument	(void cleanup())
+parenthesized_unary_expression	void cleanup()
+,	,
+return_statement	return void setup();
+arrow_function	() => void setup()
+arrow_body	void setup()
+=>	=>
+arrow_function	value => void consume(value)
+arrow_body	void consume(value)
+statement_unary	void consume(value)
+call_expression	consume(value)
+arguments	(value)
+argument	value
+if_statement	if (ready) void setup(); else void cleanup();
+statement_primary	(void setup())
+statement_unary	void 0
+unary_expression	0
+postfix_expression	0
+primary_expression	0
+number	0
+variable_declarator	nothing: void = void 0
+optional_type	: void
+type	void
+union_type	void
+intersection_type	void
+type_postfix	void
+type_atom	void
+void_type_qualified_name	void
+void_type_identifier_name	void
+void_type_identifier	void
+void	void
+type_alias_declaration	type Completion = void;
+union_type	void | Item
+type_postfix	void[]
+variable_declarator	pending!: Promise<void>
+type	Promise<void>
+type_arguments	<void>
+type_list	void
+function_type	(value: Item) => void
+function_type	() => void
+function_type	() => Promise<void>
+parameters	value: Item
+parameter_list	value: Item
+parameter	value: Item
+optional_return_type	: void
+method_signature	setup(): void;
+class_member	setup(): void { void cleanup(); }
+statement_block	{ void cleanup(); }
+statement_unary	void cleanup()
+identifier_token	voided
+identifier_token	voidValue
+property_name	void
+statement_call_expression	client.void()
+statement_call_expression	client?.void()
+nonshorthand_property	void: value
+object_method	void() { return value; }
+object_literal	{ void: value }
+noncandidate_object	{ void: value }
+object_literal	{ void() { return value; } }
+noncandidate_object	{ void() { return value; } }
+property_signature	void: Item;
+method_signature	void(): void;
+class_member	void(): void {}
+property_signature	void?: Item;
+property_signature	readonly void: Item;
+property_signature	readonly void?: Item;
+final_property_signature	void?: Item
+method_signature	void?(): void;
+class_member	public void: Item;
+class_member	void?: Item;
+class_member	void = value;
+class_member	void: Item = value;
+class_member	void!: Item;
+class_member	declare void: Item;
+class_member	void(): void;
+class_member	async void(): Promise<void> {}
+class_member	void<T>(value: T): T { return value; }
+class_member	async void<T>(value: T): Promise<T> { return value; }
+class_member	@decorate public void: Item;
+class_member	@decorate public void(): void {}
+binding_property	void: renamed
+binding_property	void: defaulted = fallback
+qualified_name	api.void
+primary_expression	new api.void()
+type_assertion	void
+primary_expression	([value])
+object_candidate_expression	[value]
+object_candidate_assignment_expression	[value]
+object_candidate_logical_or_expression	[value]
+object_candidate_logical_and_expression	[value]
+object_candidate_equality_expression	[value]
+object_candidate_comparison_expression	[value]
+object_candidate_relational_expression	[value]
+object_candidate_additive_expression	[value]
+object_candidate_multiplicative_expression	[value]
+object_candidate_unary_expression	[value]
+object_candidate_postfix_expression	[value]
+object_candidate_primary_expression	[value]
+candidate_array	[value]
+candidate_array_elements	value
+array_identifier_expression	value
+array_identifier_assignment_expression	value
+array_identifier_logical_or_expression	value
+array_identifier_logical_and_expression	value
+array_identifier_equality_expression	value
+array_identifier_comparison_expression	value
+array_identifier_relational_expression	value
+array_identifier_additive_expression	value
+array_identifier_multiplicative_expression	value
+array_identifier_unary_expression	value
+array_identifier_postfix_expression	value
+array_identifier_primary_expression	value
+identifier_name	value
+identifier	value
+identifier_token	value
+[	[
+]	]
+parenthesized_additive_expression	[value] + other
+call_expression	[value]()
+parenthesized_postfix_expression	[value].length
+parenthesized_comparison_expression	[value] as Item[]
+parenthesized_conditional_expression	[value] ? left : right
+parenthesized_assignment_expression	[value] = source
+noncandidate_array_elements	value, { item }, { key: value }, call(), ...source
+noncandidate_array_elements	{ item }, { key: value }, call(), ...source
+array_elements	{ key: value }, call(), ...source
+array_elements	call(), ...source
+array_value_expression	{ item }
+array_value_assignment_expression	{ item }
+array_value_logical_or_expression	{ item }
+array_value_logical_and_expression	{ item }
+array_value_equality_expression	{ item }
+array_value_comparison_expression	{ item }
+array_value_relational_expression	{ item }
+array_value_additive_expression	{ item }
+array_value_multiplicative_expression	{ item }
+array_value_unary_expression	{ item }
+array_value_postfix_expression	{ item }
+array_value_primary_expression	{ item }
+object_literal	{ item }
+candidate_object	{ item }
+candidate_object_properties	item
+shorthand_property	item
+object_literal	{ key: value }
+noncandidate_object	{ key: value }
+noncandidate_object_properties	key: value
+nonshorthand_property	key: value
+spread_element	...source
+array_binding_pattern	[first,, [second = fallback], ...rest]
+array_binding_contents	first,, [second = fallback], ...rest
+binding_element	first
+array_binding_tail	,, [second = fallback], ...rest
+array_binding_contents	, [second = fallback], ...rest
+array_binding_pattern	[second = fallback]
+binding_element	second = fallback
+optional_initializer	= fallback
+array_rest_binding	...rest
+runtime_parameter	[first, ...rest]: Item[]
+array_binding_pattern	[first, ...rest]
+optional_type	: Item[]

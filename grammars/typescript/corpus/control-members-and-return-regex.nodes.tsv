@@ -1,0 +1,256 @@
+statement_expression	expect(value).to.be.true
+statement_assignment	expect(value).to.be.true
+statement_logical_or	expect(value).to.be.true
+statement_logical_and	expect(value).to.be.true
+statement_equality	expect(value).to.be.true
+statement_compare	expect(value).to.be.true
+statement_relational	expect(value).to.be.true
+statement_additive	expect(value).to.be.true
+statement_multiply	expect(value).to.be.true
+statement_unary	expect(value).to.be.true
+statement_postfix_expression	expect(value).to.be.true
+statement_postfix_expression	expect(value).to.be
+statement_postfix_expression	expect(value).to
+statement_postfix_expression	expect(value)
+statement_call_expression	expect(value)
+property_name	true
+property_name	false
+true	true
+false	false
+.	.
+?.	?.
+postfix_expression	object.true
+postfix_expression	object?.false
+parenthesized_postfix_expression	object.true
+array_value_postfix_expression	object.false
+for_statement	for (const name in object) use(name);
+for_statement	for (let name in object) if (ok) use(name); else other(name);
+for_statement	for (var name in object) { use(name); }
+for_statement	for (const {name} in object) use(name);
+for_statement	for (let [name] in object) use(name);
+for	for
+const	const
+let	let
+var	var
+in	in
+binding_pattern	name
+identifier_name	name
+identifier	name
+identifier_token	name
+expression	object
+assignment_expression	object
+logical_or_expression	object
+logical_and_expression	object
+equality_expression	object
+comparison_expression	object
+relational_expression	object
+additive_expression	object
+multiplicative_expression	object
+unary_expression	object
+postfix_expression	object
+primary_expression	object
+identifier_name	object
+identifier	object
+identifier_token	object
+binding_pattern	{name}
+object_binding_pattern	{name}
+binding_properties	name
+binding_property	name
+binding_pattern	[name]
+array_binding_pattern	[name]
+array_binding_contents	name
+binding_element	name
+if_statement	if (outer) for (let name in object) if (inner) use(name); else other(name); else finish();
+unmatched_for_statement	for (let name in object) if (inner) use(name);
+unmatched_if_statement	if (inner) use(name);
+optional_else	else finish();
+for_statement	for (const old of items) use(old);
+of	of
+for_statement	for (let index = 0; index < items.length; index++) use(index);
+type_alias_declaration	type FinalOptional = { disable?(setting: string): unknown };
+type	{ disable?(setting: string): unknown }
+union_type	{ disable?(setting: string): unknown }
+intersection_type	{ disable?(setting: string): unknown }
+type_postfix	{ disable?(setting: string): unknown }
+type_atom	{ disable?(setting: string): unknown }
+interface_members	disable?(setting: string): unknown
+final_property_signature	disable?(setting: string): unknown
+final_method_signature	disable?(setting: string): unknown
+identifier_name	disable
+identifier	disable
+identifier_token	disable
+?	?
+(	(
+)	)
+runtime_parameters	setting: string
+runtime_parameter_list	setting: string
+runtime_parameter	setting: string
+parameter	setting: string
+identifier_name	setting
+identifier	setting
+identifier_token	setting
+optional_type	: string
+:	:
+type	string
+union_type	string
+intersection_type	string
+type_postfix	string
+type_atom	string
+type_qualified_name	string
+type_identifier_name	string
+type_identifier	string
+identifier_token	string
+optional_return_type	: unknown
+type	unknown
+union_type	unknown
+intersection_type	unknown
+type_postfix	unknown
+type_atom	unknown
+type_qualified_name	unknown
+type_identifier_name	unknown
+type_identifier	unknown
+identifier_token	unknown
+final_property_signature	disable(setting: string): unknown
+final_method_signature	disable(setting: string): unknown
+final_property_signature	reset()
+final_method_signature	reset()
+interface_member_list	value: string;
+property_signature	value: string;
+final_method_signature	reset(): void
+final_method_signature	void?(setting: string): void
+void_type_identifier_name	void
+void_type_identifier	void
+void	void
+postfix_expression	(adapter as { disable?(setting: string): unknown }).disable?.(setting)
+postfix_expression	(adapter as { disable?(setting: string): unknown }).disable
+property_name	disable
+arguments	(setting)
+final_method_signature	use({name}: Options, [first]: Item[], ...rest: Item[]): Result
+runtime_parameters	{name}: Options, [first]: Item[], ...rest: Item[]
+runtime_parameter	{name}: Options
+runtime_parameter	[first]: Item[]
+runtime_parameter	...rest: Item[]
+parameter	...rest: Item[]
+.	.
+method_signature	disable?(setting: string): unknown;
+method_signature	reset(): void;
+class_member	public readonly async?: boolean;
+member_modifiers	public readonly
+member_modifiers	public
+public	public
+readonly	readonly
+async_field_identifier	async
+async	async
+type	boolean
+union_type	boolean
+intersection_type	boolean
+type_postfix	boolean
+type_atom	boolean
+type_qualified_name	boolean
+type_identifier_name	boolean
+type_identifier	boolean
+identifier_token	boolean
+class_member	async: boolean;
+class_member	async: boolean = true;
+class_member	async = false;
+class_member	@Field() public async?: boolean;
+decorators	@Field()
+decorator	@Field()
+class_member	@Field() async: boolean = true;
+class_member	@Field() async = false;
+class_member	declare public async: boolean;
+declare	declare
+class_member	async load(value: Item): Item { return value; }
+function_declaration	function plainReturn() { return /plain/; }
+statement_block	{ return /plain/; }
+statements	return /plain/;
+statement	return /plain/;
+matched_statement	return /plain/;
+non_if_statement	return /plain/;
+return_statement	return /plain/;
+return	return
+;	;
+expression	/plain/
+assignment_expression	/plain/
+logical_or_expression	/plain/
+logical_and_expression	/plain/
+equality_expression	/plain/
+comparison_expression	/plain/
+relational_expression	/plain/
+additive_expression	/plain/
+multiplicative_expression	/plain/
+unary_expression	/plain/
+postfix_expression	/plain/
+primary_expression	/plain/
+regular_expression	/plain/
+general_regular_expression_start	/
+regular_expression_body	plain
+regular_expression_item	plain
+regular_expression_character	plain
+regular_expression_initial_text	plain
+regular_expression_end	/
+regular_expression	/a[}/]b\/c/gi
+regular_expression_body	a[}/]b\/c
+regular_expression_body	a[}/]b\/
+regular_expression_body	a[}/]b
+regular_expression_body	a[}/]
+regular_expression_body	a
+regular_expression_item	a
+regular_expression_character	a
+regular_expression_initial_text	a
+regular_expression_item	[}/]
+regular_expression_class	[}/]
+regular_expression_class_start	[
+regular_expression_class_body	}/
+regular_expression_class_item	}/
+regular_expression_class_character	}/
+regular_expression_class_text	}/
+regular_expression_class_end	]
+regular_expression_item	b
+regular_expression_character	b
+regular_expression_text	b
+regular_expression_item	\/
+regular_expression_escape	\/
+regular_expression_escape_token	\/
+regular_expression_item	c
+regular_expression_character	c
+regular_expression_text	c
+regular_expression_end	/gi
+regular_expression	/\d+$/
+regular_expression_escape	\d
+regular_expression_escape_token	\d
+regular_expression	/=x/
+regular_expression_initial_text	=x
+regular_expression	/comment/
+return_statement	return /plain/ / count / scale;
+expression	/plain/ / count / scale
+assignment_expression	/plain/ / count / scale
+logical_or_expression	/plain/ / count / scale
+logical_and_expression	/plain/ / count / scale
+equality_expression	/plain/ / count / scale
+comparison_expression	/plain/ / count / scale
+relational_expression	/plain/ / count / scale
+additive_expression	/plain/ / count / scale
+multiplicative_expression	/plain/ / count / scale
+multiplicative_expression	/plain/ / count
+/	/
+unary_expression	count
+postfix_expression	count
+primary_expression	count
+identifier_name	count
+identifier	count
+identifier_token	count
+call_expression	/plain/.test(value)
+regular_expression	/^old$/
+regular_expression_start	/^
+regular_expression_body	old$
+regular_expression_text	old$
+template_substitution	${/^nested$/.test(value)}
+regular_expression	/^nested$/
+template_string	`inner ${value}`
+template_substitution	${function () { return /^inside[}/]$/.test(value); }}
+regular_expression	/^inside[}/]$/
+template_substitution	${total / count / scale}
+function_expression	function () { return /operand/; }
+regular_expression	/operand/
+multiplicative_expression	total / count

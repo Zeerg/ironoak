@@ -1,0 +1,283 @@
+   Compiling asast-cpp v0.1.0 (/Users/tom/asast/grammars/cpp)
+   Compiling asast v0.1.0 (/Users/tom/asast/crates/asast)
+    Finished `release` profile [optimized] target(s) in 17.76s
+     Running tests/coverage_cpp.rs (target/release/deps/coverage_cpp-8155f9ad5f6394a2)
+
+running 1 test
+prior image dataset/cpp/upstream/fmt/include/fmt/args.h bytes=7224 nodes=4348 exact=true
+prior image dataset/cpp/upstream/fmt/include/fmt/base.h bytes=234 nodes=9 exact=true
+prior image dataset/cpp/upstream/fmt/include/fmt/chrono.h bytes=79596 nodes=81448 exact=true
+prior image dataset/cpp/upstream/fmt/include/fmt/color.h bytes=25322 nodes=17894 exact=true
+prior image dataset/cpp/upstream/fmt/include/fmt/compile.h bytes=21315 nodes=18636 exact=true
+prior image dataset/cpp/upstream/fmt/include/fmt/enum.h bytes=9731 nodes=6667 exact=true
+prior image dataset/cpp/upstream/fmt/include/fmt/fmt-c.h bytes=7379 nodes=6504 exact=true
+prior image dataset/cpp/upstream/fmt/include/fmt/format-inl.h bytes=83843 nodes=101147 exact=true
+prior image dataset/cpp/upstream/fmt/include/fmt/os.h bytes=12648 nodes=5837 exact=true
+prior image dataset/cpp/upstream/fmt/include/fmt/ostream.h bytes=5181 nodes=4207 exact=true
+prior image dataset/cpp/upstream/fmt/include/fmt/printf.h bytes=22142 nodes=22637 exact=true
+prior image dataset/cpp/upstream/fmt/include/fmt/ranges.h bytes=30050 nodes=25710 exact=true
+prior image dataset/cpp/upstream/fmt/include/fmt/std.h bytes=27636 nodes=27234 exact=true
+prior image dataset/cpp/upstream/fmt/include/fmt/xchar.h bytes=14320 nodes=13122 exact=true
+prior image dataset/cpp/upstream/fmt/src/fmt-c.cc bytes=2403 nodes=2833 exact=true
+prior image dataset/cpp/upstream/fmt/src/fmt.cc bytes=3633 nodes=1765 exact=true
+prior image dataset/cpp/upstream/fmt/src/format.cc bytes=1247 nodes=523 exact=true
+prior image dataset/cpp/upstream/fmt/src/os.cc bytes=11407 nodes=12561 exact=true
+prior image dataset/cpp/upstream/fmt/test/add-subdirectory-test/main.cc bytes=128 nodes=267 exact=true
+prior image dataset/cpp/upstream/fmt/test/args-test.cc bytes=5801 nodes=8168 exact=true
+prior image dataset/cpp/upstream/fmt/test/assert-test.cc bytes=875 nodes=595 exact=true
+prior image dataset/cpp/upstream/fmt/test/chrono-test.cc bytes=45650 nodes=80972 exact=true
+prior image dataset/cpp/upstream/fmt/test/color-test.cc bytes=6868 nodes=10273 exact=true
+prior image dataset/cpp/upstream/fmt/test/compile-test.cc bytes=21258 nodes=35125 exact=true
+prior image dataset/cpp/upstream/fmt/test/core-test.cc bytes=28482 nodes=35585 exact=true
+prior image dataset/cpp/upstream/fmt/test/cuda-test/cpp14.cc bytes=418 nodes=164 exact=true
+prior image dataset/cpp/upstream/fmt/test/detect-stdfs.cc bytes=630 nodes=219 exact=true
+prior image dataset/cpp/upstream/fmt/test/enforce-checks-test.cc bytes=1769 nodes=2597 exact=true
+prior image dataset/cpp/upstream/fmt/test/enum-test.cc bytes=12052 nodes=15970 exact=true
+prior image dataset/cpp/upstream/fmt/test/find-package-test/main.cc bytes=130 nodes=267 exact=true
+prior image dataset/cpp/upstream/fmt/test/format-impl-test.cc bytes=14802 nodes=23578 exact=true
+prior image dataset/cpp/upstream/fmt/test/fuzzing/chrono-duration.cc bytes=3331 nodes=4716 exact=true
+prior image dataset/cpp/upstream/fmt/test/fuzzing/chrono-timepoint.cc bytes=828 nodes=737 exact=true
+prior image dataset/cpp/upstream/fmt/test/fuzzing/float.cc bytes=1219 nodes=1386 exact=true
+prior image dataset/cpp/upstream/fmt/test/fuzzing/fuzzer-common.h bytes=2415 nodes=1387 exact=true
+prior image dataset/cpp/upstream/fmt/test/fuzzing/main.cc bytes=592 nodes=983 exact=true
+prior image dataset/cpp/upstream/fmt/test/fuzzing/named-arg.cc bytes=2266 nodes=2913 exact=true
+prior image dataset/cpp/upstream/fmt/test/fuzzing/one-arg.cc bytes=2048 nodes=2925 exact=true
+prior image dataset/cpp/upstream/fmt/test/fuzzing/two-args.cc bytes=2343 nodes=3055 exact=true
+prior image dataset/cpp/upstream/fmt/test/gtest-extra-test.cc bytes=13814 nodes=15283 exact=true
+prior image dataset/cpp/upstream/fmt/test/gtest-extra.cc bytes=2053 nodes=2260 exact=true
+prior image dataset/cpp/upstream/fmt/test/gtest-extra.h bytes=7716 nodes=2405 exact=true
+prior image dataset/cpp/upstream/fmt/test/gtest/gmock-gtest-all.cc bytes=532839 nodes=324459 exact=true
+prior image dataset/cpp/upstream/fmt/test/gtest/gtest/gtest-spi.h bytes=10112 nodes=1505 exact=true
+prior image dataset/cpp/upstream/fmt/test/header-only-test.cc bytes=288 nodes=202 exact=true
+prior image dataset/cpp/upstream/fmt/test/mock-allocator.h bytes=2263 nodes=1725 exact=true
+prior image dataset/cpp/upstream/fmt/test/module-test.cc bytes=11813 nodes=19478 exact=true
+prior image dataset/cpp/upstream/fmt/test/no-builtin-types-test.cc bytes=830 nodes=955 exact=true
+prior image dataset/cpp/upstream/fmt/test/noexception-test.cc bytes=460 nodes=79 exact=true
+prior image dataset/cpp/upstream/fmt/test/os-test.cc bytes=16356 nodes=23798 exact=true
+prior image dataset/cpp/upstream/fmt/test/ostream-test.cc bytes=8556 nodes=11357 exact=true
+prior image dataset/cpp/upstream/fmt/test/perf-sanity.cc bytes=764 nodes=691 exact=true
+prior image dataset/cpp/upstream/fmt/test/posix-mock-test.cc bytes=11175 nodes=15246 exact=true
+prior image dataset/cpp/upstream/fmt/test/posix-mock.h bytes=1579 nodes=975 exact=true
+prior image dataset/cpp/upstream/fmt/test/printf-test.cc bytes=22286 nodes=37191 exact=true
+prior image dataset/cpp/upstream/fmt/test/ranges-odr-test.cc bytes=501 nodes=387 exact=true
+prior image dataset/cpp/upstream/fmt/test/ranges-test.cc bytes=28052 nodes=39931 exact=true
+prior image dataset/cpp/upstream/fmt/test/scan-test.cc bytes=5333 nodes=8505 exact=true
+prior image dataset/cpp/upstream/fmt/test/scan.h bytes=20462 nodes=21478 exact=true
+prior image dataset/cpp/upstream/fmt/test/static-export-test/library.cc bytes=142 nodes=196 exact=true
+prior image dataset/cpp/upstream/fmt/test/static-export-test/main.cc bytes=114 nodes=123 exact=true
+prior image dataset/cpp/upstream/fmt/test/std-test.cc bytes=22024 nodes=33360 exact=true
+prior image dataset/cpp/upstream/fmt/test/test-assert.h bytes=1143 nodes=398 exact=true
+prior image dataset/cpp/upstream/fmt/test/test-main.cc bytes=1233 nodes=761 exact=true
+prior image dataset/cpp/upstream/fmt/test/unicode-test.cc bytes=1337 nodes=1431 exact=true
+prior image dataset/cpp/upstream/fmt/test/util.cc bytes=1281 nodes=1378 exact=true
+prior image dataset/cpp/upstream/fmt/test/util.h bytes=1820 nodes=1388 exact=true
+prior image dataset/cpp/upstream/fmt/test/xchar-test.cc bytes=16497 nodes=26269 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/0020da9ba217fdabd99d9b2a02ca6982ab1cef4c4f034bdd34324eea04cae51d.cpp bytes=29 nodes=17 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/00f13adff755c4b004dc742ac0794c8a11d0339fa7c05869953c11541527ea2f.cpp bytes=52 nodes=134 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/01419793e8d65dcf360745ca5859feb24e42c5316ef303b2b91e4d54e2310ca0.cpp bytes=34 nodes=30 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/023660889025d5a4f4fa7b1a516f12fc5396f3aded5995cfd0fb3d2bbef99062.cpp bytes=365 nodes=235 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/033efd81b436347f9c736e32d9e0327de88b32dc39cb16fd299236e79f31d3fe.cpp bytes=31 nodes=28 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/053f134f2ba591d9a376fb893cea7dc6a706f844a31d9939cfb3938a1019d17a.cpp bytes=67 nodes=82 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/06cf8e7c1074efa1cd283e896e585674f2800670c89b84083b2d73cee74d1b18.cpp bytes=43 nodes=98 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/0a40af252f3e06f55c7fda422313e6e61c2978c79a991b9df7ab87777809da24.cpp bytes=67 nodes=53 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/15ec4625565054bcd0e3f0c19e43db98a5d64352df9bea7a0b855c08ce21e1b2.cpp bytes=312 nodes=326 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/1848ab1410223e597a71d5618bb18d0a2f3aa2878cd68226038308817484d106.cpp bytes=27 nodes=74 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/1bd022c9e32746f48cb36956e1b72e56d0e570f9dbb9cb81564a5861732c7d19.cpp bytes=76 nodes=82 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/1be2369416a979d91048fa4b723e707f879948d8d405be24b384f84af52d7a87.cpp bytes=36 nodes=72 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/1cd6771ab536fe99c82e853c792fca83d1b62a3d0a97980700cb43830274e978.cpp bytes=86 nodes=132 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/1df41c72575dd6be65f6db676111dfab69a80bf8a2e277e99b2ca8b21a0fc319.cpp bytes=15 nodes=55 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/21b228c63ed722a87ad5aee18c2ea1d5b207d3e2de31d2e99e1c963144fc7f92.cpp bytes=52 nodes=127 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/2446a330bc5d30a57f3c9e6b3a5e380df61535630d1901282624168a5bfefe49.cpp bytes=77 nodes=160 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/284b3f5038a27f7286ce87874b4640eb1810a09ed4b87bb8d1790a1dd36ee174.cpp bytes=176 nodes=211 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/29646417bad6206fb4e9c3b22b976d9b3544efe25f007d450acfd11f95cb87ae.cpp bytes=102 nodes=107 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/2c8ec4755f0bb4bd18b1609aacff3abc16dd38d0066a1d2c8ab9c2e2fe9fc1d2.cpp bytes=229 nodes=82 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/39532d5dd860827484d7319716219c1d65cd0d9d7953ddfb9b3674d35e965596.cpp bytes=43 nodes=147 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/39962351aed660d64c7a6a6a77675bc192cb638026510ff0c0777019ec9d8c9c.cpp bytes=47 nodes=47 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/39d518daee227aac069d8fbdc852073dd2685efbdd2957567b5d308c9396a683.cpp bytes=174 nodes=178 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/3c5ff74694020254e0e2d19b45eb08a310899f700b829cab112e80554574c1a6.cpp bytes=93 nodes=108 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/3c6197bcc6889aeb175f0686776000ae10e90fb891ce106d02a153f9dafa53e3.cpp bytes=227 nodes=181 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/3e1e373b02d55f441ad04c75103c92e0c6ccd20a9fe22d2c4299bbe0f629c1f1.cpp bytes=81 nodes=75 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/3e6bb38be789ddb96a2c5fa2c29db720e24d6cb74afa626ae8d4af50a84c4c9d.cpp bytes=162 nodes=293 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/42cc64d70ab7d782322f37ee295c1fa39f90ab9fb997c00a129efd95ad6f83ab.cpp bytes=51 nodes=67 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/44dd70c25ada84862a2a00ff5123e36ae0e375dcd338a74a80ede95277bfc2b8.cpp bytes=48 nodes=112 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/460f49fcd560e978c7ac604d86da5d25485c755b3bb93389e41e87bf0cf273bc.cpp bytes=66 nodes=116 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/48bee9b7b208acff27b9faa7320cbff9837f6ba4c1a5b80092cba976d9e23acd.cpp bytes=37 nodes=38 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/4a83f733f08c293bff252eb8e917dd3af5f1ef9a0a4a6cb8a5daf9b2ced92ae4.cpp bytes=23 nodes=97 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/4aa21537bcacc5cded22df727250353e7eb7a960c8319f78099196098ae27797.cpp bytes=44 nodes=47 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/4c395a72a306374e0e80829c475f02cf74075e7a187a7a5d588004e811d4c7a4.cpp bytes=125 nodes=197 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/4eef541546eb1c7eafe7237dc53006dd210286074561b4e5f0ddd40520092312.cpp bytes=70 nodes=167 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/50f1e5778e7366aeb4583e9b44e79c4840fe5cb055b2db61fb237f629eae8f1c.cpp bytes=88 nodes=91 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/59ac111549601a9132d9e3e5556d24341f009a76c47065ff94c8cd812b224f15.cpp bytes=40 nodes=96 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/5ae20365dd4a8278517037404b8d20f474cc4f47e1ebac905740ce1115ee15bf.cpp bytes=68 nodes=12 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/5c3c0bd00465d957374ed5c800a5d4a6097aacac032ecfc6e09b6d704c665c8e.cpp bytes=101 nodes=97 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/5fb395599c84d88679db17d396c02efebb20ec6f2003ececc00563bbeb731fa6.cpp bytes=74 nodes=109 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/61e6dfb35de24782e367b4af94c695c0a99b31b29af458afc765b176a211006e.cpp bytes=48 nodes=214 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/641fc6329948093904cc388537b657fce2856c7fd6dc5bd996b313fd62f21930.cpp bytes=38 nodes=56 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/6cca3c6791f7951c4e85513396a7c9c252b7c03b214278467b3d4260c45cbff6.cpp bytes=18 nodes=2 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/6f51ee51856d6676220153b61131b76714c2615c5621f9c1f3f040862b5551bc.cpp bytes=226 nodes=264 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/715468fb8887f1ad2fb2e37be14e6cf9d47f42fceaf34ed97dc3f0a75dc41d7e.cpp bytes=172 nodes=154 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/74c44d44839aeb9157f75e78076546a098816b98090671b58d28df39d96d6d46.cpp bytes=91 nodes=66 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/7544e1f821be049cbddfa55ff97f72addd631feb8ea54139392e910a6456d915.cpp bytes=36 nodes=2 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/78f7983d54bcfc780bafe4545b1f1424676683e13ebd2d896b8e44ecfb1b32a0.cpp bytes=71 nodes=47 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/79b9458f192b378080eb88893b3d2a38d09dc50465710585adb21d0c456e7dba.cpp bytes=47 nodes=96 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/7a1171e3189111189adcc89291cbec836e289586f0fff9a9e991fd09592243a2.cpp bytes=38 nodes=103 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/7b91ff4620751e96d600eeb5a951ee8a0a83d9319bfa8f2d3f6b6a5ba1f63915.cpp bytes=78 nodes=131 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/7baa0ebe11316da67e22097ccacf2d8bfe19fd5162fda5f5b6dd79addb4df1ca.cpp bytes=143 nodes=123 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/7c759d2bbae7b3f2819958020c619c33d17cc1d8653b1a6f1963789204ade8c3.cpp bytes=184 nodes=26 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/7e5062daf3cb6136a041feac2119376ef43b54a101fa09551e14510af3259cb4.cpp bytes=103 nodes=112 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/81b0cabca18d0fcf948575fd2803f3719624e9bbd9700a4dd896f2fe32209615.cpp bytes=171 nodes=99 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/837b8a5a0d5dee371a348abe410e2141ad9f655855b87cf13c8fd6f0422c6960.cpp bytes=61 nodes=154 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/842fe67d8ca6fff92b4e9942597aedc38b0fdbd5ec5f7827a587250979786952.cpp bytes=190 nodes=152 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/86df44c48fe0118bb3f92eec48a1d6c33e0a43f075a8e74fcddc08cf9a7f4935.cpp bytes=53 nodes=64 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/8b84e54ea93ef2b2b3c69976b5ada175244eaf9f125aafb7413b8e1dbc55fcf7.cpp bytes=174 nodes=372 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/93355687862bc299b1e93bde175f4a74c1365378943cf7c88fe75f05491ef5ec.cpp bytes=87 nodes=226 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/93f3d783dcf65f0f5a01564abefe2c0940cdcac352766f10859c337c703d39d6.cpp bytes=238 nodes=194 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/9620dcfc71b5f9121c382a25a120dc95f9454653f511c31e2a3ab8f61c7f345f.cpp bytes=311 nodes=108 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/9a39da06e6a4716ac870698517e541de0132237ee9c21e9ce4e4f556e1928f5e.cpp bytes=135 nodes=239 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/9be8fdf0cd5664608b3e08846b80def6ad37d87b58ff2f51856143d9db298bb7.cpp bytes=36 nodes=63 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/9d83946e8ac7bfc51586c831af42e750be47b5f97d8586ccbca94a751692b5d9.cpp bytes=34 nodes=17 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/9da936f1235a30b34a3691f6e0cf1dc390c412634648696f5c2e0a9aa9dc7e9c.cpp bytes=130 nodes=260 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/a2d0bab280526aea9257dfa744f8256cc433ae13a3fce1ebfcab20b13a247308.cpp bytes=77 nodes=71 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/a41b54ba05a603a5d08e2a6db2dd2b8649b5e524ed603d8abbb4982d0e73c430.cpp bytes=172 nodes=186 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/a4e87821e936ed57c30d2e382dac3a89502dd31a94cd8f3bbe396d766e1b0927.cpp bytes=16 nodes=18 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/a7f0646902dbeeea3d9c20104558932125290103a3ea7cf1ed123d943a993628.cpp bytes=166 nodes=122 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/a9a26a44d931e162cd14a309e35b9037ced870441adacbcd58ec40f4e3162492.cpp bytes=101 nodes=126 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/aaa2f25065d769c2c8693b6580ddac09e5a71a79ecba49d2b2c639b5198fdd6c.cpp bytes=62 nodes=98 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/ac2a834db6558a2a4e99e0895707725b28ae611da3406530f86b75ef88a24e8a.cpp bytes=44 nodes=56 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/aefe439d80f94b1efa6de12b0afeeaf99dc4b43dfda4ce82bae41390fbf349af.cpp bytes=31 nodes=50 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/b52791d6e4c7f97a0ea2403739b0d53440d260882ae2849683169af05ccbd327.cpp bytes=75 nodes=60 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/b9cba73423ab5da177f5397ba6fe1db427a5efa9808bb995d0aa3fe08ffaec06.cpp bytes=332 nodes=349 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/ba5bd49d0b24cdbfa2d6ab614e843c8e188fa98b23d8ba85a34b45b6c5564f99.cpp bytes=21 nodes=35 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/bb149108c78f781acd162a328f57faaefdea0cfdf66f68c72fbb78776d4359d0.cpp bytes=35 nodes=86 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/bbe05ff4182273e5bd0aded9fc01c61802da41f1e4d3373b6103d1c2c21b962d.cpp bytes=178 nodes=178 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/bff14ace151228bcd14bbdd9c0839826e09cb7153909523776df94fb28adfb68.cpp bytes=225 nodes=171 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/c5a41a9c3af776ffa090ddb6eb1fd0c63dfc2d8f6f025e0b56e809745336c397.cpp bytes=108 nodes=123 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/c5e8a7ea58a99f0f56a3ece3d5a06fbba845d673180b976942ea89cd82e294fa.cpp bytes=110 nodes=86 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/c928a37c7535563d1a2b751fcd5fc1f5d963a4a3bfccf7d1a890d170a2af120b.cpp bytes=50 nodes=60 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/cb68cbe758508f3b65a0741bf4c888ac63bbc51b6e3d7dd5e649e6c24c414ed8.cpp bytes=32 nodes=69 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/d8176d7593044f2cc13031e7be1f1d3ef84dee85f25ec57aff42131479a1ed8a.cpp bytes=47 nodes=95 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/da730f8947961899e6c38d21943b5ee6ce64dcbf76c3a2bff09c66fba48fe584.cpp bytes=175 nodes=602 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/e041076dba1282db0efc5caee5350f739e5dc1d57dd2def1d42a01ba1375a4f2.cpp bytes=54 nodes=135 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/e10679fd22578e3c61193b2a9be761132595c81cae0fa959b83491974121ffea.cpp bytes=25 nodes=48 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/e96cd37b4dae64560ba3b391a221b84ef8de5349be75f0c3547337d03f5b64d2.cpp bytes=70 nodes=170 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/e9df3669073c2444dc5dffd0aff0c9710f80b86cca7dec7df7cd491b63085bf6.cpp bytes=51 nodes=100 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/eda245da52bcc3a6737266f093fc1e92a8fb147b1bc609b920879e60f43fd793.cpp bytes=54 nodes=102 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/ef5135e9e69e4e67a4cfe5d26aa461d30f79b270a5a79206354b8690b08ad64b.cpp bytes=75 nodes=170 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/f0457a461aa1798218f9f7687ff43fbf67ec113b99fd6ab0647fdc2b7637acdc.cpp bytes=70 nodes=104 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/f09956197e522e88be777caa37be63e409f70ae940aeda895abb4b72357b404b.cpp bytes=84 nodes=58 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/f12e74f3cbfc355b3668eba768c7d95a0dc6963876d8eea5f9678c03d3e9ff1a.cpp bytes=214 nodes=624 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/f2836f802e4f56209b863f359affb907d237299a7ab3fd62667fedb6717fd56f.cpp bytes=31 nodes=33 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/f79e223ce4a94435fbec4335ef969056760cafd882521aa995a96a4d3e6b9cf3.cpp bytes=205 nodes=629 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/fab0fd9717e5cebb0544ede05ae997735b5165afb0af9400b2a64f29570688f5.cpp bytes=150 nodes=201 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/fbe3fa561d10541270f1ffd5684e43f051cdb56d243c2d22d387d95909d74db0.cpp bytes=164 nodes=285 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/fdf81dafa7c1a827b37c105d0052ad4fe70b31486e9436c011ecfe25bdb906b1.cpp bytes=69 nodes=53 exact=true
+prior image artifacts/parity-corpus-inputs/cpp/feb1f39a4fd9d57b3e5d44791a192767135f6c7b30af2ca470d81568dc9f67ca.cpp bytes=63 nodes=45 exact=true
+prior image comparison files=168 bytes=1271946 exact=true
+prior original compile.h1879..2004 bytes=125 nodes=97 exact=true
+prior original gmock251909..254491 bytes=2582 nodes=1803 exact=true
+prior original compile.h1679..1835 bytes=156 nodes=107 exact=true
+prior original compile.h76..84 bytes=332 nodes=345 exact=true
+prior original compile.h196..222 bytes=901 nodes=747 exact=true
+prior original compile.h228..240 bytes=483 nodes=405 exact=true
+prior original compile.h65..471 bytes=14403 nodes=13819 exact=true
+control "void plain(int value) { use(value); }" bytes=37 errors=0 nodes=79 first=[]
+control "void attributed([[maybe_unused]] int value) { use(value); }" bytes=59 errors=0 nodes=106 first=[]
+control "template<class T> void ref(const T& value) { use(value); }" bytes=58 errors=0 nodes=92 first=[]
+control "template<class T> void attributed([[maybe_unused]] const T& value) { use(value); }" bytes=82 errors=0 nodes=119 first=[]
+control "template<class... T> void pack(const T&... rest) { use(rest...); }" bytes=66 errors=0 nodes=95 first=[]
+control "template<class... T> void attributed([[maybe_unused]] const T&... rest) { use(rest...); }" bytes=89 errors=0 nodes=122 first=[]
+control "void Remote::Nested::Run() { check(); }" bytes=39 errors=0 nodes=57 first=[]
+control "void run() { CHECK_(fd == -1) << \"failed\"; }" bytes=44 errors=0 nodes=93 first=[]
+control "void run() { addrinfo hints; addrinfo* p = nullptr; }" bytes=53 errors=0 nodes=62 first=[]
+control "void run() { for (addrinfo* p = head; p != nullptr; p = p->next) use(p); }" bytes=74 errors=0 nodes=175 first=[]
+control "void run() { for (size_t i = 0; i < count; ++i) use(i); }" bytes=57 errors=0 nodes=163 first=[]
+control "void run() { for (addrinfo* p = head; p; ++p) use(p); }" bytes=55 errors=0 nodes=152 first=[]
+control "struct Item { Item() : first_(0), PUSH_(4355) second_(this), POP_() third_(0) {} };" bytes=83 errors=0 nodes=141 first=[]
+control "struct Item { Item() : first_(0)," bytes=81 errors=0 nodes=139 first=[]
+control "struct Item { Item() : first_(0)" bytes=57 errors=0 nodes=83 first=[]
+control "Entry* get() { return current; }" bytes=32 errors=0 nodes=48 first=[]
+control "API_ Entry* get() { return current; }" bytes=37 errors=0 nodes=53 first=[]
+control "void run() { Entry* const p = current; }" bytes=40 errors=0 nodes=53 first=[]
+control "void run() { static Entry* const p = current; }" bytes=47 errors=0 nodes=55 first=[]
+control "Entry* get() { static Entry* const p = current; return p; }" bytes=59 errors=0 nodes=85 first=[]
+control "Owner<int>::Owner() { ping(); }" bytes=31 errors=0 nodes=57 first=[]
+control "template<class T> struct Box; template<> struct Box<int> { Box(); ~Box(); }; Box<int>::Box() { ping(); } Box<int>::~Box() { done(); }" bytes=133 errors=0 nodes=173 first=[]
+control "template<class T> ATTR_A ATTR_B static void run(T value) { use(value); }" bytes=72 errors=0 nodes=97 first=[]
+control "template<class T> ATTR_A ATTR_B ATTR_C ATTR_D static void run(T value) { use(value); }" bytes=86 errors=0 nodes=104 first=[]
+control "void run() { if (a) { first(); }" bytes=61 errors=0 nodes=123 first=[]
+control "void run() { if (a) { first(); }" bytes=89 errors=0 nodes=185 first=[]
+control "void run() { AutoHandle handle(::OpenProcess(flag, false, pid)); use(handle); }" bytes=79 errors=0 nodes=173 first=[]
+control "struct AutoHandle; void run() { AutoHandle handle(::OpenProcess(flag, false, pid)); use(handle); }" bytes=98 errors=0 nodes=185 first=[]
+core 180:189 original
+control "#if FMT_HAS_CPP17_ATTRIBUTE(fallthrough)" bytes=335 errors=0 nodes=283 first=[]
+core 439:445 original
+control "template <typename T, typename Enable = void>" bytes=382 errors=0 nodes=259 first=[]
+core 473:489 original
+control "namespace adl {" bytes=506 errors=0 nodes=295 first=[]
+core 491:499 original
+control "template <typename OutputIt>" bytes=287 errors=1 nodes=185 first=[(Point { row: 1, column: 21 }, 50..54, "auto")]
+core 501:508 original
+control "template <typename T, typename Enable = void>" bytes=370 errors=53 nodes=158 first=[(Point { row: 4, column: 53 }, 188..189, "("), (Point { row: 4, column: 54 }, 189..190, ")"), (Point { row: 4, column: 55 }, 190..191, "."), (Point { row: 4, column: 56 }, 191..195, "data"), (Point { row: 4, column: 60 }, 195..196, "("), (Point { row: 4, column: 61 }, 196..197, ")")]
+core 521:606 original
+control "template <typename Char> class basic_string_view {" bytes=2934 errors=473 nodes=1158 first=[(Point { row: 15, column: 0 }, 382..388, "#endif"), (Point { row: 15, column: 6 }, 388..389, "\n"), (Point { row: 16, column: 16 }, 405..422, "basic_string_view"), (Point { row: 16, column: 44 }, 433..434, "*"), (Point { row: 16, column: 46 }, 435..436, "s"), (Point { row: 16, column: 47 }, 436..437, ")")]
+control "#if !defined(FLAG) || FLAG >= 520" bytes=41 errors=0 nodes=66 first=[]
+control "#if (!defined(FLAG) || FLAG >= 520)" bytes=43 errors=0 nodes=87 first=[]
+control "#if VERSION >= 700 && (!defined(FLAG) || FLAG >= 520)" bytes=61 errors=0 nodes=114 first=[]
+control "#if VERSION >= 700 && \\" bytes=67 errors=0 nodes=114 first=[]
+control "#if 0" bytes=97 errors=0 nodes=140 first=[]
+control "#if ATTR(fallthrough)" bytes=138 errors=0 nodes=192 first=[]
+control "template<class T> auto get() -> decltype(std::declval<T>().data());" bytes=67 errors=0 nodes=81 first=[]
+control "template<class T> auto get() -> decltype(typename T::value_type());" bytes=67 errors=0 nodes=62 first=[]
+control "template<class T> auto get() -> decltype(std::declval<T&>().operator[](size_t()));" bytes=82 errors=14 nodes=50 first=[(Point { row: 0, column: 57 }, 57..58, "("), (Point { row: 0, column: 58 }, 58..59, ")"), (Point { row: 0, column: 59 }, 59..60, "."), (Point { row: 0, column: 60 }, 60..68, "operator"), (Point { row: 0, column: 68 }, 68..69, "["), (Point { row: 0, column: 69 }, 69..70, "]")]
+control "template<class T> struct Trait : Base<decltype(std::declval<T>().data())> {};" bytes=77 errors=0 nodes=84 first=[]
+control "template<class T> struct Trait; template<class T> struct Trait<T, Base<decltype(std::declval<T>().data())>> {};" bytes=111 errors=0 nodes=111 first=[]
+gmock 13897:14002 start bytes=4320
+gmock 13897:14002 original=512003..516323 bytes=4320 errors=0 nodes=1787 first=[]
+prior range 13897:14002 expected=1787 current=1787
+prior range 13897:14002 exact=true
+gmock 13380:14225 start bytes=31393
+gmock 13380:14225 original=493254..524647 bytes=31393 errors=0 nodes=18447 first=[]
+prior range 13380:14225 expected=18447 current=18447
+prior range 13380:14225 exact=true
+gmock 10417:11732 start bytes=43800
+gmock 10417:11732 original=389998..433798 bytes=43800 errors=0 nodes=32101 first=[]
+prior range 10417:11732 expected=32101 current=32101
+prior range 10417:11732 exact=true
+gmock 7001:8140 start bytes=43587
+gmock 7001:8140 original=261195..304782 bytes=43587 errors=0 nodes=26717 first=[]
+prior range 7001:8140 expected=26717 current=26717
+prior range 7001:8140 exact=true
+gmock 8319:9875 start bytes=59345
+gmock 8319:9875 original=310515..369860 bytes=59345 errors=0 nodes=38013 first=[]
+prior range 8319:9875 expected=38013 current=38013
+prior range 8319:9875 exact=true
+gmock 2715:3132 start bytes=13847
+gmock 2715:3132 original=103573..117420 bytes=13847 errors=0 nodes=12907 first=[]
+prior range 2715:3132 expected=12907 current=12907
+prior range 2715:3132 exact=true
+gmock 4623:6531 start bytes=71161
+gmock 4623:6531 original=172148..243309 bytes=71161 errors=0 nodes=62332 first=[]
+prior range 4623:6531 expected=62332 current=62332
+prior range 4623:6531 exact=true
+gmock 3688:3943 start bytes=8486
+gmock 3688:3943 original=138304..146790 bytes=8486 errors=0 nodes=5904 first=[]
+prior range 3688:3943 expected=5904 current=5904
+prior range 3688:3943 exact=true
+gmock 8141:8236 start bytes=3196
+gmock 8141:8236 original=304782..307978 bytes=3196 errors=0 nodes=2397 first=[]
+prior range 8141:8236 expected=2397 current=2397
+prior range 8141:8236 exact=true
+
+thread 'gmock_original_lines_probe' (7119436) panicked at crates/asast/tests/coverage_cpp.rs:3490:5:
+assertion failed: !failed
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test gmock_original_lines_probe ... FAILED
+
+failures:
+
+failures:
+    gmock_original_lines_probe
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 196 filtered out; finished in 19.19s
+
+error: test failed, to rerun pass `-p asast --test coverage_cpp`

@@ -1,0 +1,195 @@
+expression	left + 1 & middle * 2 ^ right | 1 == expected
+assignment_expression	left + 1 & middle * 2 ^ right | 1 == expected
+logical_or_expression	left + 1 & middle * 2 ^ right | 1 == expected
+logical_and_expression	left + 1 & middle * 2 ^ right | 1 == expected
+comparison_expression	left + 1 & middle * 2 ^ right | 1 == expected
+nonrange_comparison_expression	left + 1 & middle * 2 ^ right | 1 == expected
+nonrange_comparison_expression	left + 1 & middle * 2 ^ right | 1
+bitwise_or_expression	left + 1 & middle * 2 ^ right | 1
+bitwise_or_expression	left + 1 & middle * 2 ^ right
+bitwise_xor_expression	left + 1 & middle * 2 ^ right
+bitwise_xor_expression	left + 1 & middle * 2
+bitwise_and_expression	left + 1 & middle * 2
+bitwise_and_expression	left + 1
+additive_expression	left + 1
+additive_expression	middle * 2
+multiplicative_expression	middle * 2
+multiplicative_expression	left
+unary_expression	left
+postfix_expression	left
+primary_expression	left
+path	left
+identifier	left
+integer	1
+&	&
+^	^
+|	|
+==	==
+condition_expression	left + 1 & middle * 2 ^ right | 1 == expected
+condition_assignment_expression	left + 1 & middle * 2 ^ right | 1 == expected
+condition_logical_or_expression	left + 1 & middle * 2 ^ right | 1 == expected
+condition_logical_and_expression	left + 1 & middle * 2 ^ right | 1 == expected
+condition_comparison_expression	left + 1 & middle * 2 ^ right | 1 == expected
+condition_nonrange_comparison_expression	left + 1 & middle * 2 ^ right | 1 == expected
+condition_nonrange_comparison_expression	left + 1 & middle * 2 ^ right | 1
+condition_bitwise_or_expression	left + 1 & middle * 2 ^ right | 1
+condition_bitwise_or_expression	left + 1 & middle * 2 ^ right
+condition_bitwise_xor_expression	left + 1 & middle * 2 ^ right
+condition_bitwise_xor_expression	left + 1 & middle * 2
+condition_bitwise_and_expression	left + 1 & middle * 2
+condition_bitwise_and_expression	left + 1
+condition_additive_expression	left + 1
+condition_additive_expression	middle * 2
+condition_multiplicative_expression	middle * 2
+condition_multiplicative_expression	left
+condition_unary_expression	left
+condition_postfix_expression	left
+condition_primary_expression	left
+statement_expression	left + 1 & middle * 2 ^ right | 1 == expected
+statement_assignment_expression	left + 1 & middle * 2 ^ right | 1 == expected
+statement_logical_or_expression	left + 1 & middle * 2 ^ right | 1 == expected
+statement_logical_and_expression	left + 1 & middle * 2 ^ right | 1 == expected
+statement_comparison_expression	left + 1 & middle * 2 ^ right | 1 == expected
+statement_nonrange_comparison_expression	left + 1 & middle * 2 ^ right | 1 == expected
+statement_nonrange_comparison_expression	left + 1 & middle * 2 ^ right | 1
+statement_bitwise_or_expression	left + 1 & middle * 2 ^ right | 1
+statement_bitwise_or_expression	left + 1 & middle * 2 ^ right
+statement_bitwise_xor_expression	left + 1 & middle * 2 ^ right
+statement_bitwise_xor_expression	left + 1 & middle * 2
+statement_bitwise_and_expression	left + 1 & middle * 2
+statement_bitwise_and_expression	left + 1
+statement_additive_expression	left + 1
+statement_multiplicative_expression	left
+statement_unary_expression	left
+statement_postfix_expression	left
+statement_primary_expression	left
+bitwise_and_expression	left & middle
+bitwise_and_expression	left & middle & right
+bitwise_xor_expression	left & middle & right ^ left
+bitwise_xor_expression	left & middle & right ^ left ^ middle
+bitwise_or_expression	left & middle & right ^ left ^ middle | right
+bitwise_or_expression	left & middle & right ^ left ^ middle | right | left
+statement_bitwise_and_expression	self.bits() & other.bits()
+statement_nonrange_comparison_expression	self.bits() & other.bits() == other.bits()
+statement_assignment_expression	self.0 |= other.bits()
+statement_assignment_expression	self.0 &= !other.bits()
+assignment_expression	bits |= mask
+assignment_expression	bits &= !mask
+assignment_expression	bits ^= mask
+condition_assignment_expression	bits |= mask
+condition_assignment_expression	bits &= !mask
+condition_assignment_expression	bits ^= mask
+statement_assignment_expression	bits |= mask
+statement_assignment_expression	bits &= !mask
+statement_assignment_expression	bits ^= mask
+&=	&=
+^=	^=
+|=	|=
+unary_expression	!mask
+condition_unary_expression	!mask
+type	[usize; 3]
+type_no_bounds	[usize; 3]
+type	[[usize; 2]; 3]
+type	[usize; 2]
+type	[char; 2]
+type	[(usize, usize); 3]
+type	(usize, usize)
+type	usize
+type_path	usize
+type_path_segment	usize
+function_pointer_type	fn() -> [usize; 3]
+;	;
+[	[
+]	]
+for_expression	for (timeout, req) in [(0, ""), (30, "GET")] { let _ = (timeout, req); }
+block	{ let _ = (timeout, req); }
+statements	let _ = (timeout, req);
+pattern	(timeout, req)
+tuple_pattern	(timeout, req)
+tuple_pattern_tail	req
+pattern_list	req
+pattern	timeout
+path	timeout
+keyword_for	for
+keyword_in	in
+condition_expression	[(0, ""), (30, "GET")]
+condition_primary_expression	[(0, ""), (30, "GET")]
+argument_list	(0, ""), (30, "GET")
+for_expression	for ((left, right), value) in [((1, 2), 3)] { let _ = (left, right, value); }
+tuple_pattern	((left, right), value)
+tuple_pattern	(left, right)
+pattern	index
+for_expression	for index in 0..3 { let _ = index; }
+pattern	[a, b, c]
+slice_pattern	[a, b, c]
+pattern_list	a, b, c
+pattern_list	a, b
+pattern_list	a
+let_statement	let [a, b, c]: [usize; 3] = values
+slice_pattern	[first, second, third,]
+pattern_list	first, second, third
+slice_pattern	[(_, left), (_, middle), (_, right)]
+pattern_list	(_, left), (_, middle), (_, right)
+tuple_pattern	(_, left)
+pattern	_
+slice_pattern	[[nested,],]
+slice_pattern	[nested,]
+pattern_list	[nested,]
+pattern_list	nested
+statement	let [a, b, c]: [usize; 3] = values;
+statement	bits |= mask;
+statements	bits |= mask;
+local_initializer	bits |= mask
+block_tail	[a, b, c]
+comparison_expression	start..start + 1
+comparison_expression	start..=start + 2
+comparison_expression	0.. <Record as Source>::value()
+full_range_expression	..
+qualified_expression	<Record as Source>::value
+nonrange_comparison_expression	<Record as Source>::value() < 4
+comparison_expression	start..
+expression	..end + 1
+assignment_expression	..end + 1
+logical_or_expression	..end + 1
+logical_and_expression	..end + 1
+comparison_expression	..end + 1
+prefix_range_expression	..end + 1
+additive_expression	end + 1
+condition_expression	..end + 1
+condition_assignment_expression	..end + 1
+condition_logical_or_expression	..end + 1
+condition_logical_and_expression	..end + 1
+condition_comparison_expression	..end + 1
+condition_prefix_range_expression	..end + 1
+condition_additive_expression	end + 1
+statement_expression	..end + 1
+statement_assignment_expression	..end + 1
+statement_logical_or_expression	..end + 1
+statement_logical_and_expression	..end + 1
+statement_comparison_expression	..end + 1
+statement_prefix_range_expression	..end + 1
+prefix_range_expression	.. <Record as Source>::value()
+statement_unary_expression	&values[..end]
+postfix_expression	values[..end]
+prefix_range_expression	..end
+bare_match_expression	match value { _ => () }
+bare_match_assignment_expression	match value { _ => () }
+bare_match_logical_or_expression	match value { _ => () }
+bare_match_logical_and_expression	match value { _ => () }
+bare_match_comparison_expression	match value { _ => () }
+bare_match_bitwise_or_expression	match value { _ => () }
+bare_match_bitwise_xor_expression	match value { _ => () }
+bare_match_bitwise_and_expression	match value { _ => () }
+bare_match_additive_expression	match value { _ => () }
+bare_match_multiplicative_expression	match value { _ => () }
+bare_match_unary_expression	match value { _ => () }
+bare_match_postfix_expression	match value { _ => () }
+bare_match_primary_expression	match value { _ => () }
+bare_match_continuation	(value)
+statement_primary_expression	(value)
+statement_bitwise_and_expression	match value { record => record }.field & 3
+statement_bitwise_xor_expression	match value { record => record }.field & 3 ^ 1
+statement_bitwise_or_expression	match value { record => record }.field & 3 ^ 1 | 2
+statement_postfix_expression	match value { record => record }.field
+bare_match_postfix_expression	match value { record => record }
+expression	match value { _ => value } + 1

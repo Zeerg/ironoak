@@ -1,0 +1,25 @@
+{
+  "specversion": "1.0",
+  "id": "evt_041",
+  "source": "/projects/prj_harbor",
+  "type": "example.task.created.v1",
+  "subject": "tasks/task_101",
+  "time": "2026-11-01T09:00:00Z",
+  "datacontenttype": "application/json",
+  "sequence": 41,
+  "data": {
+    "task": {
+      "id": "task_101",
+      "project_id": "prj_harbor",
+      "title": "Publish release notes",
+      "status": "todo",
+      "assignee_id": "usr_maya",
+      "labels": ["docs", "release"],
+      "due_at": "2026-11-04T17:00:00Z",
+      "created_at": "2026-11-01T09:00:00Z",
+      "updated_at": "2026-11-01T09:00:00Z",
+      "version": 1
+    },
+    "actor_id": "usr_maya"
+  }
+}

@@ -1,0 +1,20 @@
+type T = { static: ; };
+interface T { static: ; }
+type T = { static: Item | ; };
+interface T { static: Left & ; }
+type T = { static: Box<; };
+interface T { static: Item[; }
+type T = { static: (Item | Other; };
+interface T { static: (value: Item) => ; }
+type T = { static: { value: ; }; };
+interface T { static: Box<Item; }
+type T = { static: [Item, ; };
+type T = { static: typeof ; };
+type T = { static: boolean };
+interface T { static?: boolean; }
+type T = { static: boolean, };
+interface T { readonly static: boolean; }
+interface T { static(): boolean; }
+type T = { static<T>(value: T): T; };
+const static = true;
+const { static: flag } = value;

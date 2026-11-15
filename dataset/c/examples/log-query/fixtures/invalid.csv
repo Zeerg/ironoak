@@ -1,0 +1,2 @@
+timestamp,level,service,duration_ms,message
+2023-02-29T12:00:00Z,INFO,api,-1,invalid date and duration

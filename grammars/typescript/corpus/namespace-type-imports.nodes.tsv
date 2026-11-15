@@ -1,0 +1,150 @@
+statements	
+statements	import type * as schema from "./schema";
+statement	import type * as schema from "./schema";
+import_declaration	import type * as schema from "./schema";
+import	import
+type_keyword	type
+*	*
+as	as
+identifier	schema
+identifier_token	schema
+from	from
+string	"./schema"
+;	;
+import_declaration	import type * as tables from './tables';
+string	'./tables'
+import_declaration	import type /* type */ * /* namespace */ as /* alias */ models from /* module */ "./models";
+identifier	models
+identifier_token	models
+import_declaration	import type*as db from"./db";
+identifier	db
+identifier_token	db
+import_declaration	import type * as get from "./get";
+identifier	get
+get	get
+import_declaration	import * as runtime from "./runtime";
+import_clause	* as runtime
+identifier	runtime
+identifier_token	runtime
+,	,
+import_declaration	import Default from "./default";
+import_clause	Default
+identifier	Default
+identifier_token	Default
+import_declaration	import type { User as NamedUser, Group } from "./named";
+import_names	User as NamedUser, Group
+import_names	User as NamedUser
+import_name	User as NamedUser
+identifier_name	NamedUser
+identifier	NamedUser
+identifier_token	NamedUser
+import_declaration	import { type User as InlineUser, value as data } from "./mixed";
+import_clause	{ type User as InlineUser, value as data }
+import_name	type User as InlineUser
+imported_type_name	type User as InlineUser
+declaration	type User = schema.User;
+type_alias_declaration	type User = schema.User;
+identifier	User
+identifier_token	User
+=	=
+type	schema.User
+union_type	schema.User
+intersection_type	schema.User
+type_postfix	schema.User
+type_atom	schema.User
+type_qualified_name	schema.User
+type_qualified_name	schema
+type_identifier_name	schema
+type_identifier	schema
+.	.
+type_alias_declaration	type Table = tables.Table<schema.User>;
+type	tables.Table<schema.User>
+union_type	tables.Table<schema.User>
+intersection_type	tables.Table<schema.User>
+type_postfix	tables.Table<schema.User>
+type_atom	tables.Table<schema.User>
+type_atom	tables.Table
+type_qualified_name	tables.Table
+type_qualified_name	tables
+type_identifier_name	tables
+type_identifier	tables
+identifier_token	tables
+identifier	Table
+identifier_token	Table
+type_arguments	<schema.User>
+<	<
+type_list	schema.User
+>	>
+type_alias_declaration	type Schema = typeof schema;
+type	typeof schema
+union_type	typeof schema
+intersection_type	typeof schema
+type_postfix	typeof schema
+type_atom	typeof schema
+typeof	typeof
+qualified_name	schema
+identifier_name	schema
+type_alias_declaration	type Factory = typeof models.create;
+type	typeof models.create
+union_type	typeof models.create
+intersection_type	typeof models.create
+type_postfix	typeof models.create
+type_atom	typeof models.create
+qualified_name	models.create
+qualified_name	models
+identifier_name	models
+identifier	create
+identifier_token	create
+type_alias_declaration	type Field = schema.User["id"];
+type	schema.User["id"]
+union_type	schema.User["id"]
+intersection_type	schema.User["id"]
+type_postfix	schema.User["id"]
+[	[
+type	"id"
+union_type	"id"
+intersection_type	"id"
+type_postfix	"id"
+type_atom	"id"
+string	"id"
+]	]
+type_alias_declaration	type Entry = (typeof schema)["users"];
+type	(typeof schema)["users"]
+union_type	(typeof schema)["users"]
+intersection_type	(typeof schema)["users"]
+type_postfix	(typeof schema)["users"]
+type_postfix	(typeof schema)
+parenthesized_type_query	(typeof schema)
+(	(
+typeof_type_query	typeof schema
+)	)
+type	"users"
+union_type	"users"
+intersection_type	"users"
+type_postfix	"users"
+type_atom	"users"
+string	"users"
+variable_declaration	let current: schema.User;
+variable_declarators	current: schema.User
+variable_declarator	current: schema.User
+binding_pattern	current
+identifier_name	current
+identifier	current
+identifier_token	current
+optional_type	: schema.User
+:	:
+let	let
+optional_initializer	
+export_declaration	export { schema as SchemaTypes };
+export_names	schema as SchemaTypes
+export_name	schema as SchemaTypes
+identifier_name	SchemaTypes
+identifier	SchemaTypes
+identifier_token	SchemaTypes
+export	export
+{	{
+}	}
+export_declaration	export { type tables as TableTypes };
+exported_type_name	type tables as TableTypes
+export_declaration	export type Model = db.Model;
+import_declaration	import "./side-effect";

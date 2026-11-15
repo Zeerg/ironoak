@@ -1,0 +1,34 @@
+/* Malformed: inner attribute in an if branch. */ fn bad() { if true { #![allow(unused)] } }
+/* Malformed: inner attribute in an else branch. */ fn bad() { if true {} else { #![allow(unused)] } }
+/* Malformed: inner attribute in an else-if branch. */ fn bad() { if true {} else if false { #![allow(unused)] } }
+/* Malformed: inner attribute after a local statement. */ fn bad() { let value = 1; #![allow(unused)] }
+/* Malformed: inner attribute after an expression statement. */ fn bad() { consume(); #![allow(unused)] }
+/* Malformed: inner attribute after a block statement. */ fn bad() { {} #![allow(unused)] }
+/* Malformed: inner attribute after a control block. */ fn bad() { if true {} #![allow(unused)] }
+/* Malformed: missing attribute parenthesis. */ fn bad() { #![allow(unused] }
+/* Malformed: missing attribute bracket. */ fn bad() { #![allow(unused) }
+/* Malformed: empty inner attribute. */ fn bad() { #![] }
+/* Malformed: extra attribute bracket. */ fn bad() { #![allow(unused)]] }
+/* Malformed: missing function close. */ fn bad() { #![allow(unused)]
+/* Malformed: incomplete function tail. */ fn bad() { #![allow(unused)] 1 + }
+/* Malformed: addition after a standalone block. */ fn bad() { { 1 } + 2; }
+/* Malformed: cast after a standalone block. */ fn bad() { { 1 } as usize; }
+/* Malformed: missing statement block close. */ fn bad() { { 1 }
+/* Malformed: incomplete attributed block tail. */ fn bad() { #[allow(unused)] { 1 + } }
+/* Valid Rust syntax; unsupported closure-body inner attribute. */ fn limit() { let value = || { #![allow(unused)] 1 }; }
+/* Valid Rust syntax; unsupported typed closure-body inner attribute. */ fn limit() { let value = move || -> usize { #![allow(unused)] 1 }; }
+/* Valid Rust syntax; unsupported async-block inner attribute. */ fn limit() { let value = async { #![allow(unused)] 1 }; }
+/* Valid Rust syntax; unsupported async-move-block inner attribute. */ fn limit() { let value = async move { #![allow(unused)] 1 }; }
+/* Valid Rust syntax; unsupported loop-body inner attribute. */ fn limit() { loop { #![allow(unused)] break; } }
+/* Valid Rust syntax; unsupported match-arm inner attribute. */ fn limit() { match 1 { _ => { #![allow(unused)] 1 } } }
+/* Valid Rust syntax; unsupported block-initializer inner attribute. */ fn limit() { let value = { #![allow(unused)] 1 }; }
+/* Valid Rust syntax; unsupported typed block-initializer inner attribute. */ fn limit() { let value: usize = { #![allow(unused)] 1 }; }
+/* Valid Rust syntax; unsupported block-argument inner attribute. */ fn limit() { consume({ #![allow(unused)] 1 }); }
+/* Valid Rust syntax; unsupported const-initializer inner attribute. */ const VALUE: usize = { #![allow(unused)] 1 };
+/* Valid Rust syntax; unsupported standalone-block inner attribute. */ fn limit() { { #![allow(unused)] 1 } }
+/* Valid Rust syntax; unsupported block postfix expression. */ fn limit() { { 1 }.count(); }
+/* Valid Rust syntax; unsupported block postfix after an empty statement. */ fn limit() { ; { 1 }.count(); }
+/* Valid Rust syntax; unsupported inner-attribute token-tree metadata. */ fn limit() { #![settings(value =)] }
+/* Valid Rust syntax; unsupported generic const function. */ const fn limit<T>() { #![allow(unused)] }
+/* Valid Rust syntax; unsupported spaced function inner-attribute prefix. */ fn limit() { # ![allow(unused)] }
+/* Valid Rust syntax; unsupported comment-separated function inner-attribute prefix. */ fn limit() { #/*gap*/![allow(unused)] }

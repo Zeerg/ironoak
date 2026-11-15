@@ -1,0 +1,231 @@
+statements	
+statements	class Plain { field; }
+statement	class Plain { field; }
+declaration	class Plain { field; }
+class_declaration	class Plain { field; }
+class_modifiers	
+class	class
+identifier	Plain
+identifier_token	Plain
+class_extends	
+implements_list	
+{	{
+class_members	
+class_members	field;
+class_member	field;
+member_modifiers	
+identifier	field
+identifier_token	field
+;	;
+}	}
+class_member	public client;
+class_members	public client;
+member_modifiers	public
+public	public
+identifier	client
+identifier_token	client
+class_member	private cache;
+member_modifiers	private
+private	private
+class_member	protected state;
+member_modifiers	protected
+protected	protected
+class_member	static count;
+member_modifiers	static
+static	static
+class_member	readonly payload;
+member_modifiers	readonly
+readonly	readonly
+class_member	public static readonly store;
+member_modifiers	public static readonly
+member_modifiers	public static
+identifier	store
+identifier_token	store
+class_member	@dec field;
+decorators	@dec
+decorator	@dec
+@	@
+qualified_name	dec
+identifier_name	dec
+identifier	dec
+identifier_token	dec
+class_member	@Client(clientMetadata as any) public client;
+decorators	@Client(clientMetadata as any)
+decorator	@Client(clientMetadata as any)
+qualified_name	Client
+identifier_name	Client
+identifier	Client
+identifier_token	Client
+arguments	(clientMetadata as any)
+(	(
+argument_list	clientMetadata as any
+argument	clientMetadata as any
+expression	clientMetadata as any
+assignment_expression	clientMetadata as any
+logical_or_expression	clientMetadata as any
+logical_and_expression	clientMetadata as any
+equality_expression	clientMetadata as any
+comparison_expression	clientMetadata as any
+asserted_comparison_expression	clientMetadata as any
+relational_expression	clientMetadata
+additive_expression	clientMetadata
+multiplicative_expression	clientMetadata
+unary_expression	clientMetadata
+postfix_expression	clientMetadata
+primary_expression	clientMetadata
+identifier_name	clientMetadata
+identifier	clientMetadata
+identifier_token	clientMetadata
+as	as
+assertion_target	any
+assertion_intersection	any
+type_assertion	any
+type_qualified_name	any
+type_identifier_name	any
+type_identifier	any
+identifier_token	any
+)	)
+class_member	@dec protected readonly value;
+member_modifiers	protected readonly
+class_member	@first @second() private static readonly slot;
+decorators	@first @second()
+decorators	@first
+decorator	@first
+decorator	@second()
+qualified_name	first
+identifier_name	first
+identifier	first
+identifier_token	first
+qualified_name	second
+identifier_name	second
+identifier	second
+identifier_token	second
+arguments	()
+member_modifiers	private static readonly
+member_modifiers	private static
+identifier	slot
+identifier_token	slot
+class_member	infer;
+identifier	infer
+infer_token	infer
+class_members	first; second;
+class_members	first;
+class_member	first;
+class_member	second;
+variable_declaration	const Nested = class Outer { inner = class Inner { value; }; };
+const	const
+variable_declarators	Nested = class Outer { inner = class Inner { value; }; }
+variable_declarator	Nested = class Outer { inner = class Inner { value; }; }
+binding_pattern	Nested
+identifier_name	Nested
+identifier	Nested
+identifier_token	Nested
+optional_type	
+optional_initializer	= class Outer { inner = class Inner { value; }; }
+=	=
+expression	class Outer { inner = class Inner { value; }; }
+assignment_expression	class Outer { inner = class Inner { value; }; }
+logical_or_expression	class Outer { inner = class Inner { value; }; }
+logical_and_expression	class Outer { inner = class Inner { value; }; }
+equality_expression	class Outer { inner = class Inner { value; }; }
+comparison_expression	class Outer { inner = class Inner { value; }; }
+relational_expression	class Outer { inner = class Inner { value; }; }
+additive_expression	class Outer { inner = class Inner { value; }; }
+multiplicative_expression	class Outer { inner = class Inner { value; }; }
+unary_expression	class Outer { inner = class Inner { value; }; }
+postfix_expression	class Outer { inner = class Inner { value; }; }
+primary_expression	class Outer { inner = class Inner { value; }; }
+class_expression	class Outer { inner = class Inner { value; }; }
+identifier	Outer
+identifier_token	Outer
+class_members	inner = class Inner { value; };
+class_member	inner = class Inner { value; };
+identifier	inner
+identifier_token	inner
+expression	class Inner { value; }
+assignment_expression	class Inner { value; }
+logical_or_expression	class Inner { value; }
+logical_and_expression	class Inner { value; }
+equality_expression	class Inner { value; }
+comparison_expression	class Inner { value; }
+relational_expression	class Inner { value; }
+additive_expression	class Inner { value; }
+multiplicative_expression	class Inner { value; }
+unary_expression	class Inner { value; }
+postfix_expression	class Inner { value; }
+primary_expression	class Inner { value; }
+class_expression	class Inner { value; }
+identifier	Inner
+identifier_token	Inner
+class_members	value;
+class_member	value;
+identifier	value
+identifier_token	value
+class_expression	class Local { @dec public field; }
+class_member	@dec public field;
+class_member	@dec readonly field;
+class_expression	class Provider { field; }
+return_statement	return class { field; };
+template_string	`${class { field; }}`
+`	`
+template_parts	
+template_parts	${class { field; }}
+template_substitution	${class { field; }}
+${	${
+expression	class { field; }
+assignment_expression	class { field; }
+logical_or_expression	class { field; }
+logical_and_expression	class { field; }
+equality_expression	class { field; }
+comparison_expression	class { field; }
+relational_expression	class { field; }
+additive_expression	class { field; }
+multiplicative_expression	class { field; }
+unary_expression	class { field; }
+postfix_expression	class { field; }
+primary_expression	class { field; }
+class_expression	class { field; }
+class_member	field: Item;
+:	:
+type	Item
+union_type	Item
+intersection_type	Item
+type_postfix	Item
+type_atom	Item
+type_qualified_name	Item
+type_identifier_name	Item
+type_identifier	Item
+identifier_token	Item
+class_member	optional?: Item;
+?	?
+class_member	definite!: Item;
+!	!
+class_member	value = source;
+class_member	typed: Item = source;
+class_member	optional?: Item = source;
+class_member	@dec public field: Item;
+class_member	@dec readonly fieldWithValue = source;
+class_members	field; method() {} @dec public marked(): Item { return source; }
+class_members	field; method() {}
+class_member	method() {}
+identifier	method
+identifier_token	method
+runtime_parameters	
+optional_return_type	
+statement_block	{}
+class_member	@dec public marked(): Item { return source; }
+optional_return_type	: Item
+get_accessor	get value(): Item { return source; }
+set_accessor	set value(value: Item) {}
+class_member	[key]: Item;
+computed_property	[key]
+class_member	type: Item;
+contextual_field_identifier	type
+class_member	declare readonly typed: Item;
+declare	declare
+class_member	method(infer: Item): Item { return infer; }
+class_member	field /* end */;
+class_member	@dec /* modifier */ public /* field */ client;
+decorated_declaration	@sealed class ClassDecorator { @dec field; }
+class_member	@dec public optional?: Item = source;
+class_member	@dec definite!: Item;

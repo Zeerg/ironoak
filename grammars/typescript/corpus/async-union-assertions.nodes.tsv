@@ -1,0 +1,138 @@
+arrow_function	async value => await resolve(value)
+arrow_function	async url => { return await fetch(url); }
+arrow_function	async url => await fetch(url)
+arrow_function	async url => { await fetch(url); }
+arrow_function	async url => url
+arrow_function	async from => from
+arrow_function	async get => get
+arrow_function	async (value) => value
+arrow_function	async () => value
+arrow_function	async (...values) => values
+arrow_function	({value}) => value
+arrow_function	async value => value
+arrow_function	async request => request as CallbackFirst | CallbackSecond
+expression	async value => await resolve(value)
+assignment_expression	async value => await resolve(value)
+arrow_body	await resolve(value)
+arrow_body	{ return await fetch(url); }
+statement_assignment	await resolve(value)
+statement_block	{ return await fetch(url); }
+return_statement	return await fetch(url);
+call_expression	resolve(value)
+statement_call_expression	consume(async url => await fetch(url))
+argument	async url => await fetch(url)
+statement_expression	async url => url
+identifier_name	from
+identifier	get
+untyped_rest_arrow_parameter	...values
+parenthesized_object_candidate	({value})
+object_candidate_expression	{value}
+object_candidate_assignment_expression	{value}
+object_candidate_logical_or_expression	{value}
+object_candidate_logical_and_expression	{value}
+object_candidate_equality_expression	{value}
+object_candidate_comparison_expression	{value}
+object_candidate_relational_expression	{value}
+object_candidate_additive_expression	{value}
+object_candidate_multiplicative_expression	{value}
+object_candidate_unary_expression	{value}
+object_candidate_postfix_expression	{value}
+object_candidate_primary_expression	{value}
+candidate_object	{value}
+shorthand_property	value
+object_literal	{ async: true }
+noncandidate_object	{ async: true }
+noncandidate_object_properties	async: true
+nonshorthand_property	async: true
+nonshorthand_property	async: false
+nonshorthand_property	async: async value => value
+object_property	async: false
+object_method	method(){ return value; }
+object_method	"named"(){}
+object_method	[key](){}
+computed_property	[key]
+expression	request as FastifyError | undefined
+assignment_expression	request as FastifyError | undefined
+logical_or_expression	request as FastifyError | undefined
+logical_and_expression	request as FastifyError | undefined
+equality_expression	request as FastifyError | undefined
+comparison_expression	request as FastifyError | undefined
+asserted_comparison_expression	request as FastifyError | undefined
+relational_expression	request
+additive_expression	request
+multiplicative_expression	request
+unary_expression	request
+postfix_expression	request
+primary_expression	request
+assertion_target	FastifyError | undefined
+assertion_union	FastifyError | undefined
+type_assertion	FastifyError
+type_assertion	undefined
+type_qualified_name	FastifyError
+type_identifier_name	FastifyError
+type_identifier	FastifyError
+assertion_target	unknown
+type_assertion	unknown
+assertion_union	api.Box<Item>[] | Other[]
+assertion_union	api.Box<Item>[] | Other[] | undefined
+type_assertion	api.Box<Item>
+type_assertion	api.Box<Item>[]
+type_assertion	Other
+type_assertion	Other[]
+type_arguments	<Item>
+asserted_comparison_expression	request as unknown
+asserted_comparison_expression	request as unknown as First | Second
+asserted_comparison_expression	request as unknown as First | Second as Final | undefined
+assertion_union	First | Second
+assertion_union	Final | undefined
+statement_expression	request as StatementFirst | StatementSecond
+statement_assignment	request as StatementFirst | StatementSecond
+statement_logical_or	request as StatementFirst | StatementSecond
+statement_logical_and	request as StatementFirst | StatementSecond
+statement_equality	request as StatementFirst | StatementSecond
+statement_compare	request as StatementFirst | StatementSecond
+statement_asserted_compare	request as StatementFirst | StatementSecond
+statement_relational	request
+statement_additive	request
+statement_multiply	request
+statement_unary	request
+statement_postfix_expression	request
+statement_primary	request
+statement_asserted_compare	request as unknown
+statement_asserted_compare	request as unknown as StatementFirst | StatementSecond
+statement_asserted_compare	request as unknown as StatementFirst | StatementSecond as StatementFinal | undefined
+parenthesized_assignment_expression	request as GroupFirst | GroupSecond
+parenthesized_logical_or_expression	request as GroupFirst | GroupSecond
+parenthesized_logical_and_expression	request as GroupFirst | GroupSecond
+parenthesized_equality_expression	request as GroupFirst | GroupSecond
+parenthesized_comparison_expression	request as GroupFirst | GroupSecond
+assertion_union	GroupFirst | GroupSecond
+postfix_expression	(request as unknown as MemberFirst | MemberSecond).raw
+equality_expression	ready === request as EqualFirst | EqualSecond
+statement_equality	ready === request as StatementEqualFirst | StatementEqualSecond
+logical_and_expression	ready && request as LogicalFirst | LogicalSecond
+logical_and_expression	request as AndFirst | AndSecond && other
+logical_or_expression	request as FallbackFirst | FallbackSecond || other
+logical_or_expression	request as LogicalTarget || other
+assertion_target	LogicalTarget
+type_assertion	LogicalTarget
+nullish_expression	request as NullishFirst | NullishSecond ?? other
+conditional_expression	ready ? request as ThenFirst | ThenSecond : request as ElseFirst | ElseSecond
+relational_expression	request < limit
+assertion_union	CompareFirst | CompareSecond
+assertion_union	{ raw: Item; } | undefined
+type_assertion	{ raw: Item; }
+assertion_union	CallbackFirst | CallbackSecond
+statement_asserted_compare	request as CallbackFirst | CallbackSecond
+return_statement	return request as ReturnFirst | ReturnSecond;
+parenthesized_comparison_expression	{value} as ObjectFirst | ObjectSecond
+assertion_target	const
+type_assertion	const
+async	async
+=>	=>
+as	as
+|	|
+||	||
+&&	&&
+??	??
+:	:

@@ -1,0 +1,28 @@
+name = "bookstore-csv"
+description = "Import a supplier catalog without changing existing order prices."
+encoding = "utf-8"
+delimiter = ","
+has_header = true
+skip_blank_lines = true
+required_columns = ["isbn", "title", "price_cents", "stock"]
+
+[columns]
+isbn = { type = "string", pattern = '^[0-9]{13}$' }
+title = { type = "string", trim = true, max_length = 200 }
+price_cents = { type = "integer", minimum = 0 }
+stock = { type = "integer", minimum = 0 }
+
+[conflicts]
+key = ["isbn"]
+strategy = "update-catalog-only"
+preserve = ["order_items.unit_price_cents"]
+
+[validation]
+stop_on_error = true
+max_rows = 10_000
+report_path = 'build-preview\import-report.txt'
+missing_values = ["", "N/A"]
+
+[preview]
+rows = [["9780000000101", "Practical SQLite"], ["9780000000200", "Accessible Interfaces"]]
+note = "The preview contains titles only. Prices remain integer cents."

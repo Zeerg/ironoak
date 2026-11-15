@@ -1,0 +1,198 @@
+# grammar_image	go	87451cc8a03f250b
+# file	path	bytes	expected	result	first_error_byte
+file	examples/echo-bookstore/app.go	376	unspecified	clean	
+file	examples/echo-bookstore/app_test.go	10447	unspecified	clean	
+file	examples/echo-bookstore/cmd/server/main.go	1046	unspecified	clean	
+file	examples/echo-bookstore/handlers.go	4530	unspecified	clean	
+file	examples/echo-bookstore/middleware.go	579	unspecified	clean	
+file	examples/echo-bookstore/models.go	1619	unspecified	clean	
+file	examples/echo-bookstore/repository.go	1499	unspecified	clean	
+file	examples/echo-bookstore/repository_test.go	1732	unspecified	clean	
+file	examples/echo-bookstore/routes.go	418	unspecified	clean	
+file	examples/echo-bookstore/service.go	3014	unspecified	clean	
+file	examples/gin-taskboard/app.go	397	unspecified	clean	
+file	examples/gin-taskboard/app_test.go	9398	unspecified	clean	
+file	examples/gin-taskboard/cmd/server/main.go	1045	unspecified	clean	
+file	examples/gin-taskboard/handlers.go	3675	unspecified	clean	
+file	examples/gin-taskboard/middleware.go	493	unspecified	clean	
+file	examples/gin-taskboard/models.go	1567	unspecified	clean	
+file	examples/gin-taskboard/repository.go	1489	unspecified	clean	
+file	examples/gin-taskboard/repository_test.go	1709	unspecified	clean	
+file	examples/gin-taskboard/routes.go	744	unspecified	clean	
+file	examples/gin-taskboard/service.go	3045	unspecified	clean	
+file	upstream/echo/bind.go	15356	unspecified	syntax_error	14260
+file	upstream/echo/bind_test.go	49642	unspecified	syntax_error	15547
+file	upstream/echo/binder.go	43853	unspecified	clean	
+file	upstream/echo/binder_external_test.go	3885	unspecified	clean	
+file	upstream/echo/binder_test.go	95496	unspecified	clean	
+file	upstream/echo/context.go	17587	unspecified	clean	
+file	upstream/echo/context_fs.go	1371	unspecified	clean	
+file	upstream/echo/context_fs_test.go	3245	unspecified	clean	
+file	upstream/echo/context_test.go	28641	unspecified	clean	
+file	upstream/echo/echo.go	35295	unspecified	syntax_error	22900
+file	upstream/echo/echo_fs.go	5995	unspecified	clean	
+file	upstream/echo/echo_fs_test.go	8195	unspecified	clean	
+file	upstream/echo/echo_test.go	48332	unspecified	syntax_error	24051
+file	upstream/echo/group.go	4989	unspecified	clean	
+file	upstream/echo/group_fs.go	1079	unspecified	clean	
+file	upstream/echo/group_fs_test.go	2391	unspecified	clean	
+file	upstream/echo/group_test.go	6664	unspecified	clean	
+file	upstream/echo/ip.go	9946	unspecified	clean	
+file	upstream/echo/ip_test.go	21180	unspecified	clean	
+file	upstream/echo/json.go	1278	unspecified	clean	
+file	upstream/echo/json_test.go	2916	unspecified	clean	
+file	upstream/echo/log.go	994	unspecified	clean	
+file	upstream/echo/middleware/basic_auth.go	3013	unspecified	clean	
+file	upstream/echo/middleware/basic_auth_test.go	3046	unspecified	clean	
+file	upstream/echo/middleware/body_dump.go	2810	unspecified	clean	
+file	upstream/echo/middleware/body_dump_test.go	3543	unspecified	clean	
+file	upstream/echo/middleware/body_limit.go	2771	unspecified	clean	
+file	upstream/echo/middleware/body_limit_test.go	4493	unspecified	clean	
+file	upstream/echo/middleware/compress.go	6037	unspecified	clean	
+file	upstream/echo/middleware/compress_test.go	10278	unspecified	clean	
+file	upstream/echo/middleware/context_timeout.go	2077	unspecified	clean	
+file	upstream/echo/middleware/context_timeout_test.go	6283	unspecified	syntax_error	2893
+file	upstream/echo/middleware/cors.go	11786	unspecified	clean	
+file	upstream/echo/middleware/cors_test.go	22157	unspecified	syntax_error	621
+file	upstream/echo/middleware/csrf.go	6602	unspecified	syntax_error	4283
+file	upstream/echo/middleware/csrf_test.go	10042	unspecified	syntax_error	902
+file	upstream/echo/middleware/decompress.go	2702	unspecified	clean	
+file	upstream/echo/middleware/decompress_test.go	5889	unspecified	clean	
+file	upstream/echo/middleware/extractor.go	7071	unspecified	clean	
+file	upstream/echo/middleware/extractor_test.go	16193	unspecified	clean	
+file	upstream/echo/middleware/key_auth.go	5896	unspecified	clean	
+file	upstream/echo/middleware/key_auth_test.go	10866	unspecified	clean	
+file	upstream/echo/middleware/logger.go	6882	unspecified	clean	
+file	upstream/echo/middleware/logger_test.go	9859	unspecified	clean	
+file	upstream/echo/middleware/method_override.go	2645	unspecified	clean	
+file	upstream/echo/middleware/method_override_test.go	1597	unspecified	clean	
+file	upstream/echo/middleware/middleware.go	2236	unspecified	clean	
+file	upstream/echo/middleware/middleware_test.go	3745	unspecified	syntax_error	1980
+file	upstream/echo/middleware/proxy.go	13416	unspecified	clean	
+file	upstream/echo/middleware/proxy_test.go	21151	unspecified	syntax_error	8972
+file	upstream/echo/middleware/rate_limiter.go	8662	unspecified	clean	
+file	upstream/echo/middleware/rate_limiter_test.go	12045	unspecified	clean	
+file	upstream/echo/middleware/recover.go	3771	unspecified	clean	
+file	upstream/echo/middleware/recover_test.go	4533	unspecified	clean	
+file	upstream/echo/middleware/redirect.go	4789	unspecified	clean	
+file	upstream/echo/middleware/redirect_test.go	7369	unspecified	syntax_error	737
+file	upstream/echo/middleware/request_id.go	1921	unspecified	clean	
+file	upstream/echo/middleware/request_id_test.go	2490	unspecified	clean	
+file	upstream/echo/middleware/request_logger.go	14142	unspecified	clean	
+file	upstream/echo/middleware/request_logger_test.go	12830	unspecified	clean	
+file	upstream/echo/middleware/rewrite.go	2215	unspecified	clean	
+file	upstream/echo/middleware/rewrite_test.go	8024	unspecified	syntax_error	5826
+file	upstream/echo/middleware/secure.go	5636	unspecified	clean	
+file	upstream/echo/middleware/secure_test.go	3633	unspecified	clean	
+file	upstream/echo/middleware/slash.go	3406	unspecified	clean	
+file	upstream/echo/middleware/slash_test.go	6886	unspecified	clean	
+file	upstream/echo/middleware/static.go	6062	unspecified	clean	
+file	upstream/echo/middleware/static_other.go	318	unspecified	clean	
+file	upstream/echo/middleware/static_test.go	12507	unspecified	clean	
+file	upstream/echo/middleware/static_windows.go	1126	unspecified	clean	
+file	upstream/echo/middleware/timeout.go	8116	unspecified	syntax_error	5014
+file	upstream/echo/middleware/timeout_test.go	14231	unspecified	syntax_error	3748
+file	upstream/echo/middleware/util.go	2760	unspecified	clean	
+file	upstream/echo/middleware/util_test.go	3334	unspecified	clean	
+file	upstream/echo/renderer.go	861	unspecified	clean	
+file	upstream/echo/renderer_test.go	638	unspecified	clean	
+file	upstream/echo/response.go	3530	unspecified	clean	
+file	upstream/echo/response_test.go	2474	unspecified	clean	
+file	upstream/echo/router.go	21728	unspecified	syntax_error	1435
+file	upstream/echo/router_test.go	83419	unspecified	clean	
+file	upstream/gin/auth.go	3838	unspecified	clean	
+file	upstream/gin/auth_test.go	5029	unspecified	clean	
+file	upstream/gin/benchmarks_test.go	3865	unspecified	clean	
+file	upstream/gin/binding/binding.go	4133	unspecified	clean	
+file	upstream/gin/binding/binding_msgpack_test.go	1333	unspecified	clean	
+file	upstream/gin/binding/binding_nomsgpack.go	3673	unspecified	clean	
+file	upstream/gin/binding/binding_test.go	36411	unspecified	syntax_error	21372
+file	upstream/gin/binding/default_validator.go	2385	unspecified	clean	
+file	upstream/gin/binding/default_validator_benchmark_test.go	490	unspecified	clean	
+file	upstream/gin/binding/default_validator_test.go	3583	unspecified	clean	
+file	upstream/gin/binding/form.go	1346	unspecified	clean	
+file	upstream/gin/binding/form_mapping.go	10120	unspecified	clean	
+file	upstream/gin/binding/form_mapping_benchmark_test.go	1492	unspecified	clean	
+file	upstream/gin/binding/form_mapping_test.go	10873	unspecified	syntax_error	1893
+file	upstream/gin/binding/header.go	869	unspecified	clean	
+file	upstream/gin/binding/json.go	1542	unspecified	clean	
+file	upstream/gin/binding/json_test.go	762	unspecified	syntax_error	388
+file	upstream/gin/binding/msgpack.go	768	unspecified	clean	
+file	upstream/gin/binding/msgpack_test.go	785	unspecified	syntax_error	487
+file	upstream/gin/binding/multipart_form_mapping.go	2244	unspecified	clean	
+file	upstream/gin/binding/multipart_form_mapping_test.go	3736	unspecified	clean	
+file	upstream/gin/binding/protobuf.go	922	unspecified	clean	
+file	upstream/gin/binding/query.go	460	unspecified	clean	
+file	upstream/gin/binding/toml.go	704	unspecified	clean	
+file	upstream/gin/binding/toml_test.go	503	unspecified	syntax_error	413
+file	upstream/gin/binding/uri.go	399	unspecified	clean	
+file	upstream/gin/binding/validate_test.go	6067	unspecified	clean	
+file	upstream/gin/binding/xml.go	676	unspecified	clean	
+file	upstream/gin/binding/xml_test.go	560	unspecified	syntax_error	471
+file	upstream/gin/binding/yaml.go	683	unspecified	clean	
+file	upstream/gin/binding/yaml_test.go	480	unspecified	syntax_error	388
+file	upstream/gin/context.go	38997	unspecified	syntax_error	37111
+file	upstream/gin/context_1.18_test.go	840	unspecified	clean	
+file	upstream/gin/context_1.19_test.go	708	unspecified	clean	
+file	upstream/gin/context_appengine.go	261	unspecified	clean	
+file	upstream/gin/context_test.go	81514	unspecified	clean	
+file	upstream/gin/debug.go	2937	unspecified	clean	
+file	upstream/gin/debug_test.go	5009	unspecified	clean	
+file	upstream/gin/deprecated.go	762	unspecified	clean	
+file	upstream/gin/deprecated_test.go	771	unspecified	clean	
+file	upstream/gin/doc.go	171	unspecified	clean	
+file	upstream/gin/errors.go	4000	unspecified	clean	
+file	upstream/gin/errors_test.go	3882	unspecified	clean	
+file	upstream/gin/fs.go	1119	unspecified	clean	
+file	upstream/gin/gin.go	23812	unspecified	clean	
+file	upstream/gin/ginS/gins.go	5590	unspecified	clean	
+file	upstream/gin/gin_integration_test.go	22053	unspecified	clean	
+file	upstream/gin/gin_test.go	18029	unspecified	syntax_error	13042
+file	upstream/gin/githubapi_test.go	17334	unspecified	clean	
+file	upstream/gin/internal/bytesconv/bytesconv_1.19.go	580	unspecified	syntax_error	351
+file	upstream/gin/internal/bytesconv/bytesconv_1.20.go	738	unspecified	clean	
+file	upstream/gin/internal/bytesconv/bytesconv_test.go	2278	unspecified	syntax_error	1317
+file	upstream/gin/internal/json/go_json.go	623	unspecified	clean	
+file	upstream/gin/internal/json/json.go	681	unspecified	clean	
+file	upstream/gin/internal/json/jsoniter.go	684	unspecified	clean	
+file	upstream/gin/internal/json/sonic.go	695	unspecified	clean	
+file	upstream/gin/logger.go	7087	unspecified	syntax_error	355
+file	upstream/gin/logger_test.go	14285	unspecified	clean	
+file	upstream/gin/middleware_test.go	5291	unspecified	clean	
+file	upstream/gin/mode.go	2357	unspecified	syntax_error	580
+file	upstream/gin/mode_test.go	1696	unspecified	clean	
+file	upstream/gin/path.go	3691	unspecified	clean	
+file	upstream/gin/path_test.go	3066	unspecified	clean	
+file	upstream/gin/recovery.go	5207	unspecified	syntax_error	3532
+file	upstream/gin/recovery_test.go	7005	unspecified	syntax_error	2956
+file	upstream/gin/render/data.go	639	unspecified	clean	
+file	upstream/gin/render/html.go	2527	unspecified	clean	
+file	upstream/gin/render/json.go	4834	unspecified	clean	
+file	upstream/gin/render/msgpack.go	1175	unspecified	clean	
+file	upstream/gin/render/protobuf.go	852	unspecified	clean	
+file	upstream/gin/render/reader.go	1208	unspecified	clean	
+file	upstream/gin/render/reader_test.go	504	unspecified	clean	
+file	upstream/gin/render/redirect.go	904	unspecified	clean	
+file	upstream/gin/render/render.go	1175	unspecified	clean	
+file	upstream/gin/render/render_msgpack_test.go	977	unspecified	clean	
+file	upstream/gin/render/render_test.go	15467	unspecified	clean	
+file	upstream/gin/render/text.go	1091	unspecified	clean	
+file	upstream/gin/render/toml.go	820	unspecified	clean	
+file	upstream/gin/render/xml.go	730	unspecified	clean	
+file	upstream/gin/render/yaml.go	813	unspecified	clean	
+file	upstream/gin/response_writer.go	2854	unspecified	clean	
+file	upstream/gin/response_writer_test.go	4938	unspecified	clean	
+file	upstream/gin/routergroup.go	9280	unspecified	syntax_error	716
+file	upstream/gin/routergroup_test.go	5184	unspecified	clean	
+file	upstream/gin/routes_test.go	24729	unspecified	clean	
+file	upstream/gin/test_helpers.go	673	unspecified	clean	
+file	upstream/gin/testdata/protoexample/test.pb.go	8374	unspecified	syntax_error	687
+file	upstream/gin/tree.go	22912	unspecified	syntax_error	2443
+file	upstream/gin/tree_test.go	31713	unspecified	clean	
+file	upstream/gin/utils.go	3595	unspecified	clean	
+file	upstream/gin/utils_test.go	3957	unspecified	clean	
+file	upstream/gin/version.go	249	unspecified	clean	
+# summary	expected	files	bytes	clean_files	clean_bytes	syntax_errors	invalid_utf8	runtime_errors
+summary	valid	0	0	0	0	0	0	0
+summary	invalid	0	0	0	0	0	0	0
+summary	unspecified	192	1472352	159	1021799	33	0	0

@@ -1,0 +1,7 @@
+const invalid = () => `v${}`;
+/* unsupported empty import arguments */ const invalid = () => import();
+const invalid = () => import('module';
+const invalid = () => import(,);
+const invalid = value as;
+const invalid = value as 'GET' |;
+const invalid = value as 'GET' &;

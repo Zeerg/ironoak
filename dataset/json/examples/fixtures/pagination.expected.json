@@ -1,0 +1,11 @@
+{
+  "description": "Visit both pages once without duplicate tasks.",
+  "project_id": "prj_harbor",
+  "limit": 2,
+  "pages": [
+    {"document": "api/tasks.page-1.json", "input_cursor": null, "ids": ["task_101", "task_102"], "next_cursor": "task_102"},
+    {"document": "api/tasks.page-2.json", "input_cursor": "task_102", "ids": ["task_103"], "next_cursor": null}
+  ],
+  "all_ids": ["task_101", "task_102", "task_103"],
+  "total": 3
+}

@@ -1,0 +1,32 @@
+/* Malformed: missing exponent digits */ const invalid = 1e;
+/* Malformed: missing digits after exponent sign */ const invalid = 1e+;
+/* Malformed: identifier after exponent minus */ const invalid = 1e-foo;
+/* Malformed: separator before first exponent digit */ const invalid = 1e_2;
+/* Malformed: separator after last exponent digit */ const invalid = 1e2_;
+/* Malformed: repeated exponent separator */ const invalid = 1e2__3;
+/* Malformed: separator after exponent sign */ const invalid = 1e+_2;
+/* Malformed: increment after incomplete exponent */ const invalid = 1e++2;
+/* Malformed: operator after exponent separator */ const invalid = 1e2_+3;
+/* Malformed: adjacent exponent identifier */ const invalid = 1e2suffix;
+/* Malformed: adjacent exponent assertion keyword */ const invalid = 1e2as number;
+/* Malformed: adjacent exponent in keyword */ const invalid = 1e2in source;
+/* Malformed: adjacent exponent instanceof keyword */ const invalid = 1e2instanceof Object;
+/* Malformed: separator after negative exponent */ const invalid = 1e-2_;
+/* Malformed: repeated separators after exponent sign */ const invalid = 1E+2__3;
+/* Malformed: incomplete fractional exponent */ const invalid = 1.25e-;
+/* Malformed: incomplete exponent before property */ const invalid = 1e.toString();
+/* Malformed: adjacent dollar identifier */ const invalid = 1e2$value;
+/* Malformed: grouped incomplete exponent */ const invalid = (1e+);
+/* Malformed: array exponent separator */ const invalid = [1e2_+3];
+/* Malformed: template exponent separator */ const invalid = `${1e_2}`;
+/* Malformed: numeric type exponent separator */ type Invalid = 1e2_;
+/* Malformed: for/await/in */ async function invalid() { for await (const value in source) {} }
+/* ValidTS unsupported: missing async loop binding; native parse-only */ async function unsupported() { for await (const of source) {} }
+/* Malformed: missing async loop source */ async function invalid() { for await (let value of) {} }
+/* Malformed: missing async loop closing parenthesis */ async function invalid() { for await (var value of source {} }
+/* Malformed: missing async loop body */ async function invalid() { for await (const value of source) }
+/* Malformed: missing async loop else body */ async function invalid() { for await (const value of source) if (ok) use(value); else }
+/* ValidTS unsupported: bare async loop binding */ async function unsupported() { for await (value of source) {} }
+/* ValidTS unsupported: leading-dot exponent */ const unsupported = .5e2;
+/* ValidTS unsupported: trailing-dot exponent type */ type Unsupported = 1.e2;
+/* ValidTS unsupported: fraction separators */ const unsupported = 1_2.3_4e5_6;

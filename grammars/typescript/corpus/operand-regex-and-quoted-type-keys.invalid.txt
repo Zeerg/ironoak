@@ -1,0 +1,31 @@
+/* Malformed: unclosed literal */ const invalid = /unterminated;
+/* Malformed: unclosed character class */ const invalid = /[abc/;
+/* Malformed: escaped closing slash */ const invalid = /tail\/;
+/* Malformed: trailing escape */ const invalid = /tail\
+/* Malformed: unclosed equals literal */ const invalid = /=x;
+/* Malformed: unterminated block comment is not a regex */ const x = /*abc/;
+/* Malformed: unterminated block comment in a call is not a regex */ consume(/*abc/);
+/* Malformed: a complete comment is not an initializer */ const x = /**/;
+/* Malformed: missing operand */ const invalid = /x/ +;
+/* Malformed: regex is not an arrow parameter */ const invalid = (/x/) => value;
+/* Malformed: adjacent as belongs to flags */ const invalid = /value/as Pattern;
+/* Malformed: adjacent prefixed as belongs to flags */ const invalid = /value/gas Pattern;
+/* Malformed: adjacent in belongs to flags */ const invalid = /value/in patterns;
+/* Malformed: adjacent instanceof belongs to flags */ const invalid = /value/instanceof Pattern;
+/* Malformed: missing quoted property type */ type Invalid = { 'x-y': };
+/* Malformed: duplicate optional marker */ interface Invalid { 'x-y'??: string; }
+/* Malformed: missing quoted property separator */ type Invalid = { 'x-y': string 'z': number };
+/* Malformed: initializer is not a type property */ interface Invalid { 'x-y' = value; }
+/* ValidTS unsupported: unanchored statement */ /plain/.test(value);
+/* ValidTS unsupported: unanchored template operand */ const unsupported = `${/plain/.test(value)}`;
+/* ValidTS unsupported: call punctuation inside a template does not enable general regex */ const unsupported = `${consume(/plain/)}`;
+/* ValidTS unsupported: property colon inside a template does not enable general regex */ const unsupported = `${{ pattern: /plain/ }.pattern}`;
+/* ValidTS unsupported: unary plus does not enable general regex */ const unsupported = +/plain/;
+/* ValidTS unsupported: general regex after compound assignment */ value ??= /plain/;
+/* ValidTS unsupported: non-ASCII body */ const unsupported = /café/;
+/* ValidTS unsupported: non-ASCII class */ const unsupported = /[é]/;
+/* ValidTS unsupported: non-ASCII escape */ const unsupported = /\é/;
+/* ValidTS unsupported: non-ASCII flag; native parse-only acceptance */ const unsupported = /flags/é;
+/* ValidTS unsupported: quoted class field */ class Unsupported { 'x-y': string; }
+/* ValidTS unsupported: quoted type method */ interface Unsupported { 'method'(): void; }
+/* ValidTS unsupported: numeric type property */ type Unsupported = { 0: string; };

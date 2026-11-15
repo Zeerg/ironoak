@@ -1,0 +1,466 @@
+variable_declaration	const requestKey = value as keyof typeof RequestMethod;
+variable_declarators	requestKey = value as keyof typeof RequestMethod
+variable_declarator	requestKey = value as keyof typeof RequestMethod
+binding_pattern	requestKey
+identifier_name	requestKey
+identifier	requestKey
+identifier_token	requestKey
+optional_type	
+optional_initializer	= value as keyof typeof RequestMethod
+const	const
+=	=
+;	;
+expression	value as keyof typeof RequestMethod
+assignment_expression	value as keyof typeof RequestMethod
+logical_or_expression	value as keyof typeof RequestMethod
+logical_and_expression	value as keyof typeof RequestMethod
+equality_expression	value as keyof typeof RequestMethod
+comparison_expression	value as keyof typeof RequestMethod
+asserted_comparison_expression	value as keyof typeof RequestMethod
+relational_expression	value
+additive_expression	value
+multiplicative_expression	value
+unary_expression	value
+postfix_expression	value
+primary_expression	value
+identifier_name	value
+identifier	value
+identifier_token	value
+as	as
+assertion_target	keyof typeof RequestMethod
+assertion_intersection	keyof typeof RequestMethod
+keyof_type_assertion	keyof typeof RequestMethod
+keyof_type	keyof typeof RequestMethod
+keyof	keyof
+type_postfix	typeof RequestMethod
+type_atom	typeof RequestMethod
+typeof	typeof
+qualified_name	RequestMethod
+identifier_name	RequestMethod
+identifier	RequestMethod
+identifier_token	RequestMethod
+assertion_target	keyof T
+assertion_intersection	keyof T
+keyof_type_assertion	keyof T
+keyof_type	keyof T
+type_postfix	T
+type_atom	T
+type_qualified_name	T
+type_identifier_name	T
+type_identifier	T
+identifier_token	T
+expression	value as typeof error
+assignment_expression	value as typeof error
+logical_or_expression	value as typeof error
+logical_and_expression	value as typeof error
+equality_expression	value as typeof error
+comparison_expression	value as typeof error
+asserted_comparison_expression	value as typeof error
+assertion_target	typeof error
+assertion_intersection	typeof error
+type_assertion	typeof error
+qualified_name	error
+identifier_name	error
+identifier	error
+identifier_token	error
+assertion_target	typeof NS.Error
+assertion_intersection	typeof NS.Error
+type_assertion	typeof NS.Error
+qualified_name	NS.Error
+qualified_name	NS
+identifier_name	NS
+identifier	NS
+identifier_token	NS
+.	.
+identifier	Error
+identifier_token	Error
+assertion_target	typeof api.errors.Error
+assertion_intersection	typeof api.errors.Error
+type_assertion	typeof api.errors.Error
+qualified_name	api.errors.Error
+qualified_name	api.errors
+qualified_name	api
+identifier_name	api
+identifier	api
+identifier_token	api
+identifier	errors
+identifier_token	errors
+assertion_target	keyof typeof NS.RequestMethod
+assertion_intersection	keyof typeof NS.RequestMethod
+keyof_type_assertion	keyof typeof NS.RequestMethod
+keyof_type	keyof typeof NS.RequestMethod
+type_postfix	typeof NS.RequestMethod
+type_atom	typeof NS.RequestMethod
+qualified_name	NS.RequestMethod
+assertion_target	keyof T[]
+assertion_intersection	keyof T[]
+keyof_type_assertion	keyof T[]
+keyof_type	keyof T[]
+type_postfix	T[]
+[	[
+]	]
+assertion_target	keyof T[P][]
+assertion_intersection	keyof T[P][]
+keyof_type_assertion	keyof T[P][]
+keyof_type	keyof T[P][]
+type_postfix	T[P][]
+type_postfix	T[P]
+type	P
+union_type	P
+intersection_type	P
+type_postfix	P
+type_atom	P
+type_qualified_name	P
+type_identifier_name	P
+type_identifier	P
+identifier_token	P
+assertion_target	keyof T[][P]
+assertion_intersection	keyof T[][P]
+keyof_type_assertion	keyof T[][P]
+keyof_type	keyof T[][P]
+type_postfix	T[][P]
+assertion_target	keyof typeof NS.Error[]
+assertion_intersection	keyof typeof NS.Error[]
+keyof_type_assertion	keyof typeof NS.Error[]
+keyof_type	keyof typeof NS.Error[]
+type_postfix	typeof NS.Error[]
+type_postfix	typeof NS.Error
+type_atom	typeof NS.Error
+assertion_target	typeof error[]
+assertion_intersection	typeof error[]
+type_assertion	typeof error[]
+assertion_target	typeof NS.Error[P][]
+assertion_intersection	typeof NS.Error[P][]
+type_assertion	typeof NS.Error[P][]
+type_assertion	typeof NS.Error[P]
+assertion_target	typeof NS.Error[][P]
+assertion_intersection	typeof NS.Error[][P]
+type_assertion	typeof NS.Error[][P]
+type_assertion	typeof NS.Error[]
+assertion_target	keyof keyof T
+assertion_intersection	keyof keyof T
+keyof_type_assertion	keyof keyof T
+keyof_type	keyof keyof T
+assertion_target	keyof keyof typeof NS.Error
+assertion_intersection	keyof keyof typeof NS.Error
+keyof_type_assertion	keyof keyof typeof NS.Error
+keyof_type	keyof keyof typeof NS.Error
+keyof_type	keyof typeof NS.Error
+assertion_target	keyof T & Other
+assertion_intersection	keyof T & Other
+&	&
+type_assertion	Other
+type_qualified_name	Other
+type_identifier_name	Other
+type_identifier	Other
+identifier_token	Other
+assertion_target	Other & keyof T
+assertion_intersection	Other & keyof T
+assertion_intersection	Other
+assertion_target	typeof error & Other
+assertion_intersection	typeof error & Other
+assertion_target	Other & typeof NS.Error
+assertion_intersection	Other & typeof NS.Error
+assertion_target	keyof T | Other
+assertion_union	keyof T | Other
+assertion_target	Other | keyof T
+assertion_union	Other | keyof T
+assertion_target	typeof error | Other
+assertion_union	typeof error | Other
+assertion_target	Other | typeof NS.Error
+assertion_union	Other | typeof NS.Error
+|	|
+assertion_target	keyof T & typeof NS.Error | Other & keyof typeof RequestMethod
+assertion_union	keyof T & typeof NS.Error | Other & keyof typeof RequestMethod
+assertion_intersection	keyof T & typeof NS.Error
+assertion_intersection	Other & keyof typeof RequestMethod
+assertion_target	keyof (T | Other)[]
+assertion_intersection	keyof (T | Other)[]
+keyof_type_assertion	keyof (T | Other)[]
+keyof_type	keyof (T | Other)[]
+type_postfix	(T | Other)[]
+type_postfix	(T | Other)
+type_atom	(T | Other)
+parenthesized_type	(T | Other)
+parenthesized_union	T | Other
+intersection_type	T
+intersection_type	Other
+type_postfix	Other
+type_atom	Other
+(	(
+)	)
+assertion_target	keyof (T & Other)[P]
+assertion_intersection	keyof (T & Other)[P]
+keyof_type_assertion	keyof (T & Other)[P]
+keyof_type	keyof (T & Other)[P]
+type_postfix	(T & Other)[P]
+type_postfix	(T & Other)
+type_atom	(T & Other)
+parenthesized_type	(T & Other)
+parenthesized_nontrivial_intersection	T & Other
+asserted_comparison_expression	value as unknown
+asserted_comparison_expression	value as unknown as keyof typeof RequestMethod
+asserted_comparison_expression	value as unknown as keyof typeof RequestMethod as typeof NS.Error
+asserted_comparison_expression	value as unknown as keyof typeof RequestMethod as typeof NS.Error as Final
+assertion_target	unknown
+assertion_intersection	unknown
+type_assertion	unknown
+type_qualified_name	unknown
+type_identifier_name	unknown
+type_identifier	unknown
+identifier_token	unknown
+assertion_target	Final
+assertion_intersection	Final
+type_assertion	Final
+type_qualified_name	Final
+type_identifier_name	Final
+type_identifier	Final
+identifier_token	Final
+statement_expression	value as keyof typeof StatementMethods as typeof NS.Error
+statement_assignment	value as keyof typeof StatementMethods as typeof NS.Error
+statement_logical_or	value as keyof typeof StatementMethods as typeof NS.Error
+statement_logical_and	value as keyof typeof StatementMethods as typeof NS.Error
+statement_equality	value as keyof typeof StatementMethods as typeof NS.Error
+statement_compare	value as keyof typeof StatementMethods as typeof NS.Error
+statement_asserted_compare	value as keyof typeof StatementMethods as typeof NS.Error
+statement_asserted_compare	value as keyof typeof StatementMethods
+statement_relational	value
+statement_additive	value
+statement_multiply	value
+statement_unary	value
+statement_postfix_expression	value
+statement_primary	value
+assertion_target	keyof typeof StatementMethods
+assertion_intersection	keyof typeof StatementMethods
+keyof_type_assertion	keyof typeof StatementMethods
+keyof_type	keyof typeof StatementMethods
+type_postfix	typeof StatementMethods
+type_atom	typeof StatementMethods
+qualified_name	StatementMethods
+identifier_name	StatementMethods
+identifier	StatementMethods
+identifier_token	StatementMethods
+parenthesized_assignment_expression	value as keyof typeof GroupMethods
+parenthesized_logical_or_expression	value as keyof typeof GroupMethods
+parenthesized_logical_and_expression	value as keyof typeof GroupMethods
+parenthesized_equality_expression	value as keyof typeof GroupMethods
+parenthesized_comparison_expression	value as keyof typeof GroupMethods
+asserted_comparison_expression	value as keyof typeof GroupMethods
+assertion_target	keyof typeof GroupMethods
+assertion_intersection	keyof typeof GroupMethods
+keyof_type_assertion	keyof typeof GroupMethods
+keyof_type	keyof typeof GroupMethods
+type_postfix	typeof GroupMethods
+type_atom	typeof GroupMethods
+qualified_name	GroupMethods
+identifier_name	GroupMethods
+identifier	GroupMethods
+identifier_token	GroupMethods
+primary_expression	(value as typeof NS.Error)
+postfix_expression	(value as typeof NS.Error).message
+property_name	message
+identifier_name	message
+identifier	message
+identifier_token	message
+equality_expression	ready === value as keyof T
+===	===
+statement_equality	ready === value as typeof NS.Error
+logical_and_expression	ready && value as typeof NS.Error
+logical_and_expression	value as keyof T && other
+&&	&&
+logical_or_expression	value as typeof error || other
+||	||
+nullish_expression	value as keyof typeof RequestMethod ?? other
+??	??
+conditional_expression	ready ? value as keyof T : value as typeof NS.Error
+?	?
+:	:
+asserted_comparison_expression	value < limit as keyof T
+relational_expression	value < limit
+<	<
+additive_expression	(value as typeof error) + next
++	+
+statement_call_expression	consume(value as keyof typeof RequestMethod)
+arguments	(value as keyof typeof RequestMethod)
+argument	value as keyof typeof RequestMethod
+arrow_function	value => value as keyof T
+arrow_body	value as keyof T
+statement_asserted_compare	value as keyof T
+return_statement	return value as typeof NS.Error;
+function_declaration	function coerce(value: unknown) { return value as typeof NS.Error; }
+assertion_target	() => typeof NS.Error[]
+function_assertion_intersection	() => typeof NS.Error[]
+function_type_assertion	() => typeof NS.Error[]
+function_type	() => typeof NS.Error[]
+parameters	
+=>	=>
+type	typeof NS.Error[]
+union_type	typeof NS.Error[]
+intersection_type	typeof NS.Error[]
+assertion_target	() => keyof T & Other | typeof error
+function_assertion_intersection	() => keyof T & Other | typeof error
+function_type_assertion	() => keyof T & Other | typeof error
+function_type	() => keyof T & Other | typeof error
+type	keyof T & Other | typeof error
+union_type	keyof T & Other | typeof error
+union_type	keyof T & Other
+intersection_type	keyof T & Other
+intersection_type	keyof T
+intersection_type	typeof error
+type_postfix	typeof error
+type_atom	typeof error
+asserted_comparison_expression	handler as () => Result
+asserted_comparison_expression	handler as () => Result as typeof NS.Error
+assertion_target	() => Result
+function_assertion_intersection	() => Result
+function_type_assertion	() => Result
+function_type	() => Result
+type	Result
+union_type	Result
+intersection_type	Result
+type_postfix	Result
+type_atom	Result
+type_qualified_name	Result
+type_identifier_name	Result
+type_identifier	Result
+identifier_token	Result
+asserted_comparison_expression	value as typeof handler
+asserted_comparison_expression	value as typeof handler as () => keyof typeof RequestMethod
+assertion_target	typeof handler
+assertion_intersection	typeof handler
+type_assertion	typeof handler
+qualified_name	handler
+identifier_name	handler
+identifier	handler
+identifier_token	handler
+assertion_target	() => keyof typeof RequestMethod
+function_assertion_intersection	() => keyof typeof RequestMethod
+function_type_assertion	() => keyof typeof RequestMethod
+function_type	() => keyof typeof RequestMethod
+type	keyof typeof RequestMethod
+union_type	keyof typeof RequestMethod
+intersection_type	keyof typeof RequestMethod
+assertion_target	api.Box<Item>[]
+assertion_intersection	api.Box<Item>[]
+type_assertion	api.Box<Item>[]
+type_assertion	api.Box<Item>
+type_qualified_name	api.Box
+type_qualified_name	api
+type_identifier_name	api
+type_identifier	api
+identifier	Box
+identifier_token	Box
+type_arguments	<Item>
+>	>
+type_list	Item
+type	Item
+union_type	Item
+intersection_type	Item
+type_postfix	Item
+type_atom	Item
+type_qualified_name	Item
+type_identifier_name	Item
+type_identifier	Item
+identifier_token	Item
+assertion_target	Parameters<Signature>[0]
+assertion_intersection	Parameters<Signature>[0]
+type_assertion	Parameters<Signature>[0]
+type_assertion	Parameters<Signature>
+type_qualified_name	Parameters
+type_identifier_name	Parameters
+type_identifier	Parameters
+identifier_token	Parameters
+type_arguments	<Signature>
+type_list	Signature
+type	Signature
+union_type	Signature
+intersection_type	Signature
+type_postfix	Signature
+type_atom	Signature
+type_qualified_name	Signature
+type_identifier_name	Signature
+type_identifier	Signature
+identifier_token	Signature
+type	0
+union_type	0
+intersection_type	0
+type_postfix	0
+type_atom	0
+number	0
+assertion_target	{ raw: Item; } & Other | "ready"
+assertion_union	{ raw: Item; } & Other | "ready"
+assertion_intersection	{ raw: Item; } & Other
+assertion_intersection	{ raw: Item; }
+type_assertion	{ raw: Item; }
+{	{
+}	}
+interface_members	raw: Item;
+interface_member_list	raw: Item;
+property_signature	raw: Item;
+identifier_name	raw
+identifier	raw
+identifier_token	raw
+assertion_intersection	"ready"
+type_assertion	"ready"
+string	"ready"
+assertion_target	const
+assertion_intersection	const
+type_assertion	const
+assertion_target	void
+assertion_intersection	void
+type_assertion	void
+void_type_qualified_name	void
+void_type_identifier_name	void
+void_type_identifier	void
+void	void
+assertion_target	typeof keyof
+assertion_intersection	typeof keyof
+type_assertion	typeof keyof
+qualified_name	keyof
+identifier_name	keyof
+identifier	keyof
+assertion_target	typeof NS.keyof
+assertion_intersection	typeof NS.keyof
+type_assertion	typeof NS.keyof
+qualified_name	NS.keyof
+assertion_target	keyof T[keyof U][]
+assertion_intersection	keyof T[keyof U][]
+keyof_type_assertion	keyof T[keyof U][]
+keyof_type	keyof T[keyof U][]
+type_postfix	T[keyof U][]
+type_postfix	T[keyof U]
+type	keyof U
+union_type	keyof U
+intersection_type	keyof U
+keyof_type	keyof U
+type_postfix	U
+type_atom	U
+type_qualified_name	U
+type_identifier_name	U
+type_identifier	U
+identifier_token	U
+assertion_target	(item: Item) => Result
+function_assertion_intersection	(item: Item) => Result
+function_type_assertion	(item: Item) => Result
+function_type	(item: Item) => Result
+parameters	item: Item
+parameter_list	item: Item
+parameter	item: Item
+identifier_name	item
+identifier	item
+identifier_token	item
+optional_type	: Item
+optional_initializer	
+additive_expression	left + right * count
+multiplicative_expression	right * count
+*	*
+type_alias_declaration	type ExistingQuery = keyof typeof NS.Error[] & Other;
+type_keyword	type
+type	keyof typeof NS.Error[] & Other
+union_type	keyof typeof NS.Error[] & Other
+intersection_type	keyof typeof NS.Error[] & Other
+intersection_type	keyof typeof NS.Error[]
+assertion_target	api.keyof
+assertion_intersection	api.keyof
+type_assertion	api.keyof
+type_qualified_name	api.keyof

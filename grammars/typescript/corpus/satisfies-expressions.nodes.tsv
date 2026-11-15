@@ -1,0 +1,271 @@
+variable_declaration	const direct = value satisfies Item;
+variable_declarators	direct = value satisfies Item
+variable_declarator	direct = value satisfies Item
+binding_pattern	direct
+identifier_name	direct
+identifier	direct
+identifier_token	direct
+optional_type	
+optional_initializer	= value satisfies Item
+const	const
+=	=
+;	;
+expression	value satisfies Item
+assignment_expression	value satisfies Item
+logical_or_expression	value satisfies Item
+logical_and_expression	value satisfies Item
+equality_expression	value satisfies Item
+comparison_expression	value satisfies Item
+asserted_comparison_expression	value satisfies Item
+satisfies_expression	value satisfies Item
+relational_expression	value
+additive_expression	value
+multiplicative_expression	value
+unary_expression	value
+postfix_expression	value
+primary_expression	value
+identifier_name	value
+identifier	value
+identifier_token	value
+satisfies_token	satisfies
+type	Item
+union_type	Item
+intersection_type	Item
+type_postfix	Item
+type_atom	Item
+type_qualified_name	Item
+type_identifier_name	Item
+type_identifier	Item
+identifier_token	Item
+satisfies_expression	value satisfies First satisfies Second
+asserted_comparison_expression	value satisfies First satisfies Second
+satisfies_expression	value satisfies First
+asserted_comparison_expression	value satisfies First
+type	First
+type	Second
+satisfies_expression	value as const satisfies Record<RequestMethod, keyof HttpServer>
+asserted_comparison_expression	value as const
+assertion_target	const
+assertion_intersection	const
+type_assertion	const
+as	as
+type	Record<RequestMethod, keyof HttpServer>
+union_type	Record<RequestMethod, keyof HttpServer>
+intersection_type	Record<RequestMethod, keyof HttpServer>
+type_postfix	Record<RequestMethod, keyof HttpServer>
+type_atom	Record<RequestMethod, keyof HttpServer>
+type_atom	Record
+type_qualified_name	Record
+type_identifier	Record
+type_arguments	<RequestMethod, keyof HttpServer>
+type_list	RequestMethod, keyof HttpServer
+type_list	RequestMethod
+type	RequestMethod
+type	keyof HttpServer
+keyof_type	keyof HttpServer
+type_postfix	HttpServer
+identifier_token	RequestMethod
+identifier_token	HttpServer
+<	<
+>	>
+,	,
+asserted_comparison_expression	value satisfies Item as Other
+assertion_target	Other
+type_assertion	Other
+satisfies_expression	value as First satisfies Second as Third satisfies Fourth
+asserted_comparison_expression	value as First satisfies Second as Third satisfies Fourth
+asserted_comparison_expression	value as First satisfies Second as Third
+satisfies_expression	value as First satisfies Second
+asserted_comparison_expression	value as First
+assertion_target	Third
+type	Fourth
+satisfies_expression	value as [A] satisfies Shape
+type_assertion	[A]
+tuple_type	[A]
+tuple_elements	A
+tuple_element	A
+type	A
+type	Shape
+satisfies_expression	['log', 'warn'] as const satisfies string[]
+relational_expression	['log', 'warn']
+noncandidate_array	['log', 'warn']
+type	string[]
+type_postfix	string[]
+type_postfix	string
+[	[
+]	]
+string	'log'
+satisfies_expression	value satisfies A | B & C
+type	A | B & C
+union_type	A | B & C
+union_type	A
+intersection_type	B & C
+intersection_type	B
+type_postfix	C
+|	|
+&	&
+satisfies_expression	value satisfies T extends U ? X : Y
+type	T extends U ? X : Y
+conditional_type	T extends U ? X : Y
+union_type	T
+union_type	U
+type	X
+type	Y
+extends	extends
+?	?
+:	:
+conditional_expression	value satisfies Item ? yes : no
+logical_or_expression	value satisfies Item
+expression	yes
+assignment_expression	no
+satisfies_expression	value satisfies (arg: Input) => Output | Other
+type	(arg: Input) => Output | Other
+function_type	(arg: Input) => Output | Other
+parameters	arg: Input
+parameter_list	arg: Input
+parameter	arg: Input
+identifier_name	arg
+optional_type	: Input
+type	Input
+type	Output | Other
+union_type	Output | Other
+=>	=>
+satisfies_expression	value satisfies { field: Item; }
+type	{ field: Item; }
+type_atom	{ field: Item; }
+property_signature	field: Item;
+interface_members	field: Item;
+optional_type	: Item
+satisfies_expression	value satisfies keyof T[P][]
+type	keyof T[P][]
+keyof_type	keyof T[P][]
+type_postfix	T[P][]
+type_postfix	T[P]
+type	P
+satisfies_expression	value satisfies typeof api.source
+type	typeof api.source
+type_atom	typeof api.source
+qualified_name	api.source
+qualified_name	api
+identifier	source
+typeof	typeof
+primary_expression	(value satisfies Item)
+parenthesized_assignment_expression	value satisfies Item
+parenthesized_logical_or_expression	value satisfies Item
+parenthesized_logical_and_expression	value satisfies Item
+parenthesized_equality_expression	value satisfies Item
+parenthesized_comparison_expression	value satisfies Item
+array_value_expression	value satisfies Item
+array_value_assignment_expression	value satisfies Item
+array_value_comparison_expression	value satisfies Item
+satisfies_expression	value as const satisfies Other
+template_string	`${value satisfies Item}:${value as const satisfies string}`
+template_substitution	${value satisfies Item}
+template_substitution	${value as const satisfies string}
+satisfies_expression	value as const satisfies string
+type	string
+satisfies_expression	asserts satisfies Item
+relational_expression	asserts
+identifier	asserts
+asserts_token	asserts
+variable_declaration	const satisfies = value;
+binding_pattern	satisfies
+identifier_name	satisfies
+identifier	satisfies
+type_alias_declaration	type satisfies = Item;
+type_keyword	type
+type_identifier	satisfies
+type_identifier_name	satisfies
+type_qualified_name	satisfies
+type	satisfies
+variable_declaration	const namedType: satisfies = satisfies;
+optional_type	: satisfies
+expression	satisfies
+function_declaration	function satisfies(satisfies: satisfies): satisfies { return satisfies satisfies satisfies; }
+runtime_parameter	satisfies: satisfies
+parameter	satisfies: satisfies
+satisfies_expression	satisfies satisfies satisfies
+return_statement	return satisfies satisfies satisfies;
+class_declaration	class satisfies { satisfies: satisfies; satisfies(): satisfies { return this.satisfies; } }
+class_member	satisfies: satisfies;
+class_member	satisfies(): satisfies { return this.satisfies; }
+optional_return_type	: satisfies
+postfix_expression	this.satisfies
+property_name	satisfies
+noncandidate_object	{ satisfies, satisfies: value, satisfies() { return value; } }
+shorthand_property	satisfies
+nonshorthand_property	satisfies: value
+object_method	satisfies() { return value; }
+statement_block	{ return value; }
+type	api.satisfies
+type_qualified_name	api.satisfies
+type_qualified_name	api
+type_identifier	api
+postfix_expression	api.satisfies
+satisfies_expression	value satisfies satisfies
+satisfies_expression	value satisfies typeof satisfies
+type	typeof satisfies
+qualified_name	satisfies
+satisfies_expression	value satisfies keyof satisfies
+keyof_type	keyof satisfies
+statement_expression	value as const satisfies Item
+statement_assignment	value as const satisfies Item
+statement_logical_or	value as const satisfies Item
+statement_logical_and	value as const satisfies Item
+statement_equality	value as const satisfies Item
+statement_compare	value as const satisfies Item
+statement_asserted_compare	value as const satisfies Item
+statement_satisfies_expression	value as const satisfies Item
+statement_asserted_compare	value as const
+statement_relational	value
+statement_additive	value
+statement_multiply	value
+statement_unary	value
+statement_postfix_expression	value
+statement_primary	value
+statement_satisfies_expression	value as First satisfies Second as Third satisfies Fourth
+statement_asserted_compare	value as First satisfies Second as Third
+statement_satisfies_expression	value as First satisfies Second
+statement_asserted_compare	value as First
+expression	value as First as Second
+assignment_expression	value as First as Second
+logical_or_expression	value as First as Second
+logical_and_expression	value as First as Second
+equality_expression	value as First as Second
+comparison_expression	value as First as Second
+asserted_comparison_expression	value as First as Second
+assertion_target	First
+assertion_intersection	First
+type_assertion	First
+type_qualified_name	First
+type_identifier_name	First
+type_identifier	First
+assertion_target	Second
+assertion_intersection	Second
+type_assertion	Second
+statement_asserted_compare	value as First as Second
+additive_expression	(value satisfies Item) + next
++	+
+satisfies_expression	type satisfies Item
+identifier_name	type
+function_declaration	function check(satisfies: unknown): asserts satisfies {}
+runtime_parameters	satisfies: unknown
+runtime_parameter_list	satisfies: unknown
+runtime_parameter	satisfies: unknown
+parameter	satisfies: unknown
+identifier_name	satisfies
+identifier	satisfies
+satisfies_token	satisfies
+optional_type	: unknown
+optional_initializer	
+optional_return_type	: asserts satisfies
+assertion_predicate	asserts satisfies
+assertion_parameter_name	satisfies
+assertion_parameter_identifier	satisfies
+asserts_token	asserts
+statement_block	{}
+function_declaration	function checkType(satisfies: unknown): asserts satisfies is Item {}
+optional_return_type	: asserts satisfies is Item
+assertion_predicate	asserts satisfies is Item
+assertion_type_predicate	satisfies is Item
+is	is

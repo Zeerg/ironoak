@@ -1,0 +1,7 @@
+{
+  "notes": [
+    {"title": "API checklist", "body": "Review project filters.", "tags": ["Work", "api"]},
+    {"title": "Release notes", "body": "Write the API release summary.", "tags": ["work", "writing"]},
+    {"title": "Old draft", "body": "Keep for reference.", "tags": ["archive"], "archived": true}
+  ]
+}

@@ -1,0 +1,12 @@
+<?php $value = new #[Marker] {};
+<?php $value = new class #[Marker] {};
+<?php $value = new #[] class {};
+<?php $value = new #[Marker(] class {};
+<?php $value = new #[Marker] class extends {};
+<?php class X { function __construct(private &) {} }
+<?php class X { function __construct(private &&$value) {} }
+<?php class X { function __construct(private &$value =) {} }
+<?php $value = X::{}();
+<?php $value = $object::{$method();
+<?php $value = $object::{+}();
+<?php $value = static::{ }();

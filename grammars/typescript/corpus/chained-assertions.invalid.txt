@@ -1,0 +1,15 @@
+const value = request as unknown as;
+request as unknown as;
+const value = (request as unknown as);
+const value = ready === request as unknown as;
+const value = request as as TRequest;
+const value = request as unknown as as TRequest;
+const value = request as unknown as Box<>;
+const value = request as unknown as Box<Item;
+const value = (request as unknown as Box<>);
+const value = request as unknown as api.;
+const value = request as unknown as Item[;
+const value = request as unknown as { raw: };
+const value = (object.field) => object;
+const value = (object.field = 0) => object;
+const value = (items[0] = 0) => items;

@@ -1,0 +1,31 @@
+[project]
+name = "harbor-taskboard"
+version = "1.0.0"
+description = "Keep release tasks, owners, and status changes in one place."
+requires-python = ">=3.12"
+dependencies = []
+license = { text = "MIT" }
+authors = [{ name = "Harbor example maintainers" }]
+keywords = ["taskboard", "offline", "examples"]
+classifiers = ["Programming Language :: Python :: 3", "Private :: Do Not Upload"]
+
+[project.urls]
+Documentation = "https://taskboard.example/docs"
+Issues = "https://taskboard.example/issues"
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.coverage.run]
+branch = true
+source = ["taskboard"]
+
+[tool.coverage.report]
+show_missing = true
+fail_under = 90
+
+# A local runner can read this table. unittest does not read TOML itself.
+[tool.harbor.tests]
+command = ["python3.12", "-m", "unittest", "discover", "-s", "tests", "-v"]
+database = ":memory:"

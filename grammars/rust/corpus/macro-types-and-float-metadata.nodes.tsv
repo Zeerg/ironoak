@@ -1,0 +1,143 @@
+inner_attribute	#![settings(version = 1.80)]
+outer_attribute	#[rustversion::since(1.80)]
+meta_item	settings(version = 1.80)
+meta_item	version = 1.80
+meta_items	version = 1.80
+path	settings
+path	version
+float	1.80
+meta_item	rustversion::since(1.80)
+path	rustversion::since
+path	rustversion
+identifier	since
+meta_items	1.80
+meta_item	1.80
+const_item	pub const fn versioned() -> usize { 1 }
+const_function	fn versioned() -> usize { 1 }
+outer_attribute	#[settings(version = 2.50, nested(0.25, ratio = 0.75))]
+outer_attributes	#[settings(version = 2.50, nested(0.25, ratio = 0.75))]
+meta_item	settings(version = 2.50, nested(0.25, ratio = 0.75))
+meta_items	version = 2.50, nested(0.25, ratio = 0.75)
+meta_items	version = 2.50
+meta_item	version = 2.50
+float	2.50
+meta_item	nested(0.25, ratio = 0.75)
+meta_items	0.25, ratio = 0.75
+meta_items	0.25
+meta_item	0.25
+meta_item	ratio = 0.75
+path	ratio
+float	0.25
+float	0.75
+type_alias	type Comma = Token![,];
+type	Token![,]
+macro_type	Token![,]
+type_path	Token
+type_path_segment	Token
+identifier	Token
+!	!
+macro_token_group	[,]
+[	[
+macro_token_contents	,
+macro_token_tree	,
+,	,
+]	]
+type_alias	type Equals = syn::Token![=];
+type	syn::Token![=]
+macro_type	syn::Token![=]
+type_path	syn::Token
+type_path	syn
+type_path_segment	syn
+type_path_segment	Token
+::	::
+macro_token_group	[=]
+macro_token_contents	=
+macro_token_tree	=
+=	=
+type_alias	type Nested = wrap!({ [Token![,]] (u8, usize) });
+type	wrap!({ [Token![,]] (u8, usize) })
+macro_type	wrap!({ [Token![,]] (u8, usize) })
+type_path	wrap
+type_path_segment	wrap
+macro_token_group	({ [Token![,]] (u8, usize) })
+macro_token_contents	{ [Token![,]] (u8, usize) }
+macro_token_tree	{ [Token![,]] (u8, usize) }
+macro_token_group	{ [Token![,]] (u8, usize) }
+macro_token_contents	[Token![,]] (u8, usize)
+macro_token_contents	[Token![,]]
+macro_token_tree	[Token![,]]
+macro_token_group	[Token![,]]
+macro_token_contents	Token![,]
+macro_token_contents	Token!
+macro_token_contents	Token
+macro_token_tree	Token
+macro_token_tree	!
+macro_token_tree	[,]
+macro_token_tree	(u8, usize)
+macro_token_group	(u8, usize)
+macro_token_contents	u8, usize
+macro_token_contents	u8,
+macro_token_contents	u8
+macro_token_tree	u8
+macro_token_tree	usize
+type_alias	type Empty = unit!();
+macro_type	unit!()
+macro_token_group	()
+type_alias	type Braced = token_type! { u8 };
+macro_type	token_type! { u8 }
+macro_token_group	{ u8 }
+type_alias	type Collected = Punctuated<Type, Token![,]>;
+type	Punctuated<Type, Token![,]>
+type_path	Punctuated<Type, Token![,]>
+type_path_segment	Punctuated<Type, Token![,]>
+type_arguments	<Type, Token![,]>
+type_argument_list	Type, Token![,]
+type_argument_list	Type
+type_argument	Type
+type	Type
+type_argument	Token![,]
+type_alias	type Borrowed = &'static Token![,];
+type	&'static Token![,]
+&	&
+lifetime	'static
+type_alias	type Tuple = (Token![,], Token![=]);
+type	(Token![,], Token![=])
+type	Token![=]
+macro_type	Token![=]
+type_alias	type Factory = fn() -> Token![,];
+type	fn() -> Token![,]
+function_pointer_type	fn() -> Token![,]
+type_no_bounds	Token![,]
+type_alias	type NamedFactory = fn() -> syn::Token![=];
+function_pointer_type	fn() -> syn::Token![=]
+type_no_bounds	syn::Token![=]
+let_statement	let comma = input.parse::<Token![,]>()
+local_initializer	input.parse::<Token![,]>()
+expression	input.parse::<Token![,]>()
+assignment_expression	input.parse::<Token![,]>()
+logical_or_expression	input.parse::<Token![,]>()
+logical_and_expression	input.parse::<Token![,]>()
+comparison_expression	input.parse::<Token![,]>()
+nonrange_comparison_expression	input.parse::<Token![,]>()
+bitwise_or_expression	input.parse::<Token![,]>()
+bitwise_xor_expression	input.parse::<Token![,]>()
+bitwise_and_expression	input.parse::<Token![,]>()
+additive_expression	input.parse::<Token![,]>()
+multiplicative_expression	input.parse::<Token![,]>()
+unary_expression	input.parse::<Token![,]>()
+postfix_expression	input.parse::<Token![,]>()
+postfix_expression	input
+primary_expression	input
+path	input
+type_arguments	<Token![,]>
+type_argument_list	Token![,]
+arguments	()
+statement	let comma = input.parse::<Token![,]>();
+statements	let comma = input.parse::<Token![,]>();
+let_statement	let collected = values.collect::<Punctuated<Type, Token![,]>>()
+local_initializer	values.collect::<Punctuated<Type, Token![,]>>()
+postfix_expression	values.collect::<Punctuated<Type, Token![,]>>()
+type_arguments	<Punctuated<Type, Token![,]>>
+type_argument_list	Punctuated<Type, Token![,]>
+type_argument	Punctuated<Type, Token![,]>
+let_statement	let callback: fn() -> Token![,] = factory

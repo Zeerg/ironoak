@@ -1,0 +1,66 @@
+{
+  "openapi": "3.1.0",
+  "jsonSchemaDialect": "https://json-schema.org/draft/2020-12/schema",
+  "info": {"title": "Harbor Task API", "version": "1.0.0", "description": "A small task API with cursor pages and optimistic version checks."},
+  "servers": [{"url": "https://taskboard.example/v1"}],
+  "paths": {
+    "/tasks": {
+      "get": {
+        "operationId": "listTasks",
+        "summary": "List project tasks in ascending task ID order",
+        "parameters": [
+          {"name": "project_id", "in": "query", "required": true, "schema": {"type": "string", "pattern": "^prj_[a-z]+$"}},
+          {"name": "limit", "in": "query", "schema": {"type": "integer", "minimum": 1, "maximum": 100, "default": 20}},
+          {"name": "cursor", "in": "query", "description": "The last task ID returned by the previous page.", "schema": {"type": "string", "pattern": "^task_[0-9]+$"}}
+        ],
+        "responses": {
+          "200": {"description": "A page of tasks", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/TaskPage"}, "examples": {"first": {"externalValue": "tasks.page-1.json"}, "last": {"externalValue": "tasks.page-2.json"}}}}},
+          "422": {"$ref": "#/components/responses/ValidationError"}
+        }
+      },
+      "post": {
+        "operationId": "createTask",
+        "summary": "Create a task with status todo and version 1",
+        "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "../schemas/task-create.schema.json"}, "examples": {"releaseNotes": {"externalValue": "create-task.request.json"}}}}},
+        "responses": {
+          "201": {"description": "Task created", "headers": {"Location": {"schema": {"type": "string"}, "description": "The task resource path."}}, "content": {"application/json": {"schema": {"$ref": "../schemas/task.schema.json"}}}},
+          "422": {"$ref": "#/components/responses/ValidationError"}
+        }
+      }
+    },
+    "/tasks/{task_id}": {
+      "parameters": [{"name": "task_id", "in": "path", "required": true, "schema": {"type": "string", "pattern": "^task_[0-9]+$"}}],
+      "get": {
+        "operationId": "getTask",
+        "responses": {
+          "200": {"description": "Current task", "content": {"application/json": {"schema": {"$ref": "../schemas/task.schema.json"}, "examples": {"current": {"externalValue": "task.response.json"}}}}},
+          "404": {"description": "Task not found", "content": {"application/problem+json": {"schema": {"$ref": "#/components/schemas/Problem"}}}}
+        }
+      },
+      "patch": {
+        "operationId": "updateTask",
+        "summary": "Update task fields when expected_version matches",
+        "requestBody": {"required": true, "content": {"application/json": {"schema": {"type": "object", "required": ["expected_version"], "minProperties": 2, "additionalProperties": false, "properties": {"expected_version": {"type": "integer", "minimum": 1}, "title": {"type": "string", "minLength": 1, "maxLength": 200}, "status": {"enum": ["todo", "in_progress", "done"]}}}, "examples": {"complete": {"externalValue": "update-task.request.json"}}}}},
+        "responses": {
+          "200": {"description": "Updated task with an increased version", "content": {"application/json": {"schema": {"$ref": "../schemas/task.schema.json"}}}},
+          "404": {"description": "Task not found", "content": {"application/problem+json": {"schema": {"$ref": "#/components/schemas/Problem"}}}},
+          "409": {"description": "Version conflict", "content": {"application/problem+json": {"schema": {"$ref": "#/components/schemas/Problem"}, "examples": {"stale": {"externalValue": "conflict-error.json"}}}}},
+          "422": {"$ref": "#/components/responses/ValidationError"}
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "TaskPage": {"type": "object", "required": ["items", "page", "links"], "additionalProperties": false, "properties": {
+        "items": {"type": "array", "items": {"$ref": "../schemas/task.schema.json"}},
+        "page": {"type": "object", "required": ["limit", "next_cursor", "has_more"], "additionalProperties": false, "properties": {"limit": {"type": "integer", "minimum": 1, "maximum": 100}, "next_cursor": {"type": ["string", "null"]}, "has_more": {"type": "boolean"}}},
+        "links": {"type": "object", "required": ["self", "next"], "additionalProperties": false, "properties": {"self": {"type": "string"}, "next": {"type": ["string", "null"]}}}
+      }},
+      "Problem": {"type": "object", "required": ["type", "title", "status", "detail", "instance"], "properties": {"type": {"type": "string", "format": "uri"}, "title": {"type": "string"}, "status": {"type": "integer", "minimum": 400, "maximum": 599}, "detail": {"type": "string"}, "instance": {"type": "string", "format": "uri-reference"}}}
+    },
+    "responses": {
+      "ValidationError": {"description": "Request validation failed", "content": {"application/problem+json": {"schema": {"$ref": "#/components/schemas/Problem"}, "examples": {"invalidFields": {"externalValue": "validation-error.json"}}}}}
+    }
+  }
+}

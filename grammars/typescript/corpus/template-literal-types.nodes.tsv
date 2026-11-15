@@ -1,0 +1,150 @@
+statement	type AsyncMethods = Record<`${MethodKey}Async`, () => Item>;
+declaration	type AsyncMethods = Record<`${MethodKey}Async`, () => Item>;
+type_alias_declaration	type AsyncMethods = Record<`${MethodKey}Async`, () => Item>;
+type	Record<`${MethodKey}Async`, () => Item>
+type_atom	Record<`${MethodKey}Async`, () => Item>
+type_atom	Record
+type_arguments	<`${MethodKey}Async`, () => Item>
+type_list	`${MethodKey}Async`, () => Item
+type	`${MethodKey}Async`
+template_literal_type	`${MethodKey}Async`
+template_type_parts	${MethodKey}Async
+template_type_parts	${MethodKey}
+template_type_substitution	${MethodKey}
+type	MethodKey
+template_text	Async
+function_type	() => Item
+type	() => Item
+parameters	
+type	Item
+template_literal_type	`${FactoryClassMethodKey}`
+template_type_parts	${FactoryClassMethodKey}
+template_type_parts	
+template_type_substitution	${FactoryClassMethodKey}
+${	${
+type	FactoryClassMethodKey
+union_type	FactoryClassMethodKey
+intersection_type	FactoryClassMethodKey
+type_postfix	FactoryClassMethodKey
+type_atom	FactoryClassMethodKey
+type_qualified_name	FactoryClassMethodKey
+type_identifier_name	FactoryClassMethodKey
+type_identifier	FactoryClassMethodKey
+identifier_token	FactoryClassMethodKey
+}	}
+`	`
+type	<T>(value: T) => Box<T>
+type_alias_declaration	type Empty = ``;
+type	``
+union_type	``
+type_atom	``
+template_literal_type	``
+template_literal_type	`plain text`
+template_type_parts	plain text
+template_text	plain text
+type_postfix	`plain text`
+template_literal_type	`${Left}${Right}`
+template_type_parts	${Left}${Right}
+template_type_parts	${Left}
+template_type_substitution	${Left}
+template_type_substitution	${Right}
+type	Right
+template_literal_type	`cost$:\n\`${Item}\$`
+template_type_parts	cost$:\n\`${Item}\$
+template_type_substitution	${Item}
+template_dollar	$
+template_escape	\n
+template_escape	\`
+template_escape	\$
+template_literal_type	`${A | B}`
+template_type_substitution	${A | B}
+type	A | B
+union_type	A | B
+intersection_type	A
+type_postfix	B
+|	|
+template_literal_type	`${A & B}`
+template_type_substitution	${A & B}
+type	A & B
+union_type	A & B
+intersection_type	A & B
+type_postfix	A
+&	&
+template_literal_type	`${[value,]}`
+template_type_substitution	${[value,]}
+type	[value,]
+tuple_type	[value,]
+trailing_tuple_elements	value,
+tuple_elements	value
+tuple_element	value
+template_literal_type	`${Item[][Key]}`
+template_type_substitution	${Item[][Key]}
+type	Item[][Key]
+type_postfix	Item[][Key]
+type_postfix	Item[]
+type	Key
+template_literal_type	`${Box<Item>}`
+template_type_substitution	${Box<Item>}
+type	Box<Item>
+type_atom	Box<Item>
+type_arguments	<Item>
+template_literal_type	`${{ key: Item; nested: { value: Other } }}`
+template_type_substitution	${{ key: Item; nested: { value: Other } }}
+type	{ key: Item; nested: { value: Other } }
+interface_members	key: Item; nested: { value: Other }
+property_signature	key: Item;
+final_property_signature	nested: { value: Other }
+final_property_signature	value: Other
+template_literal_type	`${(value: Item) => Result | Other}`
+template_type_substitution	${(value: Item) => Result | Other}
+type	(value: Item) => Result | Other
+function_type	(value: Item) => Result | Other
+parameters	value: Item
+type	Result | Other
+template_literal_type	`${T extends U ? X : Y}`
+template_type_substitution	${T extends U ? X : Y}
+type	T extends U ? X : Y
+conditional_type	T extends U ? X : Y
+union_type	T
+type	X
+type	Y
+template_literal_type	`outer:${`inner:${Key}`}:end`
+template_type_parts	outer:${`inner:${Key}`}:end
+template_type_substitution	${`inner:${Key}`}
+type	`inner:${Key}`
+template_literal_type	`inner:${Key}`
+template_type_parts	inner:${Key}
+template_type_substitution	${Key}
+template_text	:end
+template_literal_type	`${keyof Model}`
+template_type_substitution	${keyof Model}
+type	keyof Model
+keyof_type	keyof Model
+type	`left` | `right` & Marker[]
+union_type	`left` | `right` & Marker[]
+intersection_type	`right` & Marker[]
+template_literal_type	`left`
+template_literal_type	`right`
+template_type_substitution	${<T>(value: T) => Box<T>}
+function_type	<T>(value: T) => Box<T>
+generic_parameters	<T>
+generic_parameter	T
+parameter	value: T
+type	Box<T>
+template_string	`value:${value + 1}`
+template_parts	value:${value + 1}
+template_parts	value:
+template_substitution	${value + 1}
+expression	value + 1
+additive_expression	value + 1
+identifier_name	value
+identifier	value
+number	1
+tagged_template_expression	tag`tag:${fn()}`
+template_string	`tag:${fn()}`
+template_parts	tag:${fn()}
+template_substitution	${fn()}
+expression	fn()
+call_expression	fn()
+identifier_token	fn
+arguments	()

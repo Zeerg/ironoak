@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Harbor release board</title>
+  <link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header>
+    <p>Harbor taskboard</p>
+    <nav aria-label="Primary"><ul>
+      <li><a href="../index.html">Home</a></li>
+      <li><a href="board.html" aria-current="page">Tasks</a></li>
+      <li><a href="../bookstore/catalog.html">Books</a></li>
+      <li><a href="../docs/api-guide.html">API guide</a></li>
+    </ul></nav>
+  </header>
+  <main id="main" tabindex="-1">
+    <h1>Harbor release</h1>
+    <p>Project <code>prj_harbor</code> has three tasks. This snapshot is from <time datetime="2026-11-01T10:00:00Z">1 November 2026, 10:00 UTC</time>.</p>
+    <p><a href="new-task.html">Open the new-task form</a></p>
+    <figure>
+      <svg viewBox="0 0 360 64" role="img" aria-labelledby="status-title status-description">
+        <title id="status-title">Task status counts</title>
+        <desc id="status-description">One task is todo, one is in progress, and one is done. Each group is one third of the total.</desc>
+        <rect x="0" y="0" width="120" height="24" fill="#b6bec7"></rect>
+        <rect x="120" y="0" width="120" height="24" fill="#627f9a"></rect>
+        <rect x="240" y="0" width="120" height="24" fill="#597866"></rect>
+        <text x="8" y="48">Todo: 1</text>
+        <text x="128" y="48">In progress: 1</text>
+        <text x="248" y="48">Done: 1</text>
+      </svg>
+      <figcaption>Gray: todo. Blue: in progress. Green: done. Counts come from the three tasks below.</figcaption>
+    </figure>
+    <div class="board">
+      <section aria-labelledby="todo-heading">
+        <h2 id="todo-heading">Todo <span class="muted">(1)</span></h2>
+        <ul><li><article>
+          <h3>Check keyboard navigation</h3>
+          <p>Task 102 · Theo Okafor</p>
+          <p>Due <time datetime="2026-11-05">5 November</time>. Label: accessibility.</p>
+        </article></li></ul>
+      </section>
+      <section aria-labelledby="progress-heading">
+        <h2 id="progress-heading">In progress <span class="muted">(1)</span></h2>
+        <ul><li><article>
+          <h3><a href="task-detail.html">Publish release notes</a></h3>
+          <p>Task 101 · Maya Chen</p>
+          <p>Due <time datetime="2026-11-04">4 November</time>. Labels: docs, release.</p>
+        </article></li></ul>
+      </section>
+      <section aria-labelledby="done-heading">
+        <h2 id="done-heading">Done <span class="muted">(1)</span></h2>
+        <ul><li><article>
+          <h3>Archive launch checklist</h3>
+          <p>Task 103 · Unassigned</p>
+          <p>No due date. No labels.</p>
+        </article></li></ul>
+      </section>
+    </div>
+    <details>
+      <summary>How this snapshot relates to the API</summary>
+      <p>The first API page contains tasks 101 and 102. Its next cursor is <code>task_102</code>.</p>
+      <p>The final page contains task 103. Event 43 later completes task 101.</p>
+    </details>
+    <template id="task-card-template">
+      <article>
+        <h3 data-field="title">New task</h3>
+        <p data-field="assignee">Unassigned</p>
+        <p data-field="status">Todo</p>
+      </article>
+    </template>
+  </main>
+  <footer><p>Static snapshot. The card template is inert. No script changes this page.</p></footer>
+</body>
+</html>

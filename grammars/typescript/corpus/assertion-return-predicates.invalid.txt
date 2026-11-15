@@ -1,0 +1,18 @@
+/* Malformed: missing asserted type */ function invalid(value: unknown): asserts value is ;
+/* Malformed: missing modifier parameter */ function invalid(value: unknown): asserts 0 {}
+/* Malformed: missing return annotation colon */ function invalid(value: unknown) asserts value {}
+/* ValidTS unsupported: empty generic argument list accepted by syntax-only parsing */ function unsupported(value: unknown): asserts value is Box<> {}
+/* Malformed: missing intersection member */ function invalid(value: unknown): asserts value is Item & ;
+/* Malformed: missing assertion body */ const invalid = (value: unknown): asserts value =>;
+/* Malformed: missing function expression body */ const invalid = function(value: unknown): asserts value is Item;
+/* Malformed: dotted assertion parameter */ function invalid(value: unknown): asserts value.member is Item {}
+/* Malformed: grouped assertion parameter */ function invalid(value: unknown): asserts (value) is Item {}
+/* Malformed: comment cannot replace the parameter */ function invalid(value: unknown): asserts /* guard */ 0 {}
+/* ValidTS unsupported: keyword assertion parameter */ function unsupported(get: unknown): asserts get is Item {}
+/* ValidTS unsupported: contextual of assertion parameter */ function unsupported(of: unknown): asserts of {}
+/* ValidTS unsupported: contextual type assertion parameter */ function unsupported(type: unknown): asserts type is Item {}
+/* ValidTS unsupported: untyped single-name assertion arrow */ const unsupported = (value): asserts value is Item => {};
+/* ValidTS unsupported: assertion function type */ type Unsupported = (value: unknown) => asserts value is Item;
+/* ValidTS unsupported: assertion function type target */ const unsupported = handler as (value: unknown) => asserts value;
+/* ValidTS unsupported: assertion predicate in template substitution */ const unsupported = `${function check(value: unknown): asserts value is Item {}}`;
+/* ValidTS unsupported: ambient assertion function */ declare function unsupported(value: unknown): asserts value is Item;

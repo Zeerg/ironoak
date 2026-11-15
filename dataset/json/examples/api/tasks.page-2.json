@@ -1,0 +1,18 @@
+{
+  "items": [
+    {
+      "id": "task_103",
+      "project_id": "prj_harbor",
+      "title": "Archive launch checklist",
+      "status": "done",
+      "assignee_id": null,
+      "labels": [],
+      "due_at": null,
+      "created_at": "2026-11-01T09:10:00Z",
+      "updated_at": "2026-11-01T09:30:00Z",
+      "version": 2
+    }
+  ],
+  "page": {"limit": 2, "next_cursor": null, "has_more": false},
+  "links": {"self": "/v1/tasks?project_id=prj_harbor&limit=2&cursor=task_102", "next": null}
+}

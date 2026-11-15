@@ -1,0 +1,150 @@
+statement	const andResult = source && /[A-Z]/.test(value);
+variable_declaration	const andResult = source && /[A-Z]/.test(value);
+variable_declarator	andResult = source && /[A-Z]/.test(value)
+optional_initializer	= source && /[A-Z]/.test(value)
+expression	source && /[A-Z]/.test(value)
+assignment_expression	source && /[A-Z]/.test(value)
+logical_or_expression	source && /[A-Z]/.test(value)
+logical_and_expression	source && /[A-Z]/.test(value)
+logical_and_expression	source
+postfix_expression	source
+identifier_token	source
+&&	&&
+equality_expression	/[A-Z]/.test(value)
+comparison_expression	/[A-Z]/.test(value)
+relational_expression	/[A-Z]/.test(value)
+additive_expression	/[A-Z]/.test(value)
+multiplicative_expression	/[A-Z]/.test(value)
+unary_expression	/[A-Z]/.test(value)
+postfix_expression	/[A-Z]/.test(value)
+call_expression	/[A-Z]/.test(value)
+postfix_expression	/[A-Z]/.test
+postfix_expression	/[A-Z]/
+primary_expression	/[A-Z]/
+regular_expression	/[A-Z]/
+general_regular_expression_start	/
+regular_expression_class	[A-Z]
+regular_expression_class_body	A-Z
+regular_expression_class_item	A-Z
+regular_expression_class_character	A-Z
+regular_expression_class_text	A-Z
+regular_expression_class_start	[
+regular_expression_class_end	]
+regular_expression_end	/
+arguments	(value)
+argument_list	value
+argument	value
+regular_expression_body	
+expression	source || /a\/[b\]c]/gi.test(value)
+logical_or_expression	source || /a\/[b\]c]/gi.test(value)
+logical_or_expression	source
+logical_and_expression	/a\/[b\]c]/gi.test(value)
+regular_expression	/a\/[b\]c]/gi
+regular_expression_body	a
+regular_expression_body	a\/
+regular_expression_body	a\/[b\]c]
+regular_expression_item	a
+regular_expression_character	a
+regular_expression_initial_text	a
+regular_expression_escape	\/
+regular_expression_escape_token	\/
+regular_expression_class	[b\]c]
+regular_expression_class_body	b\]c
+regular_expression_class_item	\]
+regular_expression_class_escape	\]
+regular_expression_class_escape_token	\]
+regular_expression_end	/gi
+||	||
+expression	source ?? /=x/
+assignment_expression	source ?? /=x/
+nullish_expression	source ?? /=x/
+equality_expression	source
+equality_expression	/=x/
+comparison_expression	/=x/
+relational_expression	/=x/
+additive_expression	/=x/
+multiplicative_expression	/=x/
+unary_expression	/=x/
+postfix_expression	/=x/
+regular_expression	/=x/
+expression	left && /first/.test(value) || middle && /second/[key]
+logical_or_expression	left && /first/.test(value) || middle && /second/[key]
+logical_or_expression	left && /first/.test(value)
+logical_and_expression	left && /first/.test(value)
+logical_and_expression	middle && /second/[key]
+logical_and_expression	middle
+postfix_expression	/second/[key]
+expression	key
+nullish_expression	left ?? /first-nullish/ ?? /last/
+nullish_expression	left ?? /first-nullish/
+equality_expression	/last/
+regular_expression	/first-nullish/
+statement_expression	source && /statement/.exec(value)[0]
+statement_assignment	source && /statement/.exec(value)[0]
+statement_logical_and	source && /statement/.exec(value)[0]
+postfix_expression	/statement/.exec(value)[0]
+call_expression	/statement/.exec(value)
+parenthesized_assignment_expression	left || /grouped/
+parenthesized_logical_or_expression	left || /grouped/
+logical_or_expression	left
+logical_and_expression	/grouped/
+noncandidate_array	[source && /array-and/, source || /array-or/, source ?? /array-nullish/]
+noncandidate_array_elements	source && /array-and/, source || /array-or/, source ?? /array-nullish/
+array_value_expression	source && /array-and/
+array_value_assignment_expression	source && /array-and/
+array_value_logical_and_expression	source && /array-and/
+array_value_logical_or_expression	source || /array-or/
+nullish_expression	source ?? /array-nullish/
+array_value_assignment_expression	source ?? /array-nullish/
+arrow_function	item => item && /arrow/.test(item)
+arrow_body	item && /arrow/.test(item)
+statement_assignment	item && /arrow/.test(item)
+statement_logical_and	item && /arrow/.test(item)
+equality_expression	/arrow/.test(item)
+parenthesized_logical_or_expression	{ pattern: /object/ } || /fallback/
+noncandidate_object	{ pattern: /object/ }
+nonshorthand_property	pattern: /object/
+expression	asserts && /and/
+logical_and_expression	asserts && /and/
+expression	asserts || /or/
+logical_or_expression	asserts || /or/
+expression	asserts ?? /nullish/
+nullish_expression	asserts ?? /nullish/
+expression	source /* && */ && /* goal */ /a b\tc/
+regular_expression	/a b\tc/
+regular_expression_initial_text	a b
+regular_expression_escape	\t
+regular_expression_escape_token	\t
+regular_expression_text	c
+regular_expression	/flags/dgimsy
+regular_expression_end	/dgimsy
+regular_expression_end	/u
+regular_expression_end	/v
+regular_expression_end	/ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_$
+regular_expression	/flags/ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_$
+logical_or_expression	source && /mix/.test(value) / count || total / count / scale
+multiplicative_expression	/mix/.test(value) / count
+multiplicative_expression	total / count / scale
+/	/
+regular_expression	/^anchor$/
+regular_expression_start	/^
+assertion_predicate	asserts value
+assertion_parameter_name	value
+regular_expression	/operand/
+statement_multiply	asserts / count
+compound_assignment_operator	/=
+return_statement	return /return/.test(value);
+template_string	`${source && /^and$/.test(value)} ${source || /^or$/} ${source ?? /^nullish$/} ${total / count}`
+template_substitution	${source && /^and$/.test(value)}
+logical_and_expression	source && /^and$/.test(value)
+template_substitution	${source || /^or$/}
+logical_or_expression	source || /^or$/
+template_substitution	${source ?? /^nullish$/}
+nullish_expression	source ?? /^nullish$/
+template_substitution	${total / count}
+template_string	`outer ${`inner ${/^nested$/.test(value)}`}`
+template_string	`inner ${/^nested$/.test(value)}`
+regular_expression	/^nested$/
+equality_expression	/after-template/
+??	??
+asserts_token	asserts

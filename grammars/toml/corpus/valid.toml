@@ -1,0 +1,28 @@
+# Workspace configuration
+[workspace]
+members = [
+    "crates/abi",
+    "crates/grammar",
+    "crates/asast",
+]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+published_at = 2026-10-28T19:30:00Z
+
+[workspace.dependencies]
+asast-abi = { path = "crates/abi", version = "0.1.0" }
+asast-grammar = { path = "crates/grammar", default-features = false }
+
+[[bin]]
+name = "asast"
+path = "crates/asast/src/main.rs"
+bench = false
+
+[profile.release]
+lto = true
+codegen-units = 1
+threshold = 0.95
+max_nodes = 65_536

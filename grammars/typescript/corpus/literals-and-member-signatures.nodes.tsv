@@ -1,0 +1,397 @@
+number	1_000_250
+number	12_000.5
+number	0xdead
+number	0XCAFE
+number	0xCA_FE
+number	0x0
+number	0XfF
+number	0x0_0
+number	0xA_B
+number	0XAB_CD
+expression	0xCA_FE
+assignment_expression	0xCA_FE
+logical_or_expression	0xCA_FE
+logical_and_expression	0xCA_FE
+equality_expression	0xCA_FE
+comparison_expression	0xCA_FE
+relational_expression	0xCA_FE
+additive_expression	0xCA_FE
+multiplicative_expression	0xCA_FE
+unary_expression	0xCA_FE
+postfix_expression	0xCA_FE
+primary_expression	0xCA_FE
+noncandidate_array	[0x0, 0XfF, 0x0_0]
+noncandidate_array_elements	0x0, 0XfF, 0x0_0
+array_value_expression	0x0
+array_value_assignment_expression	0x0
+array_value_logical_or_expression	0x0
+array_value_logical_and_expression	0x0
+array_value_equality_expression	0x0
+array_value_comparison_expression	0x0
+array_value_relational_expression	0x0
+array_value_additive_expression	0x0
+array_value_multiplicative_expression	0x0
+array_value_unary_expression	0x0
+array_value_postfix_expression	0x0
+array_value_primary_expression	0x0
+array_element_tail	, 0XfF, 0x0_0
+array_elements	0XfF, 0x0_0
+statement_call_expression	consume(0xA_B)
+arguments	(0xA_B)
+argument_list	0xA_B
+argument	0xA_B
+expression	0xA_B
+template_string	`hex ${0XAB_CD}`
+template_parts	hex ${0XAB_CD}
+template_parts	hex
+template_text	hex
+template_substitution	${0XAB_CD}
+${	${
+}	}
+expression	0XAB_CD
+call_expression	0x1.toString()
+postfix_expression	0x1.toString
+postfix_expression	0x1
+primary_expression	0x1
+number	0x1
+property_name	toString
+identifier_name	toString
+identifier	toString
+identifier_token	toString
+postfix_expression	0x1.foo
+property_name	foo
+identifier_name	foo
+identifier	foo
+identifier_token	foo
+type_alias_declaration	type HexLiteral = 0xCA_FE | -0XfF;
+type	0xCA_FE | -0XfF
+union_type	0xCA_FE | -0XfF
+union_type	0xCA_FE
+intersection_type	0xCA_FE
+type_postfix	0xCA_FE
+type_atom	0xCA_FE
+|	|
+intersection_type	-0XfF
+type_postfix	-0XfF
+type_atom	-0XfF
+-	-
+number	0XfF
+class_member	public scope?: Scope = Scope.DEFAULT;
+member_modifiers	public
+member_modifiers	
+public	public
+identifier	scope
+identifier_token	scope
+?	?
+:	:
+type	Scope
+union_type	Scope
+intersection_type	Scope
+type_postfix	Scope
+type_atom	Scope
+type_qualified_name	Scope
+type_identifier_name	Scope
+type_identifier	Scope
+identifier_token	Scope
+=	=
+expression	Scope.DEFAULT
+assignment_expression	Scope.DEFAULT
+logical_or_expression	Scope.DEFAULT
+logical_and_expression	Scope.DEFAULT
+equality_expression	Scope.DEFAULT
+comparison_expression	Scope.DEFAULT
+relational_expression	Scope.DEFAULT
+additive_expression	Scope.DEFAULT
+multiplicative_expression	Scope.DEFAULT
+unary_expression	Scope.DEFAULT
+postfix_expression	Scope.DEFAULT
+postfix_expression	Scope
+primary_expression	Scope
+identifier_name	Scope
+identifier	Scope
+.	.
+property_name	DEFAULT
+identifier_name	DEFAULT
+identifier	DEFAULT
+identifier_token	DEFAULT
+;	;
+class_member	@Field() public decorated?: Scope = Scope.DEFAULT;
+decorators	@Field()
+decorator	@Field()
+@	@
+qualified_name	Field
+identifier_name	Field
+identifier	Field
+identifier_token	Field
+arguments	()
+(	(
+)	)
+identifier	decorated
+identifier_token	decorated
+class_member	protected readonly config?: Config = defaultConfig;
+member_modifiers	protected readonly
+member_modifiers	protected
+protected	protected
+readonly	readonly
+identifier	config
+type	Config
+expression	defaultConfig
+class_member	async?: boolean = true;
+async_field_identifier	async
+async	async
+type	boolean
+expression	true
+assignment_expression	true
+logical_or_expression	true
+logical_and_expression	true
+equality_expression	true
+comparison_expression	true
+relational_expression	true
+additive_expression	true
+multiplicative_expression	true
+unary_expression	true
+postfix_expression	true
+primary_expression	true
+true	true
+class_member	@Field() public async?: boolean = true;
+class_member	void?: Scope = Scope.DEFAULT;
+void_type_identifier	void
+void	void
+class_member	@Field() public switch?: Scope = Scope.DEFAULT;
+property_keyword_identifier	switch
+switch	switch
+class_member	optional?: Scope;
+identifier	optional
+class_member	@Field() decoratedOptional?: Scope;
+identifier	decoratedOptional
+class_member	typed: Scope = Scope.DEFAULT;
+class_member	async: boolean;
+class_member	declare async: boolean;
+declare	declare
+class_member	public async listen(port: number | string): Promise<any>;
+identifier	listen
+identifier_token	listen
+runtime_parameters	port: number | string
+runtime_parameter_list	port: number | string
+runtime_parameter	port: number | string
+parameter	port: number | string
+identifier_name	port
+identifier	port
+identifier_token	port
+optional_type	: number | string
+optional_initializer	
+type	number | string
+union_type	number | string
+union_type	number
+intersection_type	number
+type_postfix	number
+type_atom	number
+type_qualified_name	number
+type_identifier_name	number
+type_identifier	number
+identifier_token	number
+intersection_type	string
+type_postfix	string
+type_atom	string
+type_qualified_name	string
+type_identifier_name	string
+type_identifier	string
+identifier_token	string
+optional_return_type	: Promise<any>
+type	Promise<any>
+union_type	Promise<any>
+intersection_type	Promise<any>
+type_postfix	Promise<any>
+type_atom	Promise<any>
+type_atom	Promise
+type_qualified_name	Promise
+type_identifier_name	Promise
+type_identifier	Promise
+identifier_token	Promise
+type_arguments	<any>
+<	<
+>	>
+type_list	any
+type	any
+union_type	any
+intersection_type	any
+type_postfix	any
+type_atom	any
+type_qualified_name	any
+type_identifier_name	any
+type_identifier	any
+identifier_token	any
+class_member	public async listen(port: number | string): Promise<any> { return port; }
+statement_block	{ return port; }
+return_statement	return port;
+expression	port
+class_member	async ready();
+identifier	ready
+runtime_parameters	
+optional_return_type	
+class_member	@Trace() public async traced(value: Item): Promise<Item>;
+decorators	@Trace()
+decorator	@Trace()
+qualified_name	Trace
+identifier_name	Trace
+identifier	Trace
+identifier_token	Trace
+identifier	traced
+class_member	@Trace() public async traced(value: Item): Promise<Item> { return value; }
+class_member	async map<T>(value: T): Promise<T>;
+identifier	map
+identifier_token	map
+generic_parameters	<T>
+generic_parameter_list	T
+generic_parameter	T
+identifier	T
+identifier_token	T
+runtime_parameters	value: T
+runtime_parameter_list	value: T
+runtime_parameter	value: T
+parameter	value: T
+identifier_name	value
+identifier	value
+identifier_token	value
+optional_type	: T
+type	T
+union_type	T
+intersection_type	T
+type_postfix	T
+type_atom	T
+type_qualified_name	T
+type_identifier_name	T
+type_identifier	T
+optional_return_type	: Promise<T>
+type_arguments	<T>
+type_list	T
+class_member	async map<T>(value: T): Promise<T> { return value; }
+class_member	@Trace() async generic<T>(value: T): Promise<T>;
+identifier	generic
+class_member	@Trace() async generic<T>(value: T): Promise<T> { return value; }
+class_member	async void(value: Item): Promise<Item>;
+class_member	async switch(value: Item): Promise<Item>;
+class_member	@Trace() async void<T>(value: T): Promise<T>;
+class_member	public async switch<T>(value: T): Promise<T>;
+class_member	plain(value: Item): Item;
+class_member	plain(value: Item): Item { return value; }
+class_member	identity<T>(value: T): T;
+class_member	identity<T>(value: T): T { return value; }
+type_alias_declaration	type Compression = { [CompressionTypes.GZIP]: () => any; [CompressionTypes.SNAPPY]?: () => any };
+type	{ [CompressionTypes.GZIP]: () => any; [CompressionTypes.SNAPPY]?: () => any }
+union_type	{ [CompressionTypes.GZIP]: () => any; [CompressionTypes.SNAPPY]?: () => any }
+intersection_type	{ [CompressionTypes.GZIP]: () => any; [CompressionTypes.SNAPPY]?: () => any }
+type_postfix	{ [CompressionTypes.GZIP]: () => any; [CompressionTypes.SNAPPY]?: () => any }
+type_atom	{ [CompressionTypes.GZIP]: () => any; [CompressionTypes.SNAPPY]?: () => any }
+interface_members	[CompressionTypes.GZIP]: () => any; [CompressionTypes.SNAPPY]?: () => any
+interface_member_list	[CompressionTypes.GZIP]: () => any;
+property_signature	[CompressionTypes.GZIP]: () => any;
+computed_type_property	[CompressionTypes.GZIP]
+[	[
+]	]
+computed_type_expression	CompressionTypes.GZIP
+computed_type_assignment_expression	CompressionTypes.GZIP
+computed_type_logical_or_expression	CompressionTypes.GZIP
+computed_type_logical_and_expression	CompressionTypes.GZIP
+computed_type_equality_expression	CompressionTypes.GZIP
+computed_type_comparison_expression	CompressionTypes.GZIP
+computed_type_relational_expression	CompressionTypes.GZIP
+computed_type_additive_expression	CompressionTypes.GZIP
+computed_type_multiplicative_expression	CompressionTypes.GZIP
+computed_type_unary_expression	CompressionTypes.GZIP
+computed_type_postfix_expression	CompressionTypes.GZIP
+computed_type_base_postfix_expression	CompressionTypes
+computed_type_primary_expression	CompressionTypes
+identifier_name	CompressionTypes
+identifier	CompressionTypes
+identifier_token	CompressionTypes
+property_name	GZIP
+identifier_name	GZIP
+identifier	GZIP
+identifier_token	GZIP
+type	() => any
+function_type	() => any
+parameters	
+=>	=>
+final_property_signature	[CompressionTypes.SNAPPY]?: () => any
+computed_type_property	[CompressionTypes.SNAPPY]
+computed_type_expression	CompressionTypes.SNAPPY
+computed_type_assignment_expression	CompressionTypes.SNAPPY
+computed_type_logical_or_expression	CompressionTypes.SNAPPY
+computed_type_logical_and_expression	CompressionTypes.SNAPPY
+computed_type_equality_expression	CompressionTypes.SNAPPY
+computed_type_comparison_expression	CompressionTypes.SNAPPY
+computed_type_relational_expression	CompressionTypes.SNAPPY
+computed_type_additive_expression	CompressionTypes.SNAPPY
+computed_type_multiplicative_expression	CompressionTypes.SNAPPY
+computed_type_unary_expression	CompressionTypes.SNAPPY
+computed_type_postfix_expression	CompressionTypes.SNAPPY
+property_name	SNAPPY
+identifier_name	SNAPPY
+identifier	SNAPPY
+identifier_token	SNAPPY
+final_property_signature	[CompressionTypes.GZIP]: () => any
+property_signature	[CompressionTypes.GZIP]?: () => any,
+,	,
+final_property_signature	value: Item
+final_property_signature	[codec.CompressionTypes.GZIP]: Item
+computed_type_property	[codec.CompressionTypes.GZIP]
+computed_type_expression	codec.CompressionTypes.GZIP
+computed_type_assignment_expression	codec.CompressionTypes.GZIP
+computed_type_logical_or_expression	codec.CompressionTypes.GZIP
+computed_type_logical_and_expression	codec.CompressionTypes.GZIP
+computed_type_equality_expression	codec.CompressionTypes.GZIP
+computed_type_comparison_expression	codec.CompressionTypes.GZIP
+computed_type_relational_expression	codec.CompressionTypes.GZIP
+computed_type_additive_expression	codec.CompressionTypes.GZIP
+computed_type_multiplicative_expression	codec.CompressionTypes.GZIP
+computed_type_unary_expression	codec.CompressionTypes.GZIP
+computed_type_postfix_expression	codec.CompressionTypes.GZIP
+computed_type_postfix_expression	codec.CompressionTypes
+computed_type_base_postfix_expression	codec
+computed_type_primary_expression	codec
+identifier_name	codec
+identifier	codec
+identifier_token	codec
+property_name	CompressionTypes
+interface_declaration	interface MixedCompression { [name: string]: Item; [CompressionTypes.GZIP]: Item; [CompressionTypes.SNAPPY]?: Item }
+property_signature	[name: string]: Item;
+index_signature	[name: string]: Item;
+identifier_name	name
+identifier	name
+identifier_token	name
+type	string
+union_type	string
+property_signature	[CompressionTypes.GZIP]: Item;
+final_property_signature	[CompressionTypes.SNAPPY]?: Item
+type	Item
+union_type	Item
+intersection_type	Item
+type_postfix	Item
+type_atom	Item
+type_qualified_name	Item
+type_identifier_name	Item
+type_identifier	Item
+identifier_token	Item
+final_property_signature	[name: string]: Item
+final_index_signature	[name: string]: Item
+interface_declaration	interface PlainFinal { field?: Scope; final: Item }
+property_signature	field?: Scope;
+final_property_signature	final: Item
+property_signature	optional?: Scope;
+property_signature	plain(value: Item): Item;
+method_signature	plain(value: Item): Item;
+final_property_signature	final(value: Item): Item
+final_method_signature	final(value: Item): Item
+mapped_type	{ [K in keyof Source]?: Source[K] }
+mapped_type_member	[K in keyof Source]?: Source[K]
+mapped_type_optional	?
+mapped_type_terminator	
+keyof_type	keyof Source
+type_postfix	Source[K]
+class_member	[keys.route](value: Item): Item { return value; }
+computed_property	[keys.route]
+expression	keys.route
+object_method	[keys.method](value: Item) { return value; }
+computed_property	[keys.method]
+nonshorthand_property	[keys.route]: 0xCA_FE

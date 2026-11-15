@@ -1,0 +1,36 @@
+/* Malformed: missing tuple element */ type Invalid = [,];
+/* Malformed: missing first tuple element */ type Invalid = [, A];
+/* Malformed: repeated tuple comma */ type Invalid = [A,,];
+/* Malformed: missing middle tuple element */ type Invalid = [A,, B];
+/* Malformed: repeated optional trailing comma */ type Invalid = [A?,,];
+/* Malformed: repeated rest trailing comma */ type Invalid = [...A[],,];
+/* Malformed: missing tuple comma */ type Invalid = [A B];
+/* Malformed: missing tuple closing bracket */ type Invalid = [A, B;
+/* Malformed: missing tuple type */ type Invalid = [?];
+/* Malformed: missing tuple rest type */ type Invalid = [...];
+/* Malformed: incomplete tuple rest marker */ type Invalid = [..A];
+/* Malformed: missing tuple union operand */ type Invalid = [A |];
+/* Malformed: missing tuple intersection operand */ type Invalid = [A &];
+/* Malformed: missing tuple function return type */ type Invalid = [() =>];
+/* Malformed: missing tuple conditional branch */ type Invalid = [A extends B ? C :];
+/* Malformed: missing index signature name */ type Invalid = { [: string]: number[] };
+/* Malformed: missing index signature key type */ type Invalid = { [leader:]: number[] };
+/* Malformed: missing index signature bracket */ type Invalid = { [leader: string: number[] };
+/* Malformed: missing index signature value colon */ type Invalid = { [leader: string] number[] };
+/* Malformed: missing index signature value type */ interface Invalid { [leader: string]: }
+/* ValidTS unsupported: nullable union member, not whole optional tuple element */ type Unsupported = [A | B?];
+/* ValidTS unsupported: nullable intersection member, not whole optional tuple element */ type Unsupported = [A & B?];
+/* ValidTS unsupported: nullable keyof operand, not whole optional tuple element */ type Unsupported = [keyof A?];
+/* ValidTS unsupported: nullable function return, not whole optional tuple element */ type Unsupported = [() => A?];
+/* ValidTS unsupported: nullable conditional branch, not whole optional tuple element */ type Unsupported = [A extends B ? C : D?];
+/* ValidTS unsupported: nullable rest operand */ type Unsupported = [...A?];
+/* ValidTS unsupported: nullable named tuple type */ type Unsupported = [value: A?];
+/* ValidTS unsupported: named optional tuple element */ type Unsupported = [value?: A];
+/* ValidTS unsupported: named rest tuple element */ type Unsupported = [...values: A[]];
+/* ValidTS unsupported: readonly tuple */ type Unsupported = readonly [A, B];
+/* ValidTS unsupported: parenthesized single tuple operand */ type Unsupported = [(A)?];
+/* ValidTS unsupported: optional type argument; native parse-only */ type Unsupported = Box<A?>;
+/* ValidTS unsupported: trailing type argument comma */ type Unsupported = Box<A,>;
+/* ValidTS unsupported: comma-terminated index signature */ type Unsupported = { [leader: string]: number[], };
+/* ValidTS unsupported: readonly final index signature */ type Unsupported = { readonly [leader: string]: number[] };
+/* Malformed: adjacent index signatures without separators */ interface Invalid { [leader: string]: number[] [offset: number]: A }

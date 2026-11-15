@@ -1,0 +1,40 @@
+/* Malformed: missing constructor parameter name */ declare class Invalid { constructor(: KafkaConfig); }
+/* Malformed: missing constructor parameter type */ declare class Invalid { constructor(config:); }
+/* Malformed: unclosed constructor parameters */ declare class Invalid { constructor(config: KafkaConfig; }
+/* Malformed: missing method return type */ export declare class Invalid { producer(config?: ProducerConfig):; }
+/* Malformed: unclosed generic method parameters */ declare class Invalid { method<T(value: T): T; }
+/* Malformed: unclosed ambient class body */ declare class Invalid {
+/* Malformed: missing class generic constraint */ declare class Invalid<T extends> {}
+/* Malformed: unclosed function generic parameters */ type Invalid = <T(value: T) => T;
+/* Malformed: missing function generic constraint */ type Invalid = <T extends>(value: T) => T;
+/* Malformed: missing function generic default */ type Invalid = <T = >(value: T) => T;
+/* Malformed: missing function parameter name */ type Invalid = <T>(: T) => T;
+/* Malformed: repeated parameter comma */ type Invalid = <T>(value: T,,) => T;
+/* Malformed: empty function-type parameter before next name */ type Invalid = <T>(value: T,, next: T) => T;
+/* Malformed: repeated ordinary function-type parameter comma */ type Invalid = (value: Item,,) => Item;
+/* Malformed: empty ordinary function-type parameter before next name */ type Invalid = (value: Item,, next: Item) => Item;
+/* Malformed: repeated generic parameter comma */ type Invalid = <T,,>(value: T) => T;
+/* Malformed: empty generic parameter before next name */ type Invalid = <T,, U>(value: T) => U;
+/* Malformed: repeated function generic parameter comma */ function invalid<T,,>(value: T) {}
+/* Malformed: empty class generic parameter before next name */ declare class Invalid<T,, U> {}
+/* Malformed: repeated runtime parameter comma */ function invalid(value: Item,,) {}
+/* Malformed: empty runtime parameter before next name */ function invalid(value: Item,, next: Item) {}
+/* Malformed: repeated constructor parameter comma */ declare class Invalid { constructor(config: Item,,); }
+/* Malformed: empty method parameter before next name */ declare class Invalid { method(value: Item,, next: Item): Item; }
+/* Malformed: missing function type arrow */ type Invalid = <T>(value: T) T;
+/* Malformed: missing function return type */ type Invalid = <T>(value: T) => ;
+/* Malformed: missing return union member */ type Invalid = <T>(value: T) => Promise<T |>;
+/* Malformed: missing return type argument */ type Invalid = <T>(value: T) => Promise<;
+/* Malformed: unclosed parenthesized function type */ type Invalid = (<T>(value: T) => T;
+/* Malformed: missing nested function return type */ type Invalid = <T>(callback: <U>(value: U) =>) => T;
+/* ValidTS unsupported: ambient function */ export declare function unsupported<T>(value: T): T;
+/* Malformed: missing ambient variable type */ declare const unsupported:;
+/* ValidTS unsupported: ambient namespace */ declare namespace Unsupported { class Nested {} }
+/* ValidTS unsupported: default class export */ export default class Unsupported {}
+/* ValidTS unsupported: generic constructor type */ type Unsupported = new <T>(value: T) => Box<T>;
+/* ValidTS unsupported: object function-type parameter */ type Unsupported = <T>({ value }: Box<T>) => T;
+/* ValidTS unsupported: array function-type parameter */ type Unsupported = <T>([value]: T[]) => T;
+/* Malformed: missing generic interface method return */ interface Invalid { method<T>(value: T):; }
+/* ValidTS unsupported: function-type predicate return */ type Unsupported = <T>(value: T) => value is T;
+/* ValidTS unsupported: constructor signature without semicolon */ declare class Unsupported { constructor(config: KafkaConfig) }
+/* ValidTS unsupported: optional class method signature */ declare class Unsupported { producer?(config: ProducerConfig): Producer; }

@@ -1,0 +1,40 @@
+service = "harbor-taskboard"
+match_order = "first"
+
+[[routes]]
+name = "health"
+method = "GET"
+path = "/health"
+handler = "health.read"
+cache_seconds = 0
+
+[[routes]]
+name = "list-tasks"
+method = "GET"
+path = "/v1/tasks"
+handler = "tasks.list"
+query = { project_id = "required", cursor = "optional", limit = "optional" }
+
+[[routes]]
+name = "create-task"
+method = "POST"
+path = "/v1/tasks"
+handler = "tasks.create"
+content_types = ["application/json"]
+
+[[routes]]
+name = "read-task"
+method = "GET"
+path = "/v1/tasks/{task_id}"
+handler = "tasks.read"
+
+[[routes]]
+name = "update-task"
+method = "PATCH"
+path = "/v1/tasks/{task_id}"
+handler = "tasks.update"
+content_types = ["application/json"]
+
+[errors]
+content_type = "application/problem+json"
+include_traceback = false

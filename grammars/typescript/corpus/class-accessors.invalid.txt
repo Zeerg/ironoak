@@ -1,0 +1,20 @@
+class Invalid { foo bar() {} }
+class Invalid { get value(arg) {} }
+class Invalid { get value(...args) {} }
+class Invalid { get value<T>() {} }
+class Invalid { get value?() {} }
+class Invalid { get value(): {} }
+class Invalid { set value() {} }
+class Invalid { set value(first, second) {} }
+class Invalid { set value(first,,) {} }
+class Invalid { set value(value = ) {} }
+class Invalid { set value(value, other: number) {} }
+class Invalid { set value(...args) {} }
+class Invalid { set value(value?: number) {} }
+class Invalid { set value(value): void {} }
+class Invalid { set value<T>(value: T) {} }
+class Invalid { set value(value:) {} }
+class Invalid { set value(obj.value) {} }
+class Invalid { get value; }
+class Invalid { set value; }
+const invalid = { foo bar() {} };

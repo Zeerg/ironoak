@@ -1,0 +1,150 @@
+statement	declare const unsupported: Item;
+declaration	declare const unsupported: Item;
+declare	declare
+variable_declaration	const unsupported: Item;
+const	const
+variable_declarators	unsupported: Item
+variable_declarator	unsupported: Item
+binding_pattern	unsupported
+identifier_name	unsupported
+identifier	unsupported
+identifier_token	unsupported
+optional_type	: Item
+:	:
+type	Item
+union_type	Item
+intersection_type	Item
+type_postfix	Item
+type_atom	Item
+type_qualified_name	Item
+type_identifier_name	Item
+type_identifier	Item
+identifier_token	Item
+optional_initializer	
+;	;
+declaration	declare let counter: number;
+let	let
+declaration	declare var active: boolean;
+var	var
+export_declaration	export declare const exported: api.Box<Item>;
+export	export
+declaration	declare const exported: api.Box<Item>;
+variable_declaration	const exported: api.Box<Item>;
+type	api.Box<Item>
+type_arguments	<Item>
+type_list	Item
+<	<
+>	>
+export_declaration	export declare let first: Item, second: Other;
+variable_declarators	first: Item, second: Other
+variable_declarators	first: Item
+variable_declarator	second: Other
+,	,
+export_declaration	export declare var initial = source, typed: Item = fallback;
+variable_declarators	initial = source, typed: Item = fallback
+variable_declarator	initial = source
+optional_initializer	= source
+expression	source
+assignment_expression	source
+logical_or_expression	source
+logical_and_expression	source
+equality_expression	source
+comparison_expression	source
+relational_expression	source
+additive_expression	source
+multiplicative_expression	source
+unary_expression	source
+postfix_expression	source
+primary_expression	source
+identifier_name	source
+identifier	source
+identifier_token	source
+variable_declarator	typed: Item = fallback
+optional_initializer	= fallback
+declaration	declare let untyped;
+variable_declarator	untyped
+optional_type	
+declaration	declare const implicit;
+declaration	declare var initialized = source;
+declaration	declare const literal: number = 1;
+number	1
+declaration	declare let definite!: Item;
+variable_declarator	definite!: Item
+!	!
+identifier_name	definite
+declaration	declare const { key: renamed, ...remaining }: Shape;
+binding_pattern	{ key: renamed, ...remaining }
+object_binding_pattern	{ key: renamed, ...remaining }
+binding_properties	key: renamed
+binding_property	key: renamed
+binding_pattern	renamed
+rest_binding	...remaining
+identifier_name	remaining
+{	{
+}	}
+declaration	declare var [head, , ...tail]: Item[];
+array_binding_pattern	[head, , ...tail]
+array_binding_contents	head, , ...tail
+binding_element	head
+array_binding_tail	, , ...tail
+array_binding_contents	, ...tail
+array_binding_contents	...tail
+array_rest_binding	...tail
+binding_pattern	tail
+type	Item[]
+type_postfix	Item[]
+[	[
+]	]
+declaration	declare let factory: (value: Item) => Result | undefined;
+optional_type	: (value: Item) => Result | undefined
+type	(value: Item) => Result | undefined
+function_type	(value: Item) => Result | undefined
+parameters	value: Item
+parameter_list	value: Item
+parameter	value: Item
+(	(
+)	)
+=>	=>
+type	Result | undefined
+union_type	Result | undefined
+union_type	Result
+intersection_type	Result
+type_postfix	Result
+type_atom	Result
+type_qualified_name	Result
+type_identifier_name	Result
+type_identifier	Result
+identifier_token	Result
+|	|
+declaration	declare const generic: <T>(value: T) => T;
+function_type	<T>(value: T) => T
+generic_parameters	<T>
+generic_parameter_list	T
+generic_parameter	T
+declaration	declare var query: (typeof api.value)["key"][];
+type	(typeof api.value)["key"][]
+union_type	(typeof api.value)["key"][]
+intersection_type	(typeof api.value)["key"][]
+type_postfix	(typeof api.value)["key"][]
+type_postfix	(typeof api.value)["key"]
+type_postfix	(typeof api.value)
+parenthesized_type_query	(typeof api.value)
+typeof_type_query	typeof api.value
+typeof	typeof
+qualified_name	api.value
+qualified_name	api
+identifier_name	api
+identifier	api
+identifier_token	api
+.	.
+identifier	value
+identifier_token	value
+string	"key"
+declaration	declare /* ambient */ let /* binding */ spaced : /* type */ Item ;
+variable_declaration	let /* binding */ spaced : /* type */ Item ;
+variable_declarator	spaced : /* type */ Item
+variable_declaration	const plain: Item = source;
+export_declaration	export var plainExport = source;
+declaration	declare class Existing { field: Item; method(value: Item): Item; }
+class_declaration	class Existing { field: Item; method(value: Item): Item; }
+class_member	method(value: Item): Item;

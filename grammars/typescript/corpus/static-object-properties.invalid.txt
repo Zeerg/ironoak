@@ -1,0 +1,20 @@
+const value = { static: };
+const value = { static true };
+const value = { static:: true };
+const value = { static: choose( };
+const value = { static: true other: false };
+const value = { static: true,, other: false };
+const value = { , static: true };
+const value = { static: true, : false };
+const value = { static: enabled ? yes : };
+const value = { static: ...base };
+const value = { static: [true, false };
+consume({ static: false );
+const value = { static };
+const { static: flag } = value;
+type T = { static: ; };
+interface T { static: ; }
+const value = { public: true };
+const value = { private: false };
+const value = { protected: enabled };
+const value = { readonly: true };

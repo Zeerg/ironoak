@@ -1,0 +1,20 @@
+declare const unsupported: Item;
+declare let counter: number;
+declare var active: boolean;
+export declare const exported: api.Box<Item>;
+export declare let first: Item, second: Other;
+export declare var initial = source, typed: Item = fallback;
+declare let untyped;
+declare const implicit;
+declare var initialized = source;
+declare const literal: number = 1;
+declare let definite!: Item;
+declare const { key: renamed, ...remaining }: Shape;
+declare var [head, , ...tail]: Item[];
+declare let factory: (value: Item) => Result | undefined;
+declare const generic: <T>(value: T) => T;
+declare var query: (typeof api.value)["key"][];
+declare /* ambient */ let /* binding */ spaced : /* type */ Item ;
+const plain: Item = source;
+export var plainExport = source;
+declare class Existing { field: Item; method(value: Item): Item; }

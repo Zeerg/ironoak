@@ -1,0 +1,4 @@
+id|operation|path
+linecount|lines|sample.txt
+wordcount|words|sample.txt
+present|nonempty|sample.txt

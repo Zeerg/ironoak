@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://taskboard.example/schemas/task.schema.json",
+  "title": "Stored task",
+  "description": "A task in the Harbor release taskboard.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "project_id", "title", "status", "assignee_id", "labels", "due_at", "created_at", "updated_at", "version"],
+  "properties": {
+    "id": {"type": "string", "pattern": "^task_[0-9]+$"},
+    "project_id": {"type": "string", "pattern": "^prj_[a-z]+$"},
+    "title": {"type": "string", "minLength": 1, "maxLength": 200},
+    "status": {"type": "string", "enum": ["todo", "in_progress", "done"]},
+    "assignee_id": {"type": ["string", "null"], "pattern": "^usr_[a-z]+$"},
+    "labels": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+    "due_at": {"type": ["string", "null"], "format": "date-time"},
+    "created_at": {"type": "string", "format": "date-time"},
+    "updated_at": {"type": "string", "format": "date-time"},
+    "version": {"type": "integer", "minimum": 1}
+  }
+}

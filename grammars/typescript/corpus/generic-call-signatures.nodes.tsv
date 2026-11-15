@@ -1,0 +1,150 @@
+statement	interface Unsupported { <T>(value: T): T; }
+declaration	interface Unsupported { <T>(value: T): T; }
+interface_declaration	interface Unsupported { <T>(value: T): T; }
+interface	interface
+{	{
+}	}
+interface_members	<T>(value: T): T;
+interface_member_list	<T>(value: T): T;
+property_signature	<T>(value: T): T;
+call_signature	<T>(value: T): T;
+generic_parameters	<T>
+<	<
+generic_parameter_list	T
+generic_parameter	T
+identifier	T
+identifier_token	T
+>	>
+(	(
+runtime_parameters	value: T
+runtime_parameter_list	value: T
+runtime_parameter	value: T
+parameter	value: T
+identifier_name	value
+identifier	value
+identifier_token	value
+optional_type	: T
+:	:
+type	T
+union_type	T
+intersection_type	T
+type_postfix	T
+type_atom	T
+type_qualified_name	T
+type_identifier_name	T
+type_identifier	T
+optional_initializer	
+)	)
+optional_return_type	: T
+;	;
+type_alias_declaration	type Unsupported = { <T>(value: T): T };
+type_keyword	type
+=	=
+type	{ <T>(value: T): T }
+interface_members	<T>(value: T): T
+final_property_signature	<T>(value: T): T
+final_call_signature	<T>(value: T): T
+interface_declaration	interface FinalGeneric { <T>(): T }
+final_call_signature	<T>(): T
+runtime_parameters	
+call_signature	<T, U>(left: T, right: U): Pair<T, U>;
+generic_parameters	<T, U>
+generic_parameter_list	T, U
+generic_parameter	U
+,	,
+runtime_parameters	left: T, right: U
+runtime_parameter_list	left: T, right: U
+runtime_parameter	right: U
+optional_return_type	: Pair<T, U>
+type_arguments	<T, U>
+type_list	T, U
+call_signature	<T extends Item>(value: T): T;
+generic_parameters	<T extends Item>
+generic_parameter	T extends Item
+extends	extends
+type	Item
+final_call_signature	<T = Item>(value: T): T
+generic_parameters	<T = Item>
+generic_parameter	T = Item
+call_signature	<T extends Item = Item, U = T,>(left: T, right?: U,): Pair<T, U>;
+generic_parameters	<T extends Item = Item, U = T,>
+trailing_generic_parameter_list	T extends Item = Item, U = T,
+generic_parameter_list	T extends Item = Item, U = T
+generic_parameter	T extends Item = Item
+generic_parameter	U = T
+runtime_parameters	left: T, right?: U,
+trailing_runtime_parameter_list	left: T, right?: U,
+parameter	right?: U
+?	?
+call_signature	<U>(value: U, count: number): U[];
+final_call_signature	<V>(): V
+final_call_signature	<T>(first?: T, ...rest: T[]): T[]
+runtime_parameter	first?: T
+parameter	...rest: T[]
+.	.
+type	T[]
+[	[
+]	]
+call_signature	<T>({ value }: Box<T>): T;
+runtime_parameter	{ value }: Box<T>
+object_binding_pattern	{ value }
+binding_properties	value
+binding_property	value
+final_call_signature	<T>([value]: T[]): T
+runtime_parameter	[value]: T[]
+array_binding_pattern	[value]
+array_binding_contents	value
+binding_element	value
+binding_pattern	value
+call_signature	<T>(value: T);
+optional_return_type	
+final_call_signature	<U>()
+call_signature	<T>(value: T): T | undefined;
+optional_return_type	: T | undefined
+union_type	T | undefined
+|	|
+call_signature	<U>(value: U): { item: U; };
+type	{ item: U; }
+property_signature	item: U;
+final_call_signature	<V>(): (next: V) => V
+optional_return_type	: (next: V) => V
+function_type	(next: V) => V
+parameters	next: V
+parameter	next: V
+=>	=>
+call_signature	<T>(value: unknown): value is T;
+optional_return_type	: value is T
+type_predicate	value is T
+is	is
+call_signature	<U>(value: unknown): asserts value;
+assertion_predicate	asserts value
+asserts_token	asserts
+assertion_parameter_name	value
+assertion_parameter_identifier	value
+assertion_parameter_token	value
+final_call_signature	<V>(value: unknown): asserts value is V
+optional_return_type	: asserts value is V
+assertion_predicate	asserts value is V
+assertion_type_predicate	value is V
+call_signature	(value: Item): Item;
+final_call_signature	(): Item
+construct_signature	new (value: Item): Box<Item>;
+method_signature	method<T>(value: T): T;
+final_method_signature	final(): Item
+arrow_function	(value: Item) => value
+typed_arrow_parameters	value: Item
+typed_arrow_parameter	value: Item
+arrow_body	value
+statement_assignment	value
+call_expression	make()
+arguments	()
+variable_declaration	const legacyArrow = (value: Item) => value;
+variable_declaration	const legacyCall = make();
+variable_declarator	legacyCall = make()
+optional_initializer	= make()
+expression	make()
+assignment_expression	make()
+identifier_name	make
+identifier	make
+identifier_token	make
+final_property_signature	<V>(value: unknown): asserts value is V

@@ -1,0 +1,260 @@
+inner_attribute	#![helper(state = app::State, value = ())]
+outer_attributes	#![helper(state = app::State, value = ())]
+meta_item	helper(state = app::State, value = ())
+meta_items	state = app::State, value = ()
+meta_items	state = app::State
+meta_item	state = app::State
+path	app::State
+path	app
+identifier	State
+meta_item	value = ()
+path	value
+inner_attribute_start	#!
+[	[
+]	]
+item	pub type Response<T = Body> = http::Response<T>;
+type_alias	pub type Request<T = Body> = http::Request<T>;
+visibility	pub
+keyword_pub	pub
+keyword_type	type
+identifier	Request
+<	<
+generic_parameter_list	T = Body
+generic_parameter	T = Body
+identifier	T
+=	=
+type	Body
+type_path	Body
+type_path_segment	Body
+identifier	Body
+>	>
+type	http::Request<T>
+type_path	http::Request<T>
+type_path	http
+type_path_segment	http
+identifier	http
+::	::
+type_path_segment	Request<T>
+type_arguments	<T>
+type_argument_list	T
+type_argument	T
+type	T
+type_path	T
+type_path_segment	T
+;	;
+type_alias	pub type Response<T = Body> = http::Response<T>;
+type	http::Response<T>
+type_path	http::Response<T>
+type_path_segment	Response<T>
+item	pub type Result<T, E = ErrorResponse> = std::result::Result<T, E>;
+type_alias	pub type Result<T, E = ErrorResponse> = std::result::Result<T, E>;
+generic_parameter_list	T, E = ErrorResponse
+generic_parameter_list	T
+generic_parameter	T
+generic_parameter	E = ErrorResponse
+identifier	E
+type	ErrorResponse
+type_path	ErrorResponse
+type_path_segment	ErrorResponse
+type	std::result::Result<T, E>
+type_path	std::result::Result<T, E>
+type_path	std::result
+type_path	std
+type_path_segment	std
+type_path_segment	result
+type_path_segment	Result<T, E>
+type_arguments	<T, E>
+type_argument_list	T, E
+type_argument	E
+type	E
+type_path	E
+type_path_segment	E
+type_alias	type Compact<T=Body>=http::Request<T>;
+generic_parameter_list	T=Body
+generic_parameter	T=Body
+>=	>=
+type_alias	type CompactResult<T>=std::result::Result<T, Error>;
+type	std::result::Result<T, Error>
+type_path	std::result::Result<T, Error>
+type_path_segment	Result<T, Error>
+type_arguments	<T, Error>
+type_argument_list	T, Error
+type_argument	Error
+type	Error
+type_path	Error
+type_path_segment	Error
+type_alias	type Borrowed<'a, T: Clone = Body,> = &'a T;
+generic_parameter_list	'a, T: Clone = Body,
+generic_parameter_list	'a, T: Clone = Body
+generic_parameter_list	'a
+generic_parameter	'a
+lifetime	'a
+generic_parameter	T: Clone = Body
+type_bounds	Clone
+type_path	Clone
+type_path_segment	Clone
+type	&'a T
+&	&
+type_alias	type Buffer<const N: usize> = [u8; N];
+generic_parameter_list	const N: usize
+generic_parameter	const N: usize
+const_generic_parameter	const N: usize
+keyword_const	const
+identifier	N
+:	:
+type	usize
+type_path	usize
+type_path_segment	usize
+type	[u8; N]
+array_length	N
+type_alias	type Plain = ();
+type	()
+(	(
+)	)
+type_alias	type Comma<T> = Punctuated<T, Token![,]>;
+type	Punctuated<T, Token![,]>
+type_arguments	<T, Token![,]>
+type_argument_list	T, Token![,]
+type_argument	Token![,]
+type	Token![,]
+macro_type	Token![,]
+macro_token_group	[,]
+macro_token_contents	,
+macro_token_tree	,
+,	,
+!	!
+outer_attributes	#[diesel(table_name = users)]
+outer_attribute	#[diesel(table_name = users)]
+meta_item	diesel(table_name = users)
+path	diesel
+meta_items	table_name = users
+meta_item	table_name = users
+path	table_name
+path	users
+identifier	users
+struct_item	struct User { id: i32 }
+fields	id: i32
+field	id: i32
+outer_attribute	#[debug_handler(state = AppState)]
+meta_item	debug_handler(state = AppState)
+meta_items	state = AppState
+meta_item	state = AppState
+path	AppState
+identifier	AppState
+function_item	async fn handler() {}
+keyword_async	async
+keyword_fn	fn
+block	{}
+outer_attributes	#[helper(state = app::State, value = (), nested(table_name = schema::users, unit = ()), flag)]
+outer_attribute	#[helper(state = app::State, value = (), nested(table_name = schema::users, unit = ()), flag)]
+meta_item	helper(state = app::State, value = (), nested(table_name = schema::users, unit = ()), flag)
+meta_items	state = app::State, value = (), nested(table_name = schema::users, unit = ()), flag
+meta_items	state = app::State, value = (), nested(table_name = schema::users, unit = ())
+meta_item	nested(table_name = schema::users, unit = ())
+meta_items	table_name = schema::users, unit = ()
+meta_items	table_name = schema::users
+meta_item	table_name = schema::users
+path	schema::users
+path	schema
+meta_item	unit = ()
+path	unit
+meta_item	flag
+path	flag
+function_item	fn metadata() { #![helper(value = ())] }
+function_inner_block	{ #![helper(value = ())] }
+function_inner_attributes	#![helper(value = ())]
+function_inner_attribute	#![helper(value = ())]
+meta_item	helper(value = ())
+meta_items	value = ()
+outer_attribute	#[helper(text = "old", count = 2, ratio = 0.25, enabled = true, disabled = false, generated = include_str!("old"))]
+meta_item	text = "old"
+string	"old"
+meta_item	count = 2
+integer	2
+meta_item	ratio = 0.25
+float	0.25
+meta_item	enabled = true
+keyword_true	true
+meta_item	disabled = false
+keyword_false	false
+meta_item	generated = include_str!("old")
+path	include_str
+macro_token_group	("old")
+macro_token_contents	"old"
+macro_token_tree	"old"
+function_item	fn old_metadata() {}
+item	#[derive(FromRequest)] struct Extractor();
+outer_attributes	#[derive(FromRequest)]
+outer_attribute	#[derive(FromRequest)]
+struct_item	struct Extractor();
+keyword_struct	struct
+identifier	Extractor
+tuple_fields	()
+outer_attribute	#[derive(FromRequestParts)]
+struct_item	struct PartsExtractor();
+struct_item	struct GenericEmpty<T>();
+struct_item	struct Single(u32,);
+tuple_fields	(u32,)
+tuple_field	u32
+type	u32
+type_path	u32
+type_path_segment	u32
+struct_item	pub struct Pair(pub u8, pub(crate) u16,);
+tuple_fields	(pub u8, pub(crate) u16,)
+tuple_field_list	pub u8, pub(crate) u16
+tuple_field	pub u8
+tuple_field	pub(crate) u16
+crate_identifier	crate
+keyword_crate	crate
+type	u16
+type_path	u16
+type_path_segment	u16
+struct_item	struct Generic<T>(T,);
+tuple_fields	(T,)
+tuple_field	T
+struct_item	struct OldSingle(u8);
+tuple_fields	(u8)
+tuple_field	u8
+type	u8
+type_path	u8
+type_path_segment	u8
+struct_item	struct OldPair(u8, u16);
+tuple_fields	(u8, u16)
+tuple_field_list	u8, u16
+struct_item	struct Via(#[from_request(via(Query))] Payload, #[from_request(via(axum::extract::Json))] Payload,);
+tuple_fields	(#[from_request(via(Query))] Payload, #[from_request(via(axum::extract::Json))] Payload,)
+tuple_field_list	#[from_request(via(Query))] Payload, #[from_request(via(axum::extract::Json))] Payload
+tuple_field	#[from_request(via(Query))] Payload
+tuple_field	#[from_request(via(axum::extract::Json))] Payload
+statement_attributes	#[from_request(via(Query))]
+statement_attributes	#[from_request(via(axum::extract::Json))]
+outer_attribute	#[from_request(via(Query))]
+outer_attribute	#[from_request(via(axum::extract::Json))]
+meta_item	from_request(via(Query))
+meta_items	via(Query)
+meta_item	via(Query)
+meta_items	Query
+meta_item	Query
+path	Query
+meta_item	via(axum::extract::Json)
+meta_items	axum::extract::Json
+meta_item	axum::extract::Json
+path	axum::extract::Json
+path	axum::extract
+path	axum
+type	Payload
+type_path	Payload
+type_path_segment	Payload
+enum_item	enum Payloads { Empty(), Single(u8,), Pair(u8, u16,), Old(u8, u16) }
+variants	Empty(), Single(u8,), Pair(u8, u16,), Old(u8, u16)
+variants	Empty(), Single(u8,), Pair(u8, u16,)
+variants	Empty(), Single(u8,)
+variants	Empty()
+variant	Empty()
+variant	Single(u8,)
+variant	Pair(u8, u16,)
+variant	Old(u8, u16)
+tuple_fields	(u8,)
+tuple_fields	(u8, u16,)
+{	{
+}	}

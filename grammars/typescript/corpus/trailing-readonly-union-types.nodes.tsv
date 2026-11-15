@@ -1,0 +1,150 @@
+type_alias_declaration	type HeaderOption = string | readonly string[] | boolean | null;
+type	string | readonly string[] | boolean | null
+union_type	string | readonly string[] | boolean | null
+union_type	string | readonly string[] | boolean
+union_type	string | readonly string[]
+union_type	string
+readonly_intersection_type	readonly string[]
+readonly_type	readonly string[]
+type_postfix	string[]
+type_postfix	string
+type_atom	string
+readonly	readonly
+|	|
+[	[
+]	]
+intersection_type	boolean
+intersection_type	null
+readonly_intersection_type	readonly api.Entry[]
+readonly_type	readonly api.Entry[]
+type_postfix	api.Entry[]
+type_postfix	api.Entry
+type_atom	api.Entry
+type_qualified_name	api.Entry
+type_qualified_name	api
+.	.
+readonly_intersection_type	readonly Box<Entry>
+readonly_type	readonly Box<Entry>
+type_postfix	Box<Entry>
+type_atom	Box<Entry>
+type_arguments	<Entry>
+type_list	Entry
+type	Entry
+union_type	Entry
+readonly_intersection_type	readonly [Entry, number]
+readonly_type	readonly [Entry, number]
+type_postfix	[Entry, number]
+type_atom	[Entry, number]
+tuple_type	[Entry, number]
+tuple_elements	Entry, number
+tuple_element	number
+,	,
+readonly_intersection_type	readonly [Item][]
+readonly_type	readonly [Item][]
+type_postfix	[Item][]
+type_postfix	[Item]
+type_atom	[Item]
+tuple_type	[Item]
+readonly_intersection_type	readonly [Item][Key]
+readonly_type	readonly [Item][Key]
+type_postfix	[Item][Key]
+type	Key
+intersection_type	Key
+type_postfix	Key
+readonly_intersection_type	readonly api.Box<Entry>[][Key][]
+readonly_type	readonly api.Box<Entry>[][Key][]
+type_postfix	api.Box<Entry>[][Key][]
+type_postfix	api.Box<Entry>[][Key]
+type_postfix	api.Box<Entry>[]
+type_postfix	api.Box<Entry>
+type_atom	api.Box<Entry>
+type_qualified_name	api.Box
+union_type	Base | readonly First[] | readonly [Second] | Tail & Extra
+union_type	Base | readonly First[] | readonly [Second]
+union_type	Base | readonly First[]
+readonly_intersection_type	readonly First[]
+readonly_type	readonly First[]
+readonly_intersection_type	readonly [Second]
+readonly_type	readonly [Second]
+intersection_type	Tail & Extra
+type_postfix	First[]
+type_postfix	[Second]
+type	| Start | readonly Following[] | End
+leading_union_type	| Start | readonly Following[] | End
+union_type	Start | readonly Following[] | End
+readonly_intersection_type	readonly Following[]
+readonly_type	readonly Following[]
+type_postfix	Following[]
+type_arguments	<Input | readonly Payload[], Output>
+type_list	Input | readonly Payload[], Output
+type_list	Input | readonly Payload[]
+type	Input | readonly Payload[]
+union_type	Input | readonly Payload[]
+readonly_intersection_type	readonly Payload[]
+readonly_type	readonly Payload[]
+type_postfix	Payload[]
+type_postfix	{ value: Scalar | readonly { item: Entry; }[]; }
+property_signature	value: Scalar | readonly { item: Entry; }[];
+type	Scalar | readonly { item: Entry; }[]
+readonly_intersection_type	readonly { item: Entry; }[]
+readonly_type	readonly { item: Entry; }[]
+type_postfix	{ item: Entry; }[]
+type_postfix	{ item: Entry; }
+property_signature	item: Entry;
+tuple_type	[Element | readonly Entry[], List | readonly [Nested]]
+tuple_element	Element | readonly Entry[]
+tuple_element	List | readonly [Nested]
+readonly_intersection_type	readonly Entry[]
+readonly_type	readonly Entry[]
+readonly_intersection_type	readonly [Nested]
+readonly_type	readonly [Nested]
+generic_parameters	<T extends Bound | readonly BoundEntry[] = Fallback | readonly DefaultEntry[]>
+generic_parameter	T extends Bound | readonly BoundEntry[] = Fallback | readonly DefaultEntry[]
+type	Bound | readonly BoundEntry[]
+type	Fallback | readonly DefaultEntry[]
+readonly_intersection_type	readonly BoundEntry[]
+readonly_type	readonly BoundEntry[]
+readonly_intersection_type	readonly DefaultEntry[]
+readonly_type	readonly DefaultEntry[]
+runtime_parameter	value: Input | readonly ParamEntry[]
+optional_type	: Input | readonly ParamEntry[]
+optional_return_type	: Output | readonly ReturnEntry[]
+readonly_intersection_type	readonly ParamEntry[]
+readonly_type	readonly ParamEntry[]
+readonly_intersection_type	readonly ReturnEntry[]
+readonly_type	readonly ReturnEntry[]
+optional_initializer	
+arrow_function	(value: Source | readonly ArrowEntry[]): Result | readonly ArrowResult[] => value
+typed_arrow_parameter	value: Source | readonly ArrowEntry[]
+optional_return_type	: Result | readonly ArrowResult[]
+readonly_intersection_type	readonly ArrowEntry[]
+readonly_type	readonly ArrowEntry[]
+readonly_intersection_type	readonly ArrowResult[]
+readonly_type	readonly ArrowResult[]
+function_type	(value: Value | readonly CallbackEntry[]) => Result | readonly CallbackResult[]
+parameter	value: Value | readonly CallbackEntry[]
+type	Result | readonly CallbackResult[]
+readonly_intersection_type	readonly CallbackEntry[]
+readonly_type	readonly CallbackEntry[]
+readonly_intersection_type	readonly CallbackResult[]
+readonly_type	readonly CallbackResult[]
+type_predicate	value is Entry | readonly PredicateEntry[]
+type	Entry | readonly PredicateEntry[]
+readonly_intersection_type	readonly PredicateEntry[]
+readonly_type	readonly PredicateEntry[]
+assertion_predicate	asserts value is Entry | readonly AssertEntry[]
+assertion_type_predicate	value is Entry | readonly AssertEntry[]
+type	Entry | readonly AssertEntry[]
+readonly_intersection_type	readonly AssertEntry[]
+readonly_type	readonly AssertEntry[]
+nonempty_parameter_modifiers	readonly
+parameter	readonly items: Item[]
+class_member	readonly field: Item[];
+property_signature	readonly value: Item[];
+property_signature	readonly optional?: Entry[];
+call_signature	(value: Item | readonly CallEntry[]): Result | readonly CallResult[];
+readonly_intersection_type	readonly CallEntry[]
+readonly_type	readonly CallEntry[]
+readonly_intersection_type	readonly CallResult[]
+readonly_type	readonly CallResult[]
+statements	

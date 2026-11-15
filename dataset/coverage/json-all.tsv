@@ -1,0 +1,1136 @@
+# grammar_image	json	a628831c02ac3399
+# file	path	bytes	expected	result	first_error_byte
+file	examples/api/conflict-error.json	335	unspecified	clean	
+file	examples/api/create-task.request.json	167	unspecified	clean	
+file	examples/api/openapi.json	5079	unspecified	clean	
+file	examples/api/project.response.json	420	unspecified	clean	
+file	examples/api/task.response.json	310	unspecified	clean	
+file	examples/api/tasks.page-1.json	933	unspecified	clean	
+file	examples/api/tasks.page-2.json	492	unspecified	clean	
+file	examples/api/update-task.request.json	48	unspecified	clean	
+file	examples/api/validation-error.json	446	unspecified	clean	
+file	examples/config/build.json	559	unspecified	clean	
+file	examples/events/task-completed.json	375	unspecified	clean	
+file	examples/events/task-created.json	647	unspecified	clean	
+file	examples/events/task-status-changed.json	375	unspecified	clean	
+file	examples/fixtures/pagination.expected.json	434	unspecified	clean	
+file	examples/fixtures/status-transitions.json	534	unspecified	clean	
+file	examples/fixtures/taskboard.seed.json	606	unspecified	clean	
+file	examples/package.json	378	unspecified	clean	
+file	examples/schemas/task-create.schema.json	685	unspecified	clean	
+file	examples/schemas/task.schema.json	1096	unspecified	clean	
+file	upstream/json-schema-tests/annotations/assertion.schema.json	641	unspecified	clean	
+file	upstream/json-schema-tests/annotations/test-case.schema.json	1426	unspecified	clean	
+file	upstream/json-schema-tests/annotations/test-suite.schema.json	291	unspecified	clean	
+file	upstream/json-schema-tests/annotations/test.schema.json	437	unspecified	clean	
+file	upstream/json-schema-tests/annotations/tests/applicators.json	8415	unspecified	clean	
+file	upstream/json-schema-tests/annotations/tests/content.json	2730	unspecified	clean	
+file	upstream/json-schema-tests/annotations/tests/core.json	5909	unspecified	clean	
+file	upstream/json-schema-tests/annotations/tests/format.json	506	unspecified	clean	
+file	upstream/json-schema-tests/annotations/tests/meta-data.json	2994	unspecified	clean	
+file	upstream/json-schema-tests/annotations/tests/unevaluated.json	16179	unspecified	clean	
+file	upstream/json-schema-tests/annotations/tests/unknown.json	581	unspecified	clean	
+file	upstream/json-schema-tests/bin/specification_urls.json	1611	unspecified	clean	
+file	upstream/json-schema-tests/output-test-schema.json	2846	unspecified	clean	
+file	upstream/json-schema-tests/output-tests/draft2019-09/content/escape.json	1667	unspecified	clean	
+file	upstream/json-schema-tests/output-tests/draft2019-09/content/general.json	1210	unspecified	clean	
+file	upstream/json-schema-tests/output-tests/draft2019-09/content/readOnly.json	1658	unspecified	clean	
+file	upstream/json-schema-tests/output-tests/draft2019-09/content/type.json	1552	unspecified	clean	
+file	upstream/json-schema-tests/output-tests/draft2019-09/output-schema.json	2373	unspecified	clean	
+file	upstream/json-schema-tests/output-tests/draft2020-12/content/escape.json	1667	unspecified	clean	
+file	upstream/json-schema-tests/output-tests/draft2020-12/content/general.json	1210	unspecified	clean	
+file	upstream/json-schema-tests/output-tests/draft2020-12/content/readOnly.json	1604	unspecified	clean	
+file	upstream/json-schema-tests/output-tests/draft2020-12/content/type.json	1552	unspecified	clean	
+file	upstream/json-schema-tests/output-tests/draft2020-12/output-schema.json	2371	unspecified	clean	
+file	upstream/json-schema-tests/output-tests/v1/content/general.json	1875	unspecified	clean	
+file	upstream/json-schema-tests/output-tests/v1/content/readOnly.json	1762	unspecified	clean	
+file	upstream/json-schema-tests/output-tests/v1/content/type.json	1620	unspecified	clean	
+file	upstream/json-schema-tests/output-tests/v1/output-schema.json	2299	unspecified	clean	
+file	upstream/json-schema-tests/package.json	322	unspecified	clean	
+file	upstream/json-schema-tests/remotes/baseUriChange/folderInteger.json	26	unspecified	clean	
+file	upstream/json-schema-tests/remotes/baseUriChangeFolder/folderInteger.json	26	unspecified	clean	
+file	upstream/json-schema-tests/remotes/baseUriChangeFolderInSubschema/folderInteger.json	26	unspecified	clean	
+file	upstream/json-schema-tests/remotes/draft2019-09/baseUriChange/folderInteger.json	89	unspecified	clean	
+file	upstream/json-schema-tests/remotes/draft2019-09/baseUriChangeFolder/folderInteger.json	89	unspecified	clean	
+file	upstream/json-schema-tests/remotes/draft2019-09/baseUriChangeFolderInSubschema/folderInteger.json	89	unspecified	clean	
+file	upstream/json-schema-tests/remotes/draft2019-09/dependentRequired.json	195	unspecified	clean	
+file	upstream/json-schema-tests/remotes/draft2019-09/detached-ref.json	269	unspecified	clean	
+file	upstream/json-schema-tests/remotes/draft2019-09/different-id-ref-string.json	145	unspecified	clean	
+file	upstream/json-schema-tests/remotes/draft2019-09/extendible-dynamic-ref.json	532	unspecified	clean	
+file	upstream/json-schema-tests/remotes/draft2019-09/ignore-prefixItems.json	194	unspecified	clean	
+file	upstream/json-schema-tests/remotes/draft2019-09/integer.json	89	unspecified	clean	
+file	upstream/json-schema-tests/remotes/draft2019-09/locationIndependentIdentifier.json	237	unspecified	clean	
+file	upstream/json-schema-tests/remotes/draft2019-09/metaschema-no-validation.json	509	unspecified	clean	
+file	upstream/json-schema-tests/remotes/draft2019-09/metaschema-optional-vocabulary.json	582	unspecified	clean	
+file	upstream/json-schema-tests/remotes/draft2019-09/name-defs.json	317	unspecified	clean	
+file	upstream/json-schema-tests/remotes/draft2019-09/nested/foo-ref-string.json	154	unspecified	clean	
+file	upstream/json-schema-tests/remotes/draft2019-09/nested/string.json	88	unspecified	clean	
+file	upstream/json-schema-tests/remotes/draft2019-09/nested-absolute-ref-to-string.json	226	unspecified	clean	
+file	upstream/json-schema-tests/remotes/draft2019-09/ref-and-defs.json	299	unspecified	clean	
+file	upstream/json-schema-tests/remotes/draft2019-09/subSchemas.json	224	unspecified	clean	
+file	upstream/json-schema-tests/remotes/draft2019-09/urn-ref-string.json	132	unspecified	clean	
+file	upstream/json-schema-tests/remotes/draft2020-12/baseUriChange/folderInteger.json	89	unspecified	clean	
+file	upstream/json-schema-tests/remotes/draft2020-12/baseUriChangeFolder/folderInteger.json	89	unspecified	clean	
+file	upstream/json-schema-tests/remotes/draft2020-12/baseUriChangeFolderInSubschema/folderInteger.json	89	unspecified	clean	
+file	upstream/json-schema-tests/remotes/draft2020-12/detached-dynamicref.json	290	unspecified	clean	
+file	upstream/json-schema-tests/remotes/draft2020-12/detached-ref.json	269	unspecified	clean	
+file	upstream/json-schema-tests/remotes/draft2020-12/different-id-ref-string.json	145	unspecified	clean	
+file	upstream/json-schema-tests/remotes/draft2020-12/extendible-dynamic-ref.json	532	unspecified	clean	
+file	upstream/json-schema-tests/remotes/draft2020-12/format-assertion-false.json	520	unspecified	clean	
+file	upstream/json-schema-tests/remotes/draft2020-12/format-assertion-true.json	518	unspecified	clean	
+file	upstream/json-schema-tests/remotes/draft2020-12/integer.json	89	unspecified	clean	
+file	upstream/json-schema-tests/remotes/draft2020-12/locationIndependentIdentifier.json	237	unspecified	clean	
+file	upstream/json-schema-tests/remotes/draft2020-12/metaschema-no-validation.json	509	unspecified	clean	
+file	upstream/json-schema-tests/remotes/draft2020-12/metaschema-optional-vocabulary.json	582	unspecified	clean	
+file	upstream/json-schema-tests/remotes/draft2020-12/name-defs.json	317	unspecified	clean	
+file	upstream/json-schema-tests/remotes/draft2020-12/nested/foo-ref-string.json	154	unspecified	clean	
+file	upstream/json-schema-tests/remotes/draft2020-12/nested/string.json	88	unspecified	clean	
+file	upstream/json-schema-tests/remotes/draft2020-12/nested-absolute-ref-to-string.json	226	unspecified	clean	
+file	upstream/json-schema-tests/remotes/draft2020-12/prefixItems.json	187	unspecified	clean	
+file	upstream/json-schema-tests/remotes/draft2020-12/ref-and-defs.json	299	unspecified	clean	
+file	upstream/json-schema-tests/remotes/draft2020-12/subSchemas.json	224	unspecified	clean	
+file	upstream/json-schema-tests/remotes/draft2020-12/tree.json	410	unspecified	clean	
+file	upstream/json-schema-tests/remotes/draft2020-12/urn-ref-string.json	132	unspecified	clean	
+file	upstream/json-schema-tests/remotes/draft3/subSchemas.json	173	unspecified	clean	
+file	upstream/json-schema-tests/remotes/draft4/locationIndependentIdentifier.json	176	unspecified	clean	
+file	upstream/json-schema-tests/remotes/draft4/name.json	260	unspecified	clean	
+file	upstream/json-schema-tests/remotes/draft4/subSchemas.json	173	unspecified	clean	
+file	upstream/json-schema-tests/remotes/draft6/detached-ref.json	261	unspecified	clean	
+file	upstream/json-schema-tests/remotes/draft6/locationIndependentIdentifier.json	177	unspecified	clean	
+file	upstream/json-schema-tests/remotes/draft6/name.json	260	unspecified	clean	
+file	upstream/json-schema-tests/remotes/draft6/ref-and-definitions.json	266	unspecified	clean	
+file	upstream/json-schema-tests/remotes/draft6/subSchemas.json	173	unspecified	clean	
+file	upstream/json-schema-tests/remotes/draft7/detached-ref.json	261	unspecified	clean	
+file	upstream/json-schema-tests/remotes/draft7/ignore-dependentRequired.json	190	unspecified	clean	
+file	upstream/json-schema-tests/remotes/draft7/locationIndependentIdentifier.json	177	unspecified	clean	
+file	upstream/json-schema-tests/remotes/draft7/name.json	260	unspecified	clean	
+file	upstream/json-schema-tests/remotes/draft7/ref-and-definitions.json	266	unspecified	clean	
+file	upstream/json-schema-tests/remotes/draft7/subSchemas.json	173	unspecified	clean	
+file	upstream/json-schema-tests/remotes/integer.json	26	unspecified	clean	
+file	upstream/json-schema-tests/remotes/nested/foo-ref-string.json	91	unspecified	clean	
+file	upstream/json-schema-tests/remotes/nested/string.json	25	unspecified	clean	
+file	upstream/json-schema-tests/remotes/v1/baseUriChange/folderInteger.json	71	unspecified	clean	
+file	upstream/json-schema-tests/remotes/v1/baseUriChangeFolder/folderInteger.json	71	unspecified	clean	
+file	upstream/json-schema-tests/remotes/v1/baseUriChangeFolderInSubschema/folderInteger.json	71	unspecified	clean	
+file	upstream/json-schema-tests/remotes/v1/detached-dynamicref.json	263	unspecified	clean	
+file	upstream/json-schema-tests/remotes/v1/detached-ref.json	242	unspecified	clean	
+file	upstream/json-schema-tests/remotes/v1/different-id-ref-string.json	135	unspecified	clean	
+file	upstream/json-schema-tests/remotes/v1/extendible-dynamic-ref.json	504	unspecified	clean	
+file	upstream/json-schema-tests/remotes/v1/integer.json	71	unspecified	clean	
+file	upstream/json-schema-tests/remotes/v1/locationIndependentIdentifier.json	219	unspecified	clean	
+file	upstream/json-schema-tests/remotes/v1/name-defs.json	299	unspecified	clean	
+file	upstream/json-schema-tests/remotes/v1/nested/foo-ref-string.json	136	unspecified	clean	
+file	upstream/json-schema-tests/remotes/v1/nested/string.json	70	unspecified	clean	
+file	upstream/json-schema-tests/remotes/v1/nested-absolute-ref-to-string.json	206	unspecified	clean	
+file	upstream/json-schema-tests/remotes/v1/ref-and-defs.json	271	unspecified	clean	
+file	upstream/json-schema-tests/remotes/v1/subSchemas.json	206	unspecified	clean	
+file	upstream/json-schema-tests/remotes/v1/tree.json	382	unspecified	clean	
+file	upstream/json-schema-tests/remotes/v1/urn-ref-string.json	132	unspecified	clean	
+file	upstream/json-schema-tests/test-schema.json	5725	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2019-09/additionalItems.json	6147	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2019-09/additionalProperties.json	6751	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2019-09/allOf.json	8701	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2019-09/anchor.json	3502	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2019-09/anyOf.json	5461	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2019-09/boolean_schema.json	2818	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2019-09/const.json	12413	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2019-09/contains.json	5174	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2019-09/content.json	4397	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2019-09/default.json	2444	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2019-09/defs.json	637	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2019-09/dependentRequired.json	4294	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2019-09/dependentSchemas.json	4973	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2019-09/enum.json	11831	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2019-09/exclusiveMaximum.json	846	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2019-09/exclusiveMinimum.json	846	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2019-09/format.json	21912	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2019-09/if-then-else.json	8772	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2019-09/infinite-loop-detection.json	1051	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2019-09/items.json	8723	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2019-09/maxContains.json	3626	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2019-09/maxItems.json	1319	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2019-09/maxLength.json	1483	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2019-09/maxProperties.json	2240	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2019-09/maximum.json	1660	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2019-09/minContains.json	6624	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2019-09/minItems.json	1302	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2019-09/minLength.json	1473	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2019-09/minProperties.json	1913	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2019-09/minimum.json	2116	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2019-09/multipleOf.json	2808	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2019-09/not.json	8420	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2019-09/oneOf.json	8123	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2019-09/optional/anchor.json	1920	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2019-09/optional/bignum.json	3414	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2019-09/optional/cross-draft.json	1497	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2019-09/optional/dependencies-compatibility.json	8144	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2019-09/optional/ecmascript-regex.json	20017	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2019-09/optional/float-overflow.json	454	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2019-09/optional/format/date-time.json	9276	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2019-09/optional/format/date.json	15157	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2019-09/optional/format/duration.json	8838	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2019-09/optional/format/ecmascript-regex.json	3535	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2019-09/optional/format/email.json	13314	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2019-09/optional/format/hostname.json	16657	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2019-09/optional/format/idn-email.json	6243	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2019-09/optional/format/idn-hostname.json	27545	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2019-09/optional/format/ipv4.json	7329	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2019-09/optional/format/ipv6.json	9017	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2019-09/optional/format/iri-reference.json	3810	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2019-09/optional/format/iri.json	4984	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2019-09/optional/format/json-pointer.json	7203	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2019-09/optional/format/regex.json	3494	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2019-09/optional/format/relative-json-pointer.json	4557	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2019-09/optional/format/time.json	11332	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2019-09/optional/format/unknown.json	1294	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2019-09/optional/format/uri-reference.json	7771	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2019-09/optional/format/uri-template.json	8415	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2019-09/optional/format/uri.json	9115	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2019-09/optional/format/uuid.json	5371	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2019-09/optional/id.json	1859	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2019-09/optional/no-schema.json	670	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2019-09/optional/non-bmp-regex.json	2560	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2019-09/optional/refOfUnknownKeyword.json	3234	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2019-09/optional/unknownKeyword.json	2123	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2019-09/pattern.json	1725	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2019-09/patternProperties.json	5532	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2019-09/properties.json	7731	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2019-09/propertyNames.json	5171	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2019-09/recursiveRef.json	14108	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2019-09/ref.json	35083	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2019-09/refRemote.json	10322	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2019-09/required.json	4902	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2019-09/type.json	14365	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2019-09/unevaluatedItems.json	21477	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2019-09/unevaluatedProperties.json	51379	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2019-09/uniqueItems.json	14486	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2019-09/vocabulary.json	1724	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2020-12/additionalProperties.json	7711	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2020-12/allOf.json	8701	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2020-12/anchor.json	3502	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2020-12/anyOf.json	5461	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2020-12/boolean_schema.json	2818	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2020-12/const.json	12413	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2020-12/contains.json	5174	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2020-12/content.json	4397	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2020-12/default.json	2444	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2020-12/defs.json	637	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2020-12/dependentRequired.json	4294	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2020-12/dependentSchemas.json	4973	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2020-12/dynamicRef.json	29713	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2020-12/enum.json	11831	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2020-12/exclusiveMaximum.json	846	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2020-12/exclusiveMinimum.json	846	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2020-12/format.json	25644	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2020-12/if-then-else.json	8771	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2020-12/infinite-loop-detection.json	1051	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2020-12/items.json	9209	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2020-12/maxContains.json	3626	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2020-12/maxItems.json	1319	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2020-12/maxLength.json	1483	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2020-12/maxProperties.json	2552	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2020-12/maximum.json	1660	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2020-12/minContains.json	6604	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2020-12/minItems.json	1302	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2020-12/minLength.json	1473	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2020-12/minProperties.json	1913	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2020-12/minimum.json	2116	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2020-12/multipleOf.json	2808	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2020-12/not.json	8420	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2020-12/oneOf.json	8123	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2020-12/optional/anchor.json	1920	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2020-12/optional/bignum.json	3414	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2020-12/optional/cross-draft.json	620	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2020-12/optional/dependencies-compatibility.json	8144	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2020-12/optional/dynamicRef.json	1875	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2020-12/optional/ecmascript-regex.json	20017	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2020-12/optional/float-overflow.json	466	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2020-12/optional/format/date-time.json	9276	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2020-12/optional/format/date.json	15157	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2020-12/optional/format/duration.json	8838	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2020-12/optional/format/ecmascript-regex.json	3535	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2020-12/optional/format/email.json	13314	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2020-12/optional/format/hostname.json	16657	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2020-12/optional/format/idn-email.json	6243	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2020-12/optional/format/idn-hostname.json	27545	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2020-12/optional/format/ipv4.json	7329	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2020-12/optional/format/ipv6.json	9017	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2020-12/optional/format/iri-reference.json	3810	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2020-12/optional/format/iri.json	4984	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2020-12/optional/format/json-pointer.json	7203	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2020-12/optional/format/regex.json	3494	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2020-12/optional/format/relative-json-pointer.json	4557	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2020-12/optional/format/time.json	11332	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2020-12/optional/format/unknown.json	1294	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2020-12/optional/format/uri-reference.json	7771	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2020-12/optional/format/uri-template.json	8415	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2020-12/optional/format/uri.json	9115	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2020-12/optional/format/uuid.json	5371	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2020-12/optional/format-assertion.json	1839	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2020-12/optional/id.json	1859	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2020-12/optional/no-schema.json	670	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2020-12/optional/non-bmp-regex.json	2560	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2020-12/optional/refOfUnknownKeyword.json	3234	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2020-12/optional/unknownKeyword.json	2123	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2020-12/pattern.json	2461	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2020-12/patternProperties.json	6570	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2020-12/prefixItems.json	2929	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2020-12/properties.json	7731	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2020-12/propertyNames.json	5171	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2020-12/ref.json	33550	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2020-12/refRemote.json	10306	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2020-12/required.json	4902	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2020-12/type.json	14365	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2020-12/unevaluatedItems.json	25395	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2020-12/unevaluatedProperties.json	50424	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2020-12/uniqueItems.json	14490	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft2020-12/vocabulary.json	1706	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft3/additionalItems.json	3638	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft3/additionalProperties.json	4430	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft3/default.json	2231	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft3/dependencies.json	3424	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft3/disallow.json	1936	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft3/divisibleBy.json	1692	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft3/enum.json	4011	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft3/extends.json	2591	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft3/format.json	10579	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft3/infinite-loop-detection.json	876	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft3/items.json	1883	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft3/maxItems.json	706	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft3/maxLength.json	871	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft3/maximum.json	2736	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft3/minItems.json	693	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft3/minLength.json	862	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft3/minimum.json	2425	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft3/optional/bignum.json	2875	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft3/optional/format/color.json	1110	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft3/optional/format/date-time.json	3995	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft3/optional/format/date.json	5907	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft3/optional/format/ecmascript-regex.json	650	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft3/optional/format/email.json	2108	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft3/optional/format/host-name.json	2736	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft3/optional/format/ip-address.json	642	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft3/optional/format/ipv6.json	2191	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft3/optional/format/regex.json	2468	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft3/optional/format/time.json	623	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft3/optional/format/uri.json	803	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft3/optional/non-bmp-regex.json	2398	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft3/optional/zeroTerminatedFloats.json	384	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft3/pattern.json	1539	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft3/patternProperties.json	3907	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft3/properties.json	3402	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft3/ref.json	8161	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft3/refRemote.json	2006	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft3/required.json	1282	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft3/type.json	13876	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft3/uniqueItems.json	12787	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft4/additionalItems.json	4756	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft4/additionalProperties.json	4426	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft4/allOf.json	6901	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft4/anyOf.json	3949	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft4/default.json	2231	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft4/definitions.json	719	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft4/dependencies.json	6388	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft4/enum.json	10098	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft4/format.json	6345	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft4/infinite-loop-detection.json	998	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft4/items.json	6564	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft4/maxItems.json	706	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft4/maxLength.json	872	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft4/maxProperties.json	1498	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft4/maximum.json	2736	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft4/minItems.json	693	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft4/minLength.json	862	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft4/minProperties.json	1280	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft4/minimum.json	3192	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft4/multipleOf.json	2336	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft4/not.json	3978	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft4/oneOf.json	6038	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft4/optional/bignum.json	2875	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft4/optional/ecmascript-regex.json	18487	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft4/optional/float-overflow.json	360	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft4/optional/format/date-time.json	7997	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft4/optional/format/email.json	13223	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft4/optional/format/hostname.json	5812	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft4/optional/format/ipv4.json	7238	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft4/optional/format/ipv6.json	8926	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft4/optional/format/unknown.json	1203	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft4/optional/format/uri.json	9024	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft4/optional/id.json	1719	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft4/optional/non-bmp-regex.json	2398	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft4/optional/zeroTerminatedFloats.json	384	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft4/pattern.json	1539	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft4/patternProperties.json	4044	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft4/properties.json	6413	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft4/ref.json	17114	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft4/refRemote.json	5365	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft4/required.json	4164	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft4/type.json	13221	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft4/uniqueItems.json	14018	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft6/additionalItems.json	5394	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft6/additionalProperties.json	4426	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft6/allOf.json	7783	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft6/anyOf.json	4827	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft6/boolean_schema.json	2818	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft6/const.json	10878	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft6/contains.json	4104	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft6/default.json	2231	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft6/definitions.json	719	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft6/dependencies.json	7903	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft6/enum.json	9457	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft6/exclusiveMaximum.json	775	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft6/exclusiveMinimum.json	775	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft6/format.json	9557	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft6/infinite-loop-detection.json	998	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft6/items.json	8076	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft6/maxItems.json	1133	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft6/maxLength.json	1297	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft6/maxProperties.json	1963	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft6/maximum.json	1474	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft6/minItems.json	1116	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft6/minLength.json	1287	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft6/minProperties.json	1727	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft6/minimum.json	1930	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft6/multipleOf.json	2343	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft6/not.json	6856	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft6/oneOf.json	7254	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft6/optional/bignum.json	2817	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft6/optional/ecmascript-regex.json	18497	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft6/optional/float-overflow.json	361	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft6/optional/format/date-time.json	9185	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft6/optional/format/email.json	13223	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft6/optional/format/hostname.json	5812	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft6/optional/format/ipv4.json	7238	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft6/optional/format/ipv6.json	8926	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft6/optional/format/json-pointer.json	7112	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft6/optional/format/unknown.json	1203	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft6/optional/format/uri-reference.json	7680	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft6/optional/format/uri-template.json	8324	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft6/optional/format/uri.json	9024	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft6/optional/id.json	4163	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft6/optional/non-bmp-regex.json	2398	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft6/optional/unknownKeyword.json	2018	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft6/pattern.json	1539	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft6/patternProperties.json	5177	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft6/properties.json	7305	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft6/propertyNames.json	4657	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft6/ref.json	27275	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft6/refRemote.json	7249	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft6/required.json	4527	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft6/type.json	13408	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft6/uniqueItems.json	14018	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft7/additionalItems.json	5394	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft7/additionalProperties.json	4426	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft7/allOf.json	7783	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft7/anyOf.json	4827	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft7/boolean_schema.json	2818	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft7/const.json	10878	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft7/contains.json	4633	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft7/default.json	2231	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft7/definitions.json	719	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft7/dependencies.json	7903	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft7/enum.json	9457	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft7/exclusiveMaximum.json	775	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft7/exclusiveMinimum.json	775	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft7/format.json	18067	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft7/if-then-else.json	7919	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft7/infinite-loop-detection.json	998	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft7/items.json	8076	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft7/maxItems.json	1133	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft7/maxLength.json	1297	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft7/maxProperties.json	1963	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft7/maximum.json	1474	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft7/minItems.json	1116	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft7/minLength.json	1287	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft7/minProperties.json	1727	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft7/minimum.json	1930	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft7/multipleOf.json	2343	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft7/not.json	6856	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft7/oneOf.json	7254	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft7/optional/bignum.json	2817	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft7/optional/content.json	2236	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft7/optional/cross-draft.json	828	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft7/optional/ecmascript-regex.json	18497	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft7/optional/float-overflow.json	361	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft7/optional/format/date-time.json	9185	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft7/optional/format/date.json	15066	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft7/optional/format/ecmascript-regex.json	2989	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft7/optional/format/email.json	13223	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft7/optional/format/hostname.json	16475	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft7/optional/format/idn-email.json	6152	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft7/optional/format/idn-hostname.json	27363	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft7/optional/format/ipv4.json	7238	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft7/optional/format/ipv6.json	8926	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft7/optional/format/iri-reference.json	3719	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft7/optional/format/iri.json	4893	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft7/optional/format/json-pointer.json	7112	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft7/optional/format/regex.json	3403	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft7/optional/format/relative-json-pointer.json	4466	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft7/optional/format/time.json	11241	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft7/optional/format/unknown.json	1203	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft7/optional/format/uri-reference.json	7680	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft7/optional/format/uri-template.json	8324	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft7/optional/format/uri.json	9024	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft7/optional/id.json	3530	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft7/optional/non-bmp-regex.json	2398	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft7/optional/unknownKeyword.json	2018	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft7/pattern.json	1539	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft7/patternProperties.json	5177	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft7/properties.json	7305	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft7/propertyNames.json	4657	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft7/ref.json	30314	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft7/refRemote.json	7249	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft7/required.json	4527	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft7/type.json	13408	unspecified	clean	
+file	upstream/json-schema-tests/tests/draft7/uniqueItems.json	14018	unspecified	clean	
+file	upstream/json-schema-tests/tests/v1/additionalProperties.json	6588	unspecified	clean	
+file	upstream/json-schema-tests/tests/v1/allOf.json	8485	unspecified	clean	
+file	upstream/json-schema-tests/tests/v1/anchor.json	3380	unspecified	clean	
+file	upstream/json-schema-tests/tests/v1/anyOf.json	5317	unspecified	clean	
+file	upstream/json-schema-tests/tests/v1/boolean_schema.json	2818	unspecified	clean	
+file	upstream/json-schema-tests/tests/v1/const.json	12107	unspecified	clean	
+file	upstream/json-schema-tests/tests/v1/contains.json	5726	unspecified	clean	
+file	upstream/json-schema-tests/tests/v1/content.json	4325	unspecified	clean	
+file	upstream/json-schema-tests/tests/v1/default.json	2390	unspecified	clean	
+file	upstream/json-schema-tests/tests/v1/dependentRequired.json	4222	unspecified	clean	
+file	upstream/json-schema-tests/tests/v1/dependentSchemas.json	4901	unspecified	clean	
+file	upstream/json-schema-tests/tests/v1/dynamicRef.json	16417	unspecified	clean	
+file	upstream/json-schema-tests/tests/v1/enum.json	11543	unspecified	clean	
+file	upstream/json-schema-tests/tests/v1/exclusiveMaximum.json	828	unspecified	clean	
+file	upstream/json-schema-tests/tests/v1/exclusiveMinimum.json	828	unspecified	clean	
+file	upstream/json-schema-tests/tests/v1/format/date-time.json	15767	unspecified	clean	
+file	upstream/json-schema-tests/tests/v1/format/date.json	15139	unspecified	clean	
+file	upstream/json-schema-tests/tests/v1/format/duration.json	8820	unspecified	clean	
+file	upstream/json-schema-tests/tests/v1/format/ecmascript-regex.json	3427	unspecified	clean	
+file	upstream/json-schema-tests/tests/v1/format/email.json	13296	unspecified	clean	
+file	upstream/json-schema-tests/tests/v1/format/hostname.json	16621	unspecified	clean	
+file	upstream/json-schema-tests/tests/v1/format/idn-email.json	6370	unspecified	clean	
+file	upstream/json-schema-tests/tests/v1/format/idn-hostname.json	27509	unspecified	clean	
+file	upstream/json-schema-tests/tests/v1/format/ipv4.json	7311	unspecified	clean	
+file	upstream/json-schema-tests/tests/v1/format/ipv6.json	9003	unspecified	clean	
+file	upstream/json-schema-tests/tests/v1/format/iri-reference.json	3792	unspecified	clean	
+file	upstream/json-schema-tests/tests/v1/format/iri.json	4941	unspecified	clean	
+file	upstream/json-schema-tests/tests/v1/format/json-pointer.json	7185	unspecified	clean	
+file	upstream/json-schema-tests/tests/v1/format/regex.json	3476	unspecified	clean	
+file	upstream/json-schema-tests/tests/v1/format/relative-json-pointer.json	4539	unspecified	clean	
+file	upstream/json-schema-tests/tests/v1/format/time.json	11421	unspecified	clean	
+file	upstream/json-schema-tests/tests/v1/format/uri-reference.json	7753	unspecified	clean	
+file	upstream/json-schema-tests/tests/v1/format/uri-template.json	8397	unspecified	clean	
+file	upstream/json-schema-tests/tests/v1/format/uri.json	9097	unspecified	clean	
+file	upstream/json-schema-tests/tests/v1/format/uuid.json	5353	unspecified	clean	
+file	upstream/json-schema-tests/tests/v1/if-then-else.json	7396	unspecified	clean	
+file	upstream/json-schema-tests/tests/v1/infinite-loop-detection.json	1033	unspecified	clean	
+file	upstream/json-schema-tests/tests/v1/items.json	9029	unspecified	clean	
+file	upstream/json-schema-tests/tests/v1/maxContains.json	3555	unspecified	clean	
+file	upstream/json-schema-tests/tests/v1/maxItems.json	1283	unspecified	clean	
+file	upstream/json-schema-tests/tests/v1/maxLength.json	1447	unspecified	clean	
+file	upstream/json-schema-tests/tests/v1/maxProperties.json	2186	unspecified	clean	
+file	upstream/json-schema-tests/tests/v1/maximum.json	1624	unspecified	clean	
+file	upstream/json-schema-tests/tests/v1/minContains.json	6431	unspecified	clean	
+file	upstream/json-schema-tests/tests/v1/minItems.json	1266	unspecified	clean	
+file	upstream/json-schema-tests/tests/v1/minLength.json	1437	unspecified	clean	
+file	upstream/json-schema-tests/tests/v1/minProperties.json	1877	unspecified	clean	
+file	upstream/json-schema-tests/tests/v1/minimum.json	2080	unspecified	clean	
+file	upstream/json-schema-tests/tests/v1/multipleOf.json	2730	unspecified	clean	
+file	upstream/json-schema-tests/tests/v1/not.json	8258	unspecified	clean	
+file	upstream/json-schema-tests/tests/v1/oneOf.json	7925	unspecified	clean	
+file	upstream/json-schema-tests/tests/v1/optional/anchor.json	1902	unspecified	clean	
+file	upstream/json-schema-tests/tests/v1/optional/bignum.json	3288	unspecified	clean	
+file	upstream/json-schema-tests/tests/v1/optional/dependencies-compatibility.json	8018	unspecified	clean	
+file	upstream/json-schema-tests/tests/v1/optional/dynamicRef.json	1864	unspecified	clean	
+file	upstream/json-schema-tests/tests/v1/optional/ecmascript-regex.json	19657	unspecified	clean	
+file	upstream/json-schema-tests/tests/v1/optional/float-overflow.json	448	unspecified	clean	
+file	upstream/json-schema-tests/tests/v1/optional/format-annotation.json	25302	unspecified	clean	
+file	upstream/json-schema-tests/tests/v1/optional/id.json	1791	unspecified	clean	
+file	upstream/json-schema-tests/tests/v1/optional/non-bmp-regex.json	2524	unspecified	clean	
+file	upstream/json-schema-tests/tests/v1/optional/refOfUnknownKeyword.json	3144	unspecified	clean	
+file	upstream/json-schema-tests/tests/v1/optional/unknownKeyword.json	2065	unspecified	clean	
+file	upstream/json-schema-tests/tests/v1/pattern.json	2453	unspecified	clean	
+file	upstream/json-schema-tests/tests/v1/patternProperties.json	6310	unspecified	clean	
+file	upstream/json-schema-tests/tests/v1/prefixItems.json	2857	unspecified	clean	
+file	upstream/json-schema-tests/tests/v1/properties.json	7623	unspecified	clean	
+file	upstream/json-schema-tests/tests/v1/propertyNames.json	2615	unspecified	clean	
+file	upstream/json-schema-tests/tests/v1/proposals/propertyDependencies/additionalProperties.json	1141	unspecified	clean	
+file	upstream/json-schema-tests/tests/v1/proposals/propertyDependencies/dynamicRef.json	5336	unspecified	clean	
+file	upstream/json-schema-tests/tests/v1/proposals/propertyDependencies/propertyDependencies.json	4855	unspecified	clean	
+file	upstream/json-schema-tests/tests/v1/proposals/propertyDependencies/unevaluatedProperties.json	2442	unspecified	clean	
+file	upstream/json-schema-tests/tests/v1/ref.json	32822	unspecified	clean	
+file	upstream/json-schema-tests/tests/v1/refRemote.json	9902	unspecified	clean	
+file	upstream/json-schema-tests/tests/v1/required.json	4812	unspecified	clean	
+file	upstream/json-schema-tests/tests/v1/type.json	14167	unspecified	clean	
+file	upstream/json-schema-tests/tests/v1/unevaluatedItems.json	24607	unspecified	clean	
+file	upstream/json-schema-tests/tests/v1/unevaluatedProperties.json	50310	unspecified	clean	
+file	upstream/json-schema-tests/tests/v1/uniqueItems.json	14382	unspecified	clean	
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_10.json	6	invalid	syntax_error	5
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_101.json	24	invalid	syntax_error	10
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_11.json	5	invalid	syntax_error	2
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_12.json	8	invalid	syntax_error	7
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_125.json	5	invalid	syntax_error	0
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_127.json	4	invalid	syntax_error	4
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_13.json	5	invalid	syntax_error	1
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_136.json	2	invalid	syntax_error	1
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_137.json	2	invalid	syntax_error	0
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_139.json	4	invalid	syntax_error	3
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_14.json	47	invalid	syntax_error	40
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_140.json	5	invalid	syntax_error	3
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_145.json	2	invalid	syntax_error	0
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_147.json	3	invalid	syntax_error	2
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_149.json	2	invalid	syntax_error	0
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_15.json	46	invalid	syntax_error	40
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_150.json	2	invalid	syntax_error	1
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_151.json	4	invalid	syntax_error	1
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_153.json	4	invalid	syntax_error	0
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_154.json	5	invalid	syntax_error	0
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_155.json	5	invalid	syntax_error	0
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_156.json	8	invalid	syntax_error	0
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_157.json	7	invalid	syntax_error	0
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_158.json	7	invalid	syntax_error	0
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_159.json	5	invalid	syntax_error	0
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_16.json	51	invalid	syntax_error	51
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_160.json	6	invalid	syntax_error	0
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_161.json	7	invalid	syntax_error	0
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_162.json	8	invalid	syntax_error	6
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_163.json	7	invalid	syntax_error	1
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_164.json	4	invalid	syntax_error	1
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_165.json	5	invalid	syntax_error	1
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_169.json	6	invalid	syntax_error	5
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_17.json	52	invalid	syntax_error	51
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_171.json	11	invalid	syntax_error	10
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_172.json	16	invalid	syntax_error	13
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_173.json	4	invalid	syntax_error	1
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_175.json	16	invalid	syntax_error	13
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_176.json	15	invalid	syntax_error	12
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_177.json	9	invalid	syntax_error	6
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_178.json	11	invalid	syntax_error	8
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_179.json	17	invalid	syntax_error	14
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_18.json	13	invalid	syntax_error	13
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_180.json	19	invalid	syntax_error	16
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_181.json	18	invalid	syntax_error	15
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_183.json	26	invalid	syntax_error	7
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_184.json	24	invalid	syntax_error	7
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_185.json	17	invalid	syntax_error	15
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_186.json	19	invalid	syntax_error	15
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_187.json	20	invalid	syntax_error	15
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_188.json	20	invalid	syntax_error	15
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_189.json	21	invalid	syntax_error	15
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_19.json	6	invalid	syntax_error	0
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_190.json	25	invalid	syntax_error	15
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_191.json	16	invalid	syntax_error	15
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_192.json	17	invalid	syntax_error	15
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_193.json	18	invalid	syntax_error	15
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_194.json	17	invalid	syntax_error	15
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_195.json	30	invalid	syntax_error	14
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_197.json	9	invalid	syntax_error	0
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_198.json	9	invalid	syntax_error	0
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_199.json	7	invalid	syntax_error	0
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_2.json	1	invalid	syntax_error	0
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_20.json	4	invalid	syntax_error	1
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_200.json	9	invalid	syntax_error	0
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_201.json	9	invalid	syntax_error	0
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_202.json	11	invalid	syntax_error	0
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_203.json	9	invalid	syntax_error	0
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_204.json	8	invalid	syntax_error	0
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_205.json	10	invalid	syntax_error	1
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_206.json	11	invalid	syntax_error	1
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_207.json	10	invalid	syntax_error	1
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_208.json	11	invalid	syntax_error	1
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_209.json	11	invalid	syntax_error	1
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_21.json	2	invalid	syntax_error	0
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_210.json	5	invalid	syntax_error	1
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_211.json	3	invalid	syntax_error	0
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_212.json	9	invalid	syntax_error	0
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_213.json	8	invalid	syntax_error	0
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_214.json	6	invalid	syntax_error	0
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_216.json	3	invalid	syntax_error	0
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_217.json	4	invalid	syntax_error	0
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_218.json	7	invalid	syntax_error	0
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_219.json	8	invalid	syntax_error	5
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_22.json	7	invalid	syntax_error	4
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_220.json	6	invalid	syntax_error	0
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_221.json	6	invalid	syntax_error	6
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_222.json	20	invalid	syntax_error	6
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_223.json	8	invalid	clean	
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_23.json	5	invalid	syntax_error	2
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_24.json	6	invalid	syntax_error	2
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_25.json	23	invalid	syntax_error	16
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_26.json	24	invalid	syntax_error	16
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_27.json	24	invalid	syntax_error	22
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_28.json	33	invalid	syntax_error	28
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_29.json	38	invalid	syntax_error	28
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_3.json	3	invalid	syntax_error	1
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_30.json	3	invalid	syntax_error	0
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_31.json	6	invalid	syntax_error	4
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_32.json	13	invalid	syntax_error	12
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_33.json	14	invalid	clean	
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_34.json	14	invalid	clean	
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_35.json	14	invalid	syntax_error	0
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_36.json	8	invalid	clean	
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_37.json	14	invalid	clean	
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_4.json	2	invalid	syntax_error	1
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_40.json	1	invalid	syntax_error	0
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_44.json	2	invalid	syntax_error	0
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_46.json	4	invalid	syntax_error	1
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_5.json	3	invalid	syntax_error	2
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_54.json	5	invalid	syntax_error	0
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_55.json	6	invalid	syntax_error	0
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_59.json	9	invalid	syntax_error	3
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_6.json	2	invalid	syntax_error	1
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_63.json	9	invalid	syntax_error	0
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_64.json	7	invalid	syntax_error	0
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_66.json	2	invalid	syntax_error	0
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_69.json	3	invalid	syntax_error	0
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_7.json	3	invalid	syntax_error	1
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_77.json	4	invalid	syntax_error	0
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_78.json	3	invalid	syntax_error	0
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_79.json	4	invalid	syntax_error	0
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_8.json	2	invalid	syntax_error	1
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_80.json	5	invalid	syntax_error	0
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_81.json	5	invalid	syntax_error	0
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_82.json	4	invalid	syntax_error	1
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_83.json	5	invalid	syntax_error	1
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_85.json	2	invalid	syntax_error	0
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_86.json	3	invalid	syntax_error	0
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_87.json	5	invalid	syntax_error	0
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_9.json	7	invalid	syntax_error	4
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/n_91.json	8	invalid	syntax_error	0
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/y_100.json	46	valid	clean	
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/y_102.json	14	valid	clean	
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/y_103.json	27	valid	clean	
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/y_104.json	56	valid	clean	
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/y_105.json	4	valid	clean	
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/y_106.json	6	valid	clean	
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/y_107.json	13	valid	clean	
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/y_108.json	13	valid	clean	
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/y_109.json	16	valid	clean	
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/y_110.json	17	valid	clean	
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/y_111.json	8	valid	clean	
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/y_112.json	8	valid	clean	
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/y_113.json	8	valid	clean	
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/y_114.json	8	valid	clean	
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/y_115.json	8	valid	clean	
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/y_116.json	9	valid	clean	
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/y_117.json	8	valid	clean	
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/y_118.json	9	valid	clean	
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/y_119.json	14	valid	clean	
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/y_120.json	14	valid	clean	
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/y_121.json	14	valid	clean	
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/y_122.json	14	valid	clean	
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/y_123.json	8	valid	clean	
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/y_124.json	8	valid	clean	
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/y_126.json	7	valid	clean	
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/y_128.json	14	valid	clean	
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/y_129.json	4	valid	clean	
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/y_130.json	7	valid	clean	
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/y_131.json	18	valid	clean	
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/y_132.json	7	valid	clean	
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/y_133.json	9	valid	clean	
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/y_134.json	7	valid	clean	
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/y_135.json	1	valid	clean	
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/y_138.json	3	valid	clean	
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/y_141.json	6	valid	clean	
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/y_142.json	6	valid	clean	
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/y_143.json	5	valid	clean	
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/y_144.json	7	valid	clean	
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/y_146.json	2	valid	clean	
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/y_148.json	4	valid	clean	
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/y_152.json	3	valid	clean	
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/y_166.json	4	valid	clean	
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/y_167.json	7	valid	clean	
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/y_168.json	5	valid	clean	
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/y_170.json	9	valid	clean	
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/y_174.json	17	valid	clean	
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/y_182.json	19	valid	clean	
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/y_196.json	8	valid	clean	
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/y_215.json	15	valid	clean	
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/y_38.json	8	valid	clean	
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/y_39.json	8	valid	clean	
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/y_41.json	2	valid	clean	
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/y_42.json	2	valid	clean	
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/y_43.json	2	valid	clean	
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/y_45.json	3	valid	clean	
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/y_47.json	8	valid	clean	
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/y_48.json	7	valid	clean	
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/y_49.json	41	valid	clean	
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/y_50.json	52	valid	clean	
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/y_51.json	4	valid	clean	
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/y_52.json	5	valid	clean	
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/y_53.json	14	valid	clean	
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/y_56.json	11	valid	clean	
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/y_57.json	12	valid	clean	
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/y_58.json	12	valid	clean	
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/y_60.json	9	valid	clean	
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/y_61.json	10	valid	clean	
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/y_62.json	1	valid	clean	
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/y_65.json	1	valid	clean	
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/y_67.json	3	valid	clean	
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/y_68.json	3	valid	clean	
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/y_70.json	6	valid	clean	
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/y_71.json	8	valid	clean	
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/y_72.json	13	valid	clean	
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/y_73.json	16	valid	clean	
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/y_74.json	19	valid	clean	
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/y_75.json	22	valid	clean	
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/y_76.json	25	valid	clean	
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/y_84.json	4	valid	clean	
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/y_88.json	4	valid	clean	
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/y_89.json	4	valid	clean	
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/y_90.json	3	valid	clean	
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/y_92.json	7	valid	clean	
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/y_93.json	9	valid	clean	
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/y_94.json	16	valid	clean	
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/y_95.json	18	valid	clean	
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/y_96.json	22	valid	clean	
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/y_97.json	24	valid	clean	
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/y_98.json	29	valid	clean	
+file	upstream/json-testsuite/parsers/test_ccan_json/json/_test/nst_files/y_99.json	37	valid	clean	
+file	upstream/json-testsuite/parsers/test_json-rust/target/debug/.fingerprint/json-74a82b4ec4439e90/lib-json.json	188	unspecified	clean	
+file	upstream/json-testsuite/parsers/test_json-rust/target/debug/.fingerprint/tj-b5d63a9d8da2968e/bin-tj.json	617	unspecified	clean	
+file	upstream/json-testsuite/parsers/test_json-rust/target/debug/.fingerprint/tj-bb890ae6f101bb25/bin-tj.json	634	unspecified	clean	
+file	upstream/json-testsuite/parsers/test_json-rust/target/debug/.fingerprint/tj-bf24d0bdc8d0f4d6/bin-tj.json	607	unspecified	clean	
+file	upstream/json-testsuite/parsers/test_json-rustc_serialize/rj/target/debug/.fingerprint/rj-8f8b750d20f3bf10/bin-rj.json	698	unspecified	clean	
+file	upstream/json-testsuite/parsers/test_json-rustc_serialize/rj/target/debug/.fingerprint/rj-da0f8f63b87cf531/bin-rj.json	668	unspecified	clean	
+file	upstream/json-testsuite/parsers/test_json-rustc_serialize/rj/target/debug/.fingerprint/rustc-serialize-80c565222c5ccdbb/lib-rustc-serialize.json	189	unspecified	clean	
+file	upstream/json-testsuite/test_parsing/i_number_double_huge_neg_exp.json	14	unspecified	clean	
+file	upstream/json-testsuite/test_parsing/i_number_huge_exp.json	137	unspecified	clean	
+file	upstream/json-testsuite/test_parsing/i_number_neg_int_huge_exp.json	10	unspecified	clean	
+file	upstream/json-testsuite/test_parsing/i_number_pos_double_huge_exp.json	11	unspecified	clean	
+file	upstream/json-testsuite/test_parsing/i_number_real_neg_overflow.json	16	unspecified	clean	
+file	upstream/json-testsuite/test_parsing/i_number_real_pos_overflow.json	15	unspecified	clean	
+file	upstream/json-testsuite/test_parsing/i_number_real_underflow.json	15	unspecified	clean	
+file	upstream/json-testsuite/test_parsing/i_number_too_big_neg_int.json	33	unspecified	clean	
+file	upstream/json-testsuite/test_parsing/i_number_too_big_pos_int.json	23	unspecified	clean	
+file	upstream/json-testsuite/test_parsing/i_number_very_big_negative_int.json	51	unspecified	clean	
+file	upstream/json-testsuite/test_parsing/i_object_key_lone_2nd_surrogate.json	12	unspecified	clean	
+file	upstream/json-testsuite/test_parsing/i_string_1st_surrogate_but_2nd_missing.json	10	unspecified	clean	
+file	upstream/json-testsuite/test_parsing/i_string_1st_valid_surrogate_2nd_invalid.json	16	unspecified	clean	
+file	upstream/json-testsuite/test_parsing/i_string_UTF-16LE_with_BOM.json	12	unspecified	invalid_utf8	
+file	upstream/json-testsuite/test_parsing/i_string_UTF-8_invalid_sequence.json	10	unspecified	invalid_utf8	
+file	upstream/json-testsuite/test_parsing/i_string_UTF8_surrogate_U+D800.json	7	unspecified	invalid_utf8	
+file	upstream/json-testsuite/test_parsing/i_string_incomplete_surrogate_and_escape_valid.json	12	unspecified	clean	
+file	upstream/json-testsuite/test_parsing/i_string_incomplete_surrogate_pair.json	11	unspecified	clean	
+file	upstream/json-testsuite/test_parsing/i_string_incomplete_surrogates_escape_valid.json	18	unspecified	clean	
+file	upstream/json-testsuite/test_parsing/i_string_invalid_lonely_surrogate.json	10	unspecified	clean	
+file	upstream/json-testsuite/test_parsing/i_string_invalid_surrogate.json	13	unspecified	clean	
+file	upstream/json-testsuite/test_parsing/i_string_invalid_utf-8.json	5	unspecified	invalid_utf8	
+file	upstream/json-testsuite/test_parsing/i_string_inverted_surrogates_U+1D11E.json	16	unspecified	clean	
+file	upstream/json-testsuite/test_parsing/i_string_iso_latin_1.json	5	unspecified	invalid_utf8	
+file	upstream/json-testsuite/test_parsing/i_string_lone_second_surrogate.json	10	unspecified	clean	
+file	upstream/json-testsuite/test_parsing/i_string_lone_utf8_continuation_byte.json	5	unspecified	invalid_utf8	
+file	upstream/json-testsuite/test_parsing/i_string_not_in_unicode_range.json	8	unspecified	invalid_utf8	
+file	upstream/json-testsuite/test_parsing/i_string_overlong_sequence_2_bytes.json	6	unspecified	invalid_utf8	
+file	upstream/json-testsuite/test_parsing/i_string_overlong_sequence_6_bytes.json	10	unspecified	invalid_utf8	
+file	upstream/json-testsuite/test_parsing/i_string_overlong_sequence_6_bytes_null.json	10	unspecified	invalid_utf8	
+file	upstream/json-testsuite/test_parsing/i_string_truncated-utf-8.json	6	unspecified	invalid_utf8	
+file	upstream/json-testsuite/test_parsing/i_string_utf16BE_no_BOM.json	10	unspecified	invalid_utf8	
+file	upstream/json-testsuite/test_parsing/i_string_utf16LE_no_BOM.json	10	unspecified	invalid_utf8	
+file	upstream/json-testsuite/test_parsing/i_structure_500_nested_arrays.json	1000	unspecified	clean	
+file	upstream/json-testsuite/test_parsing/i_structure_UTF-8_BOM_empty_object.json	5	unspecified	syntax_error	0
+file	upstream/json-testsuite/test_parsing/n_array_1_true_without_comma.json	8	invalid	syntax_error	3
+file	upstream/json-testsuite/test_parsing/n_array_a_invalid_utf8.json	4	invalid	invalid_utf8	
+file	upstream/json-testsuite/test_parsing/n_array_colon_instead_of_comma.json	7	invalid	syntax_error	3
+file	upstream/json-testsuite/test_parsing/n_array_comma_after_close.json	5	invalid	syntax_error	4
+file	upstream/json-testsuite/test_parsing/n_array_comma_and_number.json	4	invalid	syntax_error	1
+file	upstream/json-testsuite/test_parsing/n_array_double_comma.json	6	invalid	syntax_error	3
+file	upstream/json-testsuite/test_parsing/n_array_double_extra_comma.json	7	invalid	syntax_error	5
+file	upstream/json-testsuite/test_parsing/n_array_extra_close.json	6	invalid	syntax_error	5
+file	upstream/json-testsuite/test_parsing/n_array_extra_comma.json	5	invalid	syntax_error	4
+file	upstream/json-testsuite/test_parsing/n_array_incomplete.json	4	invalid	syntax_error	4
+file	upstream/json-testsuite/test_parsing/n_array_incomplete_invalid_value.json	2	invalid	syntax_error	1
+file	upstream/json-testsuite/test_parsing/n_array_inner_array_no_comma.json	6	invalid	syntax_error	2
+file	upstream/json-testsuite/test_parsing/n_array_invalid_utf8.json	3	invalid	invalid_utf8	
+file	upstream/json-testsuite/test_parsing/n_array_items_separated_by_semicolon.json	5	invalid	syntax_error	2
+file	upstream/json-testsuite/test_parsing/n_array_just_comma.json	3	invalid	syntax_error	1
+file	upstream/json-testsuite/test_parsing/n_array_just_minus.json	3	invalid	syntax_error	1
+file	upstream/json-testsuite/test_parsing/n_array_missing_value.json	9	invalid	syntax_error	4
+file	upstream/json-testsuite/test_parsing/n_array_newlines_unclosed.json	11	invalid	syntax_error	11
+file	upstream/json-testsuite/test_parsing/n_array_number_and_comma.json	4	invalid	syntax_error	3
+file	upstream/json-testsuite/test_parsing/n_array_number_and_several_commas.json	5	invalid	syntax_error	3
+file	upstream/json-testsuite/test_parsing/n_array_spaces_vertical_tab_formfeed.json	8	invalid	syntax_error	1
+file	upstream/json-testsuite/test_parsing/n_array_star_inside.json	3	invalid	syntax_error	1
+file	upstream/json-testsuite/test_parsing/n_array_unclosed.json	3	invalid	syntax_error	3
+file	upstream/json-testsuite/test_parsing/n_array_unclosed_trailing_comma.json	3	invalid	syntax_error	3
+file	upstream/json-testsuite/test_parsing/n_array_unclosed_with_new_lines.json	8	invalid	syntax_error	8
+file	upstream/json-testsuite/test_parsing/n_array_unclosed_with_object_inside.json	3	invalid	syntax_error	3
+file	upstream/json-testsuite/test_parsing/n_incomplete_false.json	6	invalid	syntax_error	1
+file	upstream/json-testsuite/test_parsing/n_incomplete_null.json	5	invalid	syntax_error	1
+file	upstream/json-testsuite/test_parsing/n_incomplete_true.json	5	invalid	syntax_error	1
+file	upstream/json-testsuite/test_parsing/n_multidigit_number_then_00.json	4	invalid	syntax_error	3
+file	upstream/json-testsuite/test_parsing/n_number_++.json	8	invalid	syntax_error	1
+file	upstream/json-testsuite/test_parsing/n_number_+1.json	4	invalid	syntax_error	1
+file	upstream/json-testsuite/test_parsing/n_number_+Inf.json	6	invalid	syntax_error	1
+file	upstream/json-testsuite/test_parsing/n_number_-01.json	5	invalid	syntax_error	3
+file	upstream/json-testsuite/test_parsing/n_number_-1.0..json	7	invalid	syntax_error	5
+file	upstream/json-testsuite/test_parsing/n_number_-2..json	5	invalid	syntax_error	3
+file	upstream/json-testsuite/test_parsing/n_number_-NaN.json	6	invalid	syntax_error	1
+file	upstream/json-testsuite/test_parsing/n_number_.-1.json	5	invalid	syntax_error	1
+file	upstream/json-testsuite/test_parsing/n_number_.2e-3.json	7	invalid	syntax_error	1
+file	upstream/json-testsuite/test_parsing/n_number_0.1.2.json	7	invalid	syntax_error	4
+file	upstream/json-testsuite/test_parsing/n_number_0.3e+.json	7	invalid	syntax_error	4
+file	upstream/json-testsuite/test_parsing/n_number_0.3e.json	6	invalid	syntax_error	4
+file	upstream/json-testsuite/test_parsing/n_number_0.e1.json	6	invalid	syntax_error	2
+file	upstream/json-testsuite/test_parsing/n_number_0_capital_E+.json	5	invalid	syntax_error	2
+file	upstream/json-testsuite/test_parsing/n_number_0_capital_E.json	4	invalid	syntax_error	2
+file	upstream/json-testsuite/test_parsing/n_number_0e+.json	5	invalid	syntax_error	2
+file	upstream/json-testsuite/test_parsing/n_number_0e.json	4	invalid	syntax_error	2
+file	upstream/json-testsuite/test_parsing/n_number_1.0e+.json	7	invalid	syntax_error	4
+file	upstream/json-testsuite/test_parsing/n_number_1.0e-.json	7	invalid	syntax_error	4
+file	upstream/json-testsuite/test_parsing/n_number_1.0e.json	6	invalid	syntax_error	4
+file	upstream/json-testsuite/test_parsing/n_number_1_000.json	9	invalid	syntax_error	3
+file	upstream/json-testsuite/test_parsing/n_number_1eE2.json	6	invalid	syntax_error	2
+file	upstream/json-testsuite/test_parsing/n_number_2.e+3.json	7	invalid	syntax_error	2
+file	upstream/json-testsuite/test_parsing/n_number_2.e-3.json	7	invalid	syntax_error	2
+file	upstream/json-testsuite/test_parsing/n_number_2.e3.json	6	invalid	syntax_error	2
+file	upstream/json-testsuite/test_parsing/n_number_9.e+.json	6	invalid	syntax_error	2
+file	upstream/json-testsuite/test_parsing/n_number_Inf.json	5	invalid	syntax_error	1
+file	upstream/json-testsuite/test_parsing/n_number_NaN.json	5	invalid	syntax_error	1
+file	upstream/json-testsuite/test_parsing/n_number_U+FF11_fullwidth_digit_one.json	5	invalid	syntax_error	1
+file	upstream/json-testsuite/test_parsing/n_number_expression.json	5	invalid	syntax_error	2
+file	upstream/json-testsuite/test_parsing/n_number_hex_1_digit.json	5	invalid	syntax_error	2
+file	upstream/json-testsuite/test_parsing/n_number_hex_2_digits.json	6	invalid	syntax_error	2
+file	upstream/json-testsuite/test_parsing/n_number_infinity.json	10	invalid	syntax_error	1
+file	upstream/json-testsuite/test_parsing/n_number_invalid+-.json	7	invalid	syntax_error	2
+file	upstream/json-testsuite/test_parsing/n_number_invalid-negative-real.json	13	invalid	syntax_error	9
+file	upstream/json-testsuite/test_parsing/n_number_invalid-utf-8-in-bigger-int.json	6	invalid	invalid_utf8	
+file	upstream/json-testsuite/test_parsing/n_number_invalid-utf-8-in-exponent.json	6	invalid	invalid_utf8	
+file	upstream/json-testsuite/test_parsing/n_number_invalid-utf-8-in-int.json	5	invalid	invalid_utf8	
+file	upstream/json-testsuite/test_parsing/n_number_minus_infinity.json	11	invalid	syntax_error	1
+file	upstream/json-testsuite/test_parsing/n_number_minus_sign_with_trailing_garbage.json	6	invalid	syntax_error	1
+file	upstream/json-testsuite/test_parsing/n_number_minus_space_1.json	5	invalid	syntax_error	1
+file	upstream/json-testsuite/test_parsing/n_number_neg_int_starting_with_zero.json	6	invalid	syntax_error	3
+file	upstream/json-testsuite/test_parsing/n_number_neg_real_without_int_part.json	7	invalid	syntax_error	1
+file	upstream/json-testsuite/test_parsing/n_number_neg_with_garbage_at_end.json	5	invalid	syntax_error	3
+file	upstream/json-testsuite/test_parsing/n_number_real_garbage_after_e.json	5	invalid	syntax_error	2
+file	upstream/json-testsuite/test_parsing/n_number_real_with_invalid_utf8_after_e.json	5	invalid	invalid_utf8	
+file	upstream/json-testsuite/test_parsing/n_number_real_without_fractional_part.json	4	invalid	syntax_error	2
+file	upstream/json-testsuite/test_parsing/n_number_starting_with_dot.json	6	invalid	syntax_error	1
+file	upstream/json-testsuite/test_parsing/n_number_with_alpha.json	8	invalid	syntax_error	4
+file	upstream/json-testsuite/test_parsing/n_number_with_alpha_char.json	25	invalid	syntax_error	19
+file	upstream/json-testsuite/test_parsing/n_number_with_leading_zero.json	5	invalid	syntax_error	2
+file	upstream/json-testsuite/test_parsing/n_object_bad_value.json	12	invalid	syntax_error	6
+file	upstream/json-testsuite/test_parsing/n_object_bracket_key.json	9	invalid	syntax_error	1
+file	upstream/json-testsuite/test_parsing/n_object_comma_instead_of_colon.json	11	invalid	syntax_error	4
+file	upstream/json-testsuite/test_parsing/n_object_double_colon.json	10	invalid	syntax_error	5
+file	upstream/json-testsuite/test_parsing/n_object_emoji.json	10	invalid	syntax_error	1
+file	upstream/json-testsuite/test_parsing/n_object_garbage_at_end.json	13	invalid	syntax_error	9
+file	upstream/json-testsuite/test_parsing/n_object_key_with_single_quotes.json	14	invalid	syntax_error	1
+file	upstream/json-testsuite/test_parsing/n_object_lone_continuation_byte_in_key_and_trailing_comma.json	10	invalid	invalid_utf8	
+file	upstream/json-testsuite/test_parsing/n_object_missing_colon.json	7	invalid	syntax_error	5
+file	upstream/json-testsuite/test_parsing/n_object_missing_key.json	6	invalid	syntax_error	1
+file	upstream/json-testsuite/test_parsing/n_object_missing_semicolon.json	9	invalid	syntax_error	5
+file	upstream/json-testsuite/test_parsing/n_object_missing_value.json	5	invalid	syntax_error	5
+file	upstream/json-testsuite/test_parsing/n_object_no-colon.json	4	invalid	syntax_error	4
+file	upstream/json-testsuite/test_parsing/n_object_non_string_key.json	5	invalid	syntax_error	1
+file	upstream/json-testsuite/test_parsing/n_object_non_string_key_but_huge_number_instead.json	13	invalid	syntax_error	1
+file	upstream/json-testsuite/test_parsing/n_object_repeated_null_null.json	21	invalid	syntax_error	1
+file	upstream/json-testsuite/test_parsing/n_object_several_trailing_commas.json	13	invalid	syntax_error	8
+file	upstream/json-testsuite/test_parsing/n_object_single_quote.json	7	invalid	syntax_error	1
+file	upstream/json-testsuite/test_parsing/n_object_trailing_comma.json	9	invalid	syntax_error	8
+file	upstream/json-testsuite/test_parsing/n_object_trailing_comment.json	13	invalid	syntax_error	9
+file	upstream/json-testsuite/test_parsing/n_object_trailing_comment_open.json	14	invalid	syntax_error	9
+file	upstream/json-testsuite/test_parsing/n_object_trailing_comment_slash_open.json	11	invalid	syntax_error	9
+file	upstream/json-testsuite/test_parsing/n_object_trailing_comment_slash_open_incomplete.json	10	invalid	syntax_error	9
+file	upstream/json-testsuite/test_parsing/n_object_two_commas_in_a_row.json	18	invalid	syntax_error	9
+file	upstream/json-testsuite/test_parsing/n_object_unquoted_key.json	8	invalid	syntax_error	1
+file	upstream/json-testsuite/test_parsing/n_object_unterminated-value.json	7	invalid	syntax_error	5
+file	upstream/json-testsuite/test_parsing/n_object_with_single_string.json	22	invalid	syntax_error	21
+file	upstream/json-testsuite/test_parsing/n_object_with_trailing_garbage.json	10	invalid	syntax_error	9
+file	upstream/json-testsuite/test_parsing/n_single_space.json	1	invalid	syntax_error	1
+file	upstream/json-testsuite/test_parsing/n_string_1_surrogate_then_escape.json	11	invalid	syntax_error	1
+file	upstream/json-testsuite/test_parsing/n_string_1_surrogate_then_escape_u.json	12	invalid	syntax_error	1
+file	upstream/json-testsuite/test_parsing/n_string_1_surrogate_then_escape_u1.json	13	invalid	syntax_error	1
+file	upstream/json-testsuite/test_parsing/n_string_1_surrogate_then_escape_u1x.json	14	invalid	syntax_error	1
+file	upstream/json-testsuite/test_parsing/n_string_accentuated_char_no_quotes.json	4	invalid	syntax_error	1
+file	upstream/json-testsuite/test_parsing/n_string_backslash_00.json	6	invalid	syntax_error	1
+file	upstream/json-testsuite/test_parsing/n_string_escape_x.json	8	invalid	syntax_error	1
+file	upstream/json-testsuite/test_parsing/n_string_escaped_backslash_bad.json	7	invalid	syntax_error	1
+file	upstream/json-testsuite/test_parsing/n_string_escaped_ctrl_char_tab.json	6	invalid	syntax_error	1
+file	upstream/json-testsuite/test_parsing/n_string_escaped_emoji.json	9	invalid	syntax_error	1
+file	upstream/json-testsuite/test_parsing/n_string_incomplete_escape.json	5	invalid	syntax_error	1
+file	upstream/json-testsuite/test_parsing/n_string_incomplete_escaped_character.json	9	invalid	syntax_error	1
+file	upstream/json-testsuite/test_parsing/n_string_incomplete_surrogate.json	14	invalid	syntax_error	1
+file	upstream/json-testsuite/test_parsing/n_string_incomplete_surrogate_escape_invalid.json	18	invalid	syntax_error	1
+file	upstream/json-testsuite/test_parsing/n_string_invalid-utf-8-in-escape.json	7	invalid	invalid_utf8	
+file	upstream/json-testsuite/test_parsing/n_string_invalid_backslash_esc.json	6	invalid	syntax_error	1
+file	upstream/json-testsuite/test_parsing/n_string_invalid_unicode_escape.json	10	invalid	syntax_error	1
+file	upstream/json-testsuite/test_parsing/n_string_invalid_utf8_after_escape.json	6	invalid	invalid_utf8	
+file	upstream/json-testsuite/test_parsing/n_string_leading_uescaped_thinspace.json	13	invalid	syntax_error	1
+file	upstream/json-testsuite/test_parsing/n_string_no_quotes_with_bad_escape.json	4	invalid	syntax_error	1
+file	upstream/json-testsuite/test_parsing/n_string_single_doublequote.json	1	invalid	syntax_error	0
+file	upstream/json-testsuite/test_parsing/n_string_single_quote.json	16	invalid	syntax_error	1
+file	upstream/json-testsuite/test_parsing/n_string_single_string_no_double_quotes.json	3	invalid	syntax_error	0
+file	upstream/json-testsuite/test_parsing/n_string_start_escape_unclosed.json	3	invalid	syntax_error	1
+file	upstream/json-testsuite/test_parsing/n_string_unescaped_ctrl_char.json	7	invalid	syntax_error	1
+file	upstream/json-testsuite/test_parsing/n_string_unescaped_newline.json	12	invalid	syntax_error	1
+file	upstream/json-testsuite/test_parsing/n_string_unescaped_tab.json	5	invalid	syntax_error	1
+file	upstream/json-testsuite/test_parsing/n_string_unicode_CapitalU.json	8	invalid	syntax_error	0
+file	upstream/json-testsuite/test_parsing/n_string_with_trailing_garbage.json	3	invalid	syntax_error	2
+file	upstream/json-testsuite/test_parsing/n_structure_100000_opening_arrays.json	100000	invalid	syntax_error	100000
+file	upstream/json-testsuite/test_parsing/n_structure_U+2060_word_joined.json	5	invalid	syntax_error	1
+file	upstream/json-testsuite/test_parsing/n_structure_UTF8_BOM_no_data.json	3	invalid	syntax_error	0
+file	upstream/json-testsuite/test_parsing/n_structure_angle_bracket_..json	3	invalid	syntax_error	0
+file	upstream/json-testsuite/test_parsing/n_structure_angle_bracket_null.json	8	invalid	syntax_error	1
+file	upstream/json-testsuite/test_parsing/n_structure_array_trailing_garbage.json	4	invalid	syntax_error	3
+file	upstream/json-testsuite/test_parsing/n_structure_array_with_extra_array_close.json	4	invalid	syntax_error	3
+file	upstream/json-testsuite/test_parsing/n_structure_array_with_unclosed_string.json	6	invalid	syntax_error	1
+file	upstream/json-testsuite/test_parsing/n_structure_ascii-unicode-identifier.json	3	invalid	syntax_error	0
+file	upstream/json-testsuite/test_parsing/n_structure_capitalized_True.json	6	invalid	syntax_error	1
+file	upstream/json-testsuite/test_parsing/n_structure_close_unopened_array.json	2	invalid	syntax_error	1
+file	upstream/json-testsuite/test_parsing/n_structure_comma_instead_of_closing_brace.json	11	invalid	syntax_error	11
+file	upstream/json-testsuite/test_parsing/n_structure_double_array.json	4	invalid	syntax_error	2
+file	upstream/json-testsuite/test_parsing/n_structure_end_array.json	1	invalid	syntax_error	0
+file	upstream/json-testsuite/test_parsing/n_structure_incomplete_UTF8_BOM.json	4	invalid	invalid_utf8	
+file	upstream/json-testsuite/test_parsing/n_structure_lone-invalid-utf-8.json	1	invalid	invalid_utf8	
+file	upstream/json-testsuite/test_parsing/n_structure_lone-open-bracket.json	1	invalid	syntax_error	1
+file	upstream/json-testsuite/test_parsing/n_structure_no_data.json	0	invalid	syntax_error	0
+file	upstream/json-testsuite/test_parsing/n_structure_null-byte-outside-string.json	3	invalid	syntax_error	1
+file	upstream/json-testsuite/test_parsing/n_structure_number_with_trailing_garbage.json	2	invalid	syntax_error	1
+file	upstream/json-testsuite/test_parsing/n_structure_object_followed_by_closing_object.json	3	invalid	syntax_error	2
+file	upstream/json-testsuite/test_parsing/n_structure_object_unclosed_no_value.json	4	invalid	syntax_error	4
+file	upstream/json-testsuite/test_parsing/n_structure_object_with_comment.json	20	invalid	syntax_error	5
+file	upstream/json-testsuite/test_parsing/n_structure_object_with_trailing_garbage.json	15	invalid	syntax_error	12
+file	upstream/json-testsuite/test_parsing/n_structure_open_array_apostrophe.json	2	invalid	syntax_error	1
+file	upstream/json-testsuite/test_parsing/n_structure_open_array_comma.json	2	invalid	syntax_error	1
+file	upstream/json-testsuite/test_parsing/n_structure_open_array_object.json	250001	invalid	syntax_error	250001
+file	upstream/json-testsuite/test_parsing/n_structure_open_array_open_object.json	2	invalid	syntax_error	2
+file	upstream/json-testsuite/test_parsing/n_structure_open_array_open_string.json	3	invalid	syntax_error	1
+file	upstream/json-testsuite/test_parsing/n_structure_open_array_string.json	4	invalid	syntax_error	4
+file	upstream/json-testsuite/test_parsing/n_structure_open_object.json	1	invalid	syntax_error	1
+file	upstream/json-testsuite/test_parsing/n_structure_open_object_close_array.json	2	invalid	syntax_error	1
+file	upstream/json-testsuite/test_parsing/n_structure_open_object_comma.json	2	invalid	syntax_error	1
+file	upstream/json-testsuite/test_parsing/n_structure_open_object_open_array.json	2	invalid	syntax_error	1
+file	upstream/json-testsuite/test_parsing/n_structure_open_object_open_string.json	3	invalid	syntax_error	1
+file	upstream/json-testsuite/test_parsing/n_structure_open_object_string_with_apostrophes.json	4	invalid	syntax_error	1
+file	upstream/json-testsuite/test_parsing/n_structure_open_open.json	16	invalid	syntax_error	1
+file	upstream/json-testsuite/test_parsing/n_structure_single_eacute.json	1	invalid	invalid_utf8	
+file	upstream/json-testsuite/test_parsing/n_structure_single_star.json	1	invalid	syntax_error	0
+file	upstream/json-testsuite/test_parsing/n_structure_trailing_#.json	12	invalid	syntax_error	9
+file	upstream/json-testsuite/test_parsing/n_structure_uescaped_LF_before_string.json	10	invalid	syntax_error	1
+file	upstream/json-testsuite/test_parsing/n_structure_unclosed_array.json	2	invalid	syntax_error	2
+file	upstream/json-testsuite/test_parsing/n_structure_unclosed_array_partial_null.json	12	invalid	syntax_error	9
+file	upstream/json-testsuite/test_parsing/n_structure_unclosed_array_unfinished_false.json	12	invalid	syntax_error	8
+file	upstream/json-testsuite/test_parsing/n_structure_unclosed_array_unfinished_true.json	12	invalid	syntax_error	9
+file	upstream/json-testsuite/test_parsing/n_structure_unclosed_object.json	12	invalid	syntax_error	12
+file	upstream/json-testsuite/test_parsing/n_structure_unicode-identifier.json	2	invalid	syntax_error	0
+file	upstream/json-testsuite/test_parsing/n_structure_whitespace_U+2060_word_joiner.json	5	invalid	syntax_error	1
+file	upstream/json-testsuite/test_parsing/n_structure_whitespace_formfeed.json	3	invalid	syntax_error	1
+file	upstream/json-testsuite/test_parsing/y_array_arraysWithSpaces.json	7	valid	clean	
+file	upstream/json-testsuite/test_parsing/y_array_empty-string.json	4	valid	clean	
+file	upstream/json-testsuite/test_parsing/y_array_empty.json	2	valid	clean	
+file	upstream/json-testsuite/test_parsing/y_array_ending_with_newline.json	5	valid	clean	
+file	upstream/json-testsuite/test_parsing/y_array_false.json	7	valid	clean	
+file	upstream/json-testsuite/test_parsing/y_array_heterogeneous.json	18	valid	clean	
+file	upstream/json-testsuite/test_parsing/y_array_null.json	6	valid	clean	
+file	upstream/json-testsuite/test_parsing/y_array_with_1_and_newline.json	4	valid	clean	
+file	upstream/json-testsuite/test_parsing/y_array_with_leading_space.json	4	valid	clean	
+file	upstream/json-testsuite/test_parsing/y_array_with_several_null.json	20	valid	clean	
+file	upstream/json-testsuite/test_parsing/y_array_with_trailing_space.json	4	valid	clean	
+file	upstream/json-testsuite/test_parsing/y_number.json	8	valid	clean	
+file	upstream/json-testsuite/test_parsing/y_number_0e+1.json	6	valid	clean	
+file	upstream/json-testsuite/test_parsing/y_number_0e1.json	5	valid	clean	
+file	upstream/json-testsuite/test_parsing/y_number_after_space.json	4	valid	clean	
+file	upstream/json-testsuite/test_parsing/y_number_double_close_to_zero.json	84	valid	clean	
+file	upstream/json-testsuite/test_parsing/y_number_int_with_exp.json	6	valid	clean	
+file	upstream/json-testsuite/test_parsing/y_number_minus_zero.json	4	valid	clean	
+file	upstream/json-testsuite/test_parsing/y_number_negative_int.json	6	valid	clean	
+file	upstream/json-testsuite/test_parsing/y_number_negative_one.json	4	valid	clean	
+file	upstream/json-testsuite/test_parsing/y_number_negative_zero.json	4	valid	clean	
+file	upstream/json-testsuite/test_parsing/y_number_real_capital_e.json	6	valid	clean	
+file	upstream/json-testsuite/test_parsing/y_number_real_capital_e_neg_exp.json	6	valid	clean	
+file	upstream/json-testsuite/test_parsing/y_number_real_capital_e_pos_exp.json	6	valid	clean	
+file	upstream/json-testsuite/test_parsing/y_number_real_exponent.json	8	valid	clean	
+file	upstream/json-testsuite/test_parsing/y_number_real_fraction_exponent.json	12	valid	clean	
+file	upstream/json-testsuite/test_parsing/y_number_real_neg_exp.json	6	valid	clean	
+file	upstream/json-testsuite/test_parsing/y_number_real_pos_exponent.json	6	valid	clean	
+file	upstream/json-testsuite/test_parsing/y_number_simple_int.json	5	valid	clean	
+file	upstream/json-testsuite/test_parsing/y_number_simple_real.json	12	valid	clean	
+file	upstream/json-testsuite/test_parsing/y_object.json	26	valid	clean	
+file	upstream/json-testsuite/test_parsing/y_object_basic.json	13	valid	clean	
+file	upstream/json-testsuite/test_parsing/y_object_duplicated_key.json	17	valid	clean	
+file	upstream/json-testsuite/test_parsing/y_object_duplicated_key_and_value.json	17	valid	clean	
+file	upstream/json-testsuite/test_parsing/y_object_empty.json	2	valid	clean	
+file	upstream/json-testsuite/test_parsing/y_object_empty_key.json	6	valid	clean	
+file	upstream/json-testsuite/test_parsing/y_object_escaped_null_in_key.json	20	valid	clean	
+file	upstream/json-testsuite/test_parsing/y_object_extreme_numbers.json	35	valid	clean	
+file	upstream/json-testsuite/test_parsing/y_object_long_strings.json	108	valid	clean	
+file	upstream/json-testsuite/test_parsing/y_object_simple.json	8	valid	clean	
+file	upstream/json-testsuite/test_parsing/y_object_string_unicode.json	110	valid	clean	
+file	upstream/json-testsuite/test_parsing/y_object_with_newlines.json	12	valid	clean	
+file	upstream/json-testsuite/test_parsing/y_string_1_2_3_bytes_UTF-8_sequences.json	22	valid	clean	
+file	upstream/json-testsuite/test_parsing/y_string_accepted_surrogate_pair.json	16	valid	clean	
+file	upstream/json-testsuite/test_parsing/y_string_accepted_surrogate_pairs.json	28	valid	clean	
+file	upstream/json-testsuite/test_parsing/y_string_allowed_escapes.json	20	valid	clean	
+file	upstream/json-testsuite/test_parsing/y_string_backslash_and_u_escaped_zero.json	11	valid	clean	
+file	upstream/json-testsuite/test_parsing/y_string_backslash_doublequotes.json	6	valid	clean	
+file	upstream/json-testsuite/test_parsing/y_string_comments.json	17	valid	clean	
+file	upstream/json-testsuite/test_parsing/y_string_double_escape_a.json	7	valid	clean	
+file	upstream/json-testsuite/test_parsing/y_string_double_escape_n.json	7	valid	clean	
+file	upstream/json-testsuite/test_parsing/y_string_escaped_control_character.json	10	valid	clean	
+file	upstream/json-testsuite/test_parsing/y_string_escaped_noncharacter.json	10	valid	clean	
+file	upstream/json-testsuite/test_parsing/y_string_in_array.json	7	valid	clean	
+file	upstream/json-testsuite/test_parsing/y_string_in_array_with_leading_space.json	8	valid	clean	
+file	upstream/json-testsuite/test_parsing/y_string_last_surrogates_1_and_2.json	16	valid	clean	
+file	upstream/json-testsuite/test_parsing/y_string_nbsp_uescaped.json	17	valid	clean	
+file	upstream/json-testsuite/test_parsing/y_string_nonCharacterInUTF-8_U+10FFFF.json	8	valid	clean	
+file	upstream/json-testsuite/test_parsing/y_string_nonCharacterInUTF-8_U+FFFF.json	7	valid	clean	
+file	upstream/json-testsuite/test_parsing/y_string_null_escape.json	10	valid	clean	
+file	upstream/json-testsuite/test_parsing/y_string_one-byte-utf-8.json	10	valid	clean	
+file	upstream/json-testsuite/test_parsing/y_string_pi.json	6	valid	clean	
+file	upstream/json-testsuite/test_parsing/y_string_reservedCharacterInUTF-8_U+1BFFF.json	8	valid	clean	
+file	upstream/json-testsuite/test_parsing/y_string_simple_ascii.json	8	valid	clean	
+file	upstream/json-testsuite/test_parsing/y_string_space.json	3	valid	clean	
+file	upstream/json-testsuite/test_parsing/y_string_surrogates_U+1D11E_MUSICAL_SYMBOL_G_CLEF.json	16	valid	clean	
+file	upstream/json-testsuite/test_parsing/y_string_three-byte-utf-8.json	10	valid	clean	
+file	upstream/json-testsuite/test_parsing/y_string_two-byte-utf-8.json	10	valid	clean	
+file	upstream/json-testsuite/test_parsing/y_string_u+2028_line_sep.json	7	valid	clean	
+file	upstream/json-testsuite/test_parsing/y_string_u+2029_par_sep.json	7	valid	clean	
+file	upstream/json-testsuite/test_parsing/y_string_uEscape.json	28	valid	clean	
+file	upstream/json-testsuite/test_parsing/y_string_uescaped_newline.json	17	valid	clean	
+file	upstream/json-testsuite/test_parsing/y_string_unescaped_char_delete.json	5	valid	clean	
+file	upstream/json-testsuite/test_parsing/y_string_unicode.json	10	valid	clean	
+file	upstream/json-testsuite/test_parsing/y_string_unicodeEscapedBackslash.json	10	valid	clean	
+file	upstream/json-testsuite/test_parsing/y_string_unicode_2.json	13	valid	clean	
+file	upstream/json-testsuite/test_parsing/y_string_unicode_U+10FFFE_nonchar.json	16	valid	clean	
+file	upstream/json-testsuite/test_parsing/y_string_unicode_U+1FFFE_nonchar.json	16	valid	clean	
+file	upstream/json-testsuite/test_parsing/y_string_unicode_U+200B_ZERO_WIDTH_SPACE.json	10	valid	clean	
+file	upstream/json-testsuite/test_parsing/y_string_unicode_U+2064_invisible_plus.json	10	valid	clean	
+file	upstream/json-testsuite/test_parsing/y_string_unicode_U+FDD0_nonchar.json	10	valid	clean	
+file	upstream/json-testsuite/test_parsing/y_string_unicode_U+FFFE_nonchar.json	10	valid	clean	
+file	upstream/json-testsuite/test_parsing/y_string_unicode_escaped_double_quote.json	10	valid	clean	
+file	upstream/json-testsuite/test_parsing/y_string_utf8.json	11	valid	clean	
+file	upstream/json-testsuite/test_parsing/y_string_with_del_character.json	7	valid	clean	
+file	upstream/json-testsuite/test_parsing/y_structure_lonely_false.json	5	valid	clean	
+file	upstream/json-testsuite/test_parsing/y_structure_lonely_int.json	2	valid	clean	
+file	upstream/json-testsuite/test_parsing/y_structure_lonely_negative_real.json	4	valid	clean	
+file	upstream/json-testsuite/test_parsing/y_structure_lonely_null.json	4	valid	clean	
+file	upstream/json-testsuite/test_parsing/y_structure_lonely_string.json	5	valid	clean	
+file	upstream/json-testsuite/test_parsing/y_structure_lonely_true.json	4	valid	clean	
+file	upstream/json-testsuite/test_parsing/y_structure_string_empty.json	2	valid	clean	
+file	upstream/json-testsuite/test_parsing/y_structure_trailing_newline.json	6	valid	clean	
+file	upstream/json-testsuite/test_parsing/y_structure_true_in_array.json	6	valid	clean	
+file	upstream/json-testsuite/test_parsing/y_structure_whitespace_array.json	4	valid	clean	
+file	upstream/json-testsuite/test_transform/number_-9223372036854775808.json	23	unspecified	clean	
+file	upstream/json-testsuite/test_transform/number_-9223372036854775809.json	23	unspecified	clean	
+file	upstream/json-testsuite/test_transform/number_1.0.json	6	unspecified	clean	
+file	upstream/json-testsuite/test_transform/number_1.000000000000000005.json	23	unspecified	clean	
+file	upstream/json-testsuite/test_transform/number_1000000000000000.json	19	unspecified	clean	
+file	upstream/json-testsuite/test_transform/number_10000000000000000999.json	23	unspecified	clean	
+file	upstream/json-testsuite/test_transform/number_1e-999.json	9	unspecified	clean	
+file	upstream/json-testsuite/test_transform/number_1e6.json	6	unspecified	clean	
+file	upstream/json-testsuite/test_transform/number_9223372036854775807.json	22	unspecified	clean	
+file	upstream/json-testsuite/test_transform/number_9223372036854775808.json	22	unspecified	clean	
+file	upstream/json-testsuite/test_transform/object_key_nfc_nfd.json	24	unspecified	clean	
+file	upstream/json-testsuite/test_transform/object_key_nfd_nfc.json	24	unspecified	clean	
+file	upstream/json-testsuite/test_transform/object_same_key_different_values.json	13	unspecified	clean	
+file	upstream/json-testsuite/test_transform/object_same_key_same_value.json	13	unspecified	clean	
+file	upstream/json-testsuite/test_transform/object_same_key_unclear_values.json	16	unspecified	clean	
+file	upstream/json-testsuite/test_transform/string_1_escaped_invalid_codepoint.json	10	unspecified	clean	
+file	upstream/json-testsuite/test_transform/string_1_invalid_codepoint.json	7	unspecified	invalid_utf8	
+file	upstream/json-testsuite/test_transform/string_2_escaped_invalid_codepoints.json	16	unspecified	clean	
+file	upstream/json-testsuite/test_transform/string_2_invalid_codepoints.json	10	unspecified	invalid_utf8	
+file	upstream/json-testsuite/test_transform/string_3_escaped_invalid_codepoints.json	22	unspecified	clean	
+file	upstream/json-testsuite/test_transform/string_3_invalid_codepoints.json	13	unspecified	invalid_utf8	
+file	upstream/json-testsuite/test_transform/string_with_escaped_NULL.json	12	unspecified	clean	
+# summary	expected	files	bytes	clean_files	clean_bytes	syntax_errors	invalid_utf8	runtime_errors
+summary	valid	185	2238	185	2238	0	0	0
+summary	invalid	320	352648	5	58	303	12	0
+summary	unspecified	625	2958194	608	2958055	1	16	0

@@ -1,0 +1,7 @@
+
+const N: i32 = 5;
+
+trait Foo {
+    const X: u8;
+}
+

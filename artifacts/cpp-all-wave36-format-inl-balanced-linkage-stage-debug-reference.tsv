@@ -1,0 +1,75 @@
+# language=cpp	asast_grammar=Language::by_name	tree_sitter_grammar=cpp	tree_sitter_version=0.23.4
+path	bytes	asast_status	asast_errors	asast_first_error	asast_nodes	tree_sitter_status	tree_sitter_first_error	tree_sitter_errors	tree_sitter_missing	tree_sitter_nodes	tree_sitter_grammar	tree_sitter_version
+"upstream/fmt/include/fmt/args.h"	7224	clean	0		4348	rejected	463	10	3	1780	cpp	0.23.4
+"upstream/fmt/include/fmt/base.h"	234	clean	0		9	clean		0	0	13	cpp	0.23.4
+"upstream/fmt/include/fmt/chrono.h"	79596	clean	0		81448	rejected	601	111	3	26407	cpp	0.23.4
+"upstream/fmt/include/fmt/color.h"	25322	clean	0		17894	rejected	264	11	1	5488	cpp	0.23.4
+"upstream/fmt/include/fmt/compile.h"	21315	clean	0		18636	rejected	473	4	3	6604	cpp	0.23.4
+"upstream/fmt/include/fmt/core.h"	103096	rejected	16689	5280	21479	rejected	6692	194	22	29161	cpp	0.23.4
+"upstream/fmt/include/fmt/enum.h"	9731	clean	0		6667	rejected	268	16	2	2435	cpp	0.23.4
+"upstream/fmt/include/fmt/fmt-c.h"	7379	clean	0		6504	rejected	196	5	0	1399	cpp	0.23.4
+"upstream/fmt/include/fmt/format-inl.h"	83843	clean	0		101147	rejected	935	25	3	19342	cpp	0.23.4
+"upstream/fmt/include/fmt/format.h"	173746	rejected	30308	7045	35081	rejected	1513	154	25	50532	cpp	0.23.4
+"upstream/fmt/include/fmt/os.h"	12648	clean	0		5837	rejected	408	24	6	2381	cpp	0.23.4
+"upstream/fmt/include/fmt/ostream.h"	5181	clean	0		4207	rejected	742	5	3	1518	cpp	0.23.4
+"upstream/fmt/include/fmt/printf.h"	22142	clean	0		22637	rejected	430	11	1	7072	cpp	0.23.4
+"upstream/fmt/include/fmt/ranges.h"	30050	clean	0		25710	rejected	446	38	7	9932	cpp	0.23.4
+"upstream/fmt/include/fmt/std.h"	27636	clean	0		27234	rejected	789	28	1	9383	cpp	0.23.4
+"upstream/fmt/include/fmt/xchar.h"	14320	clean	0		13122	rejected	485	14	3	5071	cpp	0.23.4
+"upstream/fmt/src/fmt-c.cc"	2403	clean	0		2833	rejected	1661	3	2	737	cpp	0.23.4
+"upstream/fmt/src/fmt.cc"	3633	clean	0		1765	rejected	1554	20	0	573	cpp	0.23.4
+"upstream/fmt/src/format.cc"	1247	clean	0		523	rejected	232	2	2	300	cpp	0.23.4
+"upstream/fmt/src/os.cc"	11407	clean	0		12561	rejected	3240	2	3	3319	cpp	0.23.4
+"upstream/fmt/test/add-subdirectory-test/main.cc"	128	clean	0		267	clean		0	0	71	cpp	0.23.4
+"upstream/fmt/test/args-test.cc"	5801	clean	0		8168	rejected	1004	3	0	2259	cpp	0.23.4
+"upstream/fmt/test/assert-test.cc"	875	clean	0		595	clean		0	0	144	cpp	0.23.4
+"upstream/fmt/test/chrono-test.cc"	45650	clean	0		80972	rejected	13543	1	0	19151	cpp	0.23.4
+"upstream/fmt/test/color-test.cc"	6868	clean	0		10273	clean		0	0	2490	cpp	0.23.4
+"upstream/fmt/test/compile-test.cc"	21258	clean	0		35125	rejected	746	14	0	8357	cpp	0.23.4
+"upstream/fmt/test/core-test.cc"	28482	clean	0		35585	rejected	4212	20	5	10474	cpp	0.23.4
+"upstream/fmt/test/cuda-test/cpp14.cc"	418	clean	0		164	clean		0	0	59	cpp	0.23.4
+"upstream/fmt/test/detect-stdfs.cc"	630	clean	0		219	clean		0	0	67	cpp	0.23.4
+"upstream/fmt/test/enforce-checks-test.cc"	1769	clean	0		2597	clean		0	0	657	cpp	0.23.4
+"upstream/fmt/test/enum-test.cc"	12052	clean	0		15970	rejected	513	52	0	4298	cpp	0.23.4
+"upstream/fmt/test/find-package-test/main.cc"	130	clean	0		267	clean		0	0	71	cpp	0.23.4
+"upstream/fmt/test/format-impl-test.cc"	14802	clean	0		23578	rejected	9730	1	0	5473	cpp	0.23.4
+"upstream/fmt/test/format-test.cc"	113151	rejected	23822	1459	26790	rejected	943	18	3	42354	cpp	0.23.4
+"upstream/fmt/test/fuzzing/chrono-duration.cc"	3331	clean	0		4716	clean		0	0	1113	cpp	0.23.4
+"upstream/fmt/test/fuzzing/chrono-timepoint.cc"	828	clean	0		737	clean		0	0	252	cpp	0.23.4
+"upstream/fmt/test/fuzzing/float.cc"	1219	clean	0		1386	clean		0	0	394	cpp	0.23.4
+"upstream/fmt/test/fuzzing/fuzzer-common.h"	2415	clean	0		1387	clean		0	0	513	cpp	0.23.4
+"upstream/fmt/test/fuzzing/main.cc"	592	clean	0		983	clean		0	0	273	cpp	0.23.4
+"upstream/fmt/test/fuzzing/named-arg.cc"	2266	clean	0		2913	clean		0	0	774	cpp	0.23.4
+"upstream/fmt/test/fuzzing/one-arg.cc"	2048	clean	0		2925	clean		0	0	781	cpp	0.23.4
+"upstream/fmt/test/fuzzing/two-args.cc"	2343	clean	0		3055	clean		0	0	814	cpp	0.23.4
+"upstream/fmt/test/gtest-extra-test.cc"	13814	clean	0		15283	rejected	888	20	0	3534	cpp	0.23.4
+"upstream/fmt/test/gtest-extra.cc"	2053	clean	0		2260	clean		0	0	620	cpp	0.23.4
+"upstream/fmt/test/gtest-extra.h"	7716	clean	0		2405	clean		0	0	539	cpp	0.23.4
+"upstream/fmt/test/gtest/gmock-gtest-all.cc"	532839	clean	0		324459	rejected	5458	72	83	98336	cpp	0.23.4
+"upstream/fmt/test/gtest/gmock/gmock.h"	454768	rejected	46581	15957	56369	rejected	15956	126	100	72739	cpp	0.23.4
+"upstream/fmt/test/gtest/gtest/gtest-spi.h"	10112	clean	0		1505	rejected	1956	8	3	423	cpp	0.23.4
+"upstream/fmt/test/gtest/gtest/gtest.h"	474166	rejected	36352	33933	48561	rejected	2367	265	72	60253	cpp	0.23.4
+"upstream/fmt/test/header-only-test.cc"	288	clean	0		202	clean		0	0	66	cpp	0.23.4
+"upstream/fmt/test/mock-allocator.h"	2263	clean	0		1725	rejected	833	0	2	685	cpp	0.23.4
+"upstream/fmt/test/module-test.cc"	11813	clean	0		19478	rejected	412	19	0	4623	cpp	0.23.4
+"upstream/fmt/test/no-builtin-types-test.cc"	830	clean	0		955	clean		0	0	244	cpp	0.23.4
+"upstream/fmt/test/noexception-test.cc"	460	clean	0		79	clean		0	0	73	cpp	0.23.4
+"upstream/fmt/test/os-test.cc"	16356	clean	0		23798	clean		0	0	5838	cpp	0.23.4
+"upstream/fmt/test/ostream-test.cc"	8556	clean	0		11357	rejected	1962	2	4	3377	cpp	0.23.4
+"upstream/fmt/test/perf-sanity.cc"	764	clean	0		691	clean		0	0	211	cpp	0.23.4
+"upstream/fmt/test/posix-mock-test.cc"	11175	clean	0		15246	clean		0	0	3692	cpp	0.23.4
+"upstream/fmt/test/posix-mock.h"	1579	clean	0		975	clean		0	0	422	cpp	0.23.4
+"upstream/fmt/test/printf-test.cc"	22286	clean	0		37191	rejected	14088	6	1	8212	cpp	0.23.4
+"upstream/fmt/test/ranges-odr-test.cc"	501	clean	0		387	clean		0	0	101	cpp	0.23.4
+"upstream/fmt/test/ranges-test.cc"	28052	clean	0		39931	rejected	377	7	1	11613	cpp	0.23.4
+"upstream/fmt/test/scan-test.cc"	5333	clean	0		8505	clean		0	0	2333	cpp	0.23.4
+"upstream/fmt/test/scan.h"	20462	clean	0		21478	rejected	348	20	20	7357	cpp	0.23.4
+"upstream/fmt/test/static-export-test/library.cc"	142	clean	0		196	clean		0	0	55	cpp	0.23.4
+"upstream/fmt/test/static-export-test/main.cc"	114	clean	0		123	clean		0	0	49	cpp	0.23.4
+"upstream/fmt/test/std-test.cc"	22024	clean	0		33360	rejected	17787	1	0	8917	cpp	0.23.4
+"upstream/fmt/test/test-assert.h"	1143	clean	0		398	clean		0	0	162	cpp	0.23.4
+"upstream/fmt/test/test-main.cc"	1233	clean	0		761	clean		0	0	177	cpp	0.23.4
+"upstream/fmt/test/unicode-test.cc"	1337	clean	0		1431	clean		0	0	412	cpp	0.23.4
+"upstream/fmt/test/util.cc"	1281	clean	0		1378	clean		0	0	424	cpp	0.23.4
+"upstream/fmt/test/util.h"	1820	clean	0		1388	clean		0	0	562	cpp	0.23.4
+"upstream/fmt/test/xchar-test.cc"	16497	clean	0		26269	rejected	7900	0	1	6728	cpp	0.23.4

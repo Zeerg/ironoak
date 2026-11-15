@@ -1,0 +1,642 @@
+variable_declaration	const indexed = new C[x]();
+variable_declarators	indexed = new C[x]()
+variable_declarator	indexed = new C[x]()
+binding_pattern	indexed
+identifier_name	indexed
+identifier	indexed
+identifier_token	indexed
+optional_type	
+optional_initializer	= new C[x]()
+const	const
+=	=
+;	;
+expression	new C[x]()
+assignment_expression	new C[x]()
+logical_or_expression	new C[x]()
+logical_and_expression	new C[x]()
+equality_expression	new C[x]()
+comparison_expression	new C[x]()
+relational_expression	new C[x]()
+additive_expression	new C[x]()
+multiplicative_expression	new C[x]()
+unary_expression	new C[x]()
+postfix_expression	new C[x]()
+primary_expression	new C[x]()
+new	new
+indexed_constructor_target	C[x]
+qualified_name	C
+identifier_name	C
+identifier	C
+identifier_token	C
+[	[
+expression	x
+assignment_expression	x
+logical_or_expression	x
+logical_and_expression	x
+equality_expression	x
+comparison_expression	x
+relational_expression	x
+additive_expression	x
+multiplicative_expression	x
+unary_expression	x
+postfix_expression	x
+primary_expression	x
+identifier_name	x
+identifier	x
+identifier_token	x
+]	]
+arguments	()
+(	(
+)	)
+return_statement	return new HttpErrorByCode[this.errorHttpStatusCode]();
+return	return
+expression	new HttpErrorByCode[this.errorHttpStatusCode]()
+assignment_expression	new HttpErrorByCode[this.errorHttpStatusCode]()
+logical_or_expression	new HttpErrorByCode[this.errorHttpStatusCode]()
+logical_and_expression	new HttpErrorByCode[this.errorHttpStatusCode]()
+equality_expression	new HttpErrorByCode[this.errorHttpStatusCode]()
+comparison_expression	new HttpErrorByCode[this.errorHttpStatusCode]()
+relational_expression	new HttpErrorByCode[this.errorHttpStatusCode]()
+additive_expression	new HttpErrorByCode[this.errorHttpStatusCode]()
+multiplicative_expression	new HttpErrorByCode[this.errorHttpStatusCode]()
+unary_expression	new HttpErrorByCode[this.errorHttpStatusCode]()
+postfix_expression	new HttpErrorByCode[this.errorHttpStatusCode]()
+primary_expression	new HttpErrorByCode[this.errorHttpStatusCode]()
+indexed_constructor_target	HttpErrorByCode[this.errorHttpStatusCode]
+qualified_name	HttpErrorByCode
+identifier_name	HttpErrorByCode
+identifier	HttpErrorByCode
+identifier_token	HttpErrorByCode
+expression	this.errorHttpStatusCode
+assignment_expression	this.errorHttpStatusCode
+logical_or_expression	this.errorHttpStatusCode
+logical_and_expression	this.errorHttpStatusCode
+equality_expression	this.errorHttpStatusCode
+comparison_expression	this.errorHttpStatusCode
+relational_expression	this.errorHttpStatusCode
+additive_expression	this.errorHttpStatusCode
+multiplicative_expression	this.errorHttpStatusCode
+unary_expression	this.errorHttpStatusCode
+postfix_expression	this.errorHttpStatusCode
+postfix_expression	this
+primary_expression	this
+identifier_name	this
+identifier	this
+identifier_token	this
+.	.
+property_name	errorHttpStatusCode
+identifier_name	errorHttpStatusCode
+identifier	errorHttpStatusCode
+identifier_token	errorHttpStatusCode
+statement	new StatementConstructors[statementKey](value, ...rest,);
+matched_statement	new StatementConstructors[statementKey](value, ...rest,);
+non_if_statement	new StatementConstructors[statementKey](value, ...rest,);
+statement_expression	new StatementConstructors[statementKey](value, ...rest,)
+statement_assignment	new StatementConstructors[statementKey](value, ...rest,)
+statement_logical_or	new StatementConstructors[statementKey](value, ...rest,)
+statement_logical_and	new StatementConstructors[statementKey](value, ...rest,)
+statement_equality	new StatementConstructors[statementKey](value, ...rest,)
+statement_compare	new StatementConstructors[statementKey](value, ...rest,)
+statement_relational	new StatementConstructors[statementKey](value, ...rest,)
+statement_additive	new StatementConstructors[statementKey](value, ...rest,)
+statement_multiply	new StatementConstructors[statementKey](value, ...rest,)
+statement_unary	new StatementConstructors[statementKey](value, ...rest,)
+statement_postfix_expression	new StatementConstructors[statementKey](value, ...rest,)
+statement_primary	new StatementConstructors[statementKey](value, ...rest,)
+indexed_constructor_target	StatementConstructors[statementKey]
+qualified_name	StatementConstructors
+identifier_name	StatementConstructors
+identifier	StatementConstructors
+identifier_token	StatementConstructors
+expression	statementKey
+assignment_expression	statementKey
+logical_or_expression	statementKey
+logical_and_expression	statementKey
+equality_expression	statementKey
+comparison_expression	statementKey
+relational_expression	statementKey
+additive_expression	statementKey
+multiplicative_expression	statementKey
+unary_expression	statementKey
+postfix_expression	statementKey
+primary_expression	statementKey
+identifier_name	statementKey
+identifier	statementKey
+identifier_token	statementKey
+arguments	(value, ...rest,)
+trailing_argument_list	value, ...rest,
+argument_list	value, ...rest
+argument_list	value
+argument	value
+expression	value
+assignment_expression	value
+logical_or_expression	value
+logical_and_expression	value
+equality_expression	value
+comparison_expression	value
+relational_expression	value
+additive_expression	value
+multiplicative_expression	value
+unary_expression	value
+postfix_expression	value
+primary_expression	value
+identifier_name	value
+identifier	value
+identifier_token	value
+,	,
+argument	...rest
+spread_element	...rest
+assignment_expression	rest
+logical_or_expression	rest
+logical_and_expression	rest
+equality_expression	rest
+comparison_expression	rest
+relational_expression	rest
+additive_expression	rest
+multiplicative_expression	rest
+unary_expression	rest
+postfix_expression	rest
+primary_expression	rest
+identifier_name	rest
+identifier	rest
+identifier_token	rest
+expression	(new GroupedConstructors[groupKey](value))
+postfix_expression	(new GroupedConstructors[groupKey](value))
+primary_expression	(new GroupedConstructors[groupKey](value))
+parenthesized_assignment_expression	new GroupedConstructors[groupKey](value)
+parenthesized_logical_or_expression	new GroupedConstructors[groupKey](value)
+parenthesized_logical_and_expression	new GroupedConstructors[groupKey](value)
+parenthesized_equality_expression	new GroupedConstructors[groupKey](value)
+parenthesized_comparison_expression	new GroupedConstructors[groupKey](value)
+parenthesized_relational_expression	new GroupedConstructors[groupKey](value)
+parenthesized_additive_expression	new GroupedConstructors[groupKey](value)
+parenthesized_multiplicative_expression	new GroupedConstructors[groupKey](value)
+parenthesized_unary_expression	new GroupedConstructors[groupKey](value)
+parenthesized_postfix_expression	new GroupedConstructors[groupKey](value)
+parenthesized_primary_expression	new GroupedConstructors[groupKey](value)
+indexed_constructor_target	GroupedConstructors[groupKey]
+qualified_name	GroupedConstructors
+identifier_name	GroupedConstructors
+identifier	GroupedConstructors
+identifier_token	GroupedConstructors
+expression	groupKey
+primary_expression	groupKey
+identifier_name	groupKey
+identifier	groupKey
+identifier_token	groupKey
+expression	[new ArrayConstructors[arrayKey](value),]
+primary_expression	[new ArrayConstructors[arrayKey](value),]
+noncandidate_array	[new ArrayConstructors[arrayKey](value),]
+noncandidate_array_elements	new ArrayConstructors[arrayKey](value),
+array_value_expression	new ArrayConstructors[arrayKey](value)
+array_value_assignment_expression	new ArrayConstructors[arrayKey](value)
+array_value_logical_or_expression	new ArrayConstructors[arrayKey](value)
+array_value_logical_and_expression	new ArrayConstructors[arrayKey](value)
+array_value_equality_expression	new ArrayConstructors[arrayKey](value)
+array_value_comparison_expression	new ArrayConstructors[arrayKey](value)
+array_value_relational_expression	new ArrayConstructors[arrayKey](value)
+array_value_additive_expression	new ArrayConstructors[arrayKey](value)
+array_value_multiplicative_expression	new ArrayConstructors[arrayKey](value)
+array_value_unary_expression	new ArrayConstructors[arrayKey](value)
+array_value_postfix_expression	new ArrayConstructors[arrayKey](value)
+array_value_primary_expression	new ArrayConstructors[arrayKey](value)
+indexed_constructor_target	ArrayConstructors[arrayKey]
+qualified_name	ArrayConstructors
+identifier_name	ArrayConstructors
+identifier	ArrayConstructors
+identifier_token	ArrayConstructors
+expression	arrayKey
+primary_expression	arrayKey
+identifier_name	arrayKey
+identifier	arrayKey
+identifier_token	arrayKey
+array_element_tail	,
+array_elements	
+primary_expression	new api.errors.Constructors[code](message, options,)
+indexed_constructor_target	api.errors.Constructors[code]
+qualified_name	api.errors.Constructors
+qualified_name	api.errors
+qualified_name	api
+identifier_name	api
+identifier	api
+identifier_token	api
+identifier	errors
+identifier_token	errors
+identifier	Constructors
+identifier_token	Constructors
+expression	code
+primary_expression	code
+identifier_name	code
+identifier	code
+identifier_token	code
+arguments	(message, options,)
+trailing_argument_list	message, options,
+argument_list	message, options
+argument_list	message
+argument	message
+expression	message
+primary_expression	message
+identifier_name	message
+identifier	message
+identifier_token	message
+argument	options
+expression	options
+primary_expression	options
+identifier_name	options
+identifier	options
+identifier_token	options
+primary_expression	new Tables[outer][inner](value)
+indexed_constructor_target	Tables[outer][inner]
+indexed_constructor_target	Tables[outer]
+qualified_name	Tables
+identifier_name	Tables
+identifier	Tables
+identifier_token	Tables
+expression	outer
+primary_expression	outer
+identifier_name	outer
+identifier	outer
+identifier_token	outer
+expression	inner
+primary_expression	inner
+identifier_name	inner
+identifier	inner
+identifier_token	inner
+primary_expression	new Registry[key].Factory(value)
+indexed_constructor_target	Registry[key].Factory
+indexed_constructor_target	Registry[key]
+qualified_name	Registry
+identifier_name	Registry
+identifier	Registry
+identifier_token	Registry
+expression	key
+assignment_expression	key
+logical_or_expression	key
+logical_and_expression	key
+equality_expression	key
+comparison_expression	key
+relational_expression	key
+additive_expression	key
+multiplicative_expression	key
+unary_expression	key
+postfix_expression	key
+primary_expression	key
+identifier_name	key
+identifier	key
+identifier_token	key
+property_name	Factory
+identifier_name	Factory
+identifier	Factory
+identifier_token	Factory
+primary_expression	new Registry[first].factories[second].Ctor(value)
+indexed_constructor_target	Registry[first].factories[second].Ctor
+indexed_constructor_target	Registry[first].factories[second]
+indexed_constructor_target	Registry[first].factories
+indexed_constructor_target	Registry[first]
+expression	first
+primary_expression	first
+identifier_name	first
+identifier	first
+identifier_token	first
+property_name	factories
+identifier_name	factories
+identifier	factories
+identifier_token	factories
+expression	second
+primary_expression	second
+identifier_name	second
+identifier	second
+identifier_token	second
+property_name	Ctor
+identifier_name	Ctor
+identifier	Ctor
+identifier_token	Ctor
+primary_expression	new Registry[key].default()
+indexed_constructor_target	Registry[key].default
+property_name	default
+property_keyword_identifier_name	default
+property_keyword_identifier	default
+default	default
+primary_expression	new Registry[choose(key)]()
+indexed_constructor_target	Registry[choose(key)]
+expression	choose(key)
+assignment_expression	choose(key)
+logical_or_expression	choose(key)
+logical_and_expression	choose(key)
+equality_expression	choose(key)
+comparison_expression	choose(key)
+relational_expression	choose(key)
+additive_expression	choose(key)
+multiplicative_expression	choose(key)
+unary_expression	choose(key)
+postfix_expression	choose(key)
+call_expression	choose(key)
+postfix_expression	choose
+primary_expression	choose
+identifier_name	choose
+identifier	choose
+identifier_token	choose
+arguments	(key)
+argument_list	key
+argument	key
+primary_expression	new Registry[ready ? first : second]()
+indexed_constructor_target	Registry[ready ? first : second]
+expression	ready ? first : second
+assignment_expression	ready ? first : second
+conditional_expression	ready ? first : second
+logical_or_expression	ready
+logical_and_expression	ready
+equality_expression	ready
+comparison_expression	ready
+relational_expression	ready
+additive_expression	ready
+multiplicative_expression	ready
+unary_expression	ready
+postfix_expression	ready
+primary_expression	ready
+identifier_name	ready
+identifier	ready
+identifier_token	ready
+?	?
+:	:
+assignment_expression	second
+primary_expression	new Registry[(key)]()
+indexed_constructor_target	Registry[(key)]
+expression	(key)
+primary_expression	(key)
+parenthesized_identifier	(key)
+parenthesized_identifier_expression	key
+primary_expression	new Registry[new Key(value)]()
+indexed_constructor_target	Registry[new Key(value)]
+expression	new Key(value)
+assignment_expression	new Key(value)
+logical_or_expression	new Key(value)
+logical_and_expression	new Key(value)
+equality_expression	new Key(value)
+comparison_expression	new Key(value)
+relational_expression	new Key(value)
+additive_expression	new Key(value)
+multiplicative_expression	new Key(value)
+unary_expression	new Key(value)
+postfix_expression	new Key(value)
+primary_expression	new Key(value)
+qualified_name	Key
+identifier_name	Key
+identifier	Key
+identifier_token	Key
+arguments	(value)
+primary_expression	new Registry[new Keys[key](value)]()
+indexed_constructor_target	Registry[new Keys[key](value)]
+expression	new Keys[key](value)
+primary_expression	new Keys[key](value)
+indexed_constructor_target	Keys[key]
+qualified_name	Keys
+identifier_name	Keys
+identifier	Keys
+identifier_token	Keys
+statement_call_expression	consume(new ArgumentConstructors[argKey](value))
+arguments	(new ArgumentConstructors[argKey](value))
+argument_list	new ArgumentConstructors[argKey](value)
+argument	new ArgumentConstructors[argKey](value)
+expression	new ArgumentConstructors[argKey](value)
+primary_expression	new ArgumentConstructors[argKey](value)
+indexed_constructor_target	ArgumentConstructors[argKey]
+qualified_name	ArgumentConstructors
+expression	argKey
+identifier_name	argKey
+identifier	argKey
+identifier_token	argKey
+arrow_function	item => new ArrowConstructors[arrowKey](item)
+arrow_body	new ArrowConstructors[arrowKey](item)
+statement_assignment	new ArrowConstructors[arrowKey](item)
+statement_logical_or	new ArrowConstructors[arrowKey](item)
+statement_logical_and	new ArrowConstructors[arrowKey](item)
+statement_equality	new ArrowConstructors[arrowKey](item)
+statement_compare	new ArrowConstructors[arrowKey](item)
+statement_relational	new ArrowConstructors[arrowKey](item)
+statement_additive	new ArrowConstructors[arrowKey](item)
+statement_multiply	new ArrowConstructors[arrowKey](item)
+statement_unary	new ArrowConstructors[arrowKey](item)
+statement_postfix_expression	new ArrowConstructors[arrowKey](item)
+statement_primary	new ArrowConstructors[arrowKey](item)
+indexed_constructor_target	ArrowConstructors[arrowKey]
+qualified_name	ArrowConstructors
+expression	arrowKey
+identifier_name	arrowKey
+identifier	arrowKey
+identifier_token	arrowKey
+arguments	(item)
+argument_list	item
+argument	item
+object_literal	{ error: new ObjectConstructors[objectKey](message) }
+noncandidate_object	{ error: new ObjectConstructors[objectKey](message) }
+nonshorthand_property	error: new ObjectConstructors[objectKey](message)
+expression	new ObjectConstructors[objectKey](message)
+primary_expression	new ObjectConstructors[objectKey](message)
+indexed_constructor_target	ObjectConstructors[objectKey]
+qualified_name	ObjectConstructors
+expression	objectKey
+identifier_name	objectKey
+identifier	objectKey
+identifier_token	objectKey
+arguments	(message)
+expression	new C[x]()[resultKey]
+postfix_expression	new C[x]()[resultKey]
+expression	resultKey
+assignment_expression	resultKey
+logical_or_expression	resultKey
+logical_and_expression	resultKey
+equality_expression	resultKey
+comparison_expression	resultKey
+relational_expression	resultKey
+additive_expression	resultKey
+multiplicative_expression	resultKey
+unary_expression	resultKey
+postfix_expression	resultKey
+primary_expression	resultKey
+identifier_name	resultKey
+identifier	resultKey
+identifier_token	resultKey
+expression	new C[x]().message
+postfix_expression	new C[x]().message
+property_name	message
+expression	new C[x]()(value)
+postfix_expression	new C[x]()(value)
+call_expression	new C[x]()(value)
+expression	new C[x]().items[resultKey](value)
+postfix_expression	new C[x]().items[resultKey](value)
+call_expression	new C[x]().items[resultKey](value)
+postfix_expression	new C[x]().items[resultKey]
+postfix_expression	new C[x]().items
+property_name	items
+identifier_name	items
+identifier	items
+identifier_token	items
+statement_expression	new StatementConstructors[statementKey]().message
+statement_postfix_expression	new StatementConstructors[statementKey]().message
+statement_postfix_expression	new StatementConstructors[statementKey]()
+statement_primary	new StatementConstructors[statementKey]()
+expression	(new GroupedConstructors[groupKey]()).message
+postfix_expression	(new GroupedConstructors[groupKey]()).message
+postfix_expression	(new GroupedConstructors[groupKey]())
+primary_expression	(new GroupedConstructors[groupKey]())
+parenthesized_assignment_expression	new GroupedConstructors[groupKey]()
+parenthesized_postfix_expression	new GroupedConstructors[groupKey]()
+parenthesized_primary_expression	new GroupedConstructors[groupKey]()
+noncandidate_array	[new ArrayConstructors[arrayKey]().message]
+array_value_expression	new ArrayConstructors[arrayKey]().message
+array_value_assignment_expression	new ArrayConstructors[arrayKey]().message
+array_value_logical_or_expression	new ArrayConstructors[arrayKey]().message
+array_value_logical_and_expression	new ArrayConstructors[arrayKey]().message
+array_value_equality_expression	new ArrayConstructors[arrayKey]().message
+array_value_comparison_expression	new ArrayConstructors[arrayKey]().message
+array_value_relational_expression	new ArrayConstructors[arrayKey]().message
+array_value_additive_expression	new ArrayConstructors[arrayKey]().message
+array_value_multiplicative_expression	new ArrayConstructors[arrayKey]().message
+array_value_unary_expression	new ArrayConstructors[arrayKey]().message
+array_value_postfix_expression	new ArrayConstructors[arrayKey]().message
+postfix_expression	new ArrayConstructors[arrayKey]()
+primary_expression	new ArrayConstructors[arrayKey]()
+primary_expression	new Registry[key](...values,)
+arguments	(...values,)
+trailing_argument_list	...values,
+argument_list	...values
+argument	...values
+spread_element	...values
+assignment_expression	values
+primary_expression	values
+identifier_name	values
+identifier	values
+identifier_token	values
+primary_expression	new Registry[key]((value),)
+arguments	((value),)
+trailing_argument_list	(value),
+argument_list	(value)
+argument	(value)
+expression	(value)
+primary_expression	(value)
+parenthesized_identifier	(value)
+parenthesized_identifier_expression	value
+expression	new C()
+postfix_expression	new C()
+primary_expression	new C()
+expression	new C.x()
+postfix_expression	new C.x()
+primary_expression	new C.x()
+qualified_name	C.x
+expression	new api.Box<Item>(value,)
+postfix_expression	new api.Box<Item>(value,)
+primary_expression	new api.Box<Item>(value,)
+qualified_name	api.Box
+identifier	Box
+identifier_token	Box
+type_arguments	<Item>
+<	<
+type_list	Item
+type	Item
+union_type	Item
+intersection_type	Item
+type_postfix	Item
+type_atom	Item
+type_qualified_name	Item
+type_identifier_name	Item
+type_identifier	Item
+identifier_token	Item
+>	>
+arguments	(value,)
+trailing_argument_list	value,
+statement_expression	new OldStatement<Item>(value)
+statement_postfix_expression	new OldStatement<Item>(value)
+statement_primary	new OldStatement<Item>(value)
+qualified_name	OldStatement
+identifier_name	OldStatement
+identifier	OldStatement
+identifier_token	OldStatement
+expression	(new OldGrouped<Item>(value))
+parenthesized_postfix_expression	new OldGrouped<Item>(value)
+parenthesized_primary_expression	new OldGrouped<Item>(value)
+qualified_name	OldGrouped
+identifier_name	OldGrouped
+identifier	OldGrouped
+identifier_token	OldGrouped
+noncandidate_array	[new OldArray<Item>(value)]
+array_value_expression	new OldArray<Item>(value)
+array_value_postfix_expression	new OldArray<Item>(value)
+array_value_primary_expression	new OldArray<Item>(value)
+qualified_name	OldArray
+identifier_name	OldArray
+identifier	OldArray
+identifier_token	OldArray
+expression	new C()[x]
+postfix_expression	new C()[x]
+expression	new C().x
+postfix_expression	new C().x
+property_name	x
+expression	left < right
+assignment_expression	left < right
+logical_or_expression	left < right
+logical_and_expression	left < right
+equality_expression	left < right
+comparison_expression	left < right
+relational_expression	left < right
+relational_expression	left
+additive_expression	left
+multiplicative_expression	left
+unary_expression	left
+postfix_expression	left
+primary_expression	left
+identifier_name	left
+identifier	left
+identifier_token	left
+additive_expression	right
+multiplicative_expression	right
+unary_expression	right
+postfix_expression	right
+primary_expression	right
+identifier_name	right
+identifier	right
+identifier_token	right
+statement_expression	left < right
+statement_assignment	left < right
+statement_logical_or	left < right
+statement_logical_and	left < right
+statement_equality	left < right
+statement_compare	left < right
+statement_relational	left < right
+statement_relational	left
+statement_additive	left
+statement_multiply	left
+statement_unary	left
+statement_postfix_expression	left
+statement_primary	left
+expression	left > right
+relational_expression	left > right
+expression	new C[x]() < limit
+comparison_expression	new C[x]() < limit
+relational_expression	new C[x]() < limit
+relational_expression	new C[x]()
+additive_expression	limit
+multiplicative_expression	limit
+unary_expression	limit
+postfix_expression	limit
+primary_expression	limit
+identifier_name	limit
+identifier	limit
+identifier_token	limit
+expression	(new C[x]()) > limit
+comparison_expression	(new C[x]()) > limit
+relational_expression	(new C[x]()) > limit
+relational_expression	(new C[x]())
+postfix_expression	(new C[x]())
+primary_expression	(new C[x]())
+parenthesized_assignment_expression	new C[x]()
+parenthesized_logical_or_expression	new C[x]()
+parenthesized_logical_and_expression	new C[x]()
+parenthesized_equality_expression	new C[x]()
+parenthesized_comparison_expression	new C[x]()
+parenthesized_relational_expression	new C[x]()
+parenthesized_additive_expression	new C[x]()
+parenthesized_multiplicative_expression	new C[x]()
+parenthesized_unary_expression	new C[x]()
+parenthesized_postfix_expression	new C[x]()
+parenthesized_primary_expression	new C[x]()

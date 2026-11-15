@@ -1,0 +1,35 @@
+# grammar_image	sql	3eae13df143e2849
+# file	path	bytes	expected	result	first_error_byte
+file	examples/bookstore/01_schema.sql	1241	unspecified	clean	
+file	examples/bookstore/02_migration.sql	530	unspecified	clean	
+file	examples/bookstore/03_seed.sql	1139	unspecified	clean	
+file	examples/bookstore/04_queries.sql	672	unspecified	clean	
+file	examples/bookstore/05_views.sql	705	unspecified	clean	
+file	examples/bookstore/06_transaction.sql	572	unspecified	clean	
+file	examples/taskboard/01_schema.sql	1362	unspecified	clean	
+file	examples/taskboard/02_migration.sql	314	unspecified	clean	
+file	examples/taskboard/03_seed.sql	1157	unspecified	clean	
+file	examples/taskboard/04_queries.sql	775	unspecified	clean	
+file	examples/taskboard/05_views.sql	476	unspecified	clean	
+file	examples/taskboard/06_transaction.sql	558	unspecified	clean	
+file	examples/telemetry/01_schema.sql	781	unspecified	clean	
+file	examples/telemetry/02_migration.sql	586	unspecified	clean	
+file	examples/telemetry/03_seed.sql	1094	unspecified	clean	
+file	examples/telemetry/04_queries.sql	851	unspecified	clean	
+file	examples/telemetry/05_views.sql	929	unspecified	clean	
+file	examples/telemetry/06_transaction.sql	480	unspecified	clean	
+file	upstream/chinook/ChinookDatabase/DataSources/Chinook_Db2.sql	604388	unspecified	syntax_error	4098
+file	upstream/chinook/ChinookDatabase/DataSources/Chinook_MySql.sql	600574	unspecified	syntax_error	898
+file	upstream/chinook/ChinookDatabase/DataSources/Chinook_MySql_AutoIncrementPKs.sql	563074	unspecified	syntax_error	915
+file	upstream/chinook/ChinookDatabase/DataSources/Chinook_Oracle.sql	613709	unspecified	syntax_error	884
+file	upstream/chinook/ChinookDatabase/DataSources/Chinook_PostgreSql.sql	600200	unspecified	syntax_error	908
+file	upstream/chinook/ChinookDatabase/DataSources/Chinook_PostgreSql_AutoIncrementPKs.sql	562854	unspecified	syntax_error	925
+file	upstream/chinook/ChinookDatabase/DataSources/Chinook_PostgreSql_SerialPKs.sql	562563	unspecified	syntax_error	918
+file	upstream/chinook/ChinookDatabase/DataSources/Chinook_SqlServer.sql	601344	unspecified	syntax_error	901
+file	upstream/chinook/ChinookDatabase/DataSources/Chinook_SqlServer_AutoIncrementPKs.sql	563826	unspecified	syntax_error	918
+file	upstream/chinook/ChinookDatabase/DataSources/Chinook_Sqlite.sql	595545	unspecified	clean	
+file	upstream/chinook/ChinookDatabase/DataSources/Chinook_Sqlite_AutoIncrementPKs.sql	557539	unspecified	clean	
+# summary	expected	files	bytes	clean_files	clean_bytes	syntax_errors	invalid_utf8	runtime_errors
+summary	valid	0	0	0	0	0	0	0
+summary	invalid	0	0	0	0	0	0	0
+summary	unspecified	29	6439838	20	1167306	9	0	0

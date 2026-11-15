@@ -1,0 +1,755 @@
+use std::collections::{BTreeMap, HashMap, VecDeque};
+
+use crate::{CompileError, Limits, check_limit, check_table};
+
+pub(crate) struct Rule {
+    pub lhs: u32,
+    pub rhs: Vec<u32>,
+}
+
+pub(crate) struct Tables {
+    pub actions: Vec<i32>,
+    pub gotos: Vec<u32>,
+    pub scope_actions: Vec<u32>,
+    pub conflict_lookup: Vec<u32>,
+    pub conflicts: Vec<asast_abi::ConflictCell>,
+    pub choices: Vec<i32>,
+    pub state_count: u32,
+    pub had_conflicts: bool,
+}
+
+pub(crate) struct NameMetadata<'a> {
+    pub scope_events: &'a [(u32, u32, u16, u16)],
+    pub name_terminals: &'a [u32],
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+struct Item {
+    rule: usize,
+    dot: usize,
+    lookahead: u32,
+}
+
+struct DotMeta {
+    target_nt: usize,
+    tail_first: Vec<u64>,
+    nullable_tail: bool,
+}
+
+struct Context<'a> {
+    rules: &'a [Rule],
+    by_lhs: Vec<Vec<usize>>,
+    nt_rule_bits: Vec<Vec<u64>>,
+    dot_meta: Vec<Vec<Option<DotMeta>>>,
+    initial_nt_adds: Vec<Vec<(usize, Vec<u64>)>>,
+    nullable_nt_edges: Vec<Vec<usize>>,
+    terminal_count: usize,
+    nt_count: usize,
+    words: usize,
+    rule_words: usize,
+    limits: &'a Limits,
+}
+
+impl Context<'_> {
+    fn closure(&self, seeds: &[Item]) -> Result<Vec<Item>, CompileError> {
+        let has_nt_seed = seeds.iter().any(|item| {
+            self.dot_meta
+                .get(item.rule)
+                .and_then(|row| row.get(item.dot))
+                .is_some_and(Option::is_some)
+        });
+        if !has_nt_seed {
+            check_limit(seeds.len(), self.limits.max_lr_items, "LR items")?;
+            return Ok(seeds.to_vec());
+        }
+
+        let mut nt_lookaheads = vec![0u64; self.nt_count * self.words];
+        let mut nt_active = vec![false; self.nt_count];
+        let mut queue = VecDeque::new();
+
+        for &item in seeds {
+            if let Some(Some(meta)) = self
+                .dot_meta
+                .get(item.rule)
+                .and_then(|row| row.get(item.dot))
+            {
+                let dst = &mut nt_lookaheads
+                    [meta.target_nt * self.words..(meta.target_nt + 1) * self.words];
+                let mut added = false;
+                for (d, &s) in dst.iter_mut().zip(&meta.tail_first) {
+                    let prev = *d;
+                    *d |= s;
+                    added |= *d != prev;
+                }
+                if meta.nullable_tail {
+                    let la = item.lookahead as usize;
+                    let mask = 1u64 << (la % 64);
+                    let prev = dst[la / 64];
+                    dst[la / 64] |= mask;
+                    added |= dst[la / 64] != prev;
+                }
+                if added && !nt_active[meta.target_nt] {
+                    nt_active[meta.target_nt] = true;
+                    queue.push_back(meta.target_nt);
+                }
+            }
+        }
+
+        let mut nt_initialized = vec![false; self.nt_count];
+        let mut active_nts = Vec::new();
+        while let Some(nt) = queue.pop_front() {
+            nt_active[nt] = false;
+            if !nt_initialized[nt] {
+                nt_initialized[nt] = true;
+                active_nts.push(nt);
+                for (target_nt, tail_first) in &self.initial_nt_adds[nt] {
+                    let dst =
+                        &mut nt_lookaheads[*target_nt * self.words..(*target_nt + 1) * self.words];
+                    let mut changed = false;
+                    for (d, &s) in dst.iter_mut().zip(tail_first) {
+                        let prev = *d;
+                        *d |= s;
+                        changed |= *d != prev;
+                    }
+                    if changed && !nt_active[*target_nt] {
+                        nt_active[*target_nt] = true;
+                        queue.push_back(*target_nt);
+                    }
+                }
+            }
+            for &target_nt in &self.nullable_nt_edges[nt] {
+                if target_nt == nt {
+                    continue;
+                }
+                let mut changed = false;
+                for w in 0..self.words {
+                    let src_word = nt_lookaheads[nt * self.words + w];
+                    let dst_word = &mut nt_lookaheads[target_nt * self.words + w];
+                    let prev = *dst_word;
+                    *dst_word |= src_word;
+                    changed |= *dst_word != prev;
+                }
+                if changed && !nt_active[target_nt] {
+                    nt_active[target_nt] = true;
+                    queue.push_back(target_nt);
+                }
+            }
+        }
+
+        let mut total_items = seeds.len();
+        let mut active_rules = vec![0u64; self.rule_words];
+        for &nt in &active_nts {
+            let pop: usize = nt_lookaheads[nt * self.words..(nt + 1) * self.words]
+                .iter()
+                .map(|w| w.count_ones() as usize)
+                .sum();
+            if pop > 0 {
+                for (dst, &src) in active_rules.iter_mut().zip(&self.nt_rule_bits[nt]) {
+                    *dst |= src;
+                }
+                let count = pop
+                    .checked_mul(self.by_lhs[self.terminal_count + nt].len())
+                    .ok_or(CompileError::LimitExceeded {
+                        resource: "LR items",
+                        limit: self.limits.max_lr_items,
+                    })?;
+                total_items =
+                    total_items
+                        .checked_add(count)
+                        .ok_or(CompileError::LimitExceeded {
+                            resource: "LR items",
+                            limit: self.limits.max_lr_items,
+                        })?;
+            }
+        }
+        check_limit(total_items, self.limits.max_lr_items, "LR items")?;
+
+        let mut result = Vec::with_capacity(total_items);
+        let mut seed_idx = 0;
+        for (rw_idx, &rword) in active_rules.iter().enumerate() {
+            let mut rbits = rword;
+            while rbits != 0 {
+                let rbit = rbits.trailing_zeros() as usize;
+                let rule_idx = rw_idx * 64 + rbit;
+                while seed_idx < seeds.len() && seeds[seed_idx].rule < rule_idx {
+                    result.push(seeds[seed_idx]);
+                    seed_idx += 1;
+                }
+                let lhs = self.rules[rule_idx].lhs as usize;
+                let nt = lhs - self.terminal_count;
+                let slice = &nt_lookaheads[nt * self.words..(nt + 1) * self.words];
+                for (w_idx, &word) in slice.iter().enumerate() {
+                    let mut bits = word;
+                    while bits != 0 {
+                        let bit = bits.trailing_zeros() as usize;
+                        let la = (w_idx * 64 + bit) as u32;
+                        let gen_item = Item {
+                            rule: rule_idx,
+                            dot: 0,
+                            lookahead: la,
+                        };
+                        while seed_idx < seeds.len() && seeds[seed_idx] < gen_item {
+                            result.push(seeds[seed_idx]);
+                            seed_idx += 1;
+                        }
+                        if seed_idx < seeds.len() && seeds[seed_idx] == gen_item {
+                            seed_idx += 1;
+                        }
+                        result.push(gen_item);
+                        bits &= bits - 1;
+                    }
+                }
+                while seed_idx < seeds.len() && seeds[seed_idx].rule == rule_idx {
+                    result.push(seeds[seed_idx]);
+                    seed_idx += 1;
+                }
+                rbits &= rbits - 1;
+            }
+        }
+        while seed_idx < seeds.len() {
+            result.push(seeds[seed_idx]);
+            seed_idx += 1;
+        }
+        Ok(result)
+    }
+}
+
+fn compatible_union(left: &[Item], right: &[Item], terminals: usize) -> Option<Vec<Item>> {
+    let mut differences = vec![0u8; terminals];
+    let mut merged = Vec::with_capacity(left.len().max(right.len()));
+    let (mut l, mut r) = (0, 0);
+    loop {
+        let (item, difference) = match (left.get(l), right.get(r)) {
+            (Some(a), Some(b)) if a == b => {
+                l += 1;
+                r += 1;
+                (*a, 0)
+            }
+            (Some(a), Some(b)) if a < b => {
+                l += 1;
+                (*a, 1)
+            }
+            (Some(_), Some(b)) | (None, Some(b)) => {
+                r += 1;
+                (*b, 2)
+            }
+            (Some(a), None) => {
+                l += 1;
+                (*a, 1)
+            }
+            (None, None) => break,
+        };
+        // Do not combine incomparable core-item sets for any lookahead.
+        let mask = &mut differences[item.lookahead as usize];
+        *mask |= difference;
+        if *mask == 3 {
+            return None;
+        }
+        merged.push(item);
+    }
+    Some(merged)
+}
+
+/// Builds LR(1) tables with optional compatible-core merging and explicit conflicts.
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn compile(
+    source_rules: &[Rule],
+    start: u32,
+    terminal_count: usize,
+    names: &[&str],
+    metadata: NameMetadata<'_>,
+    ambiguities: &[(usize, usize, u32)],
+    shift_commitments: &[(usize, usize, u32)],
+    merge_compatible_states: bool,
+    limits: &Limits,
+) -> Result<Tables, CompileError> {
+    let NameMetadata {
+        scope_events,
+        name_terminals,
+    } = metadata;
+    for rule in source_rules {
+        check_limit(rule.rhs.len(), u32::MAX as usize, "production RHS length")?;
+    }
+    let symbol_count = names.len();
+    let nonterminal_count = symbol_count - terminal_count;
+    let nt_count = nonterminal_count + 1;
+    let words = terminal_count.div_ceil(64).max(1);
+    let augmented = source_rules.len();
+    let mut rules: Vec<_> = source_rules
+        .iter()
+        .map(|r| Rule {
+            lhs: r.lhs,
+            rhs: r.rhs.clone(),
+        })
+        .collect();
+    rules.push(Rule {
+        lhs: symbol_count as u32,
+        rhs: vec![start],
+    });
+    let mut by_lhs = vec![Vec::new(); symbol_count + 1];
+    for (index, rule) in rules.iter().enumerate() {
+        by_lhs[rule.lhs as usize].push(index);
+    }
+    let rule_words = rules.len().div_ceil(64).max(1);
+    let mut nt_rule_bits = vec![vec![0u64; rule_words]; nt_count];
+    for nt in 0..nt_count {
+        for &rule_idx in &by_lhs[terminal_count + nt] {
+            nt_rule_bits[nt][rule_idx / 64] |= 1u64 << (rule_idx % 64);
+        }
+    }
+    let mut nullable = vec![false; symbol_count + 1];
+    let mut first = vec![vec![0u64; words]; symbol_count + 1];
+    for (terminal, set) in first[..terminal_count].iter_mut().enumerate() {
+        set[terminal / 64] |= 1u64 << (terminal % 64);
+    }
+    loop {
+        let mut changed = false;
+        for rule in &rules {
+            let lhs = rule.lhs as usize;
+            let mut all_nullable = true;
+            for &symbol in &rule.rhs {
+                let sym = symbol as usize;
+                let sym_first = first[sym].clone();
+                for (dst, &s) in first[lhs].iter_mut().zip(&sym_first) {
+                    let prev = *dst;
+                    *dst |= s;
+                    changed |= *dst != prev;
+                }
+                if !nullable[sym] {
+                    all_nullable = false;
+                    break;
+                }
+            }
+            if all_nullable && !nullable[lhs] {
+                nullable[lhs] = true;
+                changed = true;
+            }
+        }
+        if !changed {
+            break;
+        }
+    }
+
+    let mut dot_meta = Vec::with_capacity(rules.len());
+    for rule in &rules {
+        let mut row = Vec::with_capacity(rule.rhs.len());
+        for (dot, &symbol) in rule.rhs.iter().enumerate() {
+            if (symbol as usize) < terminal_count {
+                row.push(None);
+                continue;
+            }
+            let mut tail_first = vec![0u64; words];
+            let mut nullable_tail = true;
+            for &next in &rule.rhs[dot + 1..] {
+                for (d, &s) in tail_first.iter_mut().zip(&first[next as usize]) {
+                    *d |= s;
+                }
+                if !nullable[next as usize] {
+                    nullable_tail = false;
+                    break;
+                }
+            }
+            row.push(Some(DotMeta {
+                target_nt: symbol as usize - terminal_count,
+                tail_first,
+                nullable_tail,
+            }));
+        }
+        dot_meta.push(row);
+    }
+
+    let mut initial_nt_adds = vec![Vec::<(usize, Vec<u64>)>::new(); nt_count];
+    let mut nullable_nt_edges = vec![Vec::<usize>::new(); nt_count];
+    for nt in 0..nt_count {
+        let mut init_map: BTreeMap<usize, Vec<u64>> = BTreeMap::new();
+        for &rule_idx in &by_lhs[terminal_count + nt] {
+            if let Some(Some(meta)) = dot_meta[rule_idx].first() {
+                if meta.tail_first.iter().any(|&w| w != 0) {
+                    let entry = init_map
+                        .entry(meta.target_nt)
+                        .or_insert_with(|| vec![0u64; words]);
+                    for (d, &s) in entry.iter_mut().zip(&meta.tail_first) {
+                        *d |= s;
+                    }
+                }
+                if meta.nullable_tail && !nullable_nt_edges[nt].contains(&meta.target_nt) {
+                    nullable_nt_edges[nt].push(meta.target_nt);
+                }
+            }
+        }
+        initial_nt_adds[nt] = init_map.into_iter().collect();
+    }
+
+    let context = Context {
+        rules: &rules,
+        by_lhs,
+        nt_rule_bits,
+        dot_meta,
+        initial_nt_adds,
+        nullable_nt_edges,
+        terminal_count,
+        nt_count,
+        words,
+        rule_words,
+        limits,
+    };
+    let initial = context.closure(&[Item {
+        rule: augmented,
+        dot: 0,
+        lookahead: asast_abi::EOF,
+    }])?;
+    check_limit(1, limits.max_lr_states, "LR states")?;
+    check_table(1, symbol_count, limits)?;
+    let mut item_count = initial.len();
+    let core = |items: &[Item]| {
+        let mut result = items
+            .iter()
+            .map(|item| (item.rule, item.dot))
+            .collect::<Vec<_>>();
+        result.dedup();
+        result
+    };
+    let mut ids = HashMap::new();
+    let mut core_ids = HashMap::new();
+    if merge_compatible_states {
+        core_ids.insert(core(&initial), vec![0u32]);
+    } else {
+        ids.insert(initial.clone(), 0u32);
+    }
+    let mut states = vec![initial];
+    let mut transitions = vec![Vec::new()];
+    let mut queue = VecDeque::from([0usize]);
+    let mut queued = vec![true];
+    while let Some(index) = queue.pop_front() {
+        queued[index] = false;
+        let mut seeds: BTreeMap<u32, Vec<Item>> = BTreeMap::new();
+        for &item in &states[index] {
+            if let Some(&symbol) = rules[item.rule].rhs.get(item.dot) {
+                seeds.entry(symbol).or_default().push(Item {
+                    dot: item.dot + 1,
+                    ..item
+                });
+            }
+        }
+        let mut row = Vec::with_capacity(seeds.len());
+        for (symbol, seeds) in seeds {
+            let next = context.closure(&seeds)?;
+            let key = merge_compatible_states.then(|| core(&next));
+            let merged = key.as_ref().and_then(|key| {
+                core_ids.get(key).and_then(|candidates| {
+                    candidates.iter().find_map(|&id| {
+                        compatible_union(&states[id as usize], &next, terminal_count)
+                            .map(|items| (id, items))
+                    })
+                })
+            });
+            let target = if let Some((id, items)) = merged {
+                let previous = states[id as usize].len();
+                if items.len() > previous {
+                    item_count = item_count.checked_add(items.len() - previous).ok_or(
+                        CompileError::LimitExceeded {
+                            resource: "LR items",
+                            limit: limits.max_lr_items,
+                        },
+                    )?;
+                    check_limit(item_count, limits.max_lr_items, "LR items")?;
+                    states[id as usize] = items;
+                    if !queued[id as usize] {
+                        queue.push_back(id as usize);
+                        queued[id as usize] = true;
+                    }
+                }
+                id
+            } else if let Some(&id) = ids.get(&next) {
+                id
+            } else {
+                check_limit(
+                    states.len() + 1,
+                    limits.max_lr_states.min(i32::MAX as usize - 1),
+                    "LR states",
+                )?;
+                check_table(states.len() + 1, symbol_count, limits)?;
+                item_count =
+                    item_count
+                        .checked_add(next.len())
+                        .ok_or(CompileError::LimitExceeded {
+                            resource: "LR items",
+                            limit: limits.max_lr_items,
+                        })?;
+                check_limit(item_count, limits.max_lr_items, "LR items")?;
+                let id = states.len() as u32;
+                if let Some(key) = key {
+                    core_ids.entry(key).or_default().push(id);
+                } else {
+                    ids.insert(next.clone(), id);
+                }
+                states.push(next);
+                transitions.push(Vec::new());
+                queue.push_back(id as usize);
+                queued.push(true);
+                id
+            };
+            row.push((symbol, target));
+        }
+        transitions[index] = row;
+    }
+    let mut actions = vec![0; check_table(states.len(), terminal_count, limits)?];
+    let mut gotos = vec![asast_abi::NONE; check_table(states.len(), nonterminal_count, limits)?];
+    let mut scope_actions = if scope_events.is_empty() {
+        Vec::new()
+    } else {
+        vec![0; check_table(states.len(), terminal_count, limits)?]
+    };
+    let mut conflict_choices = BTreeMap::<(usize, u32), Vec<i32>>::new();
+    let scope_events: BTreeMap<_, _> = scope_events
+        .iter()
+        .map(|&(lhs, terminal, pop, push)| ((lhs, terminal), (pop as u32) | ((push as u32) << 16)))
+        .collect();
+    for (state, items) in states.iter().enumerate() {
+        for &(symbol, target) in &transitions[state] {
+            if (symbol as usize) < terminal_count {
+                if !scope_events.is_empty() {
+                    let mut event = None;
+                    for item in items
+                        .iter()
+                        .filter(|item| rules[item.rule].rhs.get(item.dot).copied() == Some(symbol))
+                    {
+                        let next = scope_events
+                            .get(&(rules[item.rule].lhs, symbol))
+                            .copied()
+                            .unwrap_or(0);
+                        if event.is_some_and(|previous| previous != next) {
+                            return Err(CompileError::InvalidGrammar(format!(
+                                "conflicting scope events for shift in state {state} on {:?}",
+                                names[symbol as usize]
+                            )));
+                        }
+                        event = Some(next);
+                    }
+                    scope_actions[state * terminal_count + symbol as usize] = event.unwrap_or(0);
+                }
+                set_action(
+                    &mut actions,
+                    state,
+                    symbol,
+                    target as i32 + 1,
+                    terminal_count,
+                    names,
+                    items,
+                    &rules,
+                    ambiguities,
+                    shift_commitments,
+                    &mut conflict_choices,
+                )?;
+            } else {
+                gotos[state * nonterminal_count + symbol as usize - terminal_count] = target;
+            }
+        }
+        for item in items {
+            if item.dot == rules[item.rule].rhs.len() {
+                let action = if item.rule == augmented {
+                    asast_abi::ACCEPT
+                } else {
+                    -(item.rule as i32 + 1)
+                };
+                set_action(
+                    &mut actions,
+                    state,
+                    item.lookahead,
+                    action,
+                    terminal_count,
+                    names,
+                    items,
+                    &rules,
+                    ambiguities,
+                    shift_commitments,
+                    &mut conflict_choices,
+                )?;
+            }
+        }
+    }
+    let had_conflicts = !conflict_choices.is_empty();
+    if !shift_commitments.is_empty() {
+        // Validate every conflict pair before removing committed reductions.
+        for (&(state, terminal), alternatives) in &mut conflict_choices {
+            let Some(shift) = alternatives
+                .iter()
+                .copied()
+                .find(|&action| action > 0 && action != asast_abi::ACCEPT)
+            else {
+                continue;
+            };
+            let owners = action_origins(shift, terminal, &states[state], &rules);
+            if owners.is_empty() {
+                continue;
+            }
+            alternatives.retain(|&action| {
+                action >= 0
+                    || !owners.iter().all(|&owner| {
+                        shift_commitments.contains(&(
+                            (-i64::from(action) - 1) as usize,
+                            owner,
+                            terminal,
+                        ))
+                    })
+            });
+            actions[state * terminal_count + terminal as usize] = alternatives[0];
+        }
+        conflict_choices.retain(|_, alternatives| alternatives.len() > 1);
+    }
+    if !name_terminals.is_empty() {
+        // Complete pure reductions before checking a name whose class can change.
+        for state in 0..states.len() {
+            let row = &mut actions[state * terminal_count..(state + 1) * terminal_count];
+            let mut reduction = None;
+            let mut eligible = true;
+            for &action in row.iter().filter(|&&action| action != 0) {
+                if action >= 0 || reduction.is_some_and(|previous| previous != action) {
+                    eligible = false;
+                    break;
+                }
+                reduction = Some(action);
+            }
+            let Some(action) = reduction else { continue };
+            if !eligible {
+                continue;
+            }
+            for &terminal in name_terminals {
+                let slot = &mut row[terminal as usize];
+                if *slot == 0 {
+                    *slot = action;
+                    let alternatives = conflict_choices
+                        .iter()
+                        .find(|((conflict_state, _), choices)| {
+                            *conflict_state == state && choices.first() == Some(&action)
+                        })
+                        .map(|(_, choices)| choices.clone());
+                    if let Some(alternatives) = alternatives {
+                        conflict_choices.insert((state, terminal), alternatives);
+                    }
+                }
+            }
+        }
+    }
+    let mut conflicts = Vec::with_capacity(conflict_choices.len());
+    let mut choices = Vec::new();
+    let mut conflict_lookup = vec![0; actions.len()];
+    for ((state, terminal), actions) in conflict_choices {
+        let conflict_index =
+            u32::try_from(conflicts.len()).map_err(|_| CompileError::LimitExceeded {
+                resource: "ambiguity conflict cells",
+                limit: u32::MAX as usize,
+            })?;
+        let first_choice =
+            u32::try_from(choices.len()).map_err(|_| CompileError::LimitExceeded {
+                resource: "ambiguity choices",
+                limit: u32::MAX as usize,
+            })?;
+        let choice_count =
+            u32::try_from(actions.len()).map_err(|_| CompileError::LimitExceeded {
+                resource: "ambiguity choices",
+                limit: u32::MAX as usize,
+            })?;
+        choices.extend(actions);
+        conflicts.push(asast_abi::ConflictCell {
+            state: state as u32,
+            terminal,
+            first_choice,
+            choice_count,
+        });
+        conflict_lookup[state * terminal_count + terminal as usize] = conflict_index + 1;
+    }
+    Ok(Tables {
+        actions,
+        gotos,
+        scope_actions,
+        conflict_lookup,
+        conflicts,
+        choices,
+        state_count: states.len() as u32,
+        had_conflicts,
+    })
+}
+
+#[allow(clippy::too_many_arguments)]
+fn set_action(
+    actions: &mut [i32],
+    state: usize,
+    symbol: u32,
+    action: i32,
+    terminal_count: usize,
+    names: &[&str],
+    items: &[Item],
+    rules: &[Rule],
+    ambiguities: &[(usize, usize, u32)],
+    shift_commitments: &[(usize, usize, u32)],
+    conflict_choices: &mut BTreeMap<(usize, u32), Vec<i32>>,
+) -> Result<(), CompileError> {
+    let slot = &mut actions[state * terminal_count + symbol as usize];
+    if *slot != 0 && *slot != action {
+        let incoming_origins = action_origins(action, symbol, items, rules);
+        let choices = conflict_choices
+            .entry((state, symbol))
+            .or_insert_with(|| vec![*slot]);
+        let every_pair_allowed = choices.iter().all(|&existing| {
+            let existing_origins = action_origins(existing, symbol, items, rules);
+            let pair = if action < 0 && existing > 0 && existing != asast_abi::ACCEPT {
+                Some((&incoming_origins, &existing_origins))
+            } else if existing < 0 && action > 0 && action != asast_abi::ACCEPT {
+                Some((&existing_origins, &incoming_origins))
+            } else {
+                None
+            };
+            if let Some((reductions, shifts)) = pair {
+                let committed = shifts
+                    .iter()
+                    .filter(|&&shift| {
+                        reductions.iter().any(|&reduction| {
+                            shift_commitments.contains(&(reduction, shift, symbol))
+                        })
+                    })
+                    .count();
+                if committed != 0 {
+                    return committed == shifts.len();
+                }
+            }
+            ambiguities.iter().any(|&(first, second, lookahead)| {
+                lookahead == symbol
+                    && ((incoming_origins.contains(&first) && existing_origins.contains(&second))
+                        || (incoming_origins.contains(&second)
+                            && existing_origins.contains(&first)))
+            })
+        });
+        if every_pair_allowed {
+            if !choices.contains(&action) {
+                choices.push(action);
+            }
+            return Ok(());
+        }
+        return Err(CompileError::Conflict {
+            state: state as u32,
+            lookahead: names[symbol as usize].into(),
+            existing: *slot,
+            incoming: action,
+        });
+    }
+    *slot = action;
+    Ok(())
+}
+
+fn action_origins(action: i32, symbol: u32, items: &[Item], rules: &[Rule]) -> Vec<usize> {
+    if action < 0 {
+        return vec![(-i64::from(action) - 1) as usize];
+    }
+    if action == asast_abi::ACCEPT || action == 0 {
+        return Vec::new();
+    }
+    let mut origins: Vec<_> = items
+        .iter()
+        .filter(|item| rules[item.rule].rhs.get(item.dot).copied() == Some(symbol))
+        .map(|item| item.rule)
+        .collect();
+    origins.sort_unstable();
+    origins.dedup();
+    origins
+}

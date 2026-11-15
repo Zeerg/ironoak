@@ -1,0 +1,13 @@
+{
+  "description": "A completed task can reopen. A todo task must start before completion.",
+  "cases": [
+    {"from": "todo", "to": "in_progress", "allowed": true},
+    {"from": "in_progress", "to": "done", "allowed": true},
+    {"from": "in_progress", "to": "todo", "allowed": true},
+    {"from": "done", "to": "todo", "allowed": true},
+    {"from": "todo", "to": "done", "allowed": false},
+    {"from": "done", "to": "in_progress", "allowed": false}
+  ],
+  "event_ids": ["evt_041", "evt_042", "evt_043"],
+  "task_id": "task_101"
+}

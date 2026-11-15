@@ -1,0 +1,234 @@
+type_alias_declaration	type Options = ({ data?: ParamData } & ParameterDecoratorOptions) | ParamData;
+type_keyword	type
+identifier	Options
+identifier_token	Options
+=	=
+;	;
+type	({ data?: ParamData } & ParameterDecoratorOptions) | ParamData
+union_type	({ data?: ParamData } & ParameterDecoratorOptions) | ParamData
+union_type	({ data?: ParamData } & ParameterDecoratorOptions)
+intersection_type	({ data?: ParamData } & ParameterDecoratorOptions)
+type_postfix	({ data?: ParamData } & ParameterDecoratorOptions)
+type_atom	({ data?: ParamData } & ParameterDecoratorOptions)
+parenthesized_type	({ data?: ParamData } & ParameterDecoratorOptions)
+(	(
+)	)
+parenthesized_nontrivial_intersection	{ data?: ParamData } & ParameterDecoratorOptions
+intersection_type	{ data?: ParamData }
+type_postfix	{ data?: ParamData }
+type_atom	{ data?: ParamData }
+{	{
+}	}
+interface_members	data?: ParamData
+final_property_signature	data?: ParamData
+identifier_name	data
+identifier	data
+identifier_token	data
+?	?
+:	:
+&	&
+|	|
+type	ParamData
+union_type	ParamData
+intersection_type	ParamData
+type_postfix	ParamData
+type_atom	ParamData
+type_qualified_name	ParamData
+type_identifier_name	ParamData
+type_identifier	ParamData
+identifier_token	ParamData
+type_postfix	ParameterDecoratorOptions
+type_atom	ParameterDecoratorOptions
+type_qualified_name	ParameterDecoratorOptions
+type_identifier_name	ParameterDecoratorOptions
+type_identifier	ParameterDecoratorOptions
+identifier_token	ParameterDecoratorOptions
+type	(A & B & C)[]
+type_postfix	(A & B & C)[]
+type_postfix	(A & B & C)
+parenthesized_type	(A & B & C)
+parenthesized_nontrivial_intersection	A & B & C
+intersection_type	A & B
+intersection_type	A
+type_postfix	B
+type_postfix	C
+[	[
+]	]
+parenthesized_type	(A & B | C)
+parenthesized_union	A & B | C
+intersection_type	A & B
+parenthesized_type	(A | B & C)
+parenthesized_union	A | B & C
+intersection_type	B & C
+parenthesized_type	((A & B) & C)
+parenthesized_nontrivial_intersection	(A & B) & C
+parenthesized_type	(A & B)
+parenthesized_nontrivial_intersection	A & B
+runtime_parameter	options?: ({ data?: ParamData } & ParameterDecoratorOptions) | ParamData
+parameter	options?: ({ data?: ParamData } & ParameterDecoratorOptions) | ParamData
+optional_type	: ({ data?: ParamData } & ParameterDecoratorOptions) | ParamData
+optional_return_type	: void
+type	keyof T
+union_type	keyof T
+intersection_type	keyof T
+keyof_type	keyof T
+keyof	keyof
+type_postfix	T
+type_atom	T
+type_qualified_name	T
+type_identifier_name	T
+type_identifier	T
+identifier_token	T
+keyof_type	keyof T[]
+type_postfix	T[]
+keyof_type	keyof T[P]
+type_postfix	T[P]
+type	P
+keyof_type	keyof keyof T
+intersection_type	Base & keyof T
+union_type	Base & keyof T | Other
+parenthesized_nontrivial_intersection	Base & keyof T
+type_qualified_name	api.keyof
+type_atom	typeof keyof
+typeof	typeof
+qualified_name	keyof
+assertion_target	api.keyof
+assertion_intersection	api.keyof
+type_assertion	api.keyof
+type_qualified_name	api
+type_identifier_name	api
+type_identifier	api
+identifier_token	api
+identifier	keyof
+.	.
+type_qualified_name	api.void
+void_type_identifier	void
+void	void
+type_alias_declaration	type Without<T, U> = { [P in Exclude<keyof T, keyof U>]?: never };
+generic_parameters	<T, U>
+<	<
+>	>
+generic_parameter_list	T, U
+generic_parameter_list	T
+generic_parameter	T
+generic_parameter	U
+,	,
+type	{ [P in Exclude<keyof T, keyof U>]?: never }
+union_type	{ [P in Exclude<keyof T, keyof U>]?: never }
+intersection_type	{ [P in Exclude<keyof T, keyof U>]?: never }
+type_postfix	{ [P in Exclude<keyof T, keyof U>]?: never }
+type_atom	{ [P in Exclude<keyof T, keyof U>]?: never }
+mapped_type	{ [P in Exclude<keyof T, keyof U>]?: never }
+mapped_type_member	[P in Exclude<keyof T, keyof U>]?: never
+identifier_name	P
+identifier	P
+identifier_token	P
+in	in
+type	Exclude<keyof T, keyof U>
+union_type	Exclude<keyof T, keyof U>
+intersection_type	Exclude<keyof T, keyof U>
+type_postfix	Exclude<keyof T, keyof U>
+type_atom	Exclude<keyof T, keyof U>
+type_atom	Exclude
+type_qualified_name	Exclude
+type_identifier_name	Exclude
+type_identifier	Exclude
+identifier_token	Exclude
+type_arguments	<keyof T, keyof U>
+type_list	keyof T, keyof U
+type_list	keyof T
+keyof_type	keyof U
+mapped_type_optional	?
+type	never
+type_atom	never
+type_identifier	never
+mapped_type	{ [P in keyof T]: T[P]; }
+mapped_type_member	[P in keyof T]: T[P]
+mapped_type_terminator	;
+type	T[P]
+type_postfix	T[P]
+mapped_type	{ [P in keyof T | keyof U]: T | U }
+mapped_type_member	[P in keyof T | keyof U]: T | U
+union_type	keyof T | keyof U
+type	T | U extends object ? (Without<T, U> & U) | (Without<U, T> & T) : T | U
+conditional_type	T | U extends object ? (Without<T, U> & U) | (Without<U, T> & T) : T | U
+union_type	T | U
+union_type	T
+intersection_type	U
+extends	extends
+union_type	object
+type_identifier	object
+type	(Without<T, U> & U) | (Without<U, T> & T)
+parenthesized_nontrivial_intersection	Without<T, U> & U
+parenthesized_nontrivial_intersection	Without<U, T> & T
+type_postfix	Without<T, U>
+type_atom	Without<T, U>
+type_arguments	<T, U>
+type_list	T, U
+type	T | U
+conditional_type	T & Base | U extends Left | Right & Extra ? Yes | Other : No & Tail
+union_type	T & Base | U
+intersection_type	T & Base
+union_type	Left | Right & Extra
+intersection_type	Right & Extra
+type	Yes | Other
+type	No & Tail
+conditional_type	T extends Base ? Yes : U extends Other ? Next : Last
+type	U extends Other ? Next : Last
+conditional_type	U extends Other ? Next : Last
+conditional_type	T extends Base ? U extends Other ? Next : Last : No
+conditional_type	T extends object ? { [P in keyof T]?: T[P]; } : never
+mapped_type	{ [P in keyof T]?: T[P]; }
+mapped_type_member	[P in keyof T]?: T[P]
+mapped_type_member	[P in keyof T]: T[P] extends object ? ObjectValue : PlainValue
+conditional_type	T[P] extends object ? ObjectValue : PlainValue
+type_alias_declaration	type keyof = string;
+type_qualified_name	string
+type_identifier_name	string
+type_identifier	string
+variable_declaration	const keyof = 1;
+variable_declarators	keyof = 1
+variable_declarator	keyof = 1
+binding_pattern	keyof
+identifier_name	keyof
+optional_initializer	= 1
+number	1
+statement_expression	keyof
+statement_assignment	keyof
+statement_logical_or	keyof
+statement_logical_and	keyof
+statement_equality	keyof
+statement_compare	keyof
+statement_relational	keyof
+statement_additive	keyof
+statement_multiply	keyof
+statement_unary	keyof
+statement_postfix_expression	keyof
+statement_primary	keyof
+statement_postfix_expression	obj.keyof
+property_name	keyof
+function_declaration	function keyof(keyof) { return keyof; }
+runtime_parameters	keyof
+runtime_parameter_list	keyof
+runtime_parameter	keyof
+parameter	keyof
+object_literal	{ keyof, keyof: keyof }
+shorthand_property	keyof
+nonshorthand_property	keyof: keyof
+arrow_function	(keyof: Item): Item => keyof
+typed_arrow_parameter	keyof: Item
+class_member	keyof: Item;
+class_member	keyof(keyof: Item): Item { return keyof; }
+class_declaration	class QualifiedKeyOwner extends api.keyof() {}
+class_extends	extends api.keyof()
+arguments	()
+type	api.Box<Item>[]
+type_postfix	api.Box<Item>[]
+type_qualified_name	api.Box
+identifier	Box
+type_arguments	<Item>
+function_type	(value: Item) => void
+leading_union_type	| Item | Other
+leading_intersection_type	& Item & Base
+arrow_function	<T>(value: T): T => value
+object_literal	{ value, item: source }

@@ -1,0 +1,16 @@
+/* Malformed: missing cast type. */ fn bad(index: usize) { let _ = index as; }
+/* Malformed: missing cast operand. */ fn bad() { let _ = as u64; }
+/* Malformed: repeated cast keyword. */ fn bad(index: usize) { let _ = index as as u64; }
+/* Malformed: cast value instead of type. */ fn bad(index: usize) { let _ = index as 64; }
+/* Malformed: missing type-argument close. */ fn bad(index: usize) { let _ = index as Vec<u8; }
+/* Malformed: missing multiplication operand. */ fn bad(index: usize) { let _ = index as u64 *; }
+/* Malformed: unparenthesized cast before less-than. */ fn bad(index: usize, end: u64) { let _ = index as u64 < end; }
+/* Malformed: missing statement semicolon. */ fn bad(index: usize) { index as u64 let next = index; }
+/* Malformed: bare match cast continuation. */ fn bad(index: usize) { match index { _ => index } as u64; }
+/* Malformed: bare match binary continuation. */ fn bad(index: usize) { match index { _ => index } + 1; }
+/* Malformed: missing where subject. */ trait Bad { fn method() where : Sized; }
+/* Valid Rust syntax; unsupported empty where bound. */ trait Limit { fn method() -> Self where Self:; }
+/* Malformed: repeated where keyword. */ trait Bad { fn method() -> Self where where Self: Sized; }
+/* Malformed: nested alternative without right pattern. */ fn bad(value: Option<usize>) { match value { Some(A |) => (), _ => () } }
+/* Valid Rust syntax; unsupported async trait signature. */ trait Limit { async fn method(); }
+/* Valid Rust syntax; unsupported generic async trait signature. */ trait Limit { async fn method<T>() -> T where T: Clone; }

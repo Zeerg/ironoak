@@ -1,0 +1,36 @@
+const single = ({message}) => message;
+const pair = ({message,callback}) => callback(message);
+const trailing = ({message,callback,}) => { return callback(message); };
+const singleTrailing = ({message,}) => ({ message });
+const objectBody = ({message,callback}) => ({ message, callback });
+const contextual = ({get,set,from,type,of,meta,$value,_value}) => get;
+consume(({message,callback}) => callback(message));
+function make() { return ({message,callback}) => callback(message); }
+({message,callback}) => callback(message);
+({a});
+(({a}));
+({a}.field);
+({a}[key]);
+({a}());
+({a}+other);
+({a}??other);
+({a} as Type);
+({a}?left:right);
+({a}=source);
+({a,key:value,tail});
+({a,method(){},tail});
+({});
+const literal = {a,};
+const mixed = {a,key:value,tail};
+const named = {key:value,a,};
+const computed = {a,[key]:value,tail};
+const spread = {a,...source,tail};
+const strings = {a,"key":value,tail};
+const keywords = {a,try:value,catch:value,finally:value,tail};
+const methods = {a,method(){},tail};
+const quotedMethod = {a,"method"(){},tail};
+const computedMethod = {a,[key](){},tail};
+const contextualObject = {get,set,from,type,of,meta};
+consume({a}, {a,key:value,tail});
+function values() { return {a,key:value,tail}; }
+const defaults = (value = {a}) => value;

@@ -1,0 +1,150 @@
+statement_expression	cache ||= fallback
+statement_assignment	cache ||= fallback
+statement_postfix_expression	cache
+statement_primary	cache
+identifier_name	cache
+identifier	cache
+identifier_token	cache
+compound_assignment_operator	||=
+||=	||=
+assignment_expression	fallback
+logical_or_expression	fallback
+logical_and_expression	fallback
+equality_expression	fallback
+comparison_expression	fallback
+relational_expression	fallback
+additive_expression	fallback
+multiplicative_expression	fallback
+unary_expression	fallback
+postfix_expression	fallback
+primary_expression	fallback
+identifier_token	fallback
+statement_expression	state.ready &&= enabled
+statement_assignment	state.ready &&= enabled
+statement_postfix_expression	state.ready
+statement_postfix_expression	state
+statement_primary	state
+identifier_name	state
+property_name	ready
+identifier_name	ready
+identifier	ready
+identifier_token	ready
+compound_assignment_operator	&&=
+&&=	&&=
+statement_assignment	empty ??= fallbackValue
+statement_postfix_expression	empty
+compound_assignment_operator	??=
+??=	??=
+assignment_expression	fallbackValue
+expression	cache ||= other &&= last ??= finalValue
+assignment_expression	cache ||= other &&= last ??= finalValue
+postfix_expression	cache
+assignment_expression	other &&= last ??= finalValue
+postfix_expression	other
+assignment_expression	last ??= finalValue
+postfix_expression	last
+assignment_expression	finalValue
+expression	state.value &&= primary || secondary && tertiary
+assignment_expression	state.value &&= primary || secondary && tertiary
+postfix_expression	state.value
+assignment_expression	primary || secondary && tertiary
+logical_or_expression	primary || secondary && tertiary
+logical_or_expression	primary
+logical_and_expression	secondary && tertiary
+equality_expression	tertiary
+expression	(store.value ||= next)
+primary_expression	(store.value ||= next)
+parenthesized_assignment_expression	store.value ||= next
+postfix_expression	store.value
+postfix_expression	store
+assignment_expression	next
+statement_expression	(store[key] &&= fallback)
+statement_primary	(store[key] &&= fallback)
+parenthesized_assignment_expression	store[key] &&= fallback
+postfix_expression	store[key]
+expression	key
+primary_expression	key
+arrow_function	value => slot ||= value
+arrow_body	slot ||= value
+statement_assignment	slot ||= value
+statement_postfix_expression	slot
+assignment_expression	value
+=>	=>
+arrow_function	() => (slot &&= next)
+arrow_body	(slot &&= next)
+statement_assignment	(slot &&= next)
+statement_postfix_expression	(slot &&= next)
+parenthesized_assignment_expression	slot &&= next
+noncandidate_array	[left ||= right, middle &&= end, tail ??= finalValue]
+noncandidate_array_elements	left ||= right, middle &&= end, tail ??= finalValue
+array_value_expression	left ||= right
+array_value_assignment_expression	left ||= right
+array_value_assignment_expression	middle &&= end
+array_value_assignment_expression	tail ??= finalValue
+array_element_tail	, middle &&= end, tail ??= finalValue
+object_literal	{ value: outer ||= (inner &&= fallback) }
+noncandidate_object	{ value: outer ||= (inner &&= fallback) }
+nonshorthand_property	value: outer ||= (inner &&= fallback)
+expression	outer ||= (inner &&= fallback)
+assignment_expression	outer ||= (inner &&= fallback)
+parenthesized_assignment_expression	inner &&= fallback
+object_property_tail	
+template_string	`left ${cache ||= value} ${ready &&= other} ${empty ??= `inner ${name ||= fallback}`}`
+template_substitution	${cache ||= value}
+expression	cache ||= value
+template_substitution	${ready &&= other}
+expression	ready &&= other
+template_substitution	${empty ??= `inner ${name ||= fallback}`}
+template_string	`inner ${name ||= fallback}`
+template_substitution	${name ||= fallback}
+expression	name ||= fallback
+expression	target ||= source as Item
+assignment_expression	target ||= source as Item
+assignment_expression	source as Item
+comparison_expression	source as Item
+asserted_comparison_expression	source as Item
+assertion_target	Item
+assertion_intersection	Item
+type_assertion	Item
+expression	target &&= source satisfies Item | Other
+assignment_expression	target &&= source satisfies Item | Other
+satisfies_expression	source satisfies Item | Other
+type	Item | Other
+union_type	Item | Other
+union_type	Item
+intersection_type	Other
+type_qualified_name	Other
+satisfies_token	satisfies
+expression	asserts ||= fallback / count
+assignment_expression	asserts ||= fallback / count
+postfix_expression	asserts
+asserts_token	asserts
+multiplicative_expression	fallback / count
+expression	asserts &&= /^safe$/.test(value)
+assignment_expression	asserts &&= /^safe$/.test(value)
+call_expression	/^safe$/.test(value)
+postfix_expression	/^safe$/.test
+regular_expression	/^safe$/
+expression	text /* ||= */ ||= /* &&= */ "||= &&= ??="
+assignment_expression	text /* ||= */ ||= /* &&= */ "||= &&= ??="
+postfix_expression	text
+string	"||= &&= ??="
+expression	total &&= amount / count / scale
+assignment_expression	amount / count / scale
+multiplicative_expression	amount / count / scale
+multiplicative_expression	amount / count
+/	/
+regular_expression	/^or$/
+regular_expression	/^and$/
+regular_expression	/^nullish$/
+parenthesized_assignment_expression	/general/
+regular_expression	/general/
+regular_expression	/operand/
+function_declaration	function verify(value: unknown): asserts value { value = cache ||= fallback; value &&= (value / count); division /= count; return /return/; }
+assertion_predicate	asserts value
+assertion_parameter_name	value
+assertion_parameter_identifier	value
+statement_assignment	value = cache ||= fallback
+compound_assignment_operator	/=
+/=	/=
+return_statement	return /return/;

@@ -1,0 +1,54 @@
+symbol	text
+get_accessor	get isParserRegistered(): boolean { return true; }
+set_accessor	set isParserRegistered(value: boolean) { record(value); }
+get_accessor	get current() { return state; }
+set_accessor	set current(value) { state = value; }
+class_member	public static get ready(): boolean { return true; }
+get_accessor	get ready(): boolean { return true; }
+set_accessor	set ready(value: boolean) { record(value); }
+class_member	@tracked get tracked(): number { return state; }
+get_accessor	get tracked(): number { return state; }
+set_accessor	set tracked(value: number) { state = value; }
+set_accessor	set options({ token }: Options) { record(token); }
+set_accessor	set entries([first]: Item[]) { record(first); }
+set_accessor	set fallback(value: number = 0) { state = value; }
+set_accessor	set trailing(value: number,) { state = value; }
+set_accessor	set defaultTrailing(value = 0,) { state = value; }
+get_accessor	get get(): number { return state; }
+set_accessor	set set(value: number) { state = value; }
+setter_parameter	value: boolean
+setter_parameter	value
+setter_parameter	{ token }: Options
+setter_parameter	[first]: Item[]
+setter_parameter	value: number = 0
+setter_parameter	value = 0
+binding_pattern	value
+object_binding_pattern	{ token }
+array_binding_pattern	[first]
+class_member	get(): number { return state; }
+class_member	set(value: number) { state = value; }
+class_member	@tracked async get(value: number) { return value; }
+class_member	set<T>(value: T): T { return value; }
+class_member	get: number = 1;
+class_member	set = 2;
+nonshorthand_property	get: 1
+object_property	set: 2
+object_method	get() { return get; }
+object_method	set(value) { return value; }
+arrow_function	get => get
+arrow_function	(set) => set
+arrow_function	(get: number) => get
+arrow_function	(get = 0) => get
+arrow_function	(...set) => set
+parenthesized_identifier	(set)
+identifier_assignment	get = 0
+typed_arrow_parameter	get: number
+untyped_rest_arrow_parameter	...set
+function_expression	function get(value) { return value; }
+function_expression	function set(value) { return value; }
+class_expression	class get { get value(): number { return state; } }
+parameter	get: number
+parameter	set: number
+method_signature	get(): number;
+method_signature	set(value: number): void;
+return_statement	return true;

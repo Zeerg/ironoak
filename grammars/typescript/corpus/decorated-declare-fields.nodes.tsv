@@ -1,0 +1,150 @@
+statements	
+statement	class Plain { @Field declare value: Item; }
+declaration	class Plain { @Field declare value: Item; }
+class_declaration	class Plain { @Field declare value: Item; }
+class_modifiers	
+class	class
+identifier	Plain
+identifier_token	Plain
+class_extends	
+implements_list	
+{	{
+class_members	
+class_members	@Field declare value: Item;
+class_member	@Field declare value: Item;
+decorators	@Field
+decorator	@Field
+@	@
+qualified_name	Field
+identifier_name	Field
+identifier	Field
+identifier_token	Field
+declare	declare
+member_modifiers	
+identifier	value
+identifier_token	value
+:	:
+type	Item
+union_type	Item
+intersection_type	Item
+type_postfix	Item
+type_atom	Item
+type_qualified_name	Item
+type_identifier_name	Item
+type_identifier	Item
+identifier_token	Item
+;	;
+}	}
+class_member	@Field() declare count: number;
+decorators	@Field()
+decorator	@Field()
+arguments	()
+(	(
+)	)
+identifier	count
+identifier_token	count
+type	number
+union_type	number
+intersection_type	number
+type_postfix	number
+type_atom	number
+type_qualified_name	number
+type_identifier_name	number
+type_identifier	number
+identifier_token	number
+class_member	@schema.Field declare label: string;
+decorators	@schema.Field
+decorator	@schema.Field
+qualified_name	schema.Field
+qualified_name	schema
+identifier_name	schema
+identifier	schema
+identifier_token	schema
+.	.
+identifier	label
+type	string
+type_identifier	string
+class_member	@First @Second() declare entry: schema.Item[];
+decorators	@First @Second()
+decorators	@First
+decorator	@First
+decorator	@Second()
+qualified_name	First
+qualified_name	Second
+identifier	entry
+type	schema.Item[]
+union_type	schema.Item[]
+intersection_type	schema.Item[]
+type_postfix	schema.Item[]
+type_postfix	schema.Item
+type_atom	schema.Item
+type_qualified_name	schema.Item
+[	[
+]	]
+class_member	@Field() declare public value: Item;
+member_modifiers	public
+public	public
+class_member	@Field declare protected readonly payload: Box<Item>;
+member_modifiers	protected readonly
+member_modifiers	protected
+protected	protected
+readonly	readonly
+identifier	payload
+type	Box<Item>
+union_type	Box<Item>
+intersection_type	Box<Item>
+type_postfix	Box<Item>
+type_atom	Box<Item>
+type_atom	Box
+type_qualified_name	Box
+type_identifier_name	Box
+type_identifier	Box
+type_arguments	<Item>
+<	<
+type_list	Item
+>	>
+class_member	@schema.Field() declare private cache: Item | Other;
+decorator	@schema.Field()
+member_modifiers	private
+private	private
+type	Item | Other
+union_type	Item | Other
+intersection_type	Other
+|	|
+class_member	@Field declare public static readonly store: Left & Right;
+member_modifiers	public static readonly
+member_modifiers	public static
+static	static
+type	Left & Right
+union_type	Left & Right
+intersection_type	Left & Right
+intersection_type	Left
+&	&
+class_member	@Field declare options: { enabled: boolean; };
+type	{ enabled: boolean; }
+property_signature	enabled: boolean;
+class_member	@Field declare transform: (value: Item) => Result;
+function_type	(value: Item) => Result
+class_member	@Field declare pair: [Item, Other];
+tuple_type	[Item, Other]
+class_member	@Field declare matrix: Item[][];
+type_postfix	Item[][]
+class_declaration	class Generic<T> { @Min(0) declare age: number; @Field declare item: T; }
+generic_parameters	<T>
+class_members	@Min(0) declare age: number; @Field declare item: T;
+class_member	@Min(0) declare age: number;
+arguments	(0)
+number	0
+class_member	@Field declare item: T;
+class_expression	class { @Field() declare value: Item; }
+class_expression	class Local { @schema.Field declare value: schema.Item; }
+declaration	declare class Ambient { @Field declare value: Item; }
+class_declaration	class Ambient { @Field declare value: Item; }
+export_declaration	export declare class AmbientExport { @Field() declare readonly items: Box<Item[]>; }
+class_member	@Field() declare readonly items: Box<Item[]>;
+type	Box<Item[]>
+class_member	@Field public value: Item;
+class_member	declare readonly value: Item;
+class_members	declare first: Item; @Field() declare second: Other; @Field third: Result;
+class_member	@Field() declare second: Other;
+class_member	@Field third: Result;

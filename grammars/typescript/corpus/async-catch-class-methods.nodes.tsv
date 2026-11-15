@@ -1,0 +1,150 @@
+statements	
+statements	class PlainCatch { async catch() {} }
+statement	class PlainCatch { async catch() {} }
+declaration	class PlainCatch { async catch() {} }
+class_declaration	class PlainCatch { async catch() {} }
+class_modifiers	
+class	class
+identifier	PlainCatch
+identifier_token	PlainCatch
+class_extends	
+implements_list	
+{	{
+class_members	
+class_members	async catch() {}
+class_member	async catch() {}
+member_modifiers	
+async	async
+catch	catch
+(	(
+runtime_parameters	
+)	)
+optional_return_type	
+statement_block	{}
+}	}
+class_member	private async catch(value: Item): Promise<Item> { return value; }
+member_modifiers	private
+private	private
+runtime_parameters	value: Item
+runtime_parameter_list	value: Item
+runtime_parameter	value: Item
+parameter	value: Item
+identifier_name	value
+identifier	value
+identifier_token	value
+optional_type	: Item
+:	:
+type	Item
+union_type	Item
+intersection_type	Item
+type_postfix	Item
+type_atom	Item
+type_qualified_name	Item
+type_identifier_name	Item
+type_identifier	Item
+identifier_token	Item
+optional_initializer	
+optional_return_type	: Promise<Item>
+type	Promise<Item>
+union_type	Promise<Item>
+intersection_type	Promise<Item>
+type_postfix	Promise<Item>
+type_atom	Promise<Item>
+type_atom	Promise
+type_qualified_name	Promise
+type_identifier_name	Promise
+type_identifier	Promise
+identifier_token	Promise
+type_arguments	<Item>
+<	<
+type_list	Item
+>	>
+statement_block	{ return value; }
+statements	return value;
+statement	return value;
+matched_statement	return value;
+non_if_statement	return value;
+return_statement	return value;
+return	return
+expression	value
+assignment_expression	value
+logical_or_expression	value
+logical_and_expression	value
+equality_expression	value
+comparison_expression	value
+relational_expression	value
+additive_expression	value
+multiplicative_expression	value
+unary_expression	value
+postfix_expression	value
+primary_expression	value
+;	;
+class_member	public async catch(value) { return value; }
+member_modifiers	public
+public	public
+optional_type	
+class_member	protected async catch(value: Item = fallback): Item { return value; }
+member_modifiers	protected
+protected	protected
+runtime_parameter	value: Item = fallback
+parameter	value: Item = fallback
+optional_initializer	= fallback
+optional_return_type	: Item
+class_member	static async catch(value?: Item): Promise<Item> { return value; }
+member_modifiers	static
+static	static
+runtime_parameter	value?: Item
+parameter	value?: Item
+?	?
+class_member	public static override async catch(...values: Item[]): Promise<Item[]> { return values; }
+member_modifiers	public static override
+member_modifiers	public static
+runtime_parameters	...values: Item[]
+runtime_parameter_list	...values: Item[]
+runtime_parameter	...values: Item[]
+parameter	...values: Item[]
+.	.
+optional_type	: Item[]
+type	Item[]
+type_postfix	Item[]
+optional_return_type	: Promise<Item[]>
+class_member	async catch({value}: Box<Item>) { return value; }
+runtime_parameters	{value}: Box<Item>
+runtime_parameter_list	{value}: Box<Item>
+runtime_parameter	{value}: Box<Item>
+object_binding_pattern	{value}
+binding_properties	value
+binding_property	value
+optional_type	: Box<Item>
+class_member	async catch([first]: Item[]) { return first; }
+runtime_parameter	[first]: Item[]
+array_binding_pattern	[first]
+array_binding_contents	first
+binding_element	first
+binding_pattern	first
+array_binding_tail	
+runtime_parameter	{value = fallback} = {}
+binding_property	value = fallback
+runtime_parameters	value: Item, count?: number,
+trailing_runtime_parameter_list	value: Item, count?: number,
+runtime_parameter_list	value: Item, count?: number
+runtime_parameter	count?: number
+,	,
+optional_return_type	: Item | Result
+runtime_parameters	value: Item, ...rest: Item[]
+runtime_parameter	...rest: Item[]
+optional_return_type	: value is Item
+type_predicate	value is Item
+optional_return_type	: asserts value is Item
+assertion_predicate	asserts value is Item
+assertion_type_predicate	value is Item
+asserts_token	asserts
+is	is
+assertion_predicate	asserts value
+statement_block	{ const result = await load(value); if (ready) { return result; } else { throw failure; } }
+unary_expression	await load(value)
+class_expression	class { async catch(value: Item): Item { return value; } }
+class_expression	class CatchLocal extends Base { protected async catch({value}: Box<Item>, [first]: Item[], ...rest: Item[]) { return first; } }
+class_member	catch(value: Item): Item { return value; }
+class_member	async load(value: Item): Item { return value; }
+object_method	async catch(value: Item): Item { return value; }

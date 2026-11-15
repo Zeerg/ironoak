@@ -1,0 +1,20 @@
+class MissingOpen { async catch) {} }
+class MissingClose { async catch( {} }
+class MissingBodyClose { async catch() { }
+class MissingType { async catch(value:) {} }
+class MissingDefault { async catch(value = ) {} }
+class MissingReturn { async catch(): ; }
+class DoubleComma { async catch(value,, other) {} }
+class LeadingComma { async catch(, value) {} }
+class BadOptional { async catch(value? Item) {} }
+class MissingObjectValue { async catch({value:}: Box<Item>) {} }
+class MissingArrayClose { async catch([first: Item[]) {} }
+class MissingReturnValue { async catch() { return = value; } }
+class BodylessCatch { async catch(); }
+class GenericCatch { async catch<T>(value: T): T { return value; } }
+class DecoratedCatch { @dec async catch() {} }
+class AsyncTry { async try() {} }
+class AsyncFinally { async finally() {} }
+class TypedBodylessCatch { public async catch(value: Item): Promise<Item>; }
+class ModifiedDecoratedCatch { @dec public async catch(value: Item): Item { return value; } }
+class GenericBodylessCatch { protected async catch<T>(value: T): T; }

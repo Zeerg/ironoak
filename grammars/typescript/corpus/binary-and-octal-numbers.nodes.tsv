@@ -1,0 +1,381 @@
+statement	const lowerBinary = 0b1010;
+variable_declaration	const lowerBinary = 0b1010;
+const	const
+variable_declarators	lowerBinary = 0b1010
+variable_declarator	lowerBinary = 0b1010
+binding_pattern	lowerBinary
+identifier_name	lowerBinary
+identifier	lowerBinary
+identifier_token	lowerBinary
+optional_type	
+optional_initializer	= 0b1010
+=	=
+expression	0b1010
+assignment_expression	0b1010
+logical_or_expression	0b1010
+logical_and_expression	0b1010
+equality_expression	0b1010
+comparison_expression	0b1010
+relational_expression	0b1010
+additive_expression	0b1010
+multiplicative_expression	0b1010
+unary_expression	0b1010
+postfix_expression	0b1010
+primary_expression	0b1010
+number	0b1010
+;	;
+expression	0o77
+assignment_expression	0o77
+logical_or_expression	0o77
+logical_and_expression	0o77
+equality_expression	0o77
+comparison_expression	0o77
+relational_expression	0o77
+additive_expression	0o77
+multiplicative_expression	0o77
+unary_expression	0o77
+postfix_expression	0o77
+primary_expression	0o77
+number	0o77
+number	0B1010
+number	0b0
+number	0B0
+number	0b10_01
+number	0B1_0_1
+number	0O77
+number	0o0
+number	0O0
+number	0o7_0
+number	0O1_2_3
+statement	0b1;
+matched_statement	0b1;
+non_if_statement	0b1;
+statement_expression	0b1
+statement_assignment	0b1
+statement_logical_or	0b1
+statement_logical_and	0b1
+statement_equality	0b1
+statement_compare	0b1
+statement_relational	0b1
+statement_additive	0b1
+statement_multiply	0b1
+statement_unary	0b1
+statement_postfix_expression	0b1
+statement_primary	0b1
+number	0b1
+statement	0o1;
+matched_statement	0o1;
+non_if_statement	0o1;
+statement_expression	0o1
+statement_assignment	0o1
+statement_logical_or	0o1
+statement_logical_and	0o1
+statement_equality	0o1
+statement_compare	0o1
+statement_relational	0o1
+statement_additive	0o1
+statement_multiply	0o1
+statement_unary	0o1
+statement_postfix_expression	0o1
+statement_primary	0o1
+number	0o1
+expression	(0B10)
+assignment_expression	(0B10)
+logical_or_expression	(0B10)
+logical_and_expression	(0B10)
+equality_expression	(0B10)
+comparison_expression	(0B10)
+relational_expression	(0B10)
+additive_expression	(0B10)
+multiplicative_expression	(0B10)
+unary_expression	(0B10)
+postfix_expression	(0B10)
+primary_expression	(0B10)
+(	(
+parenthesized_assignment_expression	0B10
+parenthesized_logical_or_expression	0B10
+parenthesized_logical_and_expression	0B10
+parenthesized_equality_expression	0B10
+parenthesized_comparison_expression	0B10
+parenthesized_relational_expression	0B10
+parenthesized_additive_expression	0B10
+parenthesized_multiplicative_expression	0B10
+parenthesized_unary_expression	0B10
+parenthesized_postfix_expression	0B10
+parenthesized_primary_expression	0B10
+number	0B10
+)	)
+primary_expression	(0O70)
+parenthesized_assignment_expression	0O70
+parenthesized_logical_or_expression	0O70
+parenthesized_logical_and_expression	0O70
+parenthesized_equality_expression	0O70
+parenthesized_comparison_expression	0O70
+parenthesized_relational_expression	0O70
+parenthesized_additive_expression	0O70
+parenthesized_multiplicative_expression	0O70
+parenthesized_unary_expression	0O70
+parenthesized_postfix_expression	0O70
+parenthesized_primary_expression	0O70
+number	0O70
+expression	[0b11, 0o12]
+assignment_expression	[0b11, 0o12]
+logical_or_expression	[0b11, 0o12]
+logical_and_expression	[0b11, 0o12]
+equality_expression	[0b11, 0o12]
+comparison_expression	[0b11, 0o12]
+relational_expression	[0b11, 0o12]
+additive_expression	[0b11, 0o12]
+multiplicative_expression	[0b11, 0o12]
+unary_expression	[0b11, 0o12]
+postfix_expression	[0b11, 0o12]
+primary_expression	[0b11, 0o12]
+noncandidate_array	[0b11, 0o12]
+[	[
+noncandidate_array_elements	0b11, 0o12
+array_value_expression	0b11
+array_value_assignment_expression	0b11
+array_value_logical_or_expression	0b11
+array_value_logical_and_expression	0b11
+array_value_equality_expression	0b11
+array_value_comparison_expression	0b11
+array_value_relational_expression	0b11
+array_value_additive_expression	0b11
+array_value_multiplicative_expression	0b11
+array_value_unary_expression	0b11
+array_value_postfix_expression	0b11
+array_value_primary_expression	0b11
+number	0b11
+array_element_tail	, 0o12
+,	,
+array_elements	0o12
+array_value_expression	0o12
+array_value_assignment_expression	0o12
+array_value_logical_or_expression	0o12
+array_value_logical_and_expression	0o12
+array_value_equality_expression	0o12
+array_value_comparison_expression	0o12
+array_value_relational_expression	0o12
+array_value_additive_expression	0o12
+array_value_multiplicative_expression	0o12
+array_value_unary_expression	0o12
+array_value_postfix_expression	0o12
+array_value_primary_expression	0o12
+number	0o12
+array_element_tail	
+]	]
+statement_expression	consume(0B11, 0O12)
+statement_assignment	consume(0B11, 0O12)
+statement_postfix_expression	consume(0B11, 0O12)
+statement_call_expression	consume(0B11, 0O12)
+statement_postfix_expression	consume
+statement_primary	consume
+identifier_name	consume
+identifier	consume
+identifier_token	consume
+arguments	(0B11, 0O12)
+argument_list	0B11, 0O12
+argument_list	0B11
+argument	0B11
+expression	0B11
+assignment_expression	0B11
+logical_or_expression	0B11
+logical_and_expression	0B11
+equality_expression	0B11
+comparison_expression	0B11
+relational_expression	0B11
+additive_expression	0B11
+multiplicative_expression	0B11
+unary_expression	0B11
+postfix_expression	0B11
+primary_expression	0B11
+number	0B11
+argument	0O12
+expression	0O12
+assignment_expression	0O12
+logical_or_expression	0O12
+logical_and_expression	0O12
+equality_expression	0O12
+comparison_expression	0O12
+relational_expression	0O12
+additive_expression	0O12
+multiplicative_expression	0O12
+unary_expression	0O12
+postfix_expression	0O12
+primary_expression	0O12
+number	0O12
+expression	values[0b0]
+postfix_expression	values[0b0]
+postfix_expression	values
+primary_expression	values
+identifier_name	values
+identifier	values
+identifier_token	values
+expression	0b0
+expression	values[0o0]
+postfix_expression	values[0o0]
+expression	0o0
+expression	0b1+0o2*0B10-0O3/0b1
+additive_expression	0b1+0o2*0B10-0O3/0b1
+additive_expression	0b1+0o2*0B10
+additive_expression	0b1
+multiplicative_expression	0o2*0B10
+multiplicative_expression	0o2
+unary_expression	0B10
+number	0o2
+multiplicative_expression	0O3/0b1
+multiplicative_expression	0O3
+unary_expression	0b1
+number	0O3
++	+
+-	-
+*	*
+/	/
+expression	0b1.toString()
+call_expression	0b1.toString()
+postfix_expression	0b1.toString
+postfix_expression	0b1
+primary_expression	0b1
+.	.
+property_name	toString
+identifier_name	toString
+identifier	toString
+identifier_token	toString
+arguments	()
+expression	0o7.toString()
+call_expression	0o7.toString()
+postfix_expression	0o7.toString
+postfix_expression	0o7
+primary_expression	0o7
+number	0o7
+expression	0b1 in source
+relational_expression	0b1 in source
+relational_expression	0b1
+in	in
+expression	0o1 in source
+relational_expression	0o1 in source
+relational_expression	0o1
+expression	0b1 instanceof Number
+relational_expression	0b1 instanceof Number
+instanceof	instanceof
+expression	0o1 instanceof Number
+relational_expression	0o1 instanceof Number
+type_alias_declaration	type BinaryLiteral = 0b10;
+identifier	BinaryLiteral
+identifier_token	BinaryLiteral
+type	0b10
+union_type	0b10
+intersection_type	0b10
+type_postfix	0b10
+type_atom	0b10
+number	0b10
+type_alias_declaration	type NegativeOctal = -0O10;
+identifier	NegativeOctal
+identifier_token	NegativeOctal
+type	-0O10
+union_type	-0O10
+intersection_type	-0O10
+type_postfix	-0O10
+type_atom	-0O10
+number	0O10
+arrow_function	() => 0B1
+optional_return_type	
+=>	=>
+arrow_body	0B1
+statement_assignment	0B1
+statement_logical_or	0B1
+statement_logical_and	0B1
+statement_equality	0B1
+statement_compare	0B1
+statement_relational	0B1
+statement_additive	0B1
+statement_multiply	0B1
+statement_unary	0B1
+statement_postfix_expression	0B1
+statement_primary	0B1
+number	0B1
+arrow_function	value => 0O1
+identifier_name	value
+identifier	value
+identifier_token	value
+arrow_body	0O1
+statement_assignment	0O1
+statement_logical_or	0O1
+statement_logical_and	0O1
+statement_equality	0O1
+statement_compare	0O1
+statement_relational	0O1
+statement_additive	0O1
+statement_multiply	0O1
+statement_unary	0O1
+statement_postfix_expression	0O1
+statement_primary	0O1
+number	0O1
+expression	0b1/*0b12*/+/*0o8*/0o1
+additive_expression	0b1/*0b12*/+/*0o8*/0o1
+template_string	`raw:0b12; binary:${0b10}; octal:${0o10}`
+`	`
+template_parts	raw:0b12; binary:${0b10}; octal:${0o10}
+template_parts	raw:0b12; binary:${0b10}; octal:
+template_parts	raw:0b12; binary:${0b10}
+template_parts	raw:0b12; binary:
+template_text	raw:0b12; binary:
+template_text	; octal:
+template_substitution	${0b10}
+${	${
+expression	0b10
+assignment_expression	0b10
+logical_or_expression	0b10
+logical_and_expression	0b10
+equality_expression	0b10
+comparison_expression	0b10
+relational_expression	0b10
+additive_expression	0b10
+multiplicative_expression	0b10
+unary_expression	0b10
+postfix_expression	0b10
+primary_expression	0b10
+}	}
+template_substitution	${0o10}
+expression	0o10
+assignment_expression	0o10
+logical_or_expression	0o10
+logical_and_expression	0o10
+equality_expression	0o10
+comparison_expression	0o10
+relational_expression	0o10
+additive_expression	0o10
+multiplicative_expression	0o10
+unary_expression	0o10
+postfix_expression	0o10
+primary_expression	0o10
+number	0o10
+regular_expression	/0b12|0o8/
+general_regular_expression_start	/
+regular_expression_body	0b12|0o8
+regular_expression_body	
+regular_expression_item	0b12|0o8
+regular_expression_character	0b12|0o8
+regular_expression_initial_text	0b12|0o8
+regular_expression_end	/
+call_expression	/0b12|0o8/.test("0b12")
+property_name	test
+string	"0b12"
+noncandidate_array	[0, 42, 1_000, 12.5, 0x1e2, 0XCA_FE, 1e3, 1.25E-2]
+number	0
+number	42
+number	1_000
+number	12.5
+number	0x1e2
+number	0XCA_FE
+number	1e3
+number	1.25E-2
+call_expression	0xFF.toString()
+postfix_expression	0xFF.toString
+postfix_expression	0xFF
+primary_expression	0xFF
+number	0xFF
+expression	0o10 / 0b10
+multiplicative_expression	0o10 / 0b10
+multiplicative_expression	0o10
+unary_expression	0b10

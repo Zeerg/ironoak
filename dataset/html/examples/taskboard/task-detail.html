@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Task 101: Publish release notes</title>
+  <link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header>
+    <p>Harbor taskboard</p>
+    <nav aria-label="Primary"><ul>
+      <li><a href="../index.html">Home</a></li>
+      <li><a href="board.html">Tasks</a></li>
+      <li><a href="new-task.html">New-task form</a></li>
+      <li><a href="../docs/api-guide.html">API guide</a></li>
+    </ul></nav>
+  </header>
+  <main id="main" tabindex="-1">
+    <article aria-labelledby="task-title">
+      <h1 id="task-title">Publish release notes</h1>
+      <p>Task <code>task_101</code> in the Harbor release project.</p>
+      <dl>
+        <dt>Status</dt><dd>In progress</dd>
+        <dt>Owner</dt><dd>Maya Chen</dd>
+        <dt>Due</dt><dd><time datetime="2026-11-04T17:00:00Z">4 November 2026, 17:00 UTC</time></dd>
+        <dt>Labels</dt><dd>docs, release</dd>
+        <dt>Version</dt><dd>2</dd>
+      </dl>
+      <section aria-labelledby="acceptance-heading">
+        <h2 id="acceptance-heading">Acceptance criteria</h2>
+        <ul>
+          <li>List the release changes in plain language.</li>
+          <li>Include the migration and recovery steps.</li>
+          <li>Ask Theo to review keyboard navigation notes.</li>
+        </ul>
+      </section>
+      <section aria-labelledby="history-heading">
+        <h2 id="history-heading">Event history</h2>
+        <ol class="steps">
+          <li><time datetime="2026-11-01T09:00:00Z">1 November, 09:00 UTC</time>: Maya created the task with status todo. Event <code>evt_041</code>.</li>
+          <li><time datetime="2026-11-01T10:00:00Z">1 November, 10:00 UTC</time>: Maya changed the status to in progress. Event <code>evt_042</code>.</li>
+        </ol>
+      </section>
+      <details>
+        <summary>Complete this task with the API</summary>
+        <p>Send a PATCH request to <code>/v1/tasks/task_101</code> with the current version.</p>
+        <pre><code>{
+  "status": "done",
+  "expected_version": 2
+}</code></pre>
+        <p>A successful update returns version 3. A stale version returns HTTP 409.</p>
+      </details>
+    </article>
+    <p><a href="board.html">Return to the release board</a></p>
+  </main>
+  <footer><p>Static snapshot after event 42. No update is sent from this page.</p></footer>
+</body>
+</html>

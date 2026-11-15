@@ -1,0 +1,150 @@
+statement	type T = { static: boolean; };
+declaration	type T = { static: boolean; };
+type_alias_declaration	type T = { static: boolean; };
+type_keyword	type
+identifier	T
+identifier_token	T
+=	=
+type	{ static: boolean; }
+union_type	{ static: boolean; }
+intersection_type	{ static: boolean; }
+type_postfix	{ static: boolean; }
+type_atom	{ static: boolean; }
+{	{
+interface_members	static: boolean;
+interface_member_list	static: boolean;
+property_signature	static: boolean;
+static	static
+:	:
+type	boolean
+union_type	boolean
+intersection_type	boolean
+type_postfix	boolean
+type_atom	boolean
+type_qualified_name	boolean
+type_identifier_name	boolean
+type_identifier	boolean
+identifier_token	boolean
+;	;
+}	}
+interface_declaration	interface T { static: boolean; }
+statement	interface T { static: boolean; }
+declaration	interface T { static: boolean; }
+interface	interface
+interface_declaration	interface Required { before: string; static: Item; after: number; }
+interface_members	before: string; static: Item; after: number;
+interface_member_list	before: string; static: Item; after: number;
+interface_member_list	before: string; static: Item;
+interface_member_list	before: string;
+property_signature	before: string;
+optional_type	: string
+property_signature	static: Item;
+property_signature	after: number;
+property_signature	static: Item | Other;
+type	Item | Other
+union_type	Item | Other
+union_type	Item
+intersection_type	Item
+type_postfix	Item
+type_atom	Item
+intersection_type	Other
+|	|
+type_alias_declaration	type Intersection = { static: Left & Right; };
+property_signature	static: Left & Right;
+type	Left & Right
+union_type	Left & Right
+intersection_type	Left & Right
+intersection_type	Left
+&	&
+property_signature	static: (value: Item) => Result;
+type	(value: Item) => Result
+function_type	(value: Item) => Result
+(	(
+parameters	value: Item
+parameter_list	value: Item
+parameter	value: Item
+identifier_name	value
+identifier	value
+identifier_token	value
+optional_type	: Item
+optional_initializer	
+)	)
+=>	=>
+type	Result
+union_type	Result
+intersection_type	Result
+type_postfix	Result
+type_atom	Result
+type_identifier	Result
+type_alias_declaration	type ObjectProperty = { static: { value: Item; nested: { static: boolean; }; }; };
+property_signature	static: { value: Item; nested: { static: boolean; }; };
+type	{ value: Item; nested: { static: boolean; }; }
+type_atom	{ value: Item; nested: { static: boolean; }; }
+interface_members	value: Item; nested: { static: boolean; };
+interface_member_list	value: Item; nested: { static: boolean; };
+interface_member_list	value: Item;
+property_signature	value: Item;
+property_signature	nested: { static: boolean; };
+type	schema.Item[]
+identifier_name	nested
+interface_declaration	interface GenericProperty<T> { static: Box<T>; }
+generic_parameters	<T>
+generic_parameter_list	T
+generic_parameter	T
+property_signature	static: Box<T>;
+type_arguments	<T>
+type_list	T
+type	Box<T>
+property_signature	static: Item[][];
+type	Item[][]
+type_postfix	Item[][]
+type_postfix	Item[]
+[	[
+]	]
+property_signature	static: (Left | Right)[];
+type	(Left | Right)[]
+parenthesized_type	(Left | Right)
+parenthesized_union	Left | Right
+type_postfix	Right
+variable_declaration	const typed: { static: boolean; } = { static: true };
+variable_declarators	typed: { static: boolean; } = { static: true }
+variable_declarator	typed: { static: boolean; } = { static: true }
+binding_pattern	typed
+optional_type	: { static: boolean; }
+optional_initializer	= { static: true }
+expression	{ static: true }
+assignment_expression	{ static: true }
+primary_expression	{ static: true }
+object_literal	{ static: true }
+noncandidate_object	{ static: true }
+noncandidate_object_properties	static: true
+nonshorthand_property	static: true
+function_declaration	function consume(value: { static: Item; }): { static: Result; } { return { static: result }; }
+runtime_parameters	value: { static: Item; }
+runtime_parameter_list	value: { static: Item; }
+runtime_parameter	value: { static: Item; }
+parameter	value: { static: Item; }
+optional_return_type	: { static: Result; }
+return_statement	return { static: result };
+property_signature	static: Result;
+type_alias_declaration	type Embedded = Box<{ static: Item; }>;
+type_arguments	<{ static: Item; }>
+type_list	{ static: Item; }
+type_alias_declaration	type EmbeddedArray = { static: Item; }[];
+type_postfix	{ static: Item; }[]
+interface_declaration	interface Outer { options: { static: boolean; }; }
+property_signature	options: { static: boolean; };
+property_signature	static: <T extends Item>(value: T) => Box<T>;
+function_type	<T extends Item>(value: T) => Box<T>
+generic_parameters	<T extends Item>
+generic_parameter	T extends Item
+property_signature	static: schema.Item[];
+type_qualified_name	schema.Item
+type_qualified_name	schema
+property_signature	optional?: Item;
+?	?
+final_property_signature	final: Result
+nonshorthand_property	static() { return true; }
+object_method	static() { return true; }
+class_member	static enabled: boolean = true;
+member_modifiers	static

@@ -1,0 +1,150 @@
+statement	interface UnaryCall { (x: string): number; }
+declaration	interface UnaryCall { (x: string): number; }
+interface_declaration	interface UnaryCall { (x: string): number; }
+interface	interface
+{	{
+}	}
+interface_members	(x: string): number;
+interface_member_list	(x: string): number;
+property_signature	(x: string): number;
+call_signature	(x: string): number;
+(	(
+runtime_parameters	x: string
+runtime_parameter_list	x: string
+runtime_parameter	x: string
+parameter	x: string
+identifier_name	x
+identifier	x
+identifier_token	x
+optional_type	: string
+:	:
+type	string
+union_type	string
+intersection_type	string
+type_postfix	string
+type_atom	string
+type_qualified_name	string
+type_identifier_name	string
+type_identifier	string
+identifier_token	string
+optional_initializer	
+)	)
+optional_return_type	: number
+type	number
+;	;
+interface_members	(item: Item): Item
+final_property_signature	(item: Item): Item
+final_call_signature	(item: Item): Item
+type_alias_declaration	type ObjectCall = { (value: Item): Item; };
+type_keyword	type
+=	=
+type	{ (value: Item): Item; }
+property_signature	(value: Item): Item;
+call_signature	(value: Item): Item;
+interface_members	(value: Item): Item
+final_property_signature	(value: Item): Item
+final_call_signature	(value: Item): Item
+property_signature	(): void;
+call_signature	(): void;
+runtime_parameters	
+optional_return_type	: void
+type	void
+void	void
+final_property_signature	(): Item
+final_call_signature	(): Item
+property_signature	(value?: Item): Item;
+call_signature	(value?: Item): Item;
+runtime_parameters	value?: Item
+runtime_parameter	value?: Item
+parameter	value?: Item
+?	?
+final_property_signature	(...values: Item[]): Item[]
+final_call_signature	(...values: Item[]): Item[]
+runtime_parameters	...values: Item[]
+runtime_parameter	...values: Item[]
+parameter	...values: Item[]
+.	.
+type	Item[]
+[	[
+]	]
+property_signature	({ value }: Box<Item>): Item;
+call_signature	({ value }: Box<Item>): Item;
+runtime_parameter	{ value }: Box<Item>
+object_binding_pattern	{ value }
+binding_properties	value
+binding_property	value
+type_arguments	<Item>
+<	<
+>	>
+final_property_signature	([value]: Item[]): Item
+final_call_signature	([value]: Item[]): Item
+runtime_parameter	[value]: Item[]
+array_binding_pattern	[value]
+array_binding_contents	value
+binding_element	value
+binding_pattern	value
+property_signature	(cb: () => string): Promise<void>;
+call_signature	(cb: () => string): Promise<void>;
+parameter	cb: () => string
+type	() => string
+function_type	() => string
+parameters	
+=>	=>
+optional_return_type	: Promise<void>
+type	Promise<void>
+final_property_signature	(value?: Item): Item | void
+final_call_signature	(value?: Item): Item | void
+optional_return_type	: Item | void
+type	Item | void
+union_type	Item | void
+intersection_type	Item
+|	|
+intersection_type	void
+property_signature	(first?: Item, ...rest: Item[]): Pair<Item, Other>;
+call_signature	(first?: Item, ...rest: Item[]): Pair<Item, Other>;
+runtime_parameters	first?: Item, ...rest: Item[]
+runtime_parameter_list	first?: Item, ...rest: Item[]
+runtime_parameter	first?: Item
+runtime_parameter	...rest: Item[]
+optional_return_type	: Pair<Item, Other>
+type_arguments	<Item, Other>
+type_list	Item, Other
+,	,
+property_signature	(value: /* input */ Item): /* output */ Item;
+call_signature	(value: /* input */ Item): /* output */ Item;
+property_signature	(value: Item);
+call_signature	(value: Item);
+optional_return_type	
+runtime_parameter	value: Item
+final_property_signature	()
+final_call_signature	()
+index_signature	[key: string]: Item;
+call_signature	(item: Item): Item;
+property_signature	label?: string;
+final_call_signature	(index: number,): Item
+runtime_parameters	index: number,
+trailing_runtime_parameter_list	index: number,
+property_signature	(item: Item): Item;
+final_property_signature	(index: number,): Item
+property_signature	(value: unknown): value is Item;
+call_signature	(value: unknown): value is Item;
+optional_return_type	: value is Item
+type_predicate	value is Item
+is	is
+property_signature	(value: unknown): asserts value;
+call_signature	(value: unknown): asserts value;
+optional_return_type	: asserts value
+assertion_predicate	asserts value
+asserts_token	asserts
+assertion_parameter_name	value
+assertion_parameter_identifier	value
+assertion_parameter_token	value
+final_property_signature	(value: unknown): asserts value is Item
+final_call_signature	(value: unknown): asserts value is Item
+assertion_predicate	asserts value is Item
+assertion_type_predicate	value is Item
+method_signature	method(value: Item): Item;
+method_signature	optional?(value?: Item): Item;
+final_method_signature	final(): Item
+function_type	(value: Item) => Result
+parameters	value: Item

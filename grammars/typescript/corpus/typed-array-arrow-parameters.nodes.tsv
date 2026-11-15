@@ -1,0 +1,150 @@
+variable_declaration	const unsupported = async ([value]: Item[]) => value;
+variable_declarators	unsupported = async ([value]: Item[]) => value
+variable_declarator	unsupported = async ([value]: Item[]) => value
+binding_pattern	unsupported
+optional_type	
+optional_initializer	= async ([value]: Item[]) => value
+expression	async ([value]: Item[]) => value
+assignment_expression	async ([value]: Item[]) => value
+arrow_function	async ([value]: Item[]) => value
+async	async
+(	(
+typed_arrow_parameters	[value]: Item[]
+typed_arrow_parameter	[value]: Item[]
+candidate_array	[value]
+[	[
+candidate_array_elements	value
+array_identifier_expression	value
+array_identifier_assignment_expression	value
+array_identifier_logical_or_expression	value
+array_identifier_logical_and_expression	value
+array_identifier_equality_expression	value
+array_identifier_comparison_expression	value
+array_identifier_relational_expression	value
+array_identifier_additive_expression	value
+array_identifier_multiplicative_expression	value
+array_identifier_unary_expression	value
+array_identifier_postfix_expression	value
+array_identifier_primary_expression	value
+identifier_name	value
+identifier	value
+identifier_token	value
+candidate_array_tail	
+]	]
+:	:
+type	Item[]
+union_type	Item[]
+intersection_type	Item[]
+type_postfix	Item[]
+type_postfix	Item
+type_atom	Item
+type_qualified_name	Item
+type_identifier_name	Item
+type_identifier	Item
+identifier_token	Item
+)	)
+optional_return_type	
+=>	=>
+arrow_body	value
+statement_assignment	value
+statement_logical_or	value
+statement_logical_and	value
+statement_equality	value
+statement_compare	value
+statement_relational	value
+statement_additive	value
+statement_multiply	value
+statement_unary	value
+statement_postfix_expression	value
+statement_primary	value
+;	;
+arrow_function	([x]: Item[]) => x
+typed_arrow_parameter	[x]: Item[]
+arrow_function	async <T>([value]: T[]) => value
+generic_parameters	<T>
+generic_parameter_list	T
+generic_parameter	T
+<	<
+>	>
+typed_arrow_parameter	[value]: T[]
+type	T[]
+arrow_function	([value]: Item[]) => value
+arrow_function	async ([name,value]: [string,Item]) => { return value; }
+typed_arrow_parameter	[name,value]: [string,Item]
+candidate_array	[name,value]
+candidate_array_elements	name,value
+candidate_array_tail	,value
+array_identifier_expression	name
+tuple_type	[string,Item]
+tuple_elements	string,Item
+tuple_element	string
+type	string
+type	Item
+arrow_body	{ return value; }
+statement_block	{ return value; }
+statements	return value;
+return_statement	return value;
+return	return
+expression	value
+postfix_expression	value
+arrow_function	([value]: Item[]): Item => value
+optional_return_type	: Item
+arrow_function	<T>([item]: T[]): T => item
+typed_arrow_parameter	[item]: T[]
+optional_return_type	: T
+arrow_function	(first, [later]: Item[]) => later
+parenthesized_identifier_expression	first
+untyped_arrow_tail	[later]: Item[]
+untyped_arrow_parameter	[later]: Item[]
+typed_arrow_parameter	[later]: Item[]
+candidate_array	[later]
+arrow_function	async (first: Item, [second]: Item[], tail) => second
+typed_arrow_parameters	first: Item, [second]: Item[], tail
+typed_arrow_parameter	first: Item
+untyped_arrow_tail	[second]: Item[], tail
+untyped_arrow_parameter	[second]: Item[]
+typed_arrow_parameter	[second]: Item[]
+untyped_arrow_parameter	tail
+arrow_function	(first = source, [third]: Item[],) => third
+identifier_assignment	first = source
+untyped_arrow_tail	[third]: Item[],
+typed_arrow_parameter	[third]: Item[]
+arrow_function	([,picked,,]: Item[]) => picked
+candidate_array	[,picked,,]
+candidate_array_elements	,picked,,
+candidate_array_elements	picked,,
+candidate_array_tail	,,
+candidate_array_elements	,
+,	,
+typed_arrow_parameter	[,,]: Item[]
+candidate_array	[,,]
+candidate_array_elements	,,
+typed_arrow_parameter	[]: []
+candidate_array	[]
+candidate_array_elements	
+tuple_type	[]
+arrow_function	([of,type,from,get,set,asserts,override,infer,satisfies]: Item[]) => get
+array_identifier_expression	of
+array_identifier_expression	type
+array_identifier_expression	from
+array_identifier_expression	get
+array_identifier_expression	set
+array_identifier_expression	asserts
+array_identifier_expression	override
+array_identifier_expression	infer
+array_identifier_expression	satisfies
+arrow_function	async /* head */ ([entry, /* gap */ other]: /* type */ Box<Item>[]) => entry
+typed_arrow_parameter	[entry, /* gap */ other]: /* type */ Box<Item>[]
+type	Box<Item>[]
+type_arguments	<Item>
+arrow_function	([compound]: (Item | Other)[] & Container): Item | Other => compound
+type	(Item | Other)[] & Container
+parenthesized_type	(Item | Other)
+parenthesized_union	Item | Other
+optional_return_type	: Item | Other
+type_postfix	Other
+arrow_function	([handler,]: ((value: Item) => Item)[]) => handler
+function_type	(value: Item) => Item
+arrow_function	([old]) => old
+parenthesized_object_candidate	([old])
+arrow_function	({item}) => item

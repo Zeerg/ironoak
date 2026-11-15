@@ -1,0 +1,164 @@
+expression	async (handle: () => unknown, context: object, { interceptors = [passThrough], hooks = [] as unknown[] } = {},) => { return context; }
+assignment_expression	async (handle: () => unknown, context: object, { interceptors = [passThrough], hooks = [] as unknown[] } = {},) => { return context; }
+arrow_function	async (handle: () => unknown, context: object, { interceptors = [passThrough], hooks = [] as unknown[] } = {},) => { return context; }
+typed_arrow_parameters	handle: () => unknown, context: object, { interceptors = [passThrough], hooks = [] as unknown[] } = {},
+typed_arrow_parameter	handle: () => unknown
+parenthesized_identifier_expression	handle
+identifier_name	handle
+function_type	() => unknown
+parameters	
+type	unknown
+untyped_arrow_tail	context: object, { interceptors = [passThrough], hooks = [] as unknown[] } = {},
+untyped_arrow_parameter	context: object
+typed_arrow_parameter	context: object
+parenthesized_identifier_expression	context
+type	object
+untyped_arrow_tail	{ interceptors = [passThrough], hooks = [] as unknown[] } = {},
+untyped_arrow_parameter	{ interceptors = [passThrough], hooks = [] as unknown[] } = {}
+object_binding_pattern	{ interceptors = [passThrough], hooks = [] as unknown[] }
+binding_properties	interceptors = [passThrough], hooks = [] as unknown[]
+binding_properties	interceptors = [passThrough]
+binding_property	interceptors = [passThrough]
+identifier_name	interceptors
+expression	[passThrough]
+candidate_array	[passThrough]
+candidate_array_elements	passThrough
+array_identifier_expression	passThrough
+binding_property	hooks = [] as unknown[]
+identifier_name	hooks
+expression	[] as unknown[]
+assignment_expression	[] as unknown[]
+asserted_comparison_expression	[] as unknown[]
+candidate_array	[]
+type_assertion	unknown[]
+optional_initializer	= {}
+expression	{}
+object_literal	{}
+noncandidate_object	{}
+optional_return_type	
+arrow_body	{ return context; }
+statement_block	{ return context; }
+statements	return context;
+return_statement	return context;
+expression	context
+statement_postfix_expression	item
+identifier_name	context
+async	async
+=>	=>
+,	,
+=	=
+{	{
+}	}
+;	;
+arrow_function	(value, { item }) => item
+parenthesized_identifier_expression	value
+untyped_arrow_tail	{ item }
+untyped_arrow_parameter	{ item }
+object_binding_pattern	{ item }
+binding_properties	item
+binding_property	item
+identifier_name	item
+identifier	item
+identifier_token	item
+optional_initializer	
+arrow_body	item
+statement_assignment	item
+statement_primary	item
+(	(
+)	)
+arrow_function	(value = source, { item } = {}) => item
+identifier_assignment	value = source
+untyped_arrow_tail	{ item } = {}
+untyped_arrow_parameter	{ item } = {}
+arrow_function	(first, second, { item }, last) => item
+untyped_arrow_tail	second, { item }, last
+untyped_arrow_parameter	second
+untyped_arrow_tail	{ item }, last
+untyped_arrow_tail	last
+untyped_arrow_parameter	last
+arrow_function	(value, { item },) => item
+untyped_arrow_tail	{ item },
+arrow_function	(value, { first }, { second } = {}) => second
+untyped_arrow_tail	{ first }, { second } = {}
+untyped_arrow_parameter	{ first }
+object_binding_pattern	{ first }
+untyped_arrow_parameter	{ second } = {}
+object_binding_pattern	{ second }
+arrow_function	(value, { item: renamed }) => renamed
+binding_property	item: renamed
+binding_pattern	renamed
+object_binding_pattern	{ item: renamed }
+arrow_function	(value, { item = fallback }) => item
+binding_property	item = fallback
+expression	fallback
+arrow_function	(value, { item: renamed = fallback } = source) => renamed
+untyped_arrow_parameter	{ item: renamed = fallback } = source
+object_binding_pattern	{ item: renamed = fallback }
+binding_property	item: renamed = fallback
+optional_initializer	= source
+arrow_function	(value, { item: { inner } }) => inner
+object_binding_pattern	{ item: { inner } }
+binding_property	item: { inner }
+binding_pattern	{ inner }
+object_binding_pattern	{ inner }
+binding_properties	inner
+binding_property	inner
+arrow_function	(value, { item, ...rest }) => rest
+object_binding_pattern	{ item, ...rest }
+rest_binding	...rest
+identifier_name	rest
+.	.
+arrow_function	(value, {}, {} = {}) => value
+untyped_arrow_parameter	{}
+untyped_arrow_parameter	{} = {}
+object_binding_pattern	{}
+arrow_function	(value, { item, }) => item
+object_binding_pattern	{ item, }
+arrow_function	(value, { item }, next: Item, ...rest) => item
+untyped_arrow_tail	{ item }, next: Item, ...rest
+untyped_arrow_parameter	next: Item
+typed_arrow_parameter	next: Item
+untyped_rest_arrow_parameter	...rest
+parenthesized_identifier_expression	rest
+arrow_function	(index = 0) => index
+parenthesized_default_assignment	(index = 0)
+identifier_assignment	index = 0
+parenthesized_identifier_expression	index
+assignment_expression	0
+logical_or_expression	0
+logical_and_expression	0
+equality_expression	0
+comparison_expression	0
+relational_expression	0
+additive_expression	0
+multiplicative_expression	0
+unary_expression	0
+postfix_expression	0
+primary_expression	0
+number	0
+arrow_function	async (index = 0) => index
+arrow_function	({item}) => item
+parenthesized_object_candidate	({item})
+object_candidate_expression	{item}
+object_candidate_assignment_expression	{item}
+object_candidate_logical_or_expression	{item}
+object_candidate_logical_and_expression	{item}
+object_candidate_equality_expression	{item}
+object_candidate_comparison_expression	{item}
+object_candidate_relational_expression	{item}
+object_candidate_additive_expression	{item}
+object_candidate_multiplicative_expression	{item}
+object_candidate_unary_expression	{item}
+object_candidate_postfix_expression	{item}
+object_candidate_primary_expression	{item}
+candidate_object	{item}
+candidate_object_properties	item
+shorthand_property	item
+arrow_function	([item]) => item
+parenthesized_object_candidate	([item])
+candidate_array	[item]
+array_identifier_expression	item
+parenthesized_default_assignment	(value = source)
+noncandidate_object	{ item: value }
+nonshorthand_property	item: value
+parenthesized_primary_expression	{ item: value }

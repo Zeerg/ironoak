@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Harbor Books catalog</title>
+  <link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header>
+    <p>Harbor Books</p>
+    <nav aria-label="Primary"><ul>
+      <li><a href="../index.html">Home</a></li>
+      <li><a href="catalog.html" aria-current="page">Books</a></li>
+      <li><a href="order.html">Sample order</a></li>
+      <li><a href="../admin/settings.html">Settings</a></li>
+    </ul></nav>
+  </header>
+  <main id="main" tabindex="-1">
+    <h1>Book catalog</h1>
+    <p>Prices use USD. Shelf stock is the seeded count before the next payment transaction.</p>
+    <div class="table-wrap">
+      <table>
+        <caption>Three books in the Harbor Books catalog</caption>
+        <thead><tr><th scope="col">Title and ISBN</th><th scope="col">Authors</th><th scope="col" class="number">Price (USD)</th><th scope="col" class="number">Shelf stock</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Practical SQLite<br><code>9780000000101</code></th><td>Maya Chen</td><td class="number">$32.00</td><td class="number">8</td></tr>
+          <tr><th scope="row">Accessible Interfaces<br><code>9780000000200</code></th><td>Maya Chen; Theo Okafor</td><td class="number">$24.00</td><td class="number">5</td></tr>
+          <tr><th scope="row">Field Notes on Testing<br><code>9780000000309</code></th><td>Inez Park</td><td class="number">$18.00</td><td class="number">0 — out of stock</td></tr>
+        </tbody>
+        <tfoot><tr><th scope="row" colspan="3">Total books on shelves</th><td class="number">13</td></tr></tfoot>
+      </table>
+    </div>
+    <section aria-labelledby="stock-heading">
+      <h2 id="stock-heading">Stock and order rules</h2>
+      <p>Paid orders reduce stock. Pending orders do not reduce stock in this scenario.</p>
+      <p>Order lines keep their original unit prices when a catalog price changes.</p>
+      <p><a href="order.html">Review paid order 201 for Maya Chen</a>.</p>
+    </section>
+    <details>
+      <summary>How catalog imports keep orders stable</summary>
+      <p>The import profile matches books by ISBN. It updates catalog fields only.</p>
+      <p>The SQL order table stores <code>unit_price_cents</code> separately from the current catalog price.</p>
+    </details>
+  </main>
+  <footer><p>Fictional catalog. This page does not accept purchases.</p></footer>
+</body>
+</html>

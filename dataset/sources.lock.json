@@ -1,0 +1,838 @@
+{
+  "schema_version": 1,
+  "projects": [
+    {
+      "id": "fastapi",
+      "language": "python",
+      "kind": "framework",
+      "repository": "https://github.com/fastapi/fastapi.git",
+      "revision": "bb8c2a64981d3e806575a445115f29eddf014c77",
+      "path": "python/upstream/fastapi",
+      "source_signature": "3fe108c8fcac31347413c37b728802f1ed5b166801c01b51e6c396ef663b2808",
+      "files": 2450,
+      "bytes": 23150235,
+      "tree_sha256": "6ca0aecdda2586b80d43fde1f6cc4e3329aa610dcade024caecb99bc8c342b95",
+      "licenses": [
+        "LICENSE",
+        "docs/en/overrides/partials/copyright.html"
+      ],
+      "non_regular_entries": []
+    },
+    {
+      "id": "flask",
+      "language": "python",
+      "kind": "framework",
+      "repository": "https://github.com/pallets/flask.git",
+      "revision": "2efaec117637fa51c6c53588899002def7eee37a",
+      "path": "python/upstream/flask",
+      "source_signature": "f06cdd3c7a1854e489cd2fb25248fdcbed275edaee1ed31491f98398b459364b",
+      "files": 249,
+      "bytes": 1542929,
+      "tree_sha256": "a7d9e7429ada8e74ac7b688edc974eaa848ccb059efea02cbd77e2505775650c",
+      "licenses": [
+        "LICENSE.txt",
+        "docs/license.rst",
+        "examples/javascript/LICENSE.txt",
+        "examples/tutorial/LICENSE.txt"
+      ],
+      "non_regular_entries": []
+    },
+    {
+      "id": "gin",
+      "language": "go",
+      "kind": "framework",
+      "repository": "https://github.com/gin-gonic/gin.git",
+      "revision": "75ccf94d605a05fe24817fc2f166f6f2959d5cea",
+      "path": "go/upstream/gin",
+      "source_signature": "764cffd49fd9c41148f0e85376d5f6bad67a6a1c44dae44dc85d07f7cd959919",
+      "files": 120,
+      "bytes": 747407,
+      "tree_sha256": "dfecafd3b556ad9bc87c822d853d3beb4cdc645c9fd2df0f6ccd77f435e29006",
+      "licenses": [
+        "LICENSE"
+      ],
+      "non_regular_entries": []
+    },
+    {
+      "id": "echo",
+      "language": "go",
+      "kind": "framework",
+      "repository": "https://github.com/labstack/echo.git",
+      "revision": "45524e39d60d424d8ac175001eed70d6ace92930",
+      "path": "go/upstream/echo",
+      "source_signature": "350e66910116dc763154fe9ab894003d95b3a77eefb70030902ef0545025ddf5",
+      "files": 103,
+      "bytes": 1154732,
+      "tree_sha256": "d9f25f4b55d1fc55e461dd2528f305de6daca805c452ea26f77832983faec741",
+      "licenses": [
+        "LICENSE"
+      ],
+      "non_regular_entries": []
+    },
+    {
+      "id": "axum",
+      "language": "rust",
+      "kind": "framework",
+      "repository": "https://github.com/tokio-rs/axum.git",
+      "revision": "86aa6153e47b7862737acdcfe3a0eb3a162b939a",
+      "path": "rust/upstream/axum",
+      "source_signature": "1b9c6bb88d9f4b72497e990340794511722e451531043fc5ae6d11f7f991912a",
+      "files": 500,
+      "bytes": 1978281,
+      "tree_sha256": "29bfb77817d95ba10d0b4ac02b41da16a420c09673807cba34502fe6bc794c10",
+      "licenses": [
+        "LICENSE"
+      ],
+      "non_regular_entries": [
+        {
+          "path": "README.md",
+          "kind": "symlink",
+          "target": "axum/README.md",
+          "object": "7deece5a2a87d7497a4f6fea4571502ec56c6003"
+        },
+        {
+          "path": "axum-core/LICENSE",
+          "kind": "symlink",
+          "target": "../LICENSE",
+          "object": "ea5b60640b01f74e295037aa8a6b7d4ea278a739"
+        },
+        {
+          "path": "axum-extra/LICENSE",
+          "kind": "symlink",
+          "target": "../LICENSE",
+          "object": "ea5b60640b01f74e295037aa8a6b7d4ea278a739"
+        },
+        {
+          "path": "axum-macros/LICENSE",
+          "kind": "symlink",
+          "target": "../LICENSE",
+          "object": "ea5b60640b01f74e295037aa8a6b7d4ea278a739"
+        },
+        {
+          "path": "axum/LICENSE",
+          "kind": "symlink",
+          "target": "../LICENSE",
+          "object": "ea5b60640b01f74e295037aa8a6b7d4ea278a739"
+        }
+      ]
+    },
+    {
+      "id": "actix-web",
+      "language": "rust",
+      "kind": "framework",
+      "repository": "https://github.com/actix/actix-web.git",
+      "revision": "e0918fb1795c899ac38fb903694ca1aa3b58d46d",
+      "path": "rust/upstream/actix-web",
+      "source_signature": "e54fc9bad2be83dd9501614ee0fb95df8daa7d6459464198a596a52a063a65b7",
+      "files": 400,
+      "bytes": 2747739,
+      "tree_sha256": "20a1c22c866fa2ae67487a9fe3445fe2da1785316d69750653424888383813e8",
+      "licenses": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ],
+      "non_regular_entries": [
+        {
+          "path": "README.md",
+          "kind": "symlink",
+          "target": "actix-web/README.md",
+          "object": "16b750c17289cd8b1bdb5eaf0877245e2d354075"
+        },
+        {
+          "path": "actix-files/LICENSE-APACHE",
+          "kind": "symlink",
+          "target": "../LICENSE-APACHE",
+          "object": "965b606f331b51d566b46025f9ff311a7aad0c12"
+        },
+        {
+          "path": "actix-files/LICENSE-MIT",
+          "kind": "symlink",
+          "target": "../LICENSE-MIT",
+          "object": "76219eb72e8524f15c21ec93b9b2592da49b5460"
+        },
+        {
+          "path": "actix-files/tests/symlink-test.png",
+          "kind": "symlink",
+          "target": "test.png",
+          "object": "65c0dcfd68abcea8efe06669b59bc13df430d900"
+        },
+        {
+          "path": "actix-http-test/LICENSE-APACHE",
+          "kind": "symlink",
+          "target": "../LICENSE-APACHE",
+          "object": "965b606f331b51d566b46025f9ff311a7aad0c12"
+        },
+        {
+          "path": "actix-http-test/LICENSE-MIT",
+          "kind": "symlink",
+          "target": "../LICENSE-MIT",
+          "object": "76219eb72e8524f15c21ec93b9b2592da49b5460"
+        },
+        {
+          "path": "actix-http/LICENSE-APACHE",
+          "kind": "symlink",
+          "target": "../LICENSE-APACHE",
+          "object": "965b606f331b51d566b46025f9ff311a7aad0c12"
+        },
+        {
+          "path": "actix-http/LICENSE-MIT",
+          "kind": "symlink",
+          "target": "../LICENSE-MIT",
+          "object": "76219eb72e8524f15c21ec93b9b2592da49b5460"
+        },
+        {
+          "path": "actix-multipart-derive/LICENSE-APACHE",
+          "kind": "symlink",
+          "target": "../LICENSE-APACHE",
+          "object": "965b606f331b51d566b46025f9ff311a7aad0c12"
+        },
+        {
+          "path": "actix-multipart-derive/LICENSE-MIT",
+          "kind": "symlink",
+          "target": "../LICENSE-MIT",
+          "object": "76219eb72e8524f15c21ec93b9b2592da49b5460"
+        },
+        {
+          "path": "actix-multipart/LICENSE-APACHE",
+          "kind": "symlink",
+          "target": "../LICENSE-APACHE",
+          "object": "965b606f331b51d566b46025f9ff311a7aad0c12"
+        },
+        {
+          "path": "actix-multipart/LICENSE-MIT",
+          "kind": "symlink",
+          "target": "../LICENSE-MIT",
+          "object": "76219eb72e8524f15c21ec93b9b2592da49b5460"
+        },
+        {
+          "path": "actix-router/LICENSE-APACHE",
+          "kind": "symlink",
+          "target": "../LICENSE-APACHE",
+          "object": "965b606f331b51d566b46025f9ff311a7aad0c12"
+        },
+        {
+          "path": "actix-router/LICENSE-MIT",
+          "kind": "symlink",
+          "target": "../LICENSE-MIT",
+          "object": "76219eb72e8524f15c21ec93b9b2592da49b5460"
+        },
+        {
+          "path": "actix-test/LICENSE-APACHE",
+          "kind": "symlink",
+          "target": "../LICENSE-APACHE",
+          "object": "965b606f331b51d566b46025f9ff311a7aad0c12"
+        },
+        {
+          "path": "actix-test/LICENSE-MIT",
+          "kind": "symlink",
+          "target": "../LICENSE-MIT",
+          "object": "76219eb72e8524f15c21ec93b9b2592da49b5460"
+        },
+        {
+          "path": "actix-web-actors/LICENSE-APACHE",
+          "kind": "symlink",
+          "target": "../LICENSE-APACHE",
+          "object": "965b606f331b51d566b46025f9ff311a7aad0c12"
+        },
+        {
+          "path": "actix-web-actors/LICENSE-MIT",
+          "kind": "symlink",
+          "target": "../LICENSE-MIT",
+          "object": "76219eb72e8524f15c21ec93b9b2592da49b5460"
+        },
+        {
+          "path": "actix-web-codegen/LICENSE-APACHE",
+          "kind": "symlink",
+          "target": "../LICENSE-APACHE",
+          "object": "965b606f331b51d566b46025f9ff311a7aad0c12"
+        },
+        {
+          "path": "actix-web-codegen/LICENSE-MIT",
+          "kind": "symlink",
+          "target": "../LICENSE-MIT",
+          "object": "76219eb72e8524f15c21ec93b9b2592da49b5460"
+        },
+        {
+          "path": "actix-web/LICENSE-APACHE",
+          "kind": "symlink",
+          "target": "../LICENSE-APACHE",
+          "object": "965b606f331b51d566b46025f9ff311a7aad0c12"
+        },
+        {
+          "path": "actix-web/LICENSE-MIT",
+          "kind": "symlink",
+          "target": "../LICENSE-MIT",
+          "object": "76219eb72e8524f15c21ec93b9b2592da49b5460"
+        },
+        {
+          "path": "awc/LICENSE-APACHE",
+          "kind": "symlink",
+          "target": "../LICENSE-APACHE",
+          "object": "965b606f331b51d566b46025f9ff311a7aad0c12"
+        },
+        {
+          "path": "awc/LICENSE-MIT",
+          "kind": "symlink",
+          "target": "../LICENSE-MIT",
+          "object": "76219eb72e8524f15c21ec93b9b2592da49b5460"
+        }
+      ]
+    },
+    {
+      "id": "nestjs",
+      "language": "typescript",
+      "kind": "framework",
+      "repository": "https://github.com/nestjs/nest.git",
+      "revision": "4f5d894b478331b322f87cc32fb6642fe8d49026",
+      "path": "typescript/upstream/nestjs",
+      "source_signature": "daff34d5263070c4a3ad17db1989d295448861718f72c3d1e7cdb35626ab3a22",
+      "files": 2586,
+      "bytes": 7665304,
+      "tree_sha256": "8f26b64476063e524928681e9689c89be86c72269e484c6ef583eec05b11f01b",
+      "licenses": [
+        "LICENSE"
+      ],
+      "non_regular_entries": []
+    },
+    {
+      "id": "hono",
+      "language": "typescript",
+      "kind": "framework",
+      "repository": "https://github.com/honojs/hono.git",
+      "revision": "6674ead3605f1fa9853c6b366d00b46e76430aed",
+      "path": "typescript/upstream/hono",
+      "source_signature": "a5c0da29c32fa8d7c843e11134026f184eeaf61d2ee724383bec33ed54e4b1f4",
+      "files": 447,
+      "bytes": 4197725,
+      "tree_sha256": "60304490e3c7e715a33ee970f97d205e95362d20fa8016935d130858e0d0246e",
+      "licenses": [
+        "LICENSE"
+      ],
+      "non_regular_entries": []
+    },
+    {
+      "id": "laravel",
+      "language": "php",
+      "kind": "framework",
+      "repository": "https://github.com/laravel/framework.git",
+      "revision": "d794ce96ed2f08906e88619de1ae4b22746f2a0e",
+      "path": "php/upstream/laravel",
+      "source_signature": "c184a41018584313809a88bc069618864d9f3afb77a1a39922dbbfd9e3067418",
+      "files": 3484,
+      "bytes": 27106081,
+      "tree_sha256": "1b3c70a82513e6ab54877043d0eaa18a19d94feafb5e2bae72c33d30124f74bc",
+      "licenses": [
+        "LICENSE.md",
+        "src/Illuminate/Auth/LICENSE.md",
+        "src/Illuminate/Broadcasting/LICENSE.md",
+        "src/Illuminate/Bus/LICENSE.md",
+        "src/Illuminate/Cache/LICENSE.md",
+        "src/Illuminate/Collections/LICENSE.md",
+        "src/Illuminate/Concurrency/LICENSE.md",
+        "src/Illuminate/Conditionable/LICENSE.md",
+        "src/Illuminate/Config/LICENSE.md",
+        "src/Illuminate/Console/LICENSE.md",
+        "src/Illuminate/Container/LICENSE.md",
+        "src/Illuminate/Contracts/LICENSE.md",
+        "src/Illuminate/Cookie/LICENSE.md",
+        "src/Illuminate/Database/LICENSE.md",
+        "src/Illuminate/Encryption/LICENSE.md",
+        "src/Illuminate/Events/LICENSE.md",
+        "src/Illuminate/Filesystem/LICENSE.md",
+        "src/Illuminate/Hashing/LICENSE.md",
+        "src/Illuminate/Http/LICENSE.md",
+        "src/Illuminate/Image/LICENSE.md",
+        "src/Illuminate/JsonSchema/LICENSE.md",
+        "src/Illuminate/Log/LICENSE.md",
+        "src/Illuminate/Macroable/LICENSE.md",
+        "src/Illuminate/Mail/LICENSE.md",
+        "src/Illuminate/Notifications/LICENSE.md",
+        "src/Illuminate/Pagination/LICENSE.md",
+        "src/Illuminate/Pipeline/LICENSE.md",
+        "src/Illuminate/Process/LICENSE.md",
+        "src/Illuminate/Queue/LICENSE.md",
+        "src/Illuminate/Redis/LICENSE.md",
+        "src/Illuminate/Reflection/LICENSE.md",
+        "src/Illuminate/Routing/LICENSE.md",
+        "src/Illuminate/Session/LICENSE.md",
+        "src/Illuminate/Support/LICENSE.md",
+        "src/Illuminate/Testing/LICENSE.md",
+        "src/Illuminate/Translation/LICENSE.md",
+        "src/Illuminate/Validation/LICENSE.md",
+        "src/Illuminate/View/LICENSE.md"
+      ],
+      "non_regular_entries": []
+    },
+    {
+      "id": "symfony",
+      "language": "php",
+      "kind": "framework",
+      "repository": "https://github.com/symfony/symfony.git",
+      "revision": "fd9802a48e0e275bf5cfc1af3dca6f8295d4f754",
+      "path": "php/upstream/symfony",
+      "source_signature": "e66f5524dc27cff17202d0ca8dbf660c18b7f449e0cd6b9273c2288c63d6dbd4",
+      "files": 13169,
+      "bytes": 84279115,
+      "tree_sha256": "e0c5ecd7353131bebed641322b85a54c8c075dbbdf84458aabb82d2b1eddcdd2",
+      "licenses": [
+        "LICENSE",
+        "src/Symfony/Bridge/Doctrine/LICENSE",
+        "src/Symfony/Bridge/Monolog/LICENSE",
+        "src/Symfony/Bridge/PhpUnit/LICENSE",
+        "src/Symfony/Bridge/PsrHttpMessage/LICENSE",
+        "src/Symfony/Bridge/Twig/LICENSE",
+        "src/Symfony/Bundle/DebugBundle/LICENSE",
+        "src/Symfony/Bundle/FrameworkBundle/LICENSE",
+        "src/Symfony/Bundle/SecurityBundle/LICENSE",
+        "src/Symfony/Bundle/TwigBundle/LICENSE",
+        "src/Symfony/Bundle/WebProfilerBundle/LICENSE",
+        "src/Symfony/Bundle/WebProfilerBundle/Resources/fonts/LICENSE.txt",
+        "src/Symfony/Bundle/WebProfilerBundle/Resources/views/Icon/LICENSE.txt",
+        "src/Symfony/Component/Asset/LICENSE",
+        "src/Symfony/Component/AssetMapper/LICENSE",
+        "src/Symfony/Component/BrowserKit/LICENSE",
+        "src/Symfony/Component/Cache/LICENSE",
+        "src/Symfony/Component/Clock/LICENSE",
+        "src/Symfony/Component/Config/LICENSE",
+        "src/Symfony/Component/Console/LICENSE",
+        "src/Symfony/Component/CssSelector/LICENSE",
+        "src/Symfony/Component/DependencyInjection/LICENSE",
+        "src/Symfony/Component/DomCrawler/LICENSE",
+        "src/Symfony/Component/Dotenv/LICENSE",
+        "src/Symfony/Component/Emoji/LICENSE",
+        "src/Symfony/Component/ErrorHandler/LICENSE",
+        "src/Symfony/Component/EventDispatcher/LICENSE",
+        "src/Symfony/Component/ExpressionLanguage/LICENSE",
+        "src/Symfony/Component/Filesystem/LICENSE",
+        "src/Symfony/Component/Finder/LICENSE",
+        "src/Symfony/Component/Form/LICENSE",
+        "src/Symfony/Component/HtmlSanitizer/LICENSE",
+        "src/Symfony/Component/HttpClient/LICENSE",
+        "src/Symfony/Component/HttpFoundation/LICENSE",
+        "src/Symfony/Component/HttpKernel/LICENSE",
+        "src/Symfony/Component/Intl/LICENSE",
+        "src/Symfony/Component/Ldap/LICENSE",
+        "src/Symfony/Component/Lock/LICENSE",
+        "src/Symfony/Component/Mailer/Bridge/Amazon/LICENSE",
+        "src/Symfony/Component/Mailer/Bridge/Azure/LICENSE",
+        "src/Symfony/Component/Mailer/Bridge/Brevo/LICENSE",
+        "src/Symfony/Component/Mailer/Bridge/Google/LICENSE",
+        "src/Symfony/Component/Mailer/Bridge/Infobip/LICENSE",
+        "src/Symfony/Component/Mailer/Bridge/MailPace/LICENSE",
+        "src/Symfony/Component/Mailer/Bridge/Mailchimp/LICENSE",
+        "src/Symfony/Component/Mailer/Bridge/MailerSend/LICENSE",
+        "src/Symfony/Component/Mailer/Bridge/Mailgun/LICENSE",
+        "src/Symfony/Component/Mailer/Bridge/Mailjet/LICENSE",
+        "src/Symfony/Component/Mailer/Bridge/Mailomat/LICENSE",
+        "src/Symfony/Component/Mailer/Bridge/Mailtrap/LICENSE",
+        "src/Symfony/Component/Mailer/Bridge/Postal/LICENSE",
+        "src/Symfony/Component/Mailer/Bridge/Postmark/LICENSE",
+        "src/Symfony/Component/Mailer/Bridge/Resend/LICENSE",
+        "src/Symfony/Component/Mailer/Bridge/Scaleway/LICENSE",
+        "src/Symfony/Component/Mailer/Bridge/Sendgrid/LICENSE",
+        "src/Symfony/Component/Mailer/Bridge/Sweego/LICENSE",
+        "src/Symfony/Component/Mailer/LICENSE",
+        "src/Symfony/Component/Messenger/Bridge/AmazonSqs/LICENSE",
+        "src/Symfony/Component/Messenger/Bridge/Amqp/LICENSE",
+        "src/Symfony/Component/Messenger/Bridge/Beanstalkd/LICENSE",
+        "src/Symfony/Component/Messenger/Bridge/Doctrine/LICENSE",
+        "src/Symfony/Component/Messenger/Bridge/Redis/LICENSE",
+        "src/Symfony/Component/Messenger/LICENSE",
+        "src/Symfony/Component/Mime/LICENSE",
+        "src/Symfony/Component/Notifier/Bridge/AllMySms/LICENSE",
+        "src/Symfony/Component/Notifier/Bridge/AmazonSns/LICENSE",
+        "src/Symfony/Component/Notifier/Bridge/Bandwidth/LICENSE",
+        "src/Symfony/Component/Notifier/Bridge/Bluesky/LICENSE",
+        "src/Symfony/Component/Notifier/Bridge/Brevo/LICENSE",
+        "src/Symfony/Component/Notifier/Bridge/Chatwork/LICENSE",
+        "src/Symfony/Component/Notifier/Bridge/ClickSend/LICENSE",
+        "src/Symfony/Component/Notifier/Bridge/Clickatell/LICENSE",
+        "src/Symfony/Component/Notifier/Bridge/ContactEveryone/LICENSE",
+        "src/Symfony/Component/Notifier/Bridge/Discord/LICENSE",
+        "src/Symfony/Component/Notifier/Bridge/Engagespot/LICENSE",
+        "src/Symfony/Component/Notifier/Bridge/Esendex/LICENSE",
+        "src/Symfony/Component/Notifier/Bridge/Expo/LICENSE",
+        "src/Symfony/Component/Notifier/Bridge/FakeChat/LICENSE",
+        "src/Symfony/Component/Notifier/Bridge/FakeSms/LICENSE",
+        "src/Symfony/Component/Notifier/Bridge/Firebase/LICENSE",
+        "src/Symfony/Component/Notifier/Bridge/FortySixElks/LICENSE",
+        "src/Symfony/Component/Notifier/Bridge/FreeMobile/LICENSE",
+        "src/Symfony/Component/Notifier/Bridge/GatewayApi/LICENSE",
+        "src/Symfony/Component/Notifier/Bridge/GoIp/LICENSE",
+        "src/Symfony/Component/Notifier/Bridge/GoogleChat/LICENSE",
+        "src/Symfony/Component/Notifier/Bridge/Infobip/LICENSE",
+        "src/Symfony/Component/Notifier/Bridge/Iqsms/LICENSE",
+        "src/Symfony/Component/Notifier/Bridge/Isendpro/LICENSE",
+        "src/Symfony/Component/Notifier/Bridge/JoliNotif/LICENSE",
+        "src/Symfony/Component/Notifier/Bridge/KazInfoTeh/LICENSE",
+        "src/Symfony/Component/Notifier/Bridge/LightSms/LICENSE",
+        "src/Symfony/Component/Notifier/Bridge/LineBot/LICENSE",
+        "src/Symfony/Component/Notifier/Bridge/LineNotify/LICENSE",
+        "src/Symfony/Component/Notifier/Bridge/LinkedIn/LICENSE",
+        "src/Symfony/Component/Notifier/Bridge/Lox24/LICENSE",
+        "src/Symfony/Component/Notifier/Bridge/Mailjet/LICENSE",
+        "src/Symfony/Component/Notifier/Bridge/Mastodon/LICENSE",
+        "src/Symfony/Component/Notifier/Bridge/Mattermost/LICENSE",
+        "src/Symfony/Component/Notifier/Bridge/Mercure/LICENSE",
+        "src/Symfony/Component/Notifier/Bridge/MessageBird/LICENSE",
+        "src/Symfony/Component/Notifier/Bridge/MessageMedia/LICENSE",
+        "src/Symfony/Component/Notifier/Bridge/MicrosoftTeams/LICENSE",
+        "src/Symfony/Component/Notifier/Bridge/Mobyt/LICENSE",
+        "src/Symfony/Component/Notifier/Bridge/Novu/LICENSE",
+        "src/Symfony/Component/Notifier/Bridge/Ntfy/LICENSE",
+        "src/Symfony/Component/Notifier/Bridge/Octopush/LICENSE",
+        "src/Symfony/Component/Notifier/Bridge/OneSignal/LICENSE",
+        "src/Symfony/Component/Notifier/Bridge/OrangeSms/LICENSE",
+        "src/Symfony/Component/Notifier/Bridge/OvhCloud/LICENSE",
+        "src/Symfony/Component/Notifier/Bridge/PagerDuty/LICENSE",
+        "src/Symfony/Component/Notifier/Bridge/Plivo/LICENSE",
+        "src/Symfony/Component/Notifier/Bridge/Primotexto/LICENSE",
+        "src/Symfony/Component/Notifier/Bridge/Pushover/LICENSE",
+        "src/Symfony/Component/Notifier/Bridge/Pushy/LICENSE",
+        "src/Symfony/Component/Notifier/Bridge/Redlink/LICENSE",
+        "src/Symfony/Component/Notifier/Bridge/RingCentral/LICENSE",
+        "src/Symfony/Component/Notifier/Bridge/RocketChat/LICENSE",
+        "src/Symfony/Component/Notifier/Bridge/Sendberry/LICENSE",
+        "src/Symfony/Component/Notifier/Bridge/Sevenio/LICENSE",
+        "src/Symfony/Component/Notifier/Bridge/SimpleTextin/LICENSE",
+        "src/Symfony/Component/Notifier/Bridge/Sinch/LICENSE",
+        "src/Symfony/Component/Notifier/Bridge/Sipgate/LICENSE",
+        "src/Symfony/Component/Notifier/Bridge/Slack/LICENSE",
+        "src/Symfony/Component/Notifier/Bridge/Sms77/LICENSE",
+        "src/Symfony/Component/Notifier/Bridge/SmsBiuras/LICENSE",
+        "src/Symfony/Component/Notifier/Bridge/SmsFactor/LICENSE",
+        "src/Symfony/Component/Notifier/Bridge/SmsSluzba/LICENSE",
+        "src/Symfony/Component/Notifier/Bridge/Smsapi/LICENSE",
+        "src/Symfony/Component/Notifier/Bridge/Smsbox/LICENSE",
+        "src/Symfony/Component/Notifier/Bridge/Smsc/LICENSE",
+        "src/Symfony/Component/Notifier/Bridge/Smsense/LICENSE",
+        "src/Symfony/Component/Notifier/Bridge/Smsmode/LICENSE",
+        "src/Symfony/Component/Notifier/Bridge/SpotHit/LICENSE",
+        "src/Symfony/Component/Notifier/Bridge/Sweego/LICENSE",
+        "src/Symfony/Component/Notifier/Bridge/Telegram/LICENSE",
+        "src/Symfony/Component/Notifier/Bridge/Telnyx/LICENSE",
+        "src/Symfony/Component/Notifier/Bridge/Termii/LICENSE",
+        "src/Symfony/Component/Notifier/Bridge/TurboSms/LICENSE",
+        "src/Symfony/Component/Notifier/Bridge/Twilio/LICENSE",
+        "src/Symfony/Component/Notifier/Bridge/Twitter/LICENSE",
+        "src/Symfony/Component/Notifier/Bridge/Unifonic/LICENSE",
+        "src/Symfony/Component/Notifier/Bridge/Vonage/LICENSE",
+        "src/Symfony/Component/Notifier/Bridge/Yunpian/LICENSE",
+        "src/Symfony/Component/Notifier/Bridge/Zendesk/LICENSE",
+        "src/Symfony/Component/Notifier/Bridge/Zulip/LICENSE",
+        "src/Symfony/Component/Notifier/LICENSE",
+        "src/Symfony/Component/OptionsResolver/LICENSE",
+        "src/Symfony/Component/PasswordHasher/LICENSE",
+        "src/Symfony/Component/Process/LICENSE",
+        "src/Symfony/Component/PropertyAccess/LICENSE",
+        "src/Symfony/Component/PropertyInfo/LICENSE",
+        "src/Symfony/Component/RateLimiter/LICENSE",
+        "src/Symfony/Component/RemoteEvent/LICENSE",
+        "src/Symfony/Component/Routing/LICENSE",
+        "src/Symfony/Component/Runtime/LICENSE",
+        "src/Symfony/Component/Scheduler/LICENSE",
+        "src/Symfony/Component/Security/Core/LICENSE",
+        "src/Symfony/Component/Security/Csrf/LICENSE",
+        "src/Symfony/Component/Security/Http/LICENSE",
+        "src/Symfony/Component/Semaphore/LICENSE",
+        "src/Symfony/Component/Serializer/LICENSE",
+        "src/Symfony/Component/Stopwatch/LICENSE",
+        "src/Symfony/Component/String/LICENSE",
+        "src/Symfony/Component/Translation/Bridge/Crowdin/LICENSE",
+        "src/Symfony/Component/Translation/Bridge/Loco/LICENSE",
+        "src/Symfony/Component/Translation/Bridge/Lokalise/LICENSE",
+        "src/Symfony/Component/Translation/Bridge/Phrase/LICENSE",
+        "src/Symfony/Component/Translation/LICENSE",
+        "src/Symfony/Component/TypeInfo/LICENSE",
+        "src/Symfony/Component/Uid/LICENSE",
+        "src/Symfony/Component/Validator/LICENSE",
+        "src/Symfony/Component/VarDumper/LICENSE",
+        "src/Symfony/Component/VarExporter/LICENSE",
+        "src/Symfony/Component/WebLink/LICENSE",
+        "src/Symfony/Component/Webhook/LICENSE",
+        "src/Symfony/Component/Workflow/LICENSE",
+        "src/Symfony/Component/Yaml/LICENSE",
+        "src/Symfony/Contracts/Cache/LICENSE",
+        "src/Symfony/Contracts/Deprecation/LICENSE",
+        "src/Symfony/Contracts/EventDispatcher/LICENSE",
+        "src/Symfony/Contracts/HttpClient/LICENSE",
+        "src/Symfony/Contracts/LICENSE",
+        "src/Symfony/Contracts/Service/LICENSE",
+        "src/Symfony/Contracts/Translation/LICENSE"
+      ],
+      "non_regular_entries": []
+    },
+    {
+      "id": "cjson",
+      "language": "c",
+      "kind": "library",
+      "repository": "https://github.com/DaveGamble/cJSON.git",
+      "revision": "6d9f2443ab071f86e5d9b43025a40929ec41c46c",
+      "path": "c/upstream/cjson",
+      "source_signature": "74b7143671c2ddec00a75d8ae4418216f0c23b44af400b8e09874765b5677cf2",
+      "files": 229,
+      "bytes": 1283846,
+      "tree_sha256": "17f2022f9b814a39ce8c9ba547db188fb0eaec6fec8cdd90aedc0130ce9878d3",
+      "licenses": [
+        "LICENSE",
+        "tests/unity/docs/license.txt"
+      ],
+      "non_regular_entries": []
+    },
+    {
+      "id": "libevent",
+      "language": "c",
+      "kind": "framework",
+      "repository": "https://github.com/libevent/libevent.git",
+      "revision": "4f12382b2c39aaed023677ce8b8efa31cb53f964",
+      "path": "c/upstream/libevent",
+      "source_signature": "deb193af5a669d84f825e2ef8c49e969363fd72e1b78c9d2a11003c4bb714a26",
+      "files": 227,
+      "bytes": 3042277,
+      "tree_sha256": "288b297feb83d452caf313094ea6df121eb933a2f4c6db54bbf15a7f7b852e7b",
+      "licenses": [
+        "LICENSE",
+        "cmake/COPYING-CMAKE-SCRIPTS",
+        "cmake/Copyright.txt"
+      ],
+      "non_regular_entries": []
+    },
+    {
+      "id": "bash-it",
+      "language": "bash",
+      "kind": "framework",
+      "repository": "https://github.com/Bash-it/bash-it.git",
+      "revision": "ee8396b5a049ae648b9a75575507984d27a119bb",
+      "path": "bash/upstream/bash-it",
+      "source_signature": "d208af85f498ddcc0301b1d31d6427a1988220260fa78c688375d0378cc3fee8",
+      "files": 490,
+      "bytes": 2201768,
+      "tree_sha256": "6872503b6e70d57a3b8f7a90e443a9299dccac4f2ca3751c32a8ad236f5d0de1",
+      "licenses": [
+        "LICENSE",
+        "vendor/github.com/django/django/LICENSE",
+        "vendor/github.com/django/django/LICENSE.python",
+        "vendor/github.com/erichs/composure/LICENSE",
+        "vendor/github.com/gaelicWizard/bash-progcomp/LICENSE",
+        "vendor/github.com/ohmyzsh/ohmyzsh/LICENSE.txt",
+        "vendor/github.com/rcaloras/bash-preexec/LICENSE.md",
+        "vendor/github.com/rparree/jboss-bash-completion/LICENSE",
+        "vendor/github.com/vigo/apm-bash-completion/LICENSE"
+      ],
+      "non_regular_entries": [
+        {
+          "path": "test_lib/bats-assert",
+          "kind": "commit",
+          "object": "78fa631d1370562d2cd4a1390989e706158e7bf0"
+        },
+        {
+          "path": "test_lib/bats-core",
+          "kind": "commit",
+          "object": "6636e2c2ef5ffe361535cb45fc61682c5ef46b71"
+        },
+        {
+          "path": "test_lib/bats-file",
+          "kind": "commit",
+          "object": "13ad5e2ffcc360281432db3d43a306f7b3667d60"
+        },
+        {
+          "path": "test_lib/bats-support",
+          "kind": "commit",
+          "object": "24a72e14349690bcbf7c151b9d2d1cdd32d36eb1"
+        },
+        {
+          "path": "themes/barbuk/README.rst",
+          "kind": "symlink",
+          "target": "../../docs/themes-list/barbuk.rst",
+          "object": "ca150a95e623eb975ffbdd040338945dc6dcf8c9"
+        }
+      ]
+    },
+    {
+      "id": "oh-my-bash",
+      "language": "bash",
+      "kind": "framework",
+      "repository": "https://github.com/ohmybash/oh-my-bash.git",
+      "revision": "94c2977eda06f230aafa9628fcd869123f01896b",
+      "path": "bash/upstream/oh-my-bash",
+      "source_signature": "b0552f1eaba414b25b663465c06a4c64c552c16e16ad903cf9d00b7346ea9334",
+      "files": 401,
+      "bytes": 5563393,
+      "tree_sha256": "c8f77b44eacb9456e09857c0e00f4f4faeabb9d9dde2547d67e8885dbc4a0b1f",
+      "licenses": [
+        "LICENSE.md"
+      ],
+      "non_regular_entries": []
+    },
+    {
+      "id": "json-testsuite",
+      "language": "json",
+      "kind": "conformance",
+      "repository": "https://github.com/nst/JSONTestSuite.git",
+      "revision": "1ef36fa01286573e846ac449e8683f8833c5b26a",
+      "path": "json/upstream/json-testsuite",
+      "source_signature": "789067f6c0fe33288ce1f64fbb50894e50d29cc27a6f40c4e98ba125026323f7",
+      "files": 1242,
+      "bytes": 169968162,
+      "tree_sha256": "0ea0792b4c51c0cc35a45055b33522bff02f24938dfbafcde9b202f9470b9bc7",
+      "licenses": [
+        "LICENSE"
+      ],
+      "non_regular_entries": []
+    },
+    {
+      "id": "json-schema-tests",
+      "language": "json",
+      "kind": "conformance",
+      "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite.git",
+      "revision": "89e83a74014617ffbe79a56d83d14d054cd11417",
+      "path": "json/upstream/json-schema-tests",
+      "source_signature": "327995e104ad9fbc6711c2730b02c96ff2e156020414caf3b06490308cdfb757",
+      "files": 559,
+      "bytes": 3011236,
+      "tree_sha256": "e9cd38f457bd0949d441de5fe0ee175904b13d918945a0f62a3682fffe4e3579",
+      "licenses": [
+        "LICENSE"
+      ],
+      "non_regular_entries": [
+        {
+          "path": "tests/latest",
+          "kind": "symlink",
+          "target": "draft2020-12",
+          "object": "9a4784dd78c363fb26a99c8b73dd39ed41269059"
+        }
+      ]
+    },
+    {
+      "id": "toml-test",
+      "language": "toml",
+      "kind": "conformance",
+      "repository": "https://github.com/toml-lang/toml-test.git",
+      "revision": "96fd088448ec0f4d9f061c730ed7854399c46faf",
+      "path": "toml/upstream/toml-test",
+      "source_signature": "7d5b4545eda528254aead8e097a350fce0de181c5df4b60a5a1379a3ce37971d",
+      "files": 1089,
+      "bytes": 337638,
+      "tree_sha256": "ebdbcbdb7c625b40496a07cc4ecd2240bd5ca153429baf25b0e7e11b40f95908",
+      "licenses": [
+        "LICENSE"
+      ],
+      "non_regular_entries": []
+    },
+    {
+      "id": "html5-boilerplate",
+      "language": "html",
+      "kind": "starter",
+      "repository": "https://github.com/h5bp/html5-boilerplate.git",
+      "revision": "b6597338e695dc4a8165c5abcb2bfffa586c3ee5",
+      "path": "html/upstream/html5-boilerplate",
+      "source_signature": "8af43dacb7893a3aa4e63fdde8856eb0cd57b1b547dc158988356df69d64b0a8",
+      "files": 80,
+      "bytes": 285204,
+      "tree_sha256": "232d383452759fe1c446d6bd0696db8b18816315ac4940c599c0364d654755dc",
+      "licenses": [
+        "LICENSE.txt",
+        "dist/LICENSE.txt"
+      ],
+      "non_regular_entries": []
+    },
+    {
+      "id": "bootstrap",
+      "language": "html",
+      "kind": "framework",
+      "repository": "https://github.com/twbs/bootstrap.git",
+      "revision": "6e1f75f420f68e1d52733b8e407fc7c3766c9dba",
+      "path": "html/upstream/bootstrap",
+      "source_signature": "0d77ffc7d2b229555e620ea3a2bcb6897c8eeea5e6606cedd21298bf518b4ae0",
+      "files": 746,
+      "bytes": 18870031,
+      "tree_sha256": "05cd4f83d1b647051c054415e3b891d36e5a168ca5358402dba890fcdb46d49c",
+      "licenses": [
+        "LICENSE",
+        "site/content/docs/5.3/about/license.md"
+      ],
+      "non_regular_entries": []
+    },
+    {
+      "id": "chinook",
+      "language": "sql",
+      "kind": "sample-database",
+      "repository": "https://github.com/lerocha/chinook-database.git",
+      "revision": "7f67772503d71ba90f19283c38e93923addb43fa",
+      "path": "sql/upstream/chinook",
+      "source_signature": "b1175ddc3a7f732e55f21fd864a92985b05d9b94b05a3ed6bb006c8786a0b30e",
+      "files": 75,
+      "bytes": 12581739,
+      "tree_sha256": "44ae935ed18936728570f32bc30d38e7ea8785fd9204bd706c19922b89c10998",
+      "licenses": [
+        "LICENSE.md"
+      ],
+      "non_regular_entries": []
+    },
+    {
+      "id": "express",
+      "language": "javascript",
+      "kind": "framework",
+      "repository": "https://github.com/expressjs/express.git",
+      "revision": "1c6f1b0fe4000977b9a7b4f34097e4d527dd9824",
+      "path": "javascript/upstream/express",
+      "source_signature": "178c296c38ccc6018e28b21fe1abdde1da8bbe3a6c790e692e17facec6e8a1c5",
+      "files": 216,
+      "bytes": 726782,
+      "tree_sha256": "75f7add29994eb5c9ecdcbed4ae275ea19ffaf115b6e815107c1fa1ffcb00911",
+      "licenses": [
+        "LICENSE"
+      ],
+      "non_regular_entries": []
+    },
+    {
+      "id": "junit4",
+      "language": "java",
+      "kind": "framework",
+      "repository": "https://github.com/junit-team/junit4.git",
+      "revision": "890f3c972647de378f25e7271d8fbbd9d3456b79",
+      "path": "java/upstream/junit4",
+      "source_signature": "0eac292ab16780788153c1fc20bb86f78b088ea014b4df507d456d36fc0f8ecc",
+      "files": 619,
+      "bytes": 2583889,
+      "tree_sha256": "eb1d8aebce0bd12a60609296949846d92df406b8172773b6e9b571ed04067ec1",
+      "licenses": [
+        "LICENSE-junit.txt"
+      ],
+      "non_regular_entries": []
+    },
+    {
+      "id": "fmt",
+      "language": "cpp",
+      "kind": "library",
+      "repository": "https://github.com/fmtlib/fmt.git",
+      "revision": "09a606d17a2c5c2a7a295f873f67d626264d2181",
+      "path": "cpp/upstream/fmt",
+      "source_signature": "6d173c67f56045e876d9a65d69a0b0ce9711fdae7486af88beeddcac1fa94ad9",
+      "files": 145,
+      "bytes": 3169591,
+      "tree_sha256": "dd09393e207e8a8e472178673429665c14bc4c44b5a0038a3857c957f3193172",
+      "licenses": [
+        "LICENSE",
+        "doc/LICENSE-exception"
+      ],
+      "non_regular_entries": []
+    },
+    {
+      "id": "dapper",
+      "language": "csharp",
+      "kind": "library",
+      "repository": "https://github.com/DapperLib/Dapper.git",
+      "revision": "eb47546a408bbf6c178bda4f04dc205bc51ffbfe",
+      "path": "csharp/upstream/dapper",
+      "source_signature": "dc0a7416c2106005bd0b9b54847368799191016ebf2baa75a0a61d959192b2de",
+      "files": 230,
+      "bytes": 1389739,
+      "tree_sha256": "62cbde7690c3194e0ba9295f7c4a160d8d191461094e1c76834d0c382bf4ff20",
+      "licenses": [
+        "License.txt"
+      ],
+      "non_regular_entries": []
+    }
+  ]
+}

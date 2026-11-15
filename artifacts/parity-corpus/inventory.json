@@ -1,0 +1,3756 @@
+{
+  "grammars": [
+    {
+      "corpus_files": [
+        {
+          "bytes": 1390,
+          "cases": 2,
+          "path": "test/corpus/errors.txt"
+        },
+        {
+          "bytes": 28587,
+          "cases": 33,
+          "path": "test/corpus/expressions.txt"
+        },
+        {
+          "bytes": 24250,
+          "cases": 21,
+          "path": "test/corpus/literals.txt"
+        },
+        {
+          "bytes": 42112,
+          "cases": 25,
+          "path": "test/corpus/pattern_matching.txt"
+        },
+        {
+          "bytes": 36452,
+          "cases": 36,
+          "path": "test/corpus/statements.txt"
+        }
+      ],
+      "excluded_files": [
+        {
+          "path": ".editorconfig",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".gitattributes",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".github/FUNDING.yml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".github/ISSUE_TEMPLATE/bug_report.yml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".github/ISSUE_TEMPLATE/config.yml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".github/ISSUE_TEMPLATE/feature_request.yml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".github/workflows/ci.yml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".github/workflows/fuzz.yml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".github/workflows/lint.yml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".github/workflows/publish.yml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".gitignore",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "CMakeLists.txt",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "Cargo.lock",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "Cargo.toml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "LICENSE",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "Makefile",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "Package.resolved",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "Package.swift",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "README.md",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "binding.gyp",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/c/tree-sitter-python.pc.in",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/c/tree_sitter/tree-sitter-python.h",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/go/binding.go",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/go/binding_test.go",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/node/binding.cc",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/node/binding_test.js",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/node/index.d.ts",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/node/index.js",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/python/tests/test_binding.py",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/python/tree_sitter_python/__init__.py",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/python/tree_sitter_python/__init__.pyi",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/python/tree_sitter_python/binding.c",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/python/tree_sitter_python/py.typed",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/rust/build.rs",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/rust/lib.rs",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/swift/TreeSitterPython/python.h",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/swift/TreeSitterPythonTests/TreeSitterPythonTests.swift",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "eslint.config.mjs",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "examples/compound-statement-without-trailing-newline.py",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "examples/crlf-line-endings.py",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "examples/mixed-spaces-tabs.py",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "examples/multiple-newlines.py",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "examples/python2-grammar-crlf.py",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "examples/python2-grammar.py",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "examples/python3-grammar-crlf.py",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "examples/python3-grammar.py",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "examples/python3.8_grammar.py",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "examples/simple-statements-without-trailing-newline.py",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "examples/tabs.py",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "examples/trailing-whitespace.py",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "go.mod",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "go.sum",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "grammar.js",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "package-lock.json",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "package.json",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "pyproject.toml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "queries/highlights.scm",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "queries/tags.scm",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "setup.py",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "src/grammar.json",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "src/node-types.json",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "src/parser.c",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "src/scanner.c",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "src/tree_sitter/alloc.h",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "src/tree_sitter/array.h",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "src/tree_sitter/parser.h",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "test/highlight/keywords.py",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "test/highlight/parameters.py",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "test/highlight/pattern_matching.py",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "test/tags/main.py",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "tree-sitter.json",
+          "reason": "outside_test_corpus_directory"
+        }
+      ],
+      "git_tree_files": 76,
+      "language": "python",
+      "parsed_corpus_cases": 117,
+      "parsed_corpus_files": 5,
+      "repository": "https://github.com/tree-sitter/tree-sitter-python.git",
+      "revision": "293fdc02038ee2bf0e2e206711b69c90ac0d413f",
+      "snapshot_files": 76
+    },
+    {
+      "corpus_files": [
+        {
+          "bytes": 15082,
+          "cases": 13,
+          "path": "test/corpus/declarations.txt"
+        },
+        {
+          "bytes": 1304,
+          "cases": 1,
+          "path": "test/corpus/errors.txt"
+        },
+        {
+          "bytes": 12668,
+          "cases": 9,
+          "path": "test/corpus/expressions.txt"
+        },
+        {
+          "bytes": 13646,
+          "cases": 10,
+          "path": "test/corpus/literals.txt"
+        },
+        {
+          "bytes": 3372,
+          "cases": 6,
+          "path": "test/corpus/source_files.txt"
+        },
+        {
+          "bytes": 24246,
+          "cases": 17,
+          "path": "test/corpus/statements.txt"
+        },
+        {
+          "bytes": 13369,
+          "cases": 11,
+          "path": "test/corpus/types.txt"
+        }
+      ],
+      "excluded_files": [
+        {
+          "path": ".editorconfig",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".gitattributes",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".github/FUNDING.yml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".github/dependabot.yml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".github/workflows/ci.yml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".github/workflows/lint.yml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".github/workflows/publish.yml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".gitignore",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "CMakeLists.txt",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "Cargo.lock",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "Cargo.toml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "LICENSE",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "Makefile",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "Package.resolved",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "Package.swift",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "README.md",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "binding.gyp",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/c/tree-sitter-go.pc.in",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/c/tree_sitter/tree-sitter-go.h",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/go/binding.go",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/go/binding_test.go",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/node/binding.cc",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/node/binding_test.js",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/node/index.d.ts",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/node/index.js",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/python/tests/test_binding.py",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/python/tree_sitter_go/__init__.py",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/python/tree_sitter_go/__init__.pyi",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/python/tree_sitter_go/binding.c",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/python/tree_sitter_go/py.typed",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/rust/build.rs",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/rust/lib.rs",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/swift/TreeSitterGo/go.h",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/swift/TreeSitterGoTests/TreeSitterGoTests.swift",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "eslint.config.mjs",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "examples/letter_test.go",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "examples/no_newline_at_eof.go",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "examples/proc.go",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "examples/value.go",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "go.mod",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "go.sum",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "grammar.js",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "package-lock.json",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "package.json",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "pyproject.toml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "queries/highlights.scm",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "queries/tags.scm",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "setup.py",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "src/grammar.json",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "src/node-types.json",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "src/parser.c",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "src/tree_sitter/alloc.h",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "src/tree_sitter/array.h",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "src/tree_sitter/parser.h",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "tree-sitter.json",
+          "reason": "outside_test_corpus_directory"
+        }
+      ],
+      "git_tree_files": 62,
+      "language": "go",
+      "parsed_corpus_cases": 67,
+      "parsed_corpus_files": 7,
+      "repository": "https://github.com/tree-sitter/tree-sitter-go.git",
+      "revision": "1547678a9da59885853f5f5cc8a99cc203fa2e2c",
+      "snapshot_files": 62
+    },
+    {
+      "corpus_files": [
+        {
+          "bytes": 6862,
+          "cases": 7,
+          "path": "test/corpus/ambiguities.txt"
+        },
+        {
+          "bytes": 294,
+          "cases": 1,
+          "path": "test/corpus/crlf.txt"
+        },
+        {
+          "bytes": 32261,
+          "cases": 19,
+          "path": "test/corpus/declarations.txt"
+        },
+        {
+          "bytes": 40895,
+          "cases": 31,
+          "path": "test/corpus/expressions.txt"
+        },
+        {
+          "bytes": 8083,
+          "cases": 4,
+          "path": "test/corpus/microsoft.txt"
+        },
+        {
+          "bytes": 10758,
+          "cases": 11,
+          "path": "test/corpus/preprocessor.txt"
+        },
+        {
+          "bytes": 14211,
+          "cases": 10,
+          "path": "test/corpus/statements.txt"
+        },
+        {
+          "bytes": 2040,
+          "cases": 2,
+          "path": "test/corpus/types.txt"
+        }
+      ],
+      "excluded_files": [
+        {
+          "path": ".editorconfig",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".gitattributes",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".github/FUNDING.yml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".github/ISSUE_TEMPLATE/bug_report.yml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".github/ISSUE_TEMPLATE/config.yml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".github/ISSUE_TEMPLATE/feature_request.yml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".github/dependabot.yml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".github/workflows/ci.yml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".github/workflows/lint.yml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".github/workflows/publish.yml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".gitignore",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "CMakeLists.txt",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "Cargo.lock",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "Cargo.toml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "LICENSE",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "Makefile",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "Package.resolved",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "Package.swift",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "README.md",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "binding.gyp",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/c/tree-sitter-c.pc.in",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/c/tree_sitter/tree-sitter-c.h",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/go/binding.go",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/go/binding_test.go",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/node/binding.cc",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/node/binding_test.js",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/node/index.d.ts",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/node/index.js",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/python/tests/test_binding.py",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/python/tree_sitter_c/__init__.py",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/python/tree_sitter_c/__init__.pyi",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/python/tree_sitter_c/binding.c",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/python/tree_sitter_c/py.typed",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/rust/build.rs",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/rust/lib.rs",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/swift/TreeSitterC/c.h",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/swift/TreeSitterCTests/TreeSitterCTests.swift",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/zig/root.zig",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/zig/test.zig",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "build.zig",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "build.zig.zon",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "eslint.config.mjs",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "examples/cluster.c",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "examples/malloc.c",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "examples/parser.c",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "go.mod",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "go.sum",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "grammar.js",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "package-lock.json",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "package.json",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "pyproject.toml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "queries/highlights.scm",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "queries/tags.scm",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "setup.py",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "src/grammar.json",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "src/node-types.json",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "src/parser.c",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "src/tree_sitter/alloc.h",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "src/tree_sitter/array.h",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "src/tree_sitter/parser.h",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "test/highlight/keywords.c",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "test/highlight/names.c",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "tree-sitter.json",
+          "reason": "outside_test_corpus_directory"
+        }
+      ],
+      "git_tree_files": 71,
+      "language": "c",
+      "parsed_corpus_cases": 85,
+      "parsed_corpus_files": 8,
+      "repository": "https://github.com/tree-sitter/tree-sitter-c.git",
+      "revision": "b780e47fc780ddc8da13afa35a3f4ed5c157823d",
+      "snapshot_files": 71
+    },
+    {
+      "corpus_files": [
+        {
+          "bytes": 7684,
+          "cases": 20,
+          "path": "test/corpus/main.txt"
+        }
+      ],
+      "excluded_files": [
+        {
+          "path": ".editorconfig",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".gitattributes",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".github/dependabot.yml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".github/workflows/ci.yml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".github/workflows/fuzz.yml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".github/workflows/lint.yml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".github/workflows/publish.yml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".gitignore",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "CMakeLists.txt",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "Cargo.lock",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "Cargo.toml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "LICENSE",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "Makefile",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "Package.resolved",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "Package.swift",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "README.md",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "binding.gyp",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/c/tree-sitter-html.h",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/c/tree-sitter-html.pc.in",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/go/binding.go",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/go/binding_test.go",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/node/binding.cc",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/node/binding_test.js",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/node/index.d.ts",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/node/index.js",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/python/tests/test_binding.py",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/python/tree_sitter_html/__init__.py",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/python/tree_sitter_html/__init__.pyi",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/python/tree_sitter_html/binding.c",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/python/tree_sitter_html/py.typed",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/rust/build.rs",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/rust/lib.rs",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/swift/TreeSitterHTML/html.h",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/swift/TreeSitterHTMLTests/TreeSitterHTMLTests.swift",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "eslint.config.mjs",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "examples/deeply-nested-custom.html",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "examples/deeply-nested.html",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "go.mod",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "go.sum",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "grammar.js",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "package-lock.json",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "package.json",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "pyproject.toml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "queries/highlights.scm",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "queries/injections.scm",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "setup.py",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "src/grammar.json",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "src/node-types.json",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "src/parser.c",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "src/scanner.c",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "src/tag.h",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "src/tree_sitter/alloc.h",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "src/tree_sitter/array.h",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "src/tree_sitter/parser.h",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "test/highlight/attributes.html",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "test/highlight/doctype.html",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "test/highlight/erroneous.html",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "test/highlight/self-closing.html",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "tree-sitter.json",
+          "reason": "outside_test_corpus_directory"
+        }
+      ],
+      "git_tree_files": 60,
+      "language": "html",
+      "parsed_corpus_cases": 20,
+      "parsed_corpus_files": 1,
+      "repository": "https://github.com/tree-sitter/tree-sitter-html.git",
+      "revision": "5a5ca8551a179998360b4a4ca2c0f366a35acc03",
+      "snapshot_files": 60
+    },
+    {
+      "corpus_files": [
+        {
+          "bytes": 4199,
+          "cases": 5,
+          "path": "test/corpus/destructuring.txt"
+        },
+        {
+          "bytes": 49597,
+          "cases": 56,
+          "path": "test/corpus/expressions.txt"
+        },
+        {
+          "bytes": 713,
+          "cases": 2,
+          "path": "test/corpus/injectables.txt"
+        },
+        {
+          "bytes": 3794,
+          "cases": 7,
+          "path": "test/corpus/literals.txt"
+        },
+        {
+          "bytes": 7588,
+          "cases": 12,
+          "path": "test/corpus/semicolon_insertion.txt"
+        },
+        {
+          "bytes": 30112,
+          "cases": 34,
+          "path": "test/corpus/statements.txt"
+        }
+      ],
+      "excluded_files": [
+        {
+          "path": ".editorconfig",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".gitattributes",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".github/FUNDING.yml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".github/ISSUE_TEMPLATE/bug_report.md",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".github/ISSUE_TEMPLATE/feature_request.md",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".github/dependabot.yml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".github/workflows/ci.yml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".github/workflows/fuzz.yml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".github/workflows/lint.yml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".github/workflows/publish.yml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".gitignore",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "CMakeLists.txt",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "Cargo.lock",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "Cargo.toml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "LICENSE",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "Makefile",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "Package.resolved",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "Package.swift",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "README.md",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "binding.gyp",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/c/tree-sitter-javascript.pc.in",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/c/tree_sitter/tree-sitter-javascript.h",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/go/binding.go",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/go/binding_test.go",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/node/binding.cc",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/node/binding_test.js",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/node/index.d.ts",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/node/index.js",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/python/tests/test_binding.py",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/python/tree_sitter_javascript/__init__.py",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/python/tree_sitter_javascript/__init__.pyi",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/python/tree_sitter_javascript/binding.c",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/python/tree_sitter_javascript/py.typed",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/rust/build.rs",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/rust/lib.rs",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/swift/TreeSitterJavaScript/javascript.h",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/swift/TreeSitterJavaScriptTests/TreeSitterJavaScriptTests.swift",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "eslint.config.mjs",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "examples/jquery.js",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "examples/text-editor-component.js",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "go.mod",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "go.sum",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "grammar.js",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "package-lock.json",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "package.json",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "pyproject.toml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "queries/highlights-jsx.scm",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "queries/highlights-params.scm",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "queries/highlights.scm",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "queries/injections.scm",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "queries/locals.scm",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "queries/tags.scm",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "setup.py",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "src/grammar.json",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "src/node-types.json",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "src/parser.c",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "src/scanner.c",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "src/tree_sitter/alloc.h",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "src/tree_sitter/array.h",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "src/tree_sitter/parser.h",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "test/highlight/functions.js",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "test/highlight/imports.js",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "test/highlight/injection.js",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "test/highlight/keywords.js",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "test/highlight/variables.js",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "test/tags/classes.js",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "test/tags/functions.js",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "tree-sitter.json",
+          "reason": "outside_test_corpus_directory"
+        }
+      ],
+      "git_tree_files": 74,
+      "language": "javascript",
+      "parsed_corpus_cases": 116,
+      "parsed_corpus_files": 6,
+      "repository": "https://github.com/tree-sitter/tree-sitter-javascript.git",
+      "revision": "44c892e0be055ac465d5eeddae6d3e194424e7de",
+      "snapshot_files": 74
+    },
+    {
+      "corpus_files": [
+        {
+          "bytes": 17200,
+          "cases": 26,
+          "path": "test/corpus/commands.txt"
+        },
+        {
+          "bytes": 239,
+          "cases": 1,
+          "path": "test/corpus/crlf.txt"
+        },
+        {
+          "bytes": 37509,
+          "cases": 33,
+          "path": "test/corpus/literals.txt"
+        },
+        {
+          "bytes": 1311,
+          "cases": 5,
+          "path": "test/corpus/programs.txt"
+        },
+        {
+          "bytes": 42290,
+          "cases": 35,
+          "path": "test/corpus/statements.txt"
+        }
+      ],
+      "excluded_files": [
+        {
+          "path": ".editorconfig",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".gitattributes",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".github/FUNDING.yml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".github/dependabot.yml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".github/workflows/ci.yml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".github/workflows/fuzz.yml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".github/workflows/lint.yml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".github/workflows/publish.yml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".gitignore",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "CMakeLists.txt",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "Cargo.lock",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "Cargo.toml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "LICENSE",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "Makefile",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "Package.swift",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "README.md",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "binding.gyp",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/c/tree-sitter-bash.pc.in",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/c/tree_sitter/tree-sitter-bash.h",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/go/binding.go",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/go/binding_test.go",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/node/binding.cc",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/node/binding_test.js",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/node/index.d.ts",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/node/index.js",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/python/tests/test_binding.py",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/python/tree_sitter_bash/__init__.py",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/python/tree_sitter_bash/__init__.pyi",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/python/tree_sitter_bash/binding.c",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/python/tree_sitter_bash/py.typed",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/rust/build.rs",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/rust/lib.rs",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/swift/TreeSitterBash/bash.h",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/swift/TreeSitterBashTests/TreeSitterBashTests.swift",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "eslint.config.mjs",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "examples/atom.sh",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "examples/clean-old.sh",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "examples/doc-build.sh",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "examples/install.sh",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "examples/release.sh",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "examples/relocate.sh",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "examples/test.sh",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "examples/update-authors.sh",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "go.mod",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "go.sum",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "grammar.js",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "package-lock.json",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "package.json",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "pyproject.toml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "queries/highlights.scm",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "script/known-failures.txt",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "script/parse-examples",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "setup.py",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "src/grammar.json",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "src/node-types.json",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "src/parser.c",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "src/scanner.c",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "src/tree_sitter/alloc.h",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "src/tree_sitter/array.h",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "src/tree_sitter/parser.h",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "tree-sitter.json",
+          "reason": "outside_test_corpus_directory"
+        }
+      ],
+      "git_tree_files": 66,
+      "language": "bash",
+      "parsed_corpus_cases": 100,
+      "parsed_corpus_files": 5,
+      "repository": "https://github.com/tree-sitter/tree-sitter-bash.git",
+      "revision": "a06c2e4415e9bc0346c6b86d401879ffb44058f7",
+      "snapshot_files": 66
+    },
+    {
+      "corpus_files": [
+        {
+          "bytes": 4049,
+          "cases": 7,
+          "path": "test/corpus/async.txt"
+        },
+        {
+          "bytes": 67224,
+          "cases": 60,
+          "path": "test/corpus/declarations.txt"
+        },
+        {
+          "bytes": 2335,
+          "cases": 3,
+          "path": "test/corpus/error.txt"
+        },
+        {
+          "bytes": 37343,
+          "cases": 38,
+          "path": "test/corpus/expressions.txt"
+        },
+        {
+          "bytes": 5473,
+          "cases": 8,
+          "path": "test/corpus/literals.txt"
+        },
+        {
+          "bytes": 6305,
+          "cases": 4,
+          "path": "test/corpus/macros.txt"
+        },
+        {
+          "bytes": 15367,
+          "cases": 8,
+          "path": "test/corpus/patterns.txt"
+        },
+        {
+          "bytes": 5294,
+          "cases": 12,
+          "path": "test/corpus/source_files.txt"
+        },
+        {
+          "bytes": 9574,
+          "cases": 11,
+          "path": "test/corpus/types.txt"
+        }
+      ],
+      "excluded_files": [
+        {
+          "path": ".editorconfig",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".gitattributes",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".github/FUNDING.yml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".github/ISSUE_TEMPLATE/bug_report.yml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".github/ISSUE_TEMPLATE/config.yml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".github/ISSUE_TEMPLATE/feature_request.yml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".github/dependabot.yml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".github/workflows/ci.yml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".github/workflows/fuzz.yml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".github/workflows/lint.yml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".github/workflows/publish.yml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".gitignore",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "CMakeLists.txt",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "Cargo.lock",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "Cargo.toml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "LICENSE",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "Makefile",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "Package.resolved",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "Package.swift",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "README.md",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "binding.gyp",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/c/tree-sitter-rust.h",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/c/tree-sitter-rust.pc.in",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/go/binding.go",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/go/binding_test.go",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/node/binding.cc",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/node/binding_test.js",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/node/index.d.ts",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/node/index.js",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/python/tests/test_binding.py",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/python/tree_sitter_rust/__init__.py",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/python/tree_sitter_rust/__init__.pyi",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/python/tree_sitter_rust/binding.c",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/python/tree_sitter_rust/py.typed",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/rust/build.rs",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/rust/lib.rs",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/swift/TreeSitterRust/rust.h",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/swift/TreeSitterRustTests/TreeSitterRustTests.swift",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "eslint.config.mjs",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "examples/ast.rs",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "examples/weird-exprs.rs",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "go.mod",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "go.sum",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "grammar.js",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "package-lock.json",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "package.json",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "pyproject.toml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "queries/highlights.scm",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "queries/injections.scm",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "queries/tags.scm",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "setup.py",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "src/grammar.json",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "src/node-types.json",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "src/parser.c",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "src/scanner.c",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "src/tree_sitter/alloc.h",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "src/tree_sitter/array.h",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "src/tree_sitter/parser.h",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "tree-sitter.json",
+          "reason": "outside_test_corpus_directory"
+        }
+      ],
+      "git_tree_files": 68,
+      "language": "rust",
+      "parsed_corpus_cases": 151,
+      "parsed_corpus_files": 9,
+      "repository": "https://github.com/tree-sitter/tree-sitter-rust.git",
+      "revision": "77a3747266f4d621d0757825e6b11edcbf991ca5",
+      "snapshot_files": 68
+    },
+    {
+      "corpus_files": [
+        {
+          "bytes": 6845,
+          "cases": 6,
+          "path": "test/corpus/bugs.txt"
+        },
+        {
+          "bytes": 29187,
+          "cases": 17,
+          "path": "test/corpus/class.txt"
+        },
+        {
+          "bytes": 25770,
+          "cases": 15,
+          "path": "test/corpus/declarations.txt"
+        },
+        {
+          "bytes": 871,
+          "cases": 1,
+          "path": "test/corpus/errors.txt"
+        },
+        {
+          "bytes": 4908,
+          "cases": 9,
+          "path": "test/corpus/execution_operator.txt"
+        },
+        {
+          "bytes": 66422,
+          "cases": 41,
+          "path": "test/corpus/expressions.txt"
+        },
+        {
+          "bytes": 4378,
+          "cases": 11,
+          "path": "test/corpus/interpolation.txt"
+        },
+        {
+          "bytes": 1974,
+          "cases": 5,
+          "path": "test/corpus/literals.txt"
+        },
+        {
+          "bytes": 754,
+          "cases": 2,
+          "path": "test/corpus/nowdoc.txt"
+        },
+        {
+          "bytes": 1316,
+          "cases": 2,
+          "path": "test/corpus/php_only.txt"
+        },
+        {
+          "bytes": 10385,
+          "cases": 15,
+          "path": "test/corpus/statements.txt"
+        },
+        {
+          "bytes": 23829,
+          "cases": 13,
+          "path": "test/corpus/string.txt"
+        },
+        {
+          "bytes": 8532,
+          "cases": 11,
+          "path": "test/corpus/types.txt"
+        }
+      ],
+      "excluded_files": [
+        {
+          "path": ".editorconfig",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".gitattributes",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".github/FUNDING.yml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".github/ISSUE_TEMPLATE/bug_report.yml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".github/ISSUE_TEMPLATE/config.yml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".github/ISSUE_TEMPLATE/feature_request.yml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".github/dependabot.yml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".github/workflows/ci.yml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".github/workflows/fuzz.yml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".github/workflows/lint.yml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".github/workflows/publish.yml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".gitignore",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "CMakeLists.txt",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "Cargo.lock",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "Cargo.toml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "LICENSE",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "Makefile",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "Package.resolved",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "Package.swift",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "README.md",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "binding.gyp",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/c/tree-sitter-php.pc.in",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/c/tree-sitter-php_only.pc.in",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/c/tree_sitter/tree-sitter-php.h",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/c/tree_sitter/tree-sitter-php_only.h",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/go/binding_php.go",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/go/binding_php_only.go",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/go/binding_test.go",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/node/binding.cc",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/node/binding_test.js",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/node/index.d.ts",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/node/index.js",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/node/php.js",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/node/php_only.js",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/python/tests/test_binding.py",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/python/tree_sitter_php/__init__.py",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/python/tree_sitter_php/__init__.pyi",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/python/tree_sitter_php/binding.c",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/python/tree_sitter_php/py.typed",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/rust/build.rs",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/rust/lib.rs",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/swift/TreeSitterPHP/php.h",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/swift/TreeSitterPHPTests/TreeSitterPHPTests.swift",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "common/common.mak",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "common/define-grammar.js",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "common/scanner.h",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "eslint.config.mjs",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "go.mod",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "go.sum",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "package-lock.json",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "package.json",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "php/CMakeLists.txt",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "php/Makefile",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "php/grammar.js",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "php/package.json",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "php/src/grammar.json",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "php/src/node-types.json",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "php/src/parser.c",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "php/src/scanner.c",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "php/src/tree_sitter/alloc.h",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "php/src/tree_sitter/array.h",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "php/src/tree_sitter/parser.h",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "php_only/CMakeLists.txt",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "php_only/Makefile",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "php_only/grammar.js",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "php_only/package.json",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "php_only/src/grammar.json",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "php_only/src/node-types.json",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "php_only/src/parser.c",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "php_only/src/scanner.c",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "php_only/src/tree_sitter/alloc.h",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "php_only/src/tree_sitter/array.h",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "php_only/src/tree_sitter/parser.h",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "pyproject.toml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "queries/highlights.scm",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "queries/injections-text.scm",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "queries/injections.scm",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "queries/tags.scm",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "setup.py",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "test/highlight/keywords.php",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "test/highlight/literals.php",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "test/highlight/namespaces.php",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "test/highlight/types.php",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "test/highlight/variables.php",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "test/tags/definition.php",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "test/tags/reference.php",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "tree-sitter.json",
+          "reason": "outside_test_corpus_directory"
+        }
+      ],
+      "git_tree_files": 100,
+      "language": "php",
+      "parsed_corpus_cases": 148,
+      "parsed_corpus_files": 13,
+      "repository": "https://github.com/tree-sitter/tree-sitter-php.git",
+      "revision": "58d5643086ae60e93a3746cca648363ee97c8761",
+      "snapshot_files": 100
+    },
+    {
+      "corpus_files": [
+        {
+          "bytes": 34251,
+          "cases": 36,
+          "path": "test/corpus/declarations.txt"
+        },
+        {
+          "bytes": 8797,
+          "cases": 15,
+          "path": "test/corpus/expressions.txt"
+        },
+        {
+          "bytes": 10069,
+          "cases": 10,
+          "path": "test/corpus/functions.txt"
+        },
+        {
+          "bytes": 50163,
+          "cases": 51,
+          "path": "test/corpus/types.txt"
+        }
+      ],
+      "excluded_files": [
+        {
+          "path": ".editorconfig",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".gitattributes",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".github/ISSUE_TEMPLATE/bug_report.yml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".github/ISSUE_TEMPLATE/config.yml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".github/ISSUE_TEMPLATE/feature_request.yml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".github/workflows/ci.yml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".github/workflows/fuzz.yml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".github/workflows/lint.yml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".github/workflows/publish.yml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".gitignore",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "CMakeLists.txt",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "Cargo.lock",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "Cargo.toml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "LICENSE",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "Makefile",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "Package.resolved",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "Package.swift",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "README.md",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "binding.gyp",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/c/tree-sitter-tsx.h",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/c/tree-sitter-tsx.pc.in",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/c/tree-sitter-typescript.h",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/c/tree-sitter-typescript.pc.in",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/go/binding_test.go",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/go/tsx.go",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/go/typescript.go",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/node/binding.cc",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/node/binding_test.js",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/node/index.d.ts",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/node/index.js",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/node/tsx.js",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/node/typescript.js",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/python/tests/test_binding.py",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/python/tree_sitter_typescript/__init__.py",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/python/tree_sitter_typescript/__init__.pyi",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/python/tree_sitter_typescript/binding.c",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/python/tree_sitter_typescript/py.typed",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/rust/build.rs",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/rust/lib.rs",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/swift/TreeSitterTypeScriptTests/TreeSitterTypeScriptTests.swift",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/swift/tsx/TreeSitterTSX/tsx.h",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/swift/typescript/TreeSitterTypeScript/typescript.h",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "common/common.mak",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "common/define-grammar.js",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "common/scanner.h",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "eslint.config.mjs",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "examples/parser.ts",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "go.mod",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "go.sum",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "package-lock.json",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "package.json",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "pyproject.toml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "queries/highlights.scm",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "queries/locals.scm",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "queries/tags.scm",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "setup.py",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "tree-sitter.json",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "tsx/CMakeLists.txt",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "tsx/Makefile",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "tsx/grammar.js",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "tsx/package.json",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "tsx/src/grammar.json",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "tsx/src/node-types.json",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "tsx/src/parser.c",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "tsx/src/scanner.c",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "tsx/src/tree_sitter/alloc.h",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "tsx/src/tree_sitter/array.h",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "tsx/src/tree_sitter/parser.h",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "typescript/CMakeLists.txt",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "typescript/Makefile",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "typescript/grammar.js",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "typescript/package.json",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "typescript/src/grammar.json",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "typescript/src/node-types.json",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "typescript/src/parser.c",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "typescript/src/scanner.c",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "typescript/src/tree_sitter/alloc.h",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "typescript/src/tree_sitter/array.h",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "typescript/src/tree_sitter/parser.h",
+          "reason": "outside_test_corpus_directory"
+        }
+      ],
+      "git_tree_files": 83,
+      "language": "typescript",
+      "parsed_corpus_cases": 112,
+      "parsed_corpus_files": 4,
+      "repository": "https://github.com/tree-sitter/tree-sitter-typescript.git",
+      "revision": "f975a621f4e7f532fe322e13c4f79495e0a7b2e7",
+      "snapshot_files": 83
+    },
+    {
+      "corpus_files": [
+        {
+          "bytes": 546,
+          "cases": 2,
+          "path": "test/corpus/comments.txt"
+        },
+        {
+          "bytes": 32890,
+          "cases": 41,
+          "path": "test/corpus/declarations.txt"
+        },
+        {
+          "bytes": 55938,
+          "cases": 46,
+          "path": "test/corpus/expressions.txt"
+        },
+        {
+          "bytes": 8469,
+          "cases": 16,
+          "path": "test/corpus/literals.txt"
+        },
+        {
+          "bytes": 1431,
+          "cases": 1,
+          "path": "test/corpus/precedence.txt"
+        },
+        {
+          "bytes": 1482,
+          "cases": 2,
+          "path": "test/corpus/types.txt"
+        }
+      ],
+      "excluded_files": [
+        {
+          "path": ".editorconfig",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".gitattributes",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".github/dependabot.yml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".github/workflows/ci.yml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".github/workflows/lint.yml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".github/workflows/publish.yml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".gitignore",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "CMakeLists.txt",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "Cargo.lock",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "Cargo.toml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "LICENSE",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "Makefile",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "Package.swift",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "README.md",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "binding.gyp",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/c/tree-sitter-java.h",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/c/tree-sitter-java.pc.in",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/go/binding.go",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/go/binding_test.go",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/node/binding.cc",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/node/binding_test.js",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/node/index.d.ts",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/node/index.js",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/python/tests/test_binding.py",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/python/tree_sitter_java/__init__.py",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/python/tree_sitter_java/__init__.pyi",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/python/tree_sitter_java/binding.c",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/python/tree_sitter_java/py.typed",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/rust/build.rs",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/rust/lib.rs",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/swift/TreeSitterJava/java.h",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/swift/TreeSitterJavaTests/TreeSitterJavaTests.swift",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "eslint.config.mjs",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "go.mod",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "go.sum",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "grammar.js",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "package-lock.json",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "package.json",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "pyproject.toml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "queries/highlights.scm",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "queries/tags.scm",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "setup.py",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "src/grammar.json",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "src/node-types.json",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "src/parser.c",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "src/tree_sitter/alloc.h",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "src/tree_sitter/array.h",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "src/tree_sitter/parser.h",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "test/highlight/types.java",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "tree-sitter.json",
+          "reason": "outside_test_corpus_directory"
+        }
+      ],
+      "git_tree_files": 56,
+      "language": "java",
+      "parsed_corpus_cases": 108,
+      "parsed_corpus_files": 6,
+      "repository": "https://github.com/tree-sitter/tree-sitter-java.git",
+      "revision": "94703d5a6bed02b98e438d7cad1136c01a60ba2c",
+      "snapshot_files": 56
+    },
+    {
+      "corpus_files": [
+        {
+          "bytes": 4728,
+          "cases": 3,
+          "path": "test/corpus/ambiguities.txt"
+        },
+        {
+          "bytes": 6197,
+          "cases": 6,
+          "path": "test/corpus/c/ambiguities.txt"
+        },
+        {
+          "bytes": 294,
+          "cases": 1,
+          "path": "test/corpus/c/crlf.txt"
+        },
+        {
+          "bytes": 25695,
+          "cases": 16,
+          "path": "test/corpus/c/declarations.txt"
+        },
+        {
+          "bytes": 34791,
+          "cases": 26,
+          "path": "test/corpus/c/expressions.txt"
+        },
+        {
+          "bytes": 5488,
+          "cases": 3,
+          "path": "test/corpus/c/microsoft.txt"
+        },
+        {
+          "bytes": 9629,
+          "cases": 10,
+          "path": "test/corpus/c/preprocessor.txt"
+        },
+        {
+          "bytes": 14123,
+          "cases": 10,
+          "path": "test/corpus/c/statements.txt"
+        },
+        {
+          "bytes": 2040,
+          "cases": 2,
+          "path": "test/corpus/c/types.txt"
+        },
+        {
+          "bytes": 20954,
+          "cases": 6,
+          "path": "test/corpus/concepts.txt"
+        },
+        {
+          "bytes": 64931,
+          "cases": 41,
+          "path": "test/corpus/declarations.txt"
+        },
+        {
+          "bytes": 8804,
+          "cases": 8,
+          "path": "test/corpus/definitions.txt"
+        },
+        {
+          "bytes": 47626,
+          "cases": 27,
+          "path": "test/corpus/expressions.txt"
+        },
+        {
+          "bytes": 603,
+          "cases": 1,
+          "path": "test/corpus/microsoft.txt"
+        },
+        {
+          "bytes": 17468,
+          "cases": 12,
+          "path": "test/corpus/statements.txt"
+        },
+        {
+          "bytes": 5346,
+          "cases": 7,
+          "path": "test/corpus/types.txt"
+        }
+      ],
+      "excluded_files": [
+        {
+          "path": ".editorconfig",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".gitattributes",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".github/ISSUE_TEMPLATE/bug_report.yml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".github/ISSUE_TEMPLATE/config.yml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".github/ISSUE_TEMPLATE/feature_request.yml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".github/dependabot.yml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".github/workflows/ci.yml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".github/workflows/fuzz.yml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".github/workflows/lint.yml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".github/workflows/publish.yml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".gitignore",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "CMakeLists.txt",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "Cargo.lock",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "Cargo.toml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "LICENSE",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "Makefile",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "Package.swift",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "README.md",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "binding.gyp",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/c/tree-sitter-cpp.h",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/c/tree-sitter-cpp.pc.in",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/go/binding.go",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/go/binding_test.go",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/node/binding.cc",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/node/binding_test.js",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/node/index.d.ts",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/node/index.js",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/python/tests/test_binding.py",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/python/tree_sitter_cpp/__init__.py",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/python/tree_sitter_cpp/__init__.pyi",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/python/tree_sitter_cpp/binding.c",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/python/tree_sitter_cpp/py.typed",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/rust/build.rs",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/rust/lib.rs",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/swift/TreeSitterCPP/cpp.h",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/swift/TreeSitterCPPTests/TreeSitterCPPTests.swift",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "eslint.config.mjs",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "examples/marker-index.h",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "examples/rule.cc",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "go.mod",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "go.sum",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "grammar.js",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "package-lock.json",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "package.json",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "pyproject.toml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "queries/highlights.scm",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "queries/injections.scm",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "queries/tags.scm",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "setup.py",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "src/grammar.json",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "src/node-types.json",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "src/parser.c",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "src/scanner.c",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "src/tree_sitter/alloc.h",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "src/tree_sitter/array.h",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "src/tree_sitter/parser.h",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "test/highlight/keywords.cpp",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "test/highlight/names.cpp",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "tree-sitter.json",
+          "reason": "outside_test_corpus_directory"
+        }
+      ],
+      "git_tree_files": 75,
+      "language": "cpp",
+      "parsed_corpus_cases": 179,
+      "parsed_corpus_files": 16,
+      "repository": "https://github.com/tree-sitter/tree-sitter-cpp.git",
+      "revision": "f41e1a044c8a84ea9fa8577fdd2eab92ec96de02",
+      "snapshot_files": 75
+    },
+    {
+      "corpus_files": [
+        {
+          "bytes": 12694,
+          "cases": 6,
+          "path": "test/corpus/attributes.txt"
+        },
+        {
+          "bytes": 11050,
+          "cases": 1,
+          "path": "test/corpus/classes.txt"
+        },
+        {
+          "bytes": 16798,
+          "cases": 7,
+          "path": "test/corpus/contextual-keywords.txt"
+        },
+        {
+          "bytes": 759,
+          "cases": 1,
+          "path": "test/corpus/enums.txt"
+        },
+        {
+          "bytes": 124131,
+          "cases": 110,
+          "path": "test/corpus/expressions.txt"
+        },
+        {
+          "bytes": 2839,
+          "cases": 1,
+          "path": "test/corpus/identifiers.txt"
+        },
+        {
+          "bytes": 5743,
+          "cases": 1,
+          "path": "test/corpus/interfaces.txt"
+        },
+        {
+          "bytes": 25065,
+          "cases": 1,
+          "path": "test/corpus/literals.txt"
+        },
+        {
+          "bytes": 5743,
+          "cases": 6,
+          "path": "test/corpus/preprocessor.txt"
+        },
+        {
+          "bytes": 8088,
+          "cases": 1,
+          "path": "test/corpus/query-syntax.txt"
+        },
+        {
+          "bytes": 4909,
+          "cases": 1,
+          "path": "test/corpus/records.txt"
+        },
+        {
+          "bytes": 4432,
+          "cases": 3,
+          "path": "test/corpus/source-file-structure.txt"
+        },
+        {
+          "bytes": 30147,
+          "cases": 11,
+          "path": "test/corpus/statements.txt"
+        },
+        {
+          "bytes": 2131,
+          "cases": 1,
+          "path": "test/corpus/structs.txt"
+        },
+        {
+          "bytes": 1968,
+          "cases": 1,
+          "path": "test/corpus/type-events.txt"
+        },
+        {
+          "bytes": 7270,
+          "cases": 1,
+          "path": "test/corpus/type-fields.txt"
+        },
+        {
+          "bytes": 10235,
+          "cases": 2,
+          "path": "test/corpus/type-methods.txt"
+        },
+        {
+          "bytes": 25786,
+          "cases": 12,
+          "path": "test/corpus/type-operators.txt"
+        },
+        {
+          "bytes": 4569,
+          "cases": 1,
+          "path": "test/corpus/type-properties.txt"
+        }
+      ],
+      "excluded_files": [
+        {
+          "path": ".editorconfig",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".gitattributes",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".github/FUNDING.yml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".github/dependabot.yml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".github/workflows/ci.yml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".github/workflows/fuzz.yml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".github/workflows/lint.yml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".github/workflows/publish.yml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": ".gitignore",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "CMakeLists.txt",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "Cargo.lock",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "Cargo.toml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "LICENSE",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "Makefile",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "Package.swift",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "README.md",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "binding.gyp",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/c/tree-sitter-c-sharp.h",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/c/tree-sitter-c-sharp.pc.in",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/go/binding.go",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/go/binding_test.go",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/node/binding.cc",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/node/binding_test.js",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/node/index.d.ts",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/node/index.js",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/python/tests/test_binding.py",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/python/tree_sitter_c_sharp/__init__.py",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/python/tree_sitter_c_sharp/__init__.pyi",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/python/tree_sitter_c_sharp/binding.c",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/python/tree_sitter_c_sharp/py.typed",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/rust/build.rs",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/rust/lib.rs",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/swift/TreeSitterCSharp/c-sharp.h",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "bindings/swift/TreeSitterCSharpTests/TreeSitterCSharpTests.swift",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "eslint.config.mjs",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "go.mod",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "go.sum",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "grammar.js",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "package-lock.json",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "package.json",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "pyproject.toml",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "queries/highlights.scm",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "queries/tags.scm",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "setup.py",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "src/grammar.json",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "src/node-types.json",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "src/parser.c",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "src/scanner.c",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "src/tree_sitter/alloc.h",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "src/tree_sitter/array.h",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "src/tree_sitter/parser.h",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "test/highlight/baseline.cs",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "test/highlight/operators.cs",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "test/highlight/types.cs",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "test/highlight/var.cs",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "test/highlight/variableDeclarations.cs",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "test/queries/identifiers.cs",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "tools/highlight-test-generator/.gitignore",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "tools/highlight-test-generator/.vscode/launch.json",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "tools/highlight-test-generator/.vscode/tasks.json",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "tools/highlight-test-generator/Generator.cs",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "tools/highlight-test-generator/Generator.csproj",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "tools/highlight-test-generator/run-generator",
+          "reason": "outside_test_corpus_directory"
+        },
+        {
+          "path": "tree-sitter.json",
+          "reason": "outside_test_corpus_directory"
+        }
+      ],
+      "git_tree_files": 83,
+      "language": "csharp",
+      "parsed_corpus_cases": 168,
+      "parsed_corpus_files": 19,
+      "repository": "https://github.com/tree-sitter/tree-sitter-c-sharp.git",
+      "revision": "cac6d5fb595f5811a076336682d5d595ac1c9e85",
+      "snapshot_files": 83
+    }
+  ],
+  "schema_version": 1
+}

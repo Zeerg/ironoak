@@ -1,0 +1,5 @@
+
+object
+  .someProperty
+  .otherProperty
+

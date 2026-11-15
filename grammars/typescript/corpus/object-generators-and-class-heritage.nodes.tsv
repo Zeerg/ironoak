@@ -1,0 +1,451 @@
+object_method	*values(value: Item = fallback,): Item { return value; }
+object_method	*'quoted-values'() {}
+object_method	*[keys.values]() {}
+object_method	async load(value: Item): Promise<Item> { return value; }
+object_method	async 'quoted-load'() {}
+object_method	async [keys.load]() {}
+object_method	async *[Symbol.asyncIterator]() {}
+object_method	async *values(value: Item): Item { return value; }
+object_method	async *'quoted-stream'() {}
+async	async
+*	*
+property_name	values
+identifier_name	values
+identifier	values
+identifier_token	values
+property_name	load
+identifier_name	load
+identifier	load
+identifier_token	load
+string	'quoted-values'
+string	'quoted-load'
+string	'quoted-stream'
+(	(
+)	)
+{	{
+}	}
+:	:
+=	=
+,	,
+;	;
+runtime_parameters	value: Item = fallback,
+trailing_runtime_parameter_list	value: Item = fallback,
+runtime_parameter_list	value: Item = fallback
+runtime_parameter	value: Item = fallback
+parameter	value: Item = fallback
+identifier_name	value
+identifier	value
+identifier_token	value
+optional_type	: Item
+type	Item
+union_type	Item
+intersection_type	Item
+type_postfix	Item
+type_atom	Item
+type_qualified_name	Item
+type_identifier_name	Item
+type_identifier	Item
+identifier_token	Item
+optional_initializer	= fallback
+expression	fallback
+assignment_expression	fallback
+logical_or_expression	fallback
+logical_and_expression	fallback
+equality_expression	fallback
+comparison_expression	fallback
+relational_expression	fallback
+additive_expression	fallback
+multiplicative_expression	fallback
+unary_expression	fallback
+postfix_expression	fallback
+primary_expression	fallback
+identifier_name	fallback
+identifier	fallback
+identifier_token	fallback
+optional_return_type	: Item
+statement_block	{ return value; }
+statements	return value;
+statement	return value;
+matched_statement	return value;
+non_if_statement	return value;
+return_statement	return value;
+return	return
+expression	value
+assignment_expression	value
+logical_or_expression	value
+logical_and_expression	value
+equality_expression	value
+comparison_expression	value
+relational_expression	value
+additive_expression	value
+multiplicative_expression	value
+unary_expression	value
+postfix_expression	value
+primary_expression	value
+runtime_parameters	value: Item
+runtime_parameter_list	value: Item
+runtime_parameter	value: Item
+parameter	value: Item
+optional_initializer	
+optional_return_type	: Promise<Item>
+type	Promise<Item>
+union_type	Promise<Item>
+intersection_type	Promise<Item>
+type_postfix	Promise<Item>
+type_atom	Promise<Item>
+type_atom	Promise
+type_qualified_name	Promise
+type_identifier_name	Promise
+type_identifier	Promise
+identifier_token	Promise
+type_arguments	<Item>
+<	<
+>	>
+type_list	Item
+runtime_parameters	
+optional_return_type	
+statement_block	{}
+statements	
+computed_property	[keys.values]
+expression	keys.values
+assignment_expression	keys.values
+logical_or_expression	keys.values
+logical_and_expression	keys.values
+equality_expression	keys.values
+comparison_expression	keys.values
+relational_expression	keys.values
+additive_expression	keys.values
+multiplicative_expression	keys.values
+unary_expression	keys.values
+postfix_expression	keys.values
+postfix_expression	keys
+primary_expression	keys
+identifier_name	keys
+identifier	keys
+identifier_token	keys
+[	[
+]	]
+.	.
+computed_property	[keys.load]
+expression	keys.load
+postfix_expression	keys.load
+computed_property	[Symbol.asyncIterator]
+expression	Symbol.asyncIterator
+assignment_expression	Symbol.asyncIterator
+logical_or_expression	Symbol.asyncIterator
+logical_and_expression	Symbol.asyncIterator
+equality_expression	Symbol.asyncIterator
+comparison_expression	Symbol.asyncIterator
+relational_expression	Symbol.asyncIterator
+additive_expression	Symbol.asyncIterator
+multiplicative_expression	Symbol.asyncIterator
+unary_expression	Symbol.asyncIterator
+postfix_expression	Symbol.asyncIterator
+postfix_expression	Symbol
+primary_expression	Symbol
+identifier_name	Symbol
+identifier	Symbol
+identifier_token	Symbol
+property_name	asyncIterator
+identifier_name	asyncIterator
+identifier	asyncIterator
+identifier_token	asyncIterator
+nonshorthand_property	async *[Symbol.asyncIterator]() {}
+object_literal	{ async *[Symbol.asyncIterator]() {} }
+noncandidate_object	{ async *[Symbol.asyncIterator]() {} }
+noncandidate_object_properties	async *[Symbol.asyncIterator]() {}
+object_property_tail	
+expression	{ async *[Symbol.asyncIterator]() {} }
+assignment_expression	{ async *[Symbol.asyncIterator]() {} }
+logical_or_expression	{ async *[Symbol.asyncIterator]() {} }
+logical_and_expression	{ async *[Symbol.asyncIterator]() {} }
+equality_expression	{ async *[Symbol.asyncIterator]() {} }
+comparison_expression	{ async *[Symbol.asyncIterator]() {} }
+relational_expression	{ async *[Symbol.asyncIterator]() {} }
+additive_expression	{ async *[Symbol.asyncIterator]() {} }
+multiplicative_expression	{ async *[Symbol.asyncIterator]() {} }
+unary_expression	{ async *[Symbol.asyncIterator]() {} }
+postfix_expression	{ async *[Symbol.asyncIterator]() {} }
+primary_expression	{ async *[Symbol.asyncIterator]() {} }
+arguments	({ async *[Symbol.asyncIterator]() {} })
+argument_list	{ async *[Symbol.asyncIterator]() {} }
+argument	{ async *[Symbol.asyncIterator]() {} }
+return_statement	return { async *[Symbol.asyncIterator]() {} };
+object_method	method(value: Item): Item { return value; }
+property_name	method
+identifier_name	method
+identifier	method
+identifier_token	method
+object_method	'quoted-method'() {}
+string	'quoted-method'
+object_method	[keys.method]() {}
+computed_property	[keys.method]
+expression	keys.method
+postfix_expression	keys.method
+nonshorthand_property	async: true
+expression	true
+assignment_expression	true
+logical_or_expression	true
+logical_and_expression	true
+equality_expression	true
+comparison_expression	true
+relational_expression	true
+additive_expression	true
+multiplicative_expression	true
+unary_expression	true
+postfix_expression	true
+primary_expression	true
+true	true
+nonshorthand_property	async: false
+false	false
+object_method	async *[key]({value}: Box<Item>, [first]: Item[]): Item { return value; }
+computed_property	[key]
+expression	key
+assignment_expression	key
+logical_or_expression	key
+logical_and_expression	key
+equality_expression	key
+comparison_expression	key
+relational_expression	key
+additive_expression	key
+multiplicative_expression	key
+unary_expression	key
+postfix_expression	key
+primary_expression	key
+identifier_name	key
+identifier	key
+identifier_token	key
+runtime_parameters	{value}: Box<Item>, [first]: Item[]
+runtime_parameter_list	{value}: Box<Item>, [first]: Item[]
+runtime_parameter_list	{value}: Box<Item>
+runtime_parameter	{value}: Box<Item>
+object_binding_pattern	{value}
+binding_properties	value
+binding_property	value
+optional_type	: Box<Item>
+type	Box<Item>
+union_type	Box<Item>
+intersection_type	Box<Item>
+type_postfix	Box<Item>
+type_atom	Box<Item>
+type_atom	Box
+type_qualified_name	Box
+type_identifier_name	Box
+type_identifier	Box
+identifier_token	Box
+runtime_parameter	[first]: Item[]
+array_binding_pattern	[first]
+array_binding_contents	first
+binding_element	first
+binding_pattern	first
+identifier_name	first
+identifier	first
+identifier_token	first
+array_binding_tail	
+optional_type	: Item[]
+type	Item[]
+union_type	Item[]
+intersection_type	Item[]
+type_postfix	Item[]
+object_method	async ready(): boolean { return true; }
+property_name	ready
+identifier_name	ready
+identifier	ready
+identifier_token	ready
+optional_return_type	: boolean
+type	boolean
+type_qualified_name	boolean
+return_statement	return true;
+object_method	*items() { return source; }
+property_name	items
+return_statement	return source;
+object_method	*void() {}
+property_name	void
+void_type_identifier_name	void
+void_type_identifier	void
+void	void
+object_method	async delete() {}
+property_name	delete
+property_keyword_identifier_name	delete
+property_keyword_identifier	delete
+delete	delete
+object_method	async *true() {}
+property_name	true
+template_string	`${({ async *[key]() {} })}`
+template_substitution	${({ async *[key]() {} })}
+${	${
+parenthesized_primary_expression	{ async *[key]() {} }
+noncandidate_object	{ async *[key]() {} }
+object_method	async *[key]() {}
+template_string	`async *[key]() {}`
+template_text	async *[key]() {}
+object_method	async *[key]() { return /plain/.test(value); }
+statement_block	{ return /plain/.test(value); }
+return_statement	return /plain/.test(value);
+expression	/plain/.test(value)
+call_expression	/plain/.test(value)
+postfix_expression	/plain/.test
+postfix_expression	/plain/
+primary_expression	/plain/
+regular_expression	/plain/
+general_regular_expression_start	/
+regular_expression_body	plain
+regular_expression_item	plain
+regular_expression_character	plain
+regular_expression_initial_text	plain
+regular_expression_end	/
+property_name	test
+arguments	(value)
+argument_list	value
+argument	value
+object_method	async load() { return /^ok/.test(value); }
+return_statement	return /^ok/.test(value);
+regular_expression	/^ok/
+regular_expression_start	/^
+regular_expression_body	ok
+regular_expression_item	ok
+regular_expression_character	ok
+regular_expression_text	ok
+multiplicative_expression	left * right
+multiplicative_expression	left
+unary_expression	right
+postfix_expression	right
+primary_expression	right
+statement_multiply	left * right
+multiplicative_expression	total / count
+/	/
+class_expression	class extends ModuleRef { constructor() { super(); } }
+class	class
+class_expression_extends	extends ModuleRef
+extends	extends
+type	ModuleRef
+union_type	ModuleRef
+intersection_type	ModuleRef
+type_postfix	ModuleRef
+type_atom	ModuleRef
+type_qualified_name	ModuleRef
+type_identifier_name	ModuleRef
+type_identifier	ModuleRef
+identifier_token	ModuleRef
+class_members	constructor() { super(); }
+class_members	
+class_member	constructor() { super(); }
+member_modifiers	
+identifier	constructor
+identifier_token	constructor
+statement_block	{ super(); }
+statements	super();
+statement	super();
+matched_statement	super();
+non_if_statement	super();
+statement_expression	super()
+statement_assignment	super()
+statement_logical_or	super()
+statement_logical_and	super()
+statement_equality	super()
+statement_compare	super()
+statement_relational	super()
+statement_additive	super()
+statement_multiply	super()
+statement_unary	super()
+statement_postfix_expression	super()
+statement_call_expression	super()
+statement_postfix_expression	super
+statement_primary	super
+identifier_name	super
+identifier	super
+identifier_token	super
+arguments	()
+return_statement	return class extends ModuleRef { constructor() { super(); } };
+class_expression	class extends Base<Item> {}
+class_expression_extends	extends Base<Item>
+type	Base<Item>
+union_type	Base<Item>
+intersection_type	Base<Item>
+type_postfix	Base<Item>
+type_atom	Base<Item>
+type_atom	Base
+type_qualified_name	Base
+type_identifier_name	Base
+type_identifier	Base
+identifier_token	Base
+class_expression	class Named extends api.Base<Item> { method(value: Item): Item { return value; } }
+identifier	Named
+identifier_token	Named
+class_expression_extends	extends api.Base<Item>
+type	api.Base<Item>
+union_type	api.Base<Item>
+intersection_type	api.Base<Item>
+type_postfix	api.Base<Item>
+type_atom	api.Base<Item>
+type_atom	api.Base
+type_qualified_name	api.Base
+type_qualified_name	api
+type_identifier_name	api
+type_identifier	api
+identifier_token	api
+identifier	Base
+class_members	method(value: Item): Item { return value; }
+class_member	method(value: Item): Item { return value; }
+class_expression	class extends make(Base) {}
+class_expression_extends	extends make(Base)
+type_qualified_name	make
+type_identifier_name	make
+type_identifier	make
+identifier_token	make
+arguments	(Base)
+argument_list	Base
+argument	Base
+expression	Base
+assignment_expression	Base
+logical_or_expression	Base
+logical_and_expression	Base
+equality_expression	Base
+comparison_expression	Base
+relational_expression	Base
+additive_expression	Base
+multiplicative_expression	Base
+unary_expression	Base
+postfix_expression	Base
+primary_expression	Base
+identifier_name	Base
+class_expression	class NamedFactory extends api.make(Base, options,) {}
+identifier	NamedFactory
+identifier_token	NamedFactory
+class_expression_extends	extends api.make(Base, options,)
+type_qualified_name	api.make
+identifier	make
+arguments	(Base, options,)
+trailing_argument_list	Base, options,
+argument_list	Base, options
+argument	options
+expression	options
+primary_expression	options
+identifier_name	options
+identifier	options
+identifier_token	options
+class_expression	class extends ModuleRef {}
+argument	class extends ModuleRef {}
+class_expression	class Provider extends ModuleRef {}
+identifier	Provider
+nonshorthand_property	useClass: class Provider extends ModuleRef {}
+class_expression	class Grouped extends Base {}
+class_expression_extends	extends Base
+type	Base
+parenthesized_primary_expression	class Grouped extends Base {}
+class_expression	class StatementClass extends Base {}
+class_expression	class {}
+class_expression	class Bare { value(): number { return 1; } }
+identifier	Bare
+class_member	value(): number { return 1; }
+optional_return_type	: number
+return_statement	return 1;
+number	1
+class_declaration	class Declaration extends Base<Item> { constructor() { super(); } }
+class_modifiers	
+identifier	Declaration
+class_extends	extends Base<Item>
+implements_list	
+class_declaration	class FactoryDeclaration extends make(Base) {}
+identifier	FactoryDeclaration
+class_extends	extends make(Base)

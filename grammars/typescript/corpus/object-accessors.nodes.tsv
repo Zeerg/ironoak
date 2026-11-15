@@ -1,0 +1,542 @@
+variable_declaration	const broken = { get broken() { throw new Error('getter'); }, };
+variable_declarators	broken = { get broken() { throw new Error('getter'); }, }
+variable_declarator	broken = { get broken() { throw new Error('getter'); }, }
+binding_pattern	broken
+identifier_name	broken
+identifier	broken
+identifier_token	broken
+optional_type	
+optional_initializer	= { get broken() { throw new Error('getter'); }, }
+const	const
+=	=
+;	;
+expression	{ get broken() { throw new Error('getter'); }, }
+assignment_expression	{ get broken() { throw new Error('getter'); }, }
+logical_or_expression	{ get broken() { throw new Error('getter'); }, }
+logical_and_expression	{ get broken() { throw new Error('getter'); }, }
+equality_expression	{ get broken() { throw new Error('getter'); }, }
+comparison_expression	{ get broken() { throw new Error('getter'); }, }
+relational_expression	{ get broken() { throw new Error('getter'); }, }
+additive_expression	{ get broken() { throw new Error('getter'); }, }
+multiplicative_expression	{ get broken() { throw new Error('getter'); }, }
+unary_expression	{ get broken() { throw new Error('getter'); }, }
+postfix_expression	{ get broken() { throw new Error('getter'); }, }
+primary_expression	{ get broken() { throw new Error('getter'); }, }
+object_literal	{ get broken() { throw new Error('getter'); }, }
+noncandidate_object	{ get broken() { throw new Error('getter'); }, }
+{	{
+noncandidate_object_properties	get broken() { throw new Error('getter'); },
+nonshorthand_property	get broken() { throw new Error('getter'); }
+get_accessor	get broken() { throw new Error('getter'); }
+get	get
+property_name	broken
+(	(
+)	)
+statement_block	{ throw new Error('getter'); }
+statements	throw new Error('getter');
+statement	throw new Error('getter');
+matched_statement	throw new Error('getter');
+non_if_statement	throw new Error('getter');
+throw	throw
+expression	new Error('getter')
+assignment_expression	new Error('getter')
+logical_or_expression	new Error('getter')
+logical_and_expression	new Error('getter')
+equality_expression	new Error('getter')
+comparison_expression	new Error('getter')
+relational_expression	new Error('getter')
+additive_expression	new Error('getter')
+multiplicative_expression	new Error('getter')
+unary_expression	new Error('getter')
+postfix_expression	new Error('getter')
+primary_expression	new Error('getter')
+new	new
+qualified_name	Error
+identifier_name	Error
+identifier	Error
+identifier_token	Error
+arguments	('getter')
+argument_list	'getter'
+argument	'getter'
+expression	'getter'
+assignment_expression	'getter'
+logical_or_expression	'getter'
+logical_and_expression	'getter'
+equality_expression	'getter'
+comparison_expression	'getter'
+relational_expression	'getter'
+additive_expression	'getter'
+multiplicative_expression	'getter'
+unary_expression	'getter'
+postfix_expression	'getter'
+primary_expression	'getter'
+string	'getter'
+object_property_tail	,
+,	,
+}	}
+object_literal	{ set value(value) { record(value); } }
+noncandidate_object	{ set value(value) { record(value); } }
+noncandidate_object_properties	set value(value) { record(value); }
+nonshorthand_property	set value(value) { record(value); }
+set_accessor	set value(value) { record(value); }
+set	set
+property_name	value
+identifier_name	value
+identifier	value
+identifier_token	value
+setter_parameter	value
+binding_pattern	value
+optional_initializer	
+statement_block	{ record(value); }
+statements	record(value);
+statement	record(value);
+matched_statement	record(value);
+non_if_statement	record(value);
+statement_expression	record(value)
+statement_assignment	record(value)
+statement_logical_or	record(value)
+statement_logical_and	record(value)
+statement_equality	record(value)
+statement_compare	record(value)
+statement_relational	record(value)
+statement_additive	record(value)
+statement_multiply	record(value)
+statement_unary	record(value)
+statement_postfix_expression	record(value)
+statement_call_expression	record(value)
+statement_postfix_expression	record
+statement_primary	record
+identifier_name	record
+identifier	record
+identifier_token	record
+arguments	(value)
+argument_list	value
+argument	value
+expression	value
+assignment_expression	value
+logical_or_expression	value
+logical_and_expression	value
+equality_expression	value
+comparison_expression	value
+relational_expression	value
+additive_expression	value
+multiplicative_expression	value
+unary_expression	value
+postfix_expression	value
+primary_expression	value
+object_property_tail	
+object_literal	{ get value(): number { return state; }, set value(value: number) { state = value; } }
+noncandidate_object	{ get value(): number { return state; }, set value(value: number) { state = value; } }
+noncandidate_object_properties	get value(): number { return state; }, set value(value: number) { state = value; }
+nonshorthand_property	get value(): number { return state; }
+get_accessor	get value(): number { return state; }
+optional_type	: number
+:	:
+type	number
+union_type	number
+intersection_type	number
+type_postfix	number
+type_atom	number
+type_qualified_name	number
+type_identifier_name	number
+type_identifier	number
+identifier_token	number
+statement_block	{ return state; }
+statements	return state;
+statement	return state;
+matched_statement	return state;
+non_if_statement	return state;
+return_statement	return state;
+return	return
+expression	state
+assignment_expression	state
+logical_or_expression	state
+logical_and_expression	state
+equality_expression	state
+comparison_expression	state
+relational_expression	state
+additive_expression	state
+multiplicative_expression	state
+unary_expression	state
+postfix_expression	state
+primary_expression	state
+identifier_name	state
+identifier	state
+identifier_token	state
+object_property_tail	, set value(value: number) { state = value; }
+object_property	set value(value: number) { state = value; }
+nonshorthand_property	set value(value: number) { state = value; }
+set_accessor	set value(value: number) { state = value; }
+setter_parameter	value: number
+statement_block	{ state = value; }
+statements	state = value;
+statement	state = value;
+matched_statement	state = value;
+non_if_statement	state = value;
+statement_expression	state = value
+statement_assignment	state = value
+statement_postfix_expression	state
+statement_primary	state
+noncandidate_object_properties	label: 'later', get later(): string { return label; }
+nonshorthand_property	label: 'later'
+object_property_tail	, get later(): string { return label; }
+object_property	get later(): string { return label; }
+nonshorthand_property	get later(): string { return label; }
+get_accessor	get later(): string { return label; }
+property_name	later
+identifier_name	later
+identifier	later
+identifier_token	later
+optional_type	: string
+type	string
+union_type	string
+intersection_type	string
+type_postfix	string
+type_atom	string
+type_qualified_name	string
+type_identifier_name	string
+type_identifier	string
+identifier_token	string
+object_property_tail	, set later(value: string) { record(value); }
+object_property	set later(value: string) { record(value); }
+nonshorthand_property	set later(value: string) { record(value); }
+set_accessor	set later(value: string) { record(value); }
+setter_parameter	value: string
+noncandidate_object_properties	get, set, get current() { return state; }, set current(value) { state = value; }, tail
+noncandidate_object_properties	set, get current() { return state; }, set current(value) { state = value; }, tail
+noncandidate_object_properties	get current() { return state; }, set current(value) { state = value; }, tail
+shorthand_property	get
+shorthand_property	set
+nonshorthand_property	get current() { return state; }
+get_accessor	get current() { return state; }
+object_property_tail	, set current(value) { state = value; }, tail
+object_property	set current(value) { state = value; }
+nonshorthand_property	set current(value) { state = value; }
+set_accessor	set current(value) { state = value; }
+object_property_tail	, tail
+object_property	tail
+shorthand_property	tail
+nonshorthand_property	get() { return get; }
+object_method	get() { return get; }
+property_name	get
+identifier_name	get
+identifier	get
+runtime_parameters	
+optional_return_type	
+object_property	set(value) { return value; }
+nonshorthand_property	set(value) { return value; }
+object_method	set(value) { return value; }
+property_name	set
+identifier_name	set
+identifier	set
+runtime_parameters	value
+runtime_parameter_list	value
+runtime_parameter	value
+parameter	value
+object_property	get: 1
+nonshorthand_property	get: 1
+object_property	set: 2
+nonshorthand_property	set: 2
+object_property	get ready(): boolean { return true; }
+nonshorthand_property	get ready(): boolean { return true; }
+get_accessor	get ready(): boolean { return true; }
+object_property	set ready(value: boolean) { record(value); }
+nonshorthand_property	set ready(value: boolean) { record(value); }
+set_accessor	set ready(value: boolean) { record(value); }
+setter_parameter	value: boolean
+property_name	ready
+identifier_name	ready
+identifier	ready
+identifier_token	ready
+optional_type	: boolean
+type	boolean
+union_type	boolean
+intersection_type	boolean
+type_postfix	boolean
+type_atom	boolean
+type_qualified_name	boolean
+type_identifier_name	boolean
+type_identifier	boolean
+identifier_token	boolean
+object_property	get
+object_property	set
+object_property_tail	, get, set,
+object_property_tail	, set,
+object_property	get: get
+nonshorthand_property	get: get
+object_property	set: set
+nonshorthand_property	set: set
+candidate_object	{ get, set }
+candidate_object_properties	get, set
+candidate_object_properties	set
+noncandidate_object_properties	set trailing(value: number,) { record(value); },
+nonshorthand_property	set trailing(value: number,) { record(value); }
+set_accessor	set trailing(value: number,) { record(value); }
+property_name	trailing
+setter_parameter	{ token }: Options
+binding_pattern	{ token }
+object_binding_pattern	{ token }
+binding_properties	token
+binding_property	token
+identifier_name	token
+identifier	token
+identifier_token	token
+optional_type	: Options
+type	Options
+union_type	Options
+intersection_type	Options
+type_postfix	Options
+type_atom	Options
+type_qualified_name	Options
+type_identifier_name	Options
+type_identifier	Options
+identifier_token	Options
+set_accessor	set options({ token }: Options) { record(token); }
+nonshorthand_property	set options({ token }: Options) { record(token); }
+setter_parameter	[first]: Item[]
+binding_pattern	[first]
+array_binding_pattern	[first]
+[	[
+array_binding_contents	first
+binding_element	first
+binding_pattern	first
+identifier_name	first
+identifier	first
+identifier_token	first
+array_binding_tail	
+]	]
+optional_type	: Item[]
+type	Item[]
+union_type	Item[]
+intersection_type	Item[]
+type_postfix	Item[]
+type_postfix	Item
+type_atom	Item
+type_qualified_name	Item
+type_identifier_name	Item
+type_identifier	Item
+identifier_token	Item
+set_accessor	set entries([first]: Item[]) { record(first); }
+nonshorthand_property	set entries([first]: Item[]) { record(first); }
+set_accessor	set fallback(value: number = 0) { record(value); }
+setter_parameter	value: number = 0
+optional_initializer	= 0
+expression	0
+assignment_expression	0
+logical_or_expression	0
+logical_and_expression	0
+equality_expression	0
+comparison_expression	0
+relational_expression	0
+additive_expression	0
+multiplicative_expression	0
+unary_expression	0
+postfix_expression	0
+primary_expression	0
+number	0
+set_accessor	set fallback(value = 0,) { record(value); }
+setter_parameter	value = 0
+set_accessor	set options({ token: value = fallback }: Options = source,) { record(value); }
+setter_parameter	{ token: value = fallback }: Options = source
+binding_pattern	{ token: value = fallback }
+object_binding_pattern	{ token: value = fallback }
+binding_properties	token: value = fallback
+binding_property	token: value = fallback
+expression	fallback
+assignment_expression	fallback
+logical_or_expression	fallback
+logical_and_expression	fallback
+equality_expression	fallback
+comparison_expression	fallback
+relational_expression	fallback
+additive_expression	fallback
+multiplicative_expression	fallback
+unary_expression	fallback
+postfix_expression	fallback
+primary_expression	fallback
+identifier_name	fallback
+identifier	fallback
+identifier_token	fallback
+optional_initializer	= source
+expression	source
+assignment_expression	source
+logical_or_expression	source
+logical_and_expression	source
+equality_expression	source
+comparison_expression	source
+relational_expression	source
+additive_expression	source
+multiplicative_expression	source
+unary_expression	source
+postfix_expression	source
+primary_expression	source
+identifier_name	source
+identifier	source
+identifier_token	source
+set_accessor	set entries([first = fallback, ...rest]: Item[] = source,) { record(first); }
+setter_parameter	[first = fallback, ...rest]: Item[] = source
+binding_pattern	[first = fallback, ...rest]
+array_binding_pattern	[first = fallback, ...rest]
+array_binding_contents	first = fallback, ...rest
+binding_element	first = fallback
+optional_initializer	= fallback
+array_binding_tail	, ...rest
+array_binding_contents	...rest
+array_rest_binding	...rest
+binding_pattern	rest
+identifier_name	rest
+identifier	rest
+identifier_token	rest
+.	.
+get_accessor	get get(): number { return state; }
+set_accessor	set set(value: number) { record(value); }
+get_accessor	get void() { return state; }
+property_name	void
+void_type_identifier_name	void
+void_type_identifier	void
+void	void
+set_accessor	set delete(value) {}
+property_name	delete
+property_keyword_identifier_name	delete
+property_keyword_identifier	delete
+delete	delete
+get_accessor	get true() { return true; }
+property_name	true
+true	true
+set_accessor	set static(value) {}
+property_name	static
+static	static
+statement_block	{}
+statements	
+expression	({ get grouped() { return state; } })
+assignment_expression	({ get grouped() { return state; } })
+logical_or_expression	({ get grouped() { return state; } })
+logical_and_expression	({ get grouped() { return state; } })
+equality_expression	({ get grouped() { return state; } })
+comparison_expression	({ get grouped() { return state; } })
+relational_expression	({ get grouped() { return state; } })
+additive_expression	({ get grouped() { return state; } })
+multiplicative_expression	({ get grouped() { return state; } })
+unary_expression	({ get grouped() { return state; } })
+postfix_expression	({ get grouped() { return state; } })
+primary_expression	({ get grouped() { return state; } })
+parenthesized_assignment_expression	{ get grouped() { return state; } }
+parenthesized_logical_or_expression	{ get grouped() { return state; } }
+parenthesized_logical_and_expression	{ get grouped() { return state; } }
+parenthesized_equality_expression	{ get grouped() { return state; } }
+parenthesized_comparison_expression	{ get grouped() { return state; } }
+parenthesized_relational_expression	{ get grouped() { return state; } }
+parenthesized_additive_expression	{ get grouped() { return state; } }
+parenthesized_multiplicative_expression	{ get grouped() { return state; } }
+parenthesized_unary_expression	{ get grouped() { return state; } }
+parenthesized_postfix_expression	{ get grouped() { return state; } }
+parenthesized_primary_expression	{ get grouped() { return state; } }
+noncandidate_object	{ get grouped() { return state; } }
+noncandidate_object_properties	get grouped() { return state; }
+nonshorthand_property	get grouped() { return state; }
+get_accessor	get grouped() { return state; }
+parenthesized_primary_expression	{ set grouped(value) {} }
+set_accessor	set grouped(value) {}
+statement_primary	({ get statement() { return state; } })
+parenthesized_primary_expression	{ get statement() { return state; } }
+get_accessor	get statement() { return state; }
+noncandidate_array	[{ get entry() { return state; } }, { set entry(value) {} }]
+noncandidate_array_elements	{ get entry() { return state; } }, { set entry(value) {} }
+array_value_expression	{ get entry() { return state; } }
+array_value_assignment_expression	{ get entry() { return state; } }
+array_value_logical_or_expression	{ get entry() { return state; } }
+array_value_logical_and_expression	{ get entry() { return state; } }
+array_value_equality_expression	{ get entry() { return state; } }
+array_value_comparison_expression	{ get entry() { return state; } }
+array_value_relational_expression	{ get entry() { return state; } }
+array_value_additive_expression	{ get entry() { return state; } }
+array_value_multiplicative_expression	{ get entry() { return state; } }
+array_value_unary_expression	{ get entry() { return state; } }
+array_value_postfix_expression	{ get entry() { return state; } }
+array_value_primary_expression	{ get entry() { return state; } }
+object_literal	{ get entry() { return state; } }
+noncandidate_object	{ get entry() { return state; } }
+noncandidate_object_properties	get entry() { return state; }
+nonshorthand_property	get entry() { return state; }
+get_accessor	get entry() { return state; }
+array_element_tail	, { set entry(value) {} }
+array_elements	{ set entry(value) {} }
+array_value_primary_expression	{ set entry(value) {} }
+object_literal	{ set entry(value) {} }
+set_accessor	set entry(value) {}
+nonshorthand_property	outer: { get inner() { return state; }, set inner(value) {} }
+object_literal	{ get inner() { return state; }, set inner(value) {} }
+get_accessor	get inner() { return state; }
+object_property	set inner(value) {}
+nonshorthand_property	set inner(value) {}
+set_accessor	set inner(value) {}
+argument	{ get argument() { return state; }, set argument(value) {} }
+object_literal	{ get argument() { return state; }, set argument(value) {} }
+get_accessor	get argument() { return state; }
+set_accessor	set argument(value) {}
+return_statement	return { get result() { return state; }, set result(value) {} };
+expression	{ get result() { return state; }, set result(value) {} }
+object_literal	{ get result() { return state; }, set result(value) {} }
+get_accessor	get result() { return state; }
+set_accessor	set result(value) {}
+arrow_function	() => ({ get arrow() { return state; } })
+arrow_body	({ get arrow() { return state; } })
+parenthesized_primary_expression	{ get arrow() { return state; } }
+get_accessor	get arrow() { return state; }
+postfix_expression	({ get selected() { return state; } }).selected
+parenthesized_primary_expression	{ get selected() { return state; } }
+get_accessor	get selected() { return state; }
+arrow_function	({get,set}) => get(set)
+parenthesized_object_candidate	({get,set})
+candidate_object	{get,set}
+candidate_object_properties	get,set
+object_binding_pattern	{ get, set }
+binding_properties	get, set
+binding_properties	get
+binding_property	get
+binding_property	set
+object_binding_pattern	{ get: getter, set: setter }
+binding_property	get: getter
+binding_property	set: setter
+binding_pattern	getter
+binding_pattern	setter
+parameter	get: number
+parameter	set: number
+class_member	get value(): number { return state; }
+class_member	set value(value: number) { record(value); }
+class_member	public static get ready(): boolean { return true; }
+class_member	public static set ready(value: boolean) { record(value); }
+member_modifiers	public static
+public	public
+class_member	@tracked get value(): number { return state; }
+class_member	@tracked set value(value: number) { record(value); }
+decorators	@tracked
+decorator	@tracked
+@	@
+qualified_name	tracked
+class_member	set options({ token }: Options = source,) {}
+set_accessor	set options({ token }: Options = source,) {}
+setter_parameter	{ token }: Options = source
+class_member	set entries([first]: Item[]) {}
+set_accessor	set entries([first]: Item[]) {}
+class_member	get(): number { return state; }
+class_member	set(value: number) {}
+class_member	get: number = 1;
+class_member	set = 2;
+class_expression	class Named { get value() { return state; } set value(value) {} }
+class_member	get value() { return state; }
+get_accessor	get value() { return state; }
+class_member	set value(value) {}
+set_accessor	set value(value) {}
+array_value_postfix_expression	source.get
+property_name	get
+array_value_postfix_expression	source.set
+property_name	set
+object_method	'quoted'() {}
+string	'quoted'
+object_method	[keys.method]() {}
+computed_property	[keys.method]
+nonshorthand_property	'get': value
+string	'get'
+nonshorthand_property	[keys.value]: value
+computed_property	[keys.value]

@@ -1,0 +1,150 @@
+export_declaration	export const enum Status { OFF = "off", ON = "on", }
+export	export
+declaration	const enum Status { OFF = "off", ON = "on", }
+const	const
+enum_declaration	enum Status { OFF = "off", ON = "on", }
+enum	enum
+identifier_name	Status
+identifier	Status
+identifier_token	Status
+{	{
+enum_members	OFF = "off", ON = "on",
+enum_member_list	OFF = "off", ON = "on"
+enum_member_list	OFF = "off"
+enum_member	OFF = "off"
+property_name	OFF
+identifier_name	OFF
+identifier	OFF
+identifier_token	OFF
+=	=
+assignment_expression	"off"
+logical_or_expression	"off"
+logical_and_expression	"off"
+equality_expression	"off"
+comparison_expression	"off"
+relational_expression	"off"
+additive_expression	"off"
+multiplicative_expression	"off"
+unary_expression	"off"
+postfix_expression	"off"
+primary_expression	"off"
+string	"off"
+,	,
+enum_member	ON = "on"
+string	"on"
+}	}
+declaration	const enum Empty {}
+enum_declaration	enum Empty {}
+identifier_name	Empty
+identifier	Empty
+identifier_token	Empty
+enum_members	
+declaration	const enum Numeric { A, B = 2, C = A + 1 }
+enum_declaration	enum Numeric { A, B = 2, C = A + 1 }
+enum_members	A, B = 2, C = A + 1
+enum_member_list	A, B = 2, C = A + 1
+enum_member_list	A, B = 2
+enum_member_list	A
+enum_member	A
+property_name	A
+enum_member	B = 2
+assignment_expression	2
+number	2
+enum_member	C = A + 1
+assignment_expression	A + 1
+logical_or_expression	A + 1
+logical_and_expression	A + 1
+equality_expression	A + 1
+comparison_expression	A + 1
+relational_expression	A + 1
+additive_expression	A + 1
+additive_expression	A
+multiplicative_expression	1
+unary_expression	1
+postfix_expression	1
+primary_expression	1
+number	1
++	+
+enum_declaration	enum Contextual { type = 1, of = 2, from = 3 }
+enum_member	type = 1
+property_name	type
+identifier_name	type
+type_keyword	type
+enum_member	of = 2
+identifier_name	of
+of	of
+enum_member	from = 3
+identifier_name	from
+from	from
+enum_declaration	enum Quoted { "ready" = "go", 'not-ready' = 'wait' }
+enum_member	"ready" = "go"
+string	"ready"
+assignment_expression	"go"
+string	"go"
+enum_member	'not-ready' = 'wait'
+string	'not-ready'
+string	'wait'
+export_declaration	export const enum ExportEmpty {}
+declaration	const enum ExportEmpty {}
+enum_declaration	enum ExportEmpty {}
+identifier_name	ExportEmpty
+declaration	const enum Single { Only }
+enum_members	Only
+enum_member_list	Only
+enum_member	Only
+property_name	Only
+enum_members	First, Second,
+enum_member_list	First, Second
+enum_member_list	First
+enum_member	First
+enum_member	Second
+enum_declaration	enum Arithmetic { Value = 1 + 2 * 3 - 4 / 2 }
+assignment_expression	1 + 2 * 3 - 4 / 2
+additive_expression	1 + 2 * 3 - 4 / 2
+additive_expression	1 + 2 * 3
+multiplicative_expression	2 * 3
+multiplicative_expression	4 / 2
+*	*
+-	-
+/	/
+enum_member	Negative = -1
+unary_expression	-1
+enum_member	Positive = +2
+unary_expression	+2
+enum_member	Inverted = !false
+unary_expression	!false
+!	!
+enum_member	Value = (1 + 2) * 3
+primary_expression	(1 + 2)
+parenthesized_assignment_expression	1 + 2
+multiplicative_expression	(1 + 2) * 3
+enum_member	Value = enabled ? first : second
+assignment_expression	enabled ? first : second
+conditional_expression	enabled ? first : second
+expression	first
+assignment_expression	second
+?	?
+:	:
+enum_member	Value = lookup("key", 2)
+call_expression	lookup("key", 2)
+arguments	("key", 2)
+argument_list	"key", 2
+argument	"key"
+argument	2
+enum_member	Value = api.value
+postfix_expression	api.value
+enum_member	Indexed = values[0]
+postfix_expression	values[0]
+expression	0
+enum_member	Value = value as Box<List<Item[]>>
+asserted_comparison_expression	value as Box<List<Item[]>>
+type_assertion	Box<List<Item[]>>
+type_arguments	<List<Item[]>>
+type_arguments	<Item[]>
+type_postfix	Item[]
+declaration	const /* modifier */ enum /* name */ Commented { /* member */ A /* value */ = /* init */ 1, /* tail */ }
+enum_declaration	enum /* name */ Commented { /* member */ A /* value */ = /* init */ 1, /* tail */ }
+enum_member	"0" = 0
+enum_declaration	enum Ordinary { A, B = 2, }
+variable_declaration	const ordinary = 7;
+export_declaration	export const exported = "unchanged";

@@ -1,0 +1,477 @@
+# grammar_image	java	8e4c0244e3aec4fe
+# file	path	bytes	expected	result	first_error_byte
+file	upstream/junit4/src/main/java/junit/extensions/ActiveTestSuite.java	1783	unspecified	syntax_error	865
+file	upstream/junit4/src/main/java/junit/extensions/RepeatedTest.java	887	unspecified	syntax_error	314
+file	upstream/junit4/src/main/java/junit/extensions/TestDecorator.java	936	unspecified	syntax_error	623
+file	upstream/junit4/src/main/java/junit/extensions/TestSetup.java	1057	unspecified	syntax_error	541
+file	upstream/junit4/src/main/java/junit/extensions/package-info.java	84	unspecified	clean	
+file	upstream/junit4/src/main/java/junit/framework/Assert.java	10824	unspecified	syntax_error	564
+file	upstream/junit4/src/main/java/junit/framework/AssertionFailedError.java	820	unspecified	syntax_error	689
+file	upstream/junit4/src/main/java/junit/framework/ComparisonCompactor.java	2673	unspecified	syntax_error	644
+file	upstream/junit4/src/main/java/junit/framework/ComparisonFailure.java	1432	unspecified	syntax_error	985
+file	upstream/junit4/src/main/java/junit/framework/JUnit4TestAdapter.java	3052	unspecified	syntax_error	1192
+file	upstream/junit4/src/main/java/junit/framework/JUnit4TestAdapterCache.java	2524	unspecified	syntax_error	364
+file	upstream/junit4/src/main/java/junit/framework/JUnit4TestCaseFacade.java	699	unspecified	syntax_error	349
+file	upstream/junit4/src/main/java/junit/framework/Protectable.java	266	unspecified	syntax_error	262
+file	upstream/junit4/src/main/java/junit/framework/Test.java	399	unspecified	clean	
+file	upstream/junit4/src/main/java/junit/framework/TestCase.java	15374	unspecified	syntax_error	3107
+file	upstream/junit4/src/main/java/junit/framework/TestFailure.java	1629	unspecified	syntax_error	596
+file	upstream/junit4/src/main/java/junit/framework/TestListener.java	450	unspecified	clean	
+file	upstream/junit4/src/main/java/junit/framework/TestResult.java	4705	unspecified	syntax_error	1154
+file	upstream/junit4/src/main/java/junit/framework/TestSuite.java	9013	unspecified	syntax_error	1605
+file	upstream/junit4/src/main/java/junit/framework/package-info.java	69	unspecified	clean	
+file	upstream/junit4/src/main/java/junit/runner/BaseTestRunner.java	9764	unspecified	syntax_error	1157
+file	upstream/junit4/src/main/java/junit/runner/TestRunListener.java	633	unspecified	clean	
+file	upstream/junit4/src/main/java/junit/runner/Version.java	290	unspecified	syntax_error	180
+file	upstream/junit4/src/main/java/junit/runner/package-info.java	66	unspecified	clean	
+file	upstream/junit4/src/main/java/junit/textui/ResultPrinter.java	4065	unspecified	syntax_error	638
+file	upstream/junit4/src/main/java/junit/textui/TestRunner.java	5872	unspecified	syntax_error	1678
+file	upstream/junit4/src/main/java/junit/textui/package-info.java	90	unspecified	clean	
+file	upstream/junit4/src/main/java/org/junit/After.java	1290	unspecified	clean	
+file	upstream/junit4/src/main/java/org/junit/AfterClass.java	1440	unspecified	clean	
+file	upstream/junit4/src/main/java/org/junit/Assert.java	40581	unspecified	syntax_error	1216
+file	upstream/junit4/src/main/java/org/junit/Assume.java	6166	unspecified	syntax_error	1754
+file	upstream/junit4/src/main/java/org/junit/AssumptionViolatedException.java	1436	unspecified	syntax_error	673
+file	upstream/junit4/src/main/java/org/junit/Before.java	1118	unspecified	clean	
+file	upstream/junit4/src/main/java/org/junit/BeforeClass.java	1123	unspecified	clean	
+file	upstream/junit4/src/main/java/org/junit/ClassRule.java	3993	unspecified	clean	
+file	upstream/junit4/src/main/java/org/junit/ComparisonFailure.java	6080	unspecified	syntax_error	1259
+file	upstream/junit4/src/main/java/org/junit/FixMethodOrder.java	1442	unspecified	clean	
+file	upstream/junit4/src/main/java/org/junit/Ignore.java	1454	unspecified	clean	
+file	upstream/junit4/src/main/java/org/junit/Rule.java	3310	unspecified	syntax_error	3125
+file	upstream/junit4/src/main/java/org/junit/Test.java	4920	unspecified	clean	
+file	upstream/junit4/src/main/java/org/junit/TestCouldNotBeSkippedException.java	715	unspecified	clean	
+file	upstream/junit4/src/main/java/org/junit/experimental/ParallelComputer.java	2167	unspecified	syntax_error	605
+file	upstream/junit4/src/main/java/org/junit/experimental/categories/Categories.java	14022	unspecified	syntax_error	3648
+file	upstream/junit4/src/main/java/org/junit/experimental/categories/Category.java	1034	unspecified	clean	
+file	upstream/junit4/src/main/java/org/junit/experimental/categories/CategoryFilterFactory.java	1799	unspecified	syntax_error	782
+file	upstream/junit4/src/main/java/org/junit/experimental/categories/CategoryValidator.java	2184	unspecified	syntax_error	888
+file	upstream/junit4/src/main/java/org/junit/experimental/categories/ExcludeCategories.java	1546	unspecified	syntax_error	1040
+file	upstream/junit4/src/main/java/org/junit/experimental/categories/IncludeCategories.java	1542	unspecified	syntax_error	1036
+file	upstream/junit4/src/main/java/org/junit/experimental/max/CouldNotReadCoreException.java	327	unspecified	clean	
+file	upstream/junit4/src/main/java/org/junit/experimental/max/MaxCore.java	6778	unspecified	syntax_error	1481
+file	upstream/junit4/src/main/java/org/junit/experimental/max/MaxHistory.java	5880	unspecified	syntax_error	1308
+file	upstream/junit4/src/main/java/org/junit/experimental/results/FailureList.java	745	unspecified	syntax_error	318
+file	upstream/junit4/src/main/java/org/junit/experimental/results/PrintableResult.java	1824	unspecified	syntax_error	763
+file	upstream/junit4/src/main/java/org/junit/experimental/results/ResultMatchers.java	3108	unspecified	syntax_error	642
+file	upstream/junit4/src/main/java/org/junit/experimental/runners/Enclosed.java	1512	unspecified	syntax_error	972
+file	upstream/junit4/src/main/java/org/junit/experimental/theories/DataPoint.java	2116	unspecified	clean	
+file	upstream/junit4/src/main/java/org/junit/experimental/theories/DataPoints.java	2556	unspecified	clean	
+file	upstream/junit4/src/main/java/org/junit/experimental/theories/FromDataPoints.java	2006	unspecified	clean	
+file	upstream/junit4/src/main/java/org/junit/experimental/theories/ParameterSignature.java	4625	unspecified	syntax_error	393
+file	upstream/junit4/src/main/java/org/junit/experimental/theories/ParameterSupplier.java	1658	unspecified	syntax_error	1654
+file	upstream/junit4/src/main/java/org/junit/experimental/theories/ParametersSuppliedBy.java	1463	unspecified	clean	
+file	upstream/junit4/src/main/java/org/junit/experimental/theories/PotentialAssignment.java	1604	unspecified	syntax_error	565
+file	upstream/junit4/src/main/java/org/junit/experimental/theories/Theories.java	13032	unspecified	syntax_error	3644
+file	upstream/junit4/src/main/java/org/junit/experimental/theories/Theory.java	528	unspecified	clean	
+file	upstream/junit4/src/main/java/org/junit/experimental/theories/internal/AllMembersSupplier.java	7788	unspecified	syntax_error	1098
+file	upstream/junit4/src/main/java/org/junit/experimental/theories/internal/Assignments.java	5467	unspecified	syntax_error	1006
+file	upstream/junit4/src/main/java/org/junit/experimental/theories/internal/BooleanSupplier.java	587	unspecified	syntax_error	457
+file	upstream/junit4/src/main/java/org/junit/experimental/theories/internal/EnumSupplier.java	883	unspecified	syntax_error	425
+file	upstream/junit4/src/main/java/org/junit/experimental/theories/internal/ParameterizedAssertionError.java	1488	unspecified	syntax_error	397
+file	upstream/junit4/src/main/java/org/junit/experimental/theories/internal/SpecificDataPointsSupplier.java	3411	unspecified	syntax_error	800
+file	upstream/junit4/src/main/java/org/junit/experimental/theories/suppliers/TestedOn.java	1001	unspecified	clean	
+file	upstream/junit4/src/main/java/org/junit/experimental/theories/suppliers/TestedOnSupplier.java	875	unspecified	syntax_error	682
+file	upstream/junit4/src/main/java/org/junit/function/ThrowingRunnable.java	443	unspecified	syntax_error	439
+file	upstream/junit4/src/main/java/org/junit/internal/ArrayComparisonFailure.java	2061	unspecified	syntax_error	1148
+file	upstream/junit4/src/main/java/org/junit/internal/AssumptionViolatedException.java	5025	unspecified	syntax_error	1218
+file	upstream/junit4/src/main/java/org/junit/internal/Checks.java	1093	unspecified	syntax_error	370
+file	upstream/junit4/src/main/java/org/junit/internal/Classes.java	1418	unspecified	syntax_error	697
+file	upstream/junit4/src/main/java/org/junit/internal/ComparisonCriteria.java	5098	unspecified	syntax_error	1112
+file	upstream/junit4/src/main/java/org/junit/internal/ExactComparisonCriteria.java	263	unspecified	syntax_error	235
+file	upstream/junit4/src/main/java/org/junit/internal/InexactComparisonCriteria.java	649	unspecified	syntax_error	425
+file	upstream/junit4/src/main/java/org/junit/internal/JUnitSystem.java	222	unspecified	clean	
+file	upstream/junit4/src/main/java/org/junit/internal/MethodSorter.java	2418	unspecified	syntax_error	299
+file	upstream/junit4/src/main/java/org/junit/internal/RealSystem.java	323	unspecified	syntax_error	241
+file	upstream/junit4/src/main/java/org/junit/internal/SerializableMatcherDescription.java	1902	unspecified	syntax_error	829
+file	upstream/junit4/src/main/java/org/junit/internal/SerializableValueDescription.java	1475	unspecified	syntax_error	831
+file	upstream/junit4/src/main/java/org/junit/internal/TextListener.java	2771	unspecified	syntax_error	435
+file	upstream/junit4/src/main/java/org/junit/internal/Throwables.java	9765	unspecified	syntax_error	1272
+file	upstream/junit4/src/main/java/org/junit/internal/builders/AllDefaultPossibilitiesBuilder.java	1726	unspecified	syntax_error	584
+file	upstream/junit4/src/main/java/org/junit/internal/builders/AnnotatedBuilder.java	4267	unspecified	syntax_error	2719
+file	upstream/junit4/src/main/java/org/junit/internal/builders/IgnoredBuilder.java	416	unspecified	syntax_error	298
+file	upstream/junit4/src/main/java/org/junit/internal/builders/IgnoredClassRunner.java	566	unspecified	syntax_error	418
+file	upstream/junit4/src/main/java/org/junit/internal/builders/JUnit3Builder.java	564	unspecified	syntax_error	330
+file	upstream/junit4/src/main/java/org/junit/internal/builders/JUnit4Builder.java	333	unspecified	clean	
+file	upstream/junit4/src/main/java/org/junit/internal/builders/NullBuilder.java	275	unspecified	clean	
+file	upstream/junit4/src/main/java/org/junit/internal/builders/SuiteMethodBuilder.java	637	unspecified	syntax_error	327
+file	upstream/junit4/src/main/java/org/junit/internal/management/FakeRuntimeMXBean.java	395	unspecified	syntax_error	349
+file	upstream/junit4/src/main/java/org/junit/internal/management/FakeThreadMXBean.java	513	unspecified	syntax_error	485
+file	upstream/junit4/src/main/java/org/junit/internal/management/ManagementFactory.java	2367	unspecified	syntax_error	363
+file	upstream/junit4/src/main/java/org/junit/internal/management/ReflectiveRuntimeMXBean.java	1822	unspecified	syntax_error	502
+file	upstream/junit4/src/main/java/org/junit/internal/management/ReflectiveThreadMXBean.java	2755	unspecified	syntax_error	578
+file	upstream/junit4/src/main/java/org/junit/internal/management/RuntimeMXBean.java	280	unspecified	clean	
+file	upstream/junit4/src/main/java/org/junit/internal/management/ThreadMXBean.java	376	unspecified	clean	
+file	upstream/junit4/src/main/java/org/junit/internal/matchers/StacktracePrintingMatcher.java	1596	unspecified	syntax_error	374
+file	upstream/junit4/src/main/java/org/junit/internal/matchers/ThrowableCauseMatcher.java	1536	unspecified	syntax_error	411
+file	upstream/junit4/src/main/java/org/junit/internal/matchers/ThrowableMessageMatcher.java	1075	unspecified	syntax_error	225
+file	upstream/junit4/src/main/java/org/junit/internal/matchers/TypeSafeMatcher.java	2034	unspecified	syntax_error	458
+file	upstream/junit4/src/main/java/org/junit/internal/requests/ClassRequest.java	1745	unspecified	syntax_error	657
+file	upstream/junit4/src/main/java/org/junit/internal/requests/FilterRequest.java	1418	unspecified	syntax_error	910
+file	upstream/junit4/src/main/java/org/junit/internal/requests/MemoizingRequest.java	829	unspecified	syntax_error	388
+file	upstream/junit4/src/main/java/org/junit/internal/requests/OrderingRequest.java	860	unspecified	syntax_error	495
+file	upstream/junit4/src/main/java/org/junit/internal/requests/SortingRequest.java	678	unspecified	syntax_error	445
+file	upstream/junit4/src/main/java/org/junit/internal/requests/package-info.java	126	unspecified	clean	
+file	upstream/junit4/src/main/java/org/junit/internal/runners/ClassRoadie.java	2463	unspecified	syntax_error	931
+file	upstream/junit4/src/main/java/org/junit/internal/runners/ErrorReportingRunner.java	3258	unspecified	syntax_error	783
+file	upstream/junit4/src/main/java/org/junit/internal/runners/FailedBefore.java	422	unspecified	clean	
+file	upstream/junit4/src/main/java/org/junit/internal/runners/InitializationError.java	931	unspecified	syntax_error	642
+file	upstream/junit4/src/main/java/org/junit/internal/runners/JUnit38ClassRunner.java	6613	unspecified	syntax_error	1280
+file	upstream/junit4/src/main/java/org/junit/internal/runners/JUnit4ClassRunner.java	4849	unspecified	syntax_error	1179
+file	upstream/junit4/src/main/java/org/junit/internal/runners/MethodRoadie.java	5610	unspecified	syntax_error	1217
+file	upstream/junit4/src/main/java/org/junit/internal/runners/MethodValidator.java	3235	unspecified	syntax_error	820
+file	upstream/junit4/src/main/java/org/junit/internal/runners/SuiteMethod.java	1219	unspecified	syntax_error	592
+file	upstream/junit4/src/main/java/org/junit/internal/runners/TestClass.java	3331	unspecified	syntax_error	780
+file	upstream/junit4/src/main/java/org/junit/internal/runners/TestMethod.java	1997	unspecified	syntax_error	728
+file	upstream/junit4/src/main/java/org/junit/internal/runners/model/EachTestNotifier.java	2389	unspecified	syntax_error	495
+file	upstream/junit4/src/main/java/org/junit/internal/runners/model/MultipleFailureException.java	323	unspecified	clean	
+file	upstream/junit4/src/main/java/org/junit/internal/runners/model/ReflectiveCallable.java	545	unspecified	syntax_error	296
+file	upstream/junit4/src/main/java/org/junit/internal/runners/package-info.java	123	unspecified	clean	
+file	upstream/junit4/src/main/java/org/junit/internal/runners/rules/RuleMemberValidator.java	10792	unspecified	syntax_error	1234
+file	upstream/junit4/src/main/java/org/junit/internal/runners/rules/ValidationError.java	470	unspecified	syntax_error	386
+file	upstream/junit4/src/main/java/org/junit/internal/runners/statements/ExpectException.java	1241	unspecified	syntax_error	379
+file	upstream/junit4/src/main/java/org/junit/internal/runners/statements/Fail.java	311	unspecified	clean	
+file	upstream/junit4/src/main/java/org/junit/internal/runners/statements/FailOnTimeout.java	12253	unspecified	syntax_error	985
+file	upstream/junit4/src/main/java/org/junit/internal/runners/statements/InvokeMethod.java	522	unspecified	syntax_error	346
+file	upstream/junit4/src/main/java/org/junit/internal/runners/statements/RunAfters.java	1278	unspecified	syntax_error	505
+file	upstream/junit4/src/main/java/org/junit/internal/runners/statements/RunBefores.java	851	unspecified	syntax_error	424
+file	upstream/junit4/src/main/java/org/junit/matchers/JUnitMatchers.java	4308	unspecified	syntax_error	714
+file	upstream/junit4/src/main/java/org/junit/matchers/package-info.java	252	unspecified	clean	
+file	upstream/junit4/src/main/java/org/junit/package-info.java	143	unspecified	clean	
+file	upstream/junit4/src/main/java/org/junit/rules/DisableOnDebug.java	4103	unspecified	syntax_error	1918
+file	upstream/junit4/src/main/java/org/junit/rules/ErrorCollector.java	4113	unspecified	syntax_error	1346
+file	upstream/junit4/src/main/java/org/junit/rules/ExpectedException.java	10377	unspecified	syntax_error	5201
+file	upstream/junit4/src/main/java/org/junit/rules/ExpectedExceptionMatcherBuilder.java	1179	unspecified	syntax_error	358
+file	upstream/junit4/src/main/java/org/junit/rules/ExternalResource.java	2192	unspecified	syntax_error	1109
+file	upstream/junit4/src/main/java/org/junit/rules/MethodRule.java	1279	unspecified	clean	
+file	upstream/junit4/src/main/java/org/junit/rules/RuleChain.java	3519	unspecified	syntax_error	1666
+file	upstream/junit4/src/main/java/org/junit/rules/RunRules.java	762	unspecified	syntax_error	376
+file	upstream/junit4/src/main/java/org/junit/rules/Stopwatch.java	5259	unspecified	syntax_error	2655
+file	upstream/junit4/src/main/java/org/junit/rules/TemporaryFolder.java	11990	unspecified	syntax_error	1685
+file	upstream/junit4/src/main/java/org/junit/rules/TestName.java	837	unspecified	syntax_error	684
+file	upstream/junit4/src/main/java/org/junit/rules/TestRule.java	2683	unspecified	clean	
+file	upstream/junit4/src/main/java/org/junit/rules/TestWatcher.java	5069	unspecified	syntax_error	1667
+file	upstream/junit4/src/main/java/org/junit/rules/TestWatchman.java	2419	unspecified	syntax_error	1381
+file	upstream/junit4/src/main/java/org/junit/rules/Timeout.java	7081	unspecified	syntax_error	1475
+file	upstream/junit4/src/main/java/org/junit/rules/Verifier.java	1258	unspecified	syntax_error	889
+file	upstream/junit4/src/main/java/org/junit/runner/Computer.java	1663	unspecified	syntax_error	485
+file	upstream/junit4/src/main/java/org/junit/runner/Describable.java	265	unspecified	clean	
+file	upstream/junit4/src/main/java/org/junit/runner/Description.java	12298	unspecified	syntax_error	1510
+file	upstream/junit4/src/main/java/org/junit/runner/FilterFactories.java	2971	unspecified	syntax_error	799
+file	upstream/junit4/src/main/java/org/junit/runner/FilterFactory.java	770	unspecified	syntax_error	450
+file	upstream/junit4/src/main/java/org/junit/runner/FilterFactoryParams.java	610	unspecified	syntax_error	254
+file	upstream/junit4/src/main/java/org/junit/runner/JUnitCommandLineParseResult.java	4715	unspecified	syntax_error	456
+file	upstream/junit4/src/main/java/org/junit/runner/JUnitCore.java	5939	unspecified	syntax_error	1469
+file	upstream/junit4/src/main/java/org/junit/runner/OrderWith.java	925	unspecified	clean	
+file	upstream/junit4/src/main/java/org/junit/runner/OrderWithValidator.java	1128	unspecified	syntax_error	924
+file	upstream/junit4/src/main/java/org/junit/runner/Request.java	7592	unspecified	syntax_error	1873
+file	upstream/junit4/src/main/java/org/junit/runner/Result.java	7424	unspecified	syntax_error	953
+file	upstream/junit4/src/main/java/org/junit/runner/RunWith.java	1221	unspecified	clean	
+file	upstream/junit4/src/main/java/org/junit/runner/Runner.java	1520	unspecified	syntax_error	1465
+file	upstream/junit4/src/main/java/org/junit/runner/manipulation/Alphanumeric.java	654	unspecified	syntax_error	501
+file	upstream/junit4/src/main/java/org/junit/runner/manipulation/Filter.java	3946	unspecified	syntax_error	899
+file	upstream/junit4/src/main/java/org/junit/runner/manipulation/Filterable.java	518	unspecified	syntax_error	513
+file	upstream/junit4/src/main/java/org/junit/runner/manipulation/InvalidOrderingException.java	500	unspecified	clean	
+file	upstream/junit4/src/main/java/org/junit/runner/manipulation/NoTestsRemainException.java	233	unspecified	clean	
+file	upstream/junit4/src/main/java/org/junit/runner/manipulation/Orderable.java	613	unspecified	syntax_error	609
+file	upstream/junit4/src/main/java/org/junit/runner/manipulation/Orderer.java	1834	unspecified	syntax_error	365
+file	upstream/junit4/src/main/java/org/junit/runner/manipulation/Ordering.java	5947	unspecified	syntax_error	1020
+file	upstream/junit4/src/main/java/org/junit/runner/manipulation/Sortable.java	646	unspecified	clean	
+file	upstream/junit4/src/main/java/org/junit/runner/manipulation/Sorter.java	2609	unspecified	syntax_error	673
+file	upstream/junit4/src/main/java/org/junit/runner/manipulation/package-info.java	230	unspecified	clean	
+file	upstream/junit4/src/main/java/org/junit/runner/notification/Failure.java	2666	unspecified	syntax_error	1310
+file	upstream/junit4/src/main/java/org/junit/runner/notification/RunListener.java	6004	unspecified	clean	
+file	upstream/junit4/src/main/java/org/junit/runner/notification/RunNotifier.java	8538	unspecified	syntax_error	992
+file	upstream/junit4/src/main/java/org/junit/runner/notification/StoppedByUserException.java	392	unspecified	clean	
+file	upstream/junit4/src/main/java/org/junit/runner/notification/SynchronizedRunListener.java	3816	unspecified	syntax_error	988
+file	upstream/junit4/src/main/java/org/junit/runner/notification/package-info.java	105	unspecified	clean	
+file	upstream/junit4/src/main/java/org/junit/runner/package-info.java	129	unspecified	clean	
+file	upstream/junit4/src/main/java/org/junit/runners/AllTests.java	611	unspecified	syntax_error	562
+file	upstream/junit4/src/main/java/org/junit/runners/BlockJUnit4ClassRunner.java	18113	unspecified	syntax_error	2639
+file	upstream/junit4/src/main/java/org/junit/runners/JUnit4.java	938	unspecified	syntax_error	864
+file	upstream/junit4/src/main/java/org/junit/runners/MethodSorters.java	1023	unspecified	syntax_error	463
+file	upstream/junit4/src/main/java/org/junit/runners/Parameterized.java	19574	unspecified	syntax_error	10373
+file	upstream/junit4/src/main/java/org/junit/runners/ParentRunner.java	20852	unspecified	syntax_error	2790
+file	upstream/junit4/src/main/java/org/junit/runners/RuleContainer.java	3662	unspecified	syntax_error	915
+file	upstream/junit4/src/main/java/org/junit/runners/Suite.java	4574	unspecified	syntax_error	1071
+file	upstream/junit4/src/main/java/org/junit/runners/model/Annotatable.java	451	unspecified	syntax_error	384
+file	upstream/junit4/src/main/java/org/junit/runners/model/FrameworkField.java	2496	unspecified	syntax_error	380
+file	upstream/junit4/src/main/java/org/junit/runners/model/FrameworkMember.java	1885	unspecified	syntax_error	252
+file	upstream/junit4/src/main/java/org/junit/runners/model/FrameworkMethod.java	6460	unspecified	syntax_error	616
+file	upstream/junit4/src/main/java/org/junit/runners/model/InitializationError.java	1205	unspecified	syntax_error	711
+file	upstream/junit4/src/main/java/org/junit/runners/model/InvalidTestClassError.java	1187	unspecified	syntax_error	541
+file	upstream/junit4/src/main/java/org/junit/runners/model/MemberValueConsumer.java	655	unspecified	clean	
+file	upstream/junit4/src/main/java/org/junit/runners/model/MultipleFailureException.java	3256	unspecified	syntax_error	829
+file	upstream/junit4/src/main/java/org/junit/runners/model/NoGenericTypeParametersValidator.java	2193	unspecified	syntax_error	428
+file	upstream/junit4/src/main/java/org/junit/runners/model/RunnerBuilder.java	4413	unspecified	syntax_error	1364
+file	upstream/junit4/src/main/java/org/junit/runners/model/RunnerScheduler.java	550	unspecified	clean	
+file	upstream/junit4/src/main/java/org/junit/runners/model/Statement.java	346	unspecified	syntax_error	343
+file	upstream/junit4/src/main/java/org/junit/runners/model/TestClass.java	13005	unspecified	syntax_error	1120
+file	upstream/junit4/src/main/java/org/junit/runners/model/TestTimedOutException.java	1135	unspecified	syntax_error	701
+file	upstream/junit4/src/main/java/org/junit/runners/package-info.java	209	unspecified	clean	
+file	upstream/junit4/src/main/java/org/junit/runners/parameterized/BlockJUnit4ClassRunnerWithParameters.java	8679	unspecified	syntax_error	1119
+file	upstream/junit4/src/main/java/org/junit/runners/parameterized/BlockJUnit4ClassRunnerWithParametersFactory.java	544	unspecified	clean	
+file	upstream/junit4/src/main/java/org/junit/runners/parameterized/ParametersRunnerFactory.java	591	unspecified	syntax_error	587
+file	upstream/junit4/src/main/java/org/junit/runners/parameterized/TestWithParameters.java	2105	unspecified	syntax_error	739
+file	upstream/junit4/src/main/java/org/junit/validator/AnnotationValidator.java	1666	unspecified	syntax_error	628
+file	upstream/junit4/src/main/java/org/junit/validator/AnnotationValidatorFactory.java	1427	unspecified	syntax_error	796
+file	upstream/junit4/src/main/java/org/junit/validator/AnnotationsValidator.java	4651	unspecified	syntax_error	657
+file	upstream/junit4/src/main/java/org/junit/validator/PublicClassValidator.java	986	unspecified	syntax_error	411
+file	upstream/junit4/src/main/java/org/junit/validator/TestClassValidator.java	485	unspecified	clean	
+file	upstream/junit4/src/main/java/org/junit/validator/ValidateWith.java	646	unspecified	clean	
+file	upstream/junit4/src/test/java/junit/samples/AllTests.java	554	unspecified	syntax_error	245
+file	upstream/junit4/src/test/java/junit/samples/ListTest.java	1625	unspecified	syntax_error	511
+file	upstream/junit4/src/test/java/junit/samples/SimpleTest.java	1626	unspecified	syntax_error	372
+file	upstream/junit4/src/test/java/junit/samples/money/IMoney.java	1082	unspecified	clean	
+file	upstream/junit4/src/test/java/junit/samples/money/Money.java	2062	unspecified	syntax_error	497
+file	upstream/junit4/src/test/java/junit/samples/money/MoneyBag.java	3929	unspecified	syntax_error	779
+file	upstream/junit4/src/test/java/junit/samples/money/MoneyTest.java	5571	unspecified	syntax_error	300
+file	upstream/junit4/src/test/java/junit/samples/money/package-info.java	71	unspecified	clean	
+file	upstream/junit4/src/test/java/junit/samples/package-info.java	54	unspecified	clean	
+file	upstream/junit4/src/test/java/junit/tests/AllTests.java	569	unspecified	syntax_error	242
+file	upstream/junit4/src/test/java/junit/tests/SampleJUnit3Tests.java	1281	unspecified	syntax_error	319
+file	upstream/junit4/src/test/java/junit/tests/WasRun.java	288	unspecified	clean	
+file	upstream/junit4/src/test/java/junit/tests/extensions/ActiveTestTest.java	1932	unspecified	syntax_error	498
+file	upstream/junit4/src/test/java/junit/tests/extensions/AllTests.java	620	unspecified	syntax_error	257
+file	upstream/junit4/src/test/java/junit/tests/extensions/ExtensionTest.java	2542	unspecified	syntax_error	690
+file	upstream/junit4/src/test/java/junit/tests/extensions/RepeatedTestTest.java	1715	unspecified	syntax_error	571
+file	upstream/junit4/src/test/java/junit/tests/extensions/package-info.java	92	unspecified	clean	
+file	upstream/junit4/src/test/java/junit/tests/framework/AllTests.java	1042	unspecified	syntax_error	253
+file	upstream/junit4/src/test/java/junit/tests/framework/AssertTest.java	4906	unspecified	syntax_error	679
+file	upstream/junit4/src/test/java/junit/tests/framework/AssertionFailedErrorTest.java	838	unspecified	syntax_error	392
+file	upstream/junit4/src/test/java/junit/tests/framework/ComparisonCompactorTest.java	4084	unspecified	syntax_error	260
+file	upstream/junit4/src/test/java/junit/tests/framework/ComparisonFailureTest.java	1456	unspecified	syntax_error	398
+file	upstream/junit4/src/test/java/junit/tests/framework/DoublePrecisionAssertTest.java	1508	unspecified	syntax_error	315
+file	upstream/junit4/src/test/java/junit/tests/framework/Failure.java	225	unspecified	syntax_error	214
+file	upstream/junit4/src/test/java/junit/tests/framework/FloatAssertTest.java	1632	unspecified	syntax_error	305
+file	upstream/junit4/src/test/java/junit/tests/framework/InheritedTestCase.java	158	unspecified	clean	
+file	upstream/junit4/src/test/java/junit/tests/framework/NoArgTestCaseTest.java	202	unspecified	clean	
+file	upstream/junit4/src/test/java/junit/tests/framework/NoTestCaseClass.java	157	unspecified	clean	
+file	upstream/junit4/src/test/java/junit/tests/framework/NoTestCases.java	188	unspecified	clean	
+file	upstream/junit4/src/test/java/junit/tests/framework/NotPublicTestCase.java	238	unspecified	clean	
+file	upstream/junit4/src/test/java/junit/tests/framework/NotVoidTestCase.java	246	unspecified	syntax_error	183
+file	upstream/junit4/src/test/java/junit/tests/framework/OneTestCase.java	267	unspecified	clean	
+file	upstream/junit4/src/test/java/junit/tests/framework/OverrideTestCase.java	174	unspecified	clean	
+file	upstream/junit4/src/test/java/junit/tests/framework/Success.java	249	unspecified	clean	
+file	upstream/junit4/src/test/java/junit/tests/framework/SuiteTest.java	4133	unspecified	syntax_error	517
+file	upstream/junit4/src/test/java/junit/tests/framework/TestCaseTest.java	5536	unspecified	syntax_error	848
+file	upstream/junit4/src/test/java/junit/tests/framework/TestImplementorTest.java	1490	unspecified	syntax_error	532
+file	upstream/junit4/src/test/java/junit/tests/framework/TestListenerTest.java	1878	unspecified	syntax_error	544
+file	upstream/junit4/src/test/java/junit/tests/framework/ThreeTestCases.java	282	unspecified	clean	
+file	upstream/junit4/src/test/java/junit/tests/framework/package-info.java	76	unspecified	clean	
+file	upstream/junit4/src/test/java/junit/tests/package-info.java	63	unspecified	clean	
+file	upstream/junit4/src/test/java/junit/tests/runner/AllTests.java	919	unspecified	syntax_error	250
+file	upstream/junit4/src/test/java/junit/tests/runner/BaseTestRunnerTest.java	1366	unspecified	syntax_error	755
+file	upstream/junit4/src/test/java/junit/tests/runner/ResultTest.java	7278	unspecified	syntax_error	743
+file	upstream/junit4/src/test/java/junit/tests/runner/StackFilterTest.java	2132	unspecified	syntax_error	413
+file	upstream/junit4/src/test/java/junit/tests/runner/TextFeedbackTest.java	3990	unspecified	syntax_error	846
+file	upstream/junit4/src/test/java/junit/tests/runner/TextRunnerSingleMethodTest.java	1026	unspecified	syntax_error	576
+file	upstream/junit4/src/test/java/junit/tests/runner/TextRunnerTest.java	1886	unspecified	syntax_error	380
+file	upstream/junit4/src/test/java/junit/tests/runner/package-info.java	85	unspecified	clean	
+file	upstream/junit4/src/test/java/org/junit/AssumptionViolatedExceptionTest.java	8315	unspecified	syntax_error	1168
+file	upstream/junit4/src/test/java/org/junit/experimental/categories/AllCategoriesTests.java	443	unspecified	clean	
+file	upstream/junit4/src/test/java/org/junit/experimental/categories/CategoriesAndParameterizedTest.java	3626	unspecified	syntax_error	724
+file	upstream/junit4/src/test/java/org/junit/experimental/categories/CategoryFilterFactoryTest.java	2131	unspecified	syntax_error	670
+file	upstream/junit4/src/test/java/org/junit/experimental/categories/CategoryTest.java	16539	unspecified	syntax_error	1994
+file	upstream/junit4/src/test/java/org/junit/experimental/categories/CategoryValidatorTest.java	3030	unspecified	syntax_error	1322
+file	upstream/junit4/src/test/java/org/junit/experimental/categories/JavadocTest.java	2175	unspecified	syntax_error	644
+file	upstream/junit4/src/test/java/org/junit/experimental/categories/MultiCategoryTest.java	6525	unspecified	syntax_error	813
+file	upstream/junit4/src/test/java/org/junit/internal/AllInternalTests.java	950	unspecified	clean	
+file	upstream/junit4/src/test/java/org/junit/internal/ArrayComparisonFailureTest.java	3056	unspecified	syntax_error	1602
+file	upstream/junit4/src/test/java/org/junit/internal/ChecksTest.java	1622	unspecified	syntax_error	430
+file	upstream/junit4/src/test/java/org/junit/internal/MethodSorterTest.java	4701	unspecified	syntax_error	1095
+file	upstream/junit4/src/test/java/org/junit/internal/StackTracesTest.java	14457	unspecified	syntax_error	9600
+file	upstream/junit4/src/test/java/org/junit/internal/builders/AnnotatedBuilderTest.java	3901	unspecified	syntax_error	731
+file	upstream/junit4/src/test/java/org/junit/internal/matchers/StacktracePrintingMatcherTest.java	1385	unspecified	syntax_error	713
+file	upstream/junit4/src/test/java/org/junit/internal/matchers/ThrowableCauseMatcherTest.java	569	unspecified	syntax_error	523
+file	upstream/junit4/src/test/java/org/junit/internal/runners/ErrorReportingRunnerTest.java	3277	unspecified	syntax_error	1083
+file	upstream/junit4/src/test/java/org/junit/internal/runners/statements/ExpectExceptionTest.java	3609	unspecified	syntax_error	946
+file	upstream/junit4/src/test/java/org/junit/internal/runners/statements/FailOnTimeoutTest.java	10137	unspecified	syntax_error	1484
+file	upstream/junit4/src/test/java/org/junit/rules/AllRulesTests.java	904	unspecified	clean	
+file	upstream/junit4/src/test/java/org/junit/rules/BlockJUnit4ClassRunnerOverrideTest.java	5755	unspecified	syntax_error	914
+file	upstream/junit4/src/test/java/org/junit/rules/ClassRulesTest.java	10475	unspecified	syntax_error	1058
+file	upstream/junit4/src/test/java/org/junit/rules/DisableOnDebugTest.java	5342	unspecified	syntax_error	544
+file	upstream/junit4/src/test/java/org/junit/rules/ErrorCollectorTest.java	10826	unspecified	syntax_error	1000
+file	upstream/junit4/src/test/java/org/junit/rules/EventCollector.java	6684	unspecified	syntax_error	517
+file	upstream/junit4/src/test/java/org/junit/rules/ExpectedExceptionTest.java	13497	unspecified	syntax_error	1361
+file	upstream/junit4/src/test/java/org/junit/rules/ExternalResourceRuleTest.java	6415	unspecified	syntax_error	1418
+file	upstream/junit4/src/test/java/org/junit/rules/LoggingMethodRule.java	493	unspecified	syntax_error	302
+file	upstream/junit4/src/test/java/org/junit/rules/LoggingStatement.java	608	unspecified	syntax_error	298
+file	upstream/junit4/src/test/java/org/junit/rules/LoggingTestRule.java	462	unspecified	syntax_error	285
+file	upstream/junit4/src/test/java/org/junit/rules/LoggingTestWatcher.java	1023	unspecified	syntax_error	251
+file	upstream/junit4/src/test/java/org/junit/rules/MethodRulesTest.java	11781	unspecified	syntax_error	1142
+file	upstream/junit4/src/test/java/org/junit/rules/NameRulesTest.java	1148	unspecified	syntax_error	469
+file	upstream/junit4/src/test/java/org/junit/rules/RuleChainTest.java	3056	unspecified	syntax_error	968
+file	upstream/junit4/src/test/java/org/junit/rules/RuleMemberValidatorTest.java	12705	unspecified	syntax_error	968
+file	upstream/junit4/src/test/java/org/junit/rules/StopwatchTest.java	6777	unspecified	syntax_error	802
+file	upstream/junit4/src/test/java/org/junit/rules/TempFolderRuleTest.java	10025	unspecified	syntax_error	1264
+file	upstream/junit4/src/test/java/org/junit/rules/TemporaryFolderRuleAssuredDeletionTest.java	1574	unspecified	syntax_error	866
+file	upstream/junit4/src/test/java/org/junit/rules/TemporaryFolderUsageTest.java	10439	unspecified	syntax_error	782
+file	upstream/junit4/src/test/java/org/junit/rules/TestRuleTest.java	16313	unspecified	syntax_error	955
+file	upstream/junit4/src/test/java/org/junit/rules/TestWatcherTest.java	14088	unspecified	syntax_error	1238
+file	upstream/junit4/src/test/java/org/junit/rules/TestWatchmanTest.java	2321	unspecified	syntax_error	806
+file	upstream/junit4/src/test/java/org/junit/rules/TimeoutRuleTest.java	5604	unspecified	syntax_error	1155
+file	upstream/junit4/src/test/java/org/junit/rules/VerifierRuleTest.java	915	unspecified	syntax_error	493
+file	upstream/junit4/src/test/java/org/junit/runner/AllRunnerTests.java	484	unspecified	clean	
+file	upstream/junit4/src/test/java/org/junit/runner/FilterFactoriesTest.java	4543	unspecified	syntax_error	709
+file	upstream/junit4/src/test/java/org/junit/runner/FilterOptionIntegrationTest.java	6599	unspecified	syntax_error	718
+file	upstream/junit4/src/test/java/org/junit/runner/JUnitCommandLineParseResultTest.java	5452	unspecified	syntax_error	594
+file	upstream/junit4/src/test/java/org/junit/runner/JUnitCoreTest.java	619	unspecified	syntax_error	410
+file	upstream/junit4/src/test/java/org/junit/runner/MainRunner.java	531	unspecified	syntax_error	222
+file	upstream/junit4/src/test/java/org/junit/runner/OrderWithValidatorTest.java	1565	unspecified	syntax_error	1016
+file	upstream/junit4/src/test/java/org/junit/runner/RequestTest.java	1560	unspecified	syntax_error	663
+file	upstream/junit4/src/test/java/org/junit/runner/RunnerSpy.java	922	unspecified	syntax_error	636
+file	upstream/junit4/src/test/java/org/junit/runner/notification/AllNotificationTests.java	344	unspecified	clean	
+file	upstream/junit4/src/test/java/org/junit/runner/notification/ConcurrentRunNotifierTest.java	6189	unspecified	syntax_error	1153
+file	upstream/junit4/src/test/java/org/junit/runner/notification/RunNotifierTest.java	4686	unspecified	syntax_error	680
+file	upstream/junit4/src/test/java/org/junit/runner/notification/SynchronizedRunListenerTest.java	4840	unspecified	syntax_error	661
+file	upstream/junit4/src/test/java/org/junit/runners/AllRunnersTests.java	435	unspecified	clean	
+file	upstream/junit4/src/test/java/org/junit/runners/CustomBlockJUnit4ClassRunnerTest.java	2762	unspecified	syntax_error	896
+file	upstream/junit4/src/test/java/org/junit/runners/RuleContainerTest.java	1881	unspecified	syntax_error	459
+file	upstream/junit4/src/test/java/org/junit/runners/model/AllModelTests.java	355	unspecified	clean	
+file	upstream/junit4/src/test/java/org/junit/runners/model/FrameworkFieldTest.java	2038	unspecified	syntax_error	562
+file	upstream/junit4/src/test/java/org/junit/runners/model/FrameworkMethodTest.java	2101	unspecified	syntax_error	564
+file	upstream/junit4/src/test/java/org/junit/runners/model/InvalidTestClassErrorTest.java	781	unspecified	syntax_error	442
+file	upstream/junit4/src/test/java/org/junit/runners/model/RunnerBuilderStub.java	297	unspecified	clean	
+file	upstream/junit4/src/test/java/org/junit/runners/model/TestClassTest.java	7719	unspecified	syntax_error	634
+file	upstream/junit4/src/test/java/org/junit/runners/parameterized/AllParameterizedTests.java	364	unspecified	clean	
+file	upstream/junit4/src/test/java/org/junit/runners/parameterized/BlockJUnit4ClassRunnerWithParametersTest.java	2767	unspecified	syntax_error	819
+file	upstream/junit4/src/test/java/org/junit/runners/parameterized/ParameterizedNamesTest.java	1508	unspecified	syntax_error	697
+file	upstream/junit4/src/test/java/org/junit/runners/parameterized/TestWithParametersTest.java	5186	unspecified	syntax_error	685
+file	upstream/junit4/src/test/java/org/junit/samples/AllSamplesTests.java	303	unspecified	clean	
+file	upstream/junit4/src/test/java/org/junit/samples/ListTest.java	2194	unspecified	syntax_error	559
+file	upstream/junit4/src/test/java/org/junit/samples/SimpleTest.java	965	unspecified	syntax_error	450
+file	upstream/junit4/src/test/java/org/junit/samples/money/MoneyTest.java	6356	unspecified	syntax_error	591
+file	upstream/junit4/src/test/java/org/junit/samples/money/package-info.java	133	unspecified	clean	
+file	upstream/junit4/src/test/java/org/junit/samples/package-info.java	95	unspecified	clean	
+file	upstream/junit4/src/test/java/org/junit/tests/AllTests.java	1755	unspecified	syntax_error	1691
+file	upstream/junit4/src/test/java/org/junit/tests/ObjectContractTest.java	1333	unspecified	syntax_error	639
+file	upstream/junit4/src/test/java/org/junit/tests/SampleJUnit4Tests.java	3527	unspecified	syntax_error	582
+file	upstream/junit4/src/test/java/org/junit/tests/TestSystem.java	720	unspecified	syntax_error	613
+file	upstream/junit4/src/test/java/org/junit/tests/assertion/AllAssertionTests.java	332	unspecified	clean	
+file	upstream/junit4/src/test/java/org/junit/tests/assertion/AssertionTest.java	34463	unspecified	syntax_error	1338
+file	upstream/junit4/src/test/java/org/junit/tests/assertion/ComparisonFailureTest.java	2154	unspecified	syntax_error	415
+file	upstream/junit4/src/test/java/org/junit/tests/assertion/MultipleFailureExceptionTest.java	4671	unspecified	syntax_error	960
+file	upstream/junit4/src/test/java/org/junit/tests/deprecated/AllDeprecatedTests.java	294	unspecified	clean	
+file	upstream/junit4/src/test/java/org/junit/tests/deprecated/JUnit4ClassRunnerTest.java	1707	unspecified	syntax_error	824
+file	upstream/junit4/src/test/java/org/junit/tests/description/AllDescriptionTests.java	382	unspecified	clean	
+file	upstream/junit4/src/test/java/org/junit/tests/description/AnnotatedDescriptionTest.java	2578	unspecified	syntax_error	706
+file	upstream/junit4/src/test/java/org/junit/tests/description/SuiteDescriptionTest.java	1407	unspecified	syntax_error	287
+file	upstream/junit4/src/test/java/org/junit/tests/description/TestDescriptionMethodNameTest.java	1498	unspecified	syntax_error	581
+file	upstream/junit4/src/test/java/org/junit/tests/description/TestDescriptionTest.java	799	unspecified	syntax_error	306
+file	upstream/junit4/src/test/java/org/junit/tests/experimental/AllExperimentalTests.java	862	unspecified	clean	
+file	upstream/junit4/src/test/java/org/junit/tests/experimental/AssumptionTest.java	9105	unspecified	syntax_error	1208
+file	upstream/junit4/src/test/java/org/junit/tests/experimental/MatcherTest.java	1616	unspecified	syntax_error	868
+file	upstream/junit4/src/test/java/org/junit/tests/experimental/max/AllMaxTests.java	318	unspecified	clean	
+file	upstream/junit4/src/test/java/org/junit/tests/experimental/max/DescriptionTest.java	4724	unspecified	syntax_error	564
+file	upstream/junit4/src/test/java/org/junit/tests/experimental/max/JUnit38SortingTest.java	1462	unspecified	syntax_error	554
+file	upstream/junit4/src/test/java/org/junit/tests/experimental/max/MaxStarterTest.java	9641	unspecified	syntax_error	1173
+file	upstream/junit4/src/test/java/org/junit/tests/experimental/parallel/AllParallelTests.java	300	unspecified	clean	
+file	upstream/junit4/src/test/java/org/junit/tests/experimental/parallel/ParallelClassTest.java	2657	unspecified	syntax_error	1020
+file	upstream/junit4/src/test/java/org/junit/tests/experimental/parallel/ParallelMethodTest.java	1792	unspecified	syntax_error	1046
+file	upstream/junit4/src/test/java/org/junit/tests/experimental/results/AllResultsTests.java	300	unspecified	clean	
+file	upstream/junit4/src/test/java/org/junit/tests/experimental/results/PrintableResultTest.java	1998	unspecified	syntax_error	884
+file	upstream/junit4/src/test/java/org/junit/tests/experimental/results/ResultMatchersTest.java	1684	unspecified	syntax_error	636
+file	upstream/junit4/src/test/java/org/junit/tests/experimental/theories/AllTheoriesTests.java	618	unspecified	clean	
+file	upstream/junit4/src/test/java/org/junit/tests/experimental/theories/AssumingInTheoriesTest.java	1235	unspecified	syntax_error	630
+file	upstream/junit4/src/test/java/org/junit/tests/experimental/theories/ParameterSignatureTest.java	3138	unspecified	syntax_error	843
+file	upstream/junit4/src/test/java/org/junit/tests/experimental/theories/PotentialAssignmentTest.java	1965	unspecified	syntax_error	476
+file	upstream/junit4/src/test/java/org/junit/tests/experimental/theories/TestedOnSupplierTest.java	1099	unspecified	syntax_error	529
+file	upstream/junit4/src/test/java/org/junit/tests/experimental/theories/TheoryTestUtils.java	1115	unspecified	syntax_error	734
+file	upstream/junit4/src/test/java/org/junit/tests/experimental/theories/extendingwithstubs/Correspondent.java	161	unspecified	clean	
+file	upstream/junit4/src/test/java/org/junit/tests/experimental/theories/extendingwithstubs/Guesser.java	3715	unspecified	syntax_error	457
+file	upstream/junit4/src/test/java/org/junit/tests/experimental/theories/extendingwithstubs/GuesserQueue.java	1788	unspecified	syntax_error	308
+file	upstream/junit4/src/test/java/org/junit/tests/experimental/theories/extendingwithstubs/MethodCall.java	1378	unspecified	syntax_error	337
+file	upstream/junit4/src/test/java/org/junit/tests/experimental/theories/extendingwithstubs/ReguessableValue.java	432	unspecified	clean	
+file	upstream/junit4/src/test/java/org/junit/tests/experimental/theories/extendingwithstubs/StringableObject.java	660	unspecified	syntax_error	203
+file	upstream/junit4/src/test/java/org/junit/tests/experimental/theories/extendingwithstubs/Stub.java	215	unspecified	clean	
+file	upstream/junit4/src/test/java/org/junit/tests/experimental/theories/extendingwithstubs/StubbedTheories.java	2277	unspecified	syntax_error	620
+file	upstream/junit4/src/test/java/org/junit/tests/experimental/theories/extendingwithstubs/StubbedTheoriesTest.java	486	unspecified	syntax_error	335
+file	upstream/junit4/src/test/java/org/junit/tests/experimental/theories/internal/AllMembersSupplierTest.java	6958	unspecified	syntax_error	963
+file	upstream/junit4/src/test/java/org/junit/tests/experimental/theories/internal/AllTheoriesInternalTests.java	381	unspecified	clean	
+file	upstream/junit4/src/test/java/org/junit/tests/experimental/theories/internal/ParameterizedAssertionErrorTest.java	3439	unspecified	syntax_error	1578
+file	upstream/junit4/src/test/java/org/junit/tests/experimental/theories/internal/SpecificDataPointsSupplierTest.java	6463	unspecified	syntax_error	1011
+file	upstream/junit4/src/test/java/org/junit/tests/experimental/theories/runner/AllTheoriesRunnerTests.java	805	unspecified	clean	
+file	upstream/junit4/src/test/java/org/junit/tests/experimental/theories/runner/FailingDataPointMethods.java	3994	unspecified	syntax_error	805
+file	upstream/junit4/src/test/java/org/junit/tests/experimental/theories/runner/SuccessfulWithDataPointFields.java	4918	unspecified	syntax_error	964
+file	upstream/junit4/src/test/java/org/junit/tests/experimental/theories/runner/TheoriesPerformanceTest.java	1327	unspecified	syntax_error	660
+file	upstream/junit4/src/test/java/org/junit/tests/experimental/theories/runner/TypeMatchingBetweenMultiDataPointsMethod.java	1741	unspecified	syntax_error	725
+file	upstream/junit4/src/test/java/org/junit/tests/experimental/theories/runner/UnsuccessfulWithDataPointFields.java	7237	unspecified	syntax_error	1086
+file	upstream/junit4/src/test/java/org/junit/tests/experimental/theories/runner/WhenNoParametersMatch.java	1610	unspecified	syntax_error	739
+file	upstream/junit4/src/test/java/org/junit/tests/experimental/theories/runner/WithAutoGeneratedDataPoints.java	2292	unspecified	syntax_error	800
+file	upstream/junit4/src/test/java/org/junit/tests/experimental/theories/runner/WithDataPointMethod.java	3238	unspecified	syntax_error	1148
+file	upstream/junit4/src/test/java/org/junit/tests/experimental/theories/runner/WithExtendedParameterSources.java	5247	unspecified	syntax_error	973
+file	upstream/junit4/src/test/java/org/junit/tests/experimental/theories/runner/WithNamedDataPoints.java	2405	unspecified	syntax_error	902
+file	upstream/junit4/src/test/java/org/junit/tests/experimental/theories/runner/WithOnlyTestAnnotations.java	2553	unspecified	syntax_error	1003
+file	upstream/junit4/src/test/java/org/junit/tests/experimental/theories/runner/WithParameterSupplier.java	5061	unspecified	syntax_error	932
+file	upstream/junit4/src/test/java/org/junit/tests/experimental/theories/runner/WithUnresolvedGenericTypeVariablesOnTheoryParms.java	6366	unspecified	syntax_error	1078
+file	upstream/junit4/src/test/java/org/junit/tests/junit3compatibility/AllJUnit3CompatibilityTests.java	627	unspecified	clean	
+file	upstream/junit4/src/test/java/org/junit/tests/junit3compatibility/AllTestsTest.java	2544	unspecified	syntax_error	759
+file	upstream/junit4/src/test/java/org/junit/tests/junit3compatibility/ClassRequestTest.java	522	unspecified	syntax_error	290
+file	upstream/junit4/src/test/java/org/junit/tests/junit3compatibility/ForwardCompatibilityPrintingTest.java	3013	unspecified	syntax_error	1063
+file	upstream/junit4/src/test/java/org/junit/tests/junit3compatibility/ForwardCompatibilityTest.java	7250	unspecified	syntax_error	738
+file	upstream/junit4/src/test/java/org/junit/tests/junit3compatibility/InitializationErrorForwardCompatibilityTest.java	3058	unspecified	syntax_error	835
+file	upstream/junit4/src/test/java/org/junit/tests/junit3compatibility/JUnit38ClassRunnerTest.java	5005	unspecified	syntax_error	1217
+file	upstream/junit4/src/test/java/org/junit/tests/junit3compatibility/JUnit4TestAdapterTest.java	2134	unspecified	syntax_error	581
+file	upstream/junit4/src/test/java/org/junit/tests/junit3compatibility/OldTestClassAdaptingListenerTest.java	1028	unspecified	syntax_error	615
+file	upstream/junit4/src/test/java/org/junit/tests/junit3compatibility/OldTests.java	279	unspecified	syntax_error	224
+file	upstream/junit4/src/test/java/org/junit/tests/junit3compatibility/SuiteMethodTest.java	3636	unspecified	syntax_error	753
+file	upstream/junit4/src/test/java/org/junit/tests/listening/AllListeningTests.java	368	unspecified	clean	
+file	upstream/junit4/src/test/java/org/junit/tests/listening/ListenerTest.java	1024	unspecified	syntax_error	544
+file	upstream/junit4/src/test/java/org/junit/tests/listening/RunnerTest.java	1824	unspecified	syntax_error	531
+file	upstream/junit4/src/test/java/org/junit/tests/listening/TestListenerTest.java	1797	unspecified	syntax_error	829
+file	upstream/junit4/src/test/java/org/junit/tests/listening/TextListenerTest.java	2196	unspecified	syntax_error	730
+file	upstream/junit4/src/test/java/org/junit/tests/listening/UserStopTest.java	817	unspecified	syntax_error	407
+file	upstream/junit4/src/test/java/org/junit/tests/manipulation/AllManipulationTests.java	402	unspecified	clean	
+file	upstream/junit4/src/test/java/org/junit/tests/manipulation/AlphanumericOrdering.java	447	unspecified	syntax_error	353
+file	upstream/junit4/src/test/java/org/junit/tests/manipulation/ComparatorBasedOrdering.java	809	unspecified	syntax_error	522
+file	upstream/junit4/src/test/java/org/junit/tests/manipulation/Comparators.java	483	unspecified	syntax_error	444
+file	upstream/junit4/src/test/java/org/junit/tests/manipulation/FilterTest.java	1301	unspecified	syntax_error	595
+file	upstream/junit4/src/test/java/org/junit/tests/manipulation/FilterableTest.java	1650	unspecified	syntax_error	593
+file	upstream/junit4/src/test/java/org/junit/tests/manipulation/OrderWithTest.java	7252	unspecified	syntax_error	799
+file	upstream/junit4/src/test/java/org/junit/tests/manipulation/OrderableTest.java	8173	unspecified	syntax_error	1023
+file	upstream/junit4/src/test/java/org/junit/tests/manipulation/ReverseAlphanumericOrdering.java	518	unspecified	syntax_error	405
+file	upstream/junit4/src/test/java/org/junit/tests/manipulation/ReverseAlphanumericSorter.java	468	unspecified	syntax_error	429
+file	upstream/junit4/src/test/java/org/junit/tests/manipulation/SingleMethodTest.java	5016	unspecified	syntax_error	1027
+file	upstream/junit4/src/test/java/org/junit/tests/manipulation/SortableTest.java	7953	unspecified	syntax_error	892
+file	upstream/junit4/src/test/java/org/junit/tests/package-info.java	147	unspecified	clean	
+file	upstream/junit4/src/test/java/org/junit/tests/running/AllRunningTests.java	470	unspecified	clean	
+file	upstream/junit4/src/test/java/org/junit/tests/running/classes/AllClassesTests.java	728	unspecified	clean	
+file	upstream/junit4/src/test/java/org/junit/tests/running/classes/BlockJUnit4ClassRunnerTest.java	2119	unspecified	syntax_error	799
+file	upstream/junit4/src/test/java/org/junit/tests/running/classes/ClassLevelMethodsWithIgnoredTestsTest.java	5199	unspecified	syntax_error	1132
+file	upstream/junit4/src/test/java/org/junit/tests/running/classes/EnclosedTest.java	1499	unspecified	syntax_error	972
+file	upstream/junit4/src/test/java/org/junit/tests/running/classes/IgnoreClassTest.java	712	unspecified	syntax_error	400
+file	upstream/junit4/src/test/java/org/junit/tests/running/classes/ParameterizedTestTest.java	24007	unspecified	syntax_error	1665
+file	upstream/junit4/src/test/java/org/junit/tests/running/classes/ParentRunnerFilteringTest.java	6004	unspecified	syntax_error	1221
+file	upstream/junit4/src/test/java/org/junit/tests/running/classes/ParentRunnerTest.java	10546	unspecified	syntax_error	1320
+file	upstream/junit4/src/test/java/org/junit/tests/running/classes/RunWithTest.java	2162	unspecified	syntax_error	520
+file	upstream/junit4/src/test/java/org/junit/tests/running/classes/SuiteTest.java	6319	unspecified	syntax_error	1085
+file	upstream/junit4/src/test/java/org/junit/tests/running/classes/ThreadsTest.java	2404	unspecified	syntax_error	836
+file	upstream/junit4/src/test/java/org/junit/tests/running/classes/UseSuiteAsASuperclassTest.java	1109	unspecified	syntax_error	562
+file	upstream/junit4/src/test/java/org/junit/tests/running/classes/parent/ParentRunnerClassLoaderTest.java	3871	unspecified	syntax_error	681
+file	upstream/junit4/src/test/java/org/junit/tests/running/classes/parent/TestWithClassRule.java	1316	unspecified	syntax_error	591
+file	upstream/junit4/src/test/java/org/junit/tests/running/core/AllCoreTests.java	332	unspecified	clean	
+file	upstream/junit4/src/test/java/org/junit/tests/running/core/CommandLineTest.java	1659	unspecified	syntax_error	621
+file	upstream/junit4/src/test/java/org/junit/tests/running/core/JUnitCoreReturnsCorrectExitCodeTest.java	1007	unspecified	syntax_error	326
+file	upstream/junit4/src/test/java/org/junit/tests/running/core/SystemExitTest.java	1074	unspecified	syntax_error	430
+file	upstream/junit4/src/test/java/org/junit/tests/running/methods/AllMethodsTests.java	417	unspecified	clean	
+file	upstream/junit4/src/test/java/org/junit/tests/running/methods/AnnotationTest.java	21172	unspecified	syntax_error	1279
+file	upstream/junit4/src/test/java/org/junit/tests/running/methods/ExpectedTest.java	2545	unspecified	syntax_error	688
+file	upstream/junit4/src/test/java/org/junit/tests/running/methods/InheritedTestTest.java	947	unspecified	syntax_error	580
+file	upstream/junit4/src/test/java/org/junit/tests/running/methods/ParameterizedTestMethodTest.java	3865	unspecified	syntax_error	982
+file	upstream/junit4/src/test/java/org/junit/tests/running/methods/TestMethodTest.java	5529	unspecified	syntax_error	931
+file	upstream/junit4/src/test/java/org/junit/tests/running/methods/TimeoutTest.java	11218	unspecified	syntax_error	945
+file	upstream/junit4/src/test/java/org/junit/tests/validation/AllValidationTests.java	330	unspecified	clean	
+file	upstream/junit4/src/test/java/org/junit/tests/validation/BadlyFormedClassesTest.java	2022	unspecified	syntax_error	590
+file	upstream/junit4/src/test/java/org/junit/tests/validation/FailedConstructionTest.java	810	unspecified	syntax_error	565
+file	upstream/junit4/src/test/java/org/junit/tests/validation/ValidationTest.java	1186	unspecified	syntax_error	466
+file	upstream/junit4/src/test/java/org/junit/tests/validation/anotherpackage/Sub.java	88	unspecified	clean	
+file	upstream/junit4/src/test/java/org/junit/tests/validation/anotherpackage/Super.java	130	unspecified	clean	
+file	upstream/junit4/src/test/java/org/junit/validator/AllValidatorTests.java	342	unspecified	clean	
+file	upstream/junit4/src/test/java/org/junit/validator/AnnotationValidatorFactoryTest.java	1872	unspecified	syntax_error	388
+file	upstream/junit4/src/test/java/org/junit/validator/AnnotationsValidatorTest.java	3116	unspecified	syntax_error	1008
+file	upstream/junit4/src/test/java/org/junit/validator/PublicClassValidatorTest.java	1160	unspecified	syntax_error	663
+# summary	expected	files	bytes	clean_files	clean_bytes	syntax_errors	invalid_utf8	runtime_errors
+summary	valid	0	0	0	0	0	0	0
+summary	invalid	0	0	0	0	0	0	0
+summary	unspecified	471	1450036	109	69818	362	0	0

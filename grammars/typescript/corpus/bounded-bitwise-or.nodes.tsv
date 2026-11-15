@@ -1,0 +1,150 @@
+statement_assignment	h = (Math.imul(31,h)+s.charCodeAt(i)) | 0
+statement_postfix_expression	h
+assignment_expression	(Math.imul(31,h)+s.charCodeAt(i)) | 0
+logical_or_expression	(Math.imul(31,h)+s.charCodeAt(i)) | 0
+logical_and_expression	(Math.imul(31,h)+s.charCodeAt(i)) | 0
+bitwise_or_expression	(Math.imul(31,h)+s.charCodeAt(i)) | 0
+relational_expression	(Math.imul(31,h)+s.charCodeAt(i))
+additive_expression	(Math.imul(31,h)+s.charCodeAt(i))
+multiplicative_expression	(Math.imul(31,h)+s.charCodeAt(i))
+unary_expression	(Math.imul(31,h)+s.charCodeAt(i))
+postfix_expression	(Math.imul(31,h)+s.charCodeAt(i))
+primary_expression	(Math.imul(31,h)+s.charCodeAt(i))
+parenthesized_assignment_expression	Math.imul(31,h)+s.charCodeAt(i)
+parenthesized_logical_or_expression	Math.imul(31,h)+s.charCodeAt(i)
+parenthesized_logical_and_expression	Math.imul(31,h)+s.charCodeAt(i)
+parenthesized_equality_expression	Math.imul(31,h)+s.charCodeAt(i)
+parenthesized_comparison_expression	Math.imul(31,h)+s.charCodeAt(i)
+parenthesized_relational_expression	Math.imul(31,h)+s.charCodeAt(i)
+parenthesized_additive_expression	Math.imul(31,h)+s.charCodeAt(i)
+call_expression	Math.imul(31,h)
+call_expression	s.charCodeAt(i)
+postfix_expression	Math.imul
+postfix_expression	s.charCodeAt
+relational_expression	0
+additive_expression	0
+multiplicative_expression	0
+unary_expression	0
+postfix_expression	0
+primary_expression	0
+number	0
+argument_list	31,h
+argument_list	i
+|	|
+statement_expression	left | right
+statement_assignment	left | right
+statement_logical_or	left | right
+statement_logical_and	left | right
+statement_bitwise_or_expression	left | right
+statement_relational	left
+statement_additive	left
+statement_multiply	left
+statement_unary	left
+statement_postfix_expression	left
+statement_primary	left
+identifier_name	left
+identifier	left
+identifier_token	left
+relational_expression	right
+additive_expression	right
+multiplicative_expression	right
+unary_expression	right
+postfix_expression	right
+primary_expression	right
+identifier_token	right
+expression	first | second | third | fourth
+logical_and_expression	first | second | third | fourth
+bitwise_or_expression	first | second | third | fourth
+bitwise_or_expression	first | second | third
+bitwise_or_expression	first | second
+relational_expression	fourth
+statement_bitwise_or_expression	start | middle | end
+statement_bitwise_or_expression	start | middle
+statement_logical_and	start | middle | end
+relational_expression	end
+bitwise_or_expression	a + 1 * scale | b - offset
+relational_expression	a + 1 * scale
+additive_expression	a + 1 * scale
+multiplicative_expression	1 * scale
+relational_expression	b - offset
+additive_expression	b - offset
+statement_bitwise_or_expression	lower < upper | size >= limit
+statement_relational	lower < upper
+statement_relational	lower
+relational_expression	size >= limit
+relational_expression	size
+bitwise_or_expression	+positive | -negative
+relational_expression	+positive
+unary_expression	+positive
+relational_expression	-negative
+unary_expression	-negative
+statement_logical_and	andLeft | andRight && ready | fallback && done
+statement_logical_and	andLeft | andRight && ready | fallback
+statement_logical_and	andLeft | andRight
+statement_bitwise_or_expression	andLeft | andRight
+bitwise_or_expression	ready | fallback
+equality_expression	done
+&&	&&
+logical_and_expression	gateLeft | gateRight && ready && last | final
+logical_and_expression	gateLeft | gateRight && ready
+logical_and_expression	gateLeft | gateRight
+bitwise_or_expression	gateLeft | gateRight
+bitwise_or_expression	last | final
+equality_expression	ready
+statement_logical_or	orLeft | orRight || orOther | orLast
+statement_logical_or	orLeft | orRight
+statement_bitwise_or_expression	orLeft | orRight
+bitwise_or_expression	orOther | orLast
+||	||
+conditional_expression	test | flag ? yes | yesMask : no | noMask
+bitwise_or_expression	test | flag
+bitwise_or_expression	yes | yesMask
+bitwise_or_expression	no | noMask
+?	?
+:	:
+statement_primary	(groupLeft | groupRight)
+parenthesized_logical_and_expression	groupLeft | groupRight
+bitwise_or_expression	groupLeft | groupRight
+parenthesized_assignment_expression	ready && groupedLeft | groupedRight
+parenthesized_logical_and_expression	ready && groupedLeft | groupedRight
+logical_and_expression	ready
+bitwise_or_expression	groupedLeft | groupedRight
+array_value_expression	arrayLeft | arrayRight
+array_value_assignment_expression	arrayLeft | arrayRight
+array_value_logical_or_expression	arrayLeft | arrayRight
+array_value_logical_and_expression	arrayLeft | arrayRight
+bitwise_or_expression	arrayLeft | arrayRight
+array_value_expression	ready && arrayMore | arrayLast
+array_value_assignment_expression	ready && arrayMore | arrayLast
+array_value_logical_or_expression	ready && arrayMore | arrayLast
+array_value_logical_and_expression	ready && arrayMore | arrayLast
+bitwise_or_expression	arrayMore | arrayLast
+return_statement	return returnLeft | returnRight;
+bitwise_or_expression	returnLeft | returnRight
+arrow_function	item => item | mask
+arrow_body	item | mask
+statement_bitwise_or_expression	item | mask
+function_declaration	function update() { bodyLeft | bodyRight; }
+statement_bitwise_or_expression	bodyLeft | bodyRight
+bitwise_or_expression	(equalLeft === equalRight) | (asserted as Mask)
+parenthesized_equality_expression	equalLeft === equalRight
+asserted_comparison_expression	asserted as Mask
+bitwise_or_expression	(maybe ?? backup) | (part | rest)
+nullish_expression	maybe ?? backup
+bitwise_or_expression	part | rest
+bitwise_or_expression	castLeft | castRight
+asserted_comparison_expression	(castLeft | castRight) as Mask
+parenthesized_logical_and_expression	castLeft | castRight
+asserted_comparison_expression	value as First | Second
+assertion_target	First | Second
+assertion_union	First | Second
+type_assertion	Second
+satisfies_expression	value satisfies First | Second
+type	First | Second
+union_type	First | Second
+intersection_type	Second
+(	(
+)	)
+;	;
+,	,
+runtime_parameters	

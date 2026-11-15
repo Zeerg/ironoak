@@ -1,0 +1,150 @@
+expression	value as T extends Array<infer R> ? R : never
+assignment_expression	value as T extends Array<infer R> ? R : never
+logical_or_expression	value as T extends Array<infer R> ? R : never
+logical_and_expression	value as T extends Array<infer R> ? R : never
+equality_expression	value as T extends Array<infer R> ? R : never
+comparison_expression	value as T extends Array<infer R> ? R : never
+asserted_comparison_expression	value as T extends Array<infer R> ? R : never
+relational_expression	value
+additive_expression	value
+multiplicative_expression	value
+unary_expression	value
+postfix_expression	value
+primary_expression	value
+identifier_name	value
+identifier	value
+identifier_token	value
+assertion_target	T extends Array<infer R> ? R : never
+conditional_type_assertion	T extends Array<infer R> ? R : never
+assertion_intersection	T
+type_assertion	T
+union_type	Array<infer R>
+intersection_type	Array<infer R>
+type_postfix	Array<infer R>
+type_atom	Array<infer R>
+type_arguments	<infer R>
+type_list	infer R
+type	infer R
+infer_type	infer R
+type	R
+type	never
+union_type	R
+type_atom	never
+assertion_target	api.Input extends api.Box<infer Q> ? Q[] : unknown
+conditional_type_assertion	api.Input extends api.Box<infer Q> ? Q[] : unknown
+assertion_intersection	api.Input
+type_assertion	api.Input
+type_qualified_name	api.Input
+union_type	api.Box<infer Q>
+type	Q[]
+type	unknown
+assertion_target	Box<Item> extends Container<infer G> | Other ? G | Fallback : never
+conditional_type_assertion	Box<Item> extends Container<infer G> | Other ? G | Fallback : never
+assertion_intersection	Box<Item>
+type_assertion	Box<Item>
+union_type	Container<infer G> | Other
+type	G | Fallback
+assertion_target	Item[] extends Array<infer Element> ? Element[] : []
+conditional_type_assertion	Item[] extends Array<infer Element> ? Element[] : []
+assertion_intersection	Item[]
+type_assertion	Item[]
+type	Element[]
+type	[]
+assertion_target	[Left, Right] extends [infer Head, infer Tail] ? [Head, Tail] : never
+conditional_type_assertion	[Left, Right] extends [infer Head, infer Tail] ? [Head, Tail] : never
+assertion_intersection	[Left, Right]
+type_assertion	[Left, Right]
+tuple_type	[infer Head, infer Tail]
+type	[Head, Tail]
+assertion_target	Base & Marker extends Base & Box<infer Part> ? Part & Extra : Fallback
+conditional_type_assertion	Base & Marker extends Base & Box<infer Part> ? Part & Extra : Fallback
+assertion_intersection	Base & Marker
+assertion_intersection	Base
+type_assertion	Marker
+union_type	Base & Box<infer Part>
+intersection_type	Base & Box<infer Part>
+type	Part & Extra
+assertion_target	keyof Model extends string | number ? `${Key}` : never
+conditional_type_assertion	keyof Model extends string | number ? `${Key}` : never
+assertion_intersection	keyof Model
+keyof_type_assertion	keyof Model
+keyof_type	keyof Model
+union_type	string | number
+type	`${Key}`
+template_literal_type	`${Key}`
+template_type_substitution	${Key}
+template_type_parts	
+assertion_target	Outer extends Box<infer Inner> ? Inner extends Other<infer Deep> ? Deep : Inner : never
+conditional_type_assertion	Outer extends Box<infer Inner> ? Inner extends Other<infer Deep> ? Deep : Inner : never
+type	Inner extends Other<infer Deep> ? Deep : Inner
+conditional_type	Inner extends Other<infer Deep> ? Deep : Inner
+union_type	Inner
+type	Deep
+type	Inner
+assertion_target	Primary extends Candidate ? Primary : Fallback extends Array<infer Last> ? Last : never
+conditional_type_assertion	Primary extends Candidate ? Primary : Fallback extends Array<infer Last> ? Last : never
+type	Fallback extends Array<infer Last> ? Last : never
+conditional_type	Fallback extends Array<infer Last> ? Last : never
+type	Primary
+type	Last
+assertion_target	Input extends Output ? () => Result : new () => Fallback
+conditional_type_assertion	Input extends Output ? () => Result : new () => Fallback
+type	() => Result
+function_type	() => Result
+type	new () => Fallback
+constructor_type	new () => Fallback
+parameters	
+type	Result
+type	Fallback
+assertion_target	Box<Item>[Key] extends infer Extracted ? Extracted[Key] : "none"
+conditional_type_assertion	Box<Item>[Key] extends infer Extracted ? Extracted[Key] : "none"
+type_assertion	Box<Item>[Key]
+union_type	infer Extracted
+infer_type	infer Extracted
+type	Extracted[Key]
+type	"none"
+asserted_comparison_expression	value as unknown
+asserted_comparison_expression	value as unknown as T extends Array<infer Chain> ? Chain : never
+asserted_comparison_expression	value as unknown as T extends Array<infer Chain> ? Chain : never as Final
+assertion_target	T extends Array<infer Chain> ? Chain : never
+conditional_type_assertion	T extends Array<infer Chain> ? Chain : never
+statement_expression	value as Statement extends Box<infer S> ? S : never
+statement_assignment	value as Statement extends Box<infer S> ? S : never
+statement_logical_or	value as Statement extends Box<infer S> ? S : never
+statement_logical_and	value as Statement extends Box<infer S> ? S : never
+statement_equality	value as Statement extends Box<infer S> ? S : never
+statement_compare	value as Statement extends Box<infer S> ? S : never
+statement_asserted_compare	value as Statement extends Box<infer S> ? S : never
+assertion_target	Statement extends Box<infer S> ? S : never
+conditional_type_assertion	Statement extends Box<infer S> ? S : never
+statement_postfix_expression	value
+statement_primary	value
+statement_asserted_compare	value as unknown
+statement_asserted_compare	value as unknown as Before extends Match ? Then : Else
+statement_asserted_compare	value as unknown as Before extends Match ? Then : Else as Final
+assertion_target	Before extends Match ? Then : Else
+conditional_type_assertion	Before extends Match ? Then : Else
+return_statement	return value as ReturnInput extends Box<infer Returned> ? Returned : never;
+conditional_type_assertion	ReturnInput extends Box<infer Returned> ? Returned : never
+arrow_function	entry => entry as ArrowInput extends Array<infer A> ? A : never
+arrow_body	entry as ArrowInput extends Array<infer A> ? A : never
+conditional_type_assertion	ArrowInput extends Array<infer A> ? A : never
+call_expression	consume(value as ArgumentInput extends Array<infer Arg> ? Arg : never)
+argument	value as ArgumentInput extends Array<infer Arg> ? Arg : never
+conditional_type_assertion	ArgumentInput extends Array<infer Arg> ? Arg : never
+postfix_expression	(load() as MemberInput extends Box<infer M> ? M : never).raw
+parenthesized_assignment_expression	load() as MemberInput extends Box<infer M> ? M : never
+parenthesized_comparison_expression	load() as MemberInput extends Box<infer M> ? M : never
+asserted_comparison_expression	load() as MemberInput extends Box<infer M> ? M : never
+call_expression	load()
+conditional_type_assertion	MemberInput extends Box<infer M> ? M : never
+assertion_union	api.Box<Item>[] | Other
+type_assertion	api.Box<Item>[]
+asserted_comparison_expression	value as api.Box<Item>[] | Other as Final
+conditional_expression	ready ? left as First : right as Second
+extends	extends
+as	as
+?	?
+:	:
+infer_token	infer
+=>	=>

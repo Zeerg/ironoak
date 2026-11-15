@@ -1,0 +1,35 @@
+# This is a planning document. It does not create remote resources.
+environment = "production"
+service = "harbor-taskboard"
+replicas = 2
+domain = "taskboard.example"
+
+[listener]
+host = "127.0.0.1"
+port = 8080
+tls = false
+tls_termination = "trusted-local-proxy"
+
+[runtime]
+reload = false
+read_only_filesystem = true
+run_as_uid = 10_001
+file_mode = 0o640
+
+[healthcheck]
+path = "/health"
+interval_seconds = 15
+timeout_seconds = 2
+
+[resources]
+cpu_millicores = 500
+memory_mib = 256
+
+[rollout]
+max_unavailable = 0
+max_surge = 1
+approval_required = true
+notes = """
+Connect a durable database before release.
+Test recovery before you permit public traffic.
+"""

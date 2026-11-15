@@ -1,0 +1,485 @@
+item	#![allow(unused)] # ![allow(unused)] #/*gap*/![allow(unused)] fn old_inner_attributes() {}
+outer_attributes	#![allow(unused)] # ![allow(unused)] #/*gap*/![allow(unused)]
+outer_attributes	#![allow(unused)] # ![allow(unused)]
+outer_attributes	#![allow(unused)]
+inner_attribute	#![allow(unused)]
+inner_attribute	# ![allow(unused)]
+inner_attribute	#/*gap*/![allow(unused)]
+function_item	fn old_inner_attributes() {}
+block	{}
+inner_attribute_start	#!
+item	pub fn plain(value: usize) -> usize { #![allow(unused)] #![allow(clippy::unreachable)] let copy = value; copy }
+function_item	pub fn plain(value: usize) -> usize { #![allow(unused)] #![allow(clippy::unreachable)] let copy = value; copy }
+visibility	pub
+keyword_pub	pub
+keyword_fn	fn
+identifier	plain
+(	(
+)	)
+parameters	value: usize
+parameter_list	value: usize
+parameter	value: usize
+pattern	value
+path	value
+identifier	value
+:	:
+type	usize
+type_path	usize
+type_path_segment	usize
+identifier	usize
+->	->
+function_inner_block	{ #![allow(unused)] #![allow(clippy::unreachable)] let copy = value; copy }
+{	{
+}	}
+function_inner_attributes	#![allow(unused)] #![allow(clippy::unreachable)]
+function_inner_attributes	#![allow(unused)]
+function_inner_attribute	#![allow(unused)]
+function_inner_attribute	#![allow(clippy::unreachable)]
+#	#
+!	!
+[	[
+]	]
+meta_item	allow(unused)
+path	allow
+identifier	allow
+meta_items	unused
+meta_item	unused
+path	unused
+identifier	unused
+meta_item	allow(clippy::unreachable)
+meta_items	clippy::unreachable
+meta_item	clippy::unreachable
+path	clippy::unreachable
+path	clippy
+identifier	clippy
+::	::
+identifier	unreachable
+statements	let copy = value;
+statement	let copy = value;
+let_statement	let copy = value
+keyword_let	let
+pattern	copy
+path	copy
+identifier	copy
+=	=
+local_initializer	value
+expression	value
+assignment_expression	value
+logical_or_expression	value
+logical_and_expression	value
+comparison_expression	value
+nonrange_comparison_expression	value
+bitwise_or_expression	value
+bitwise_xor_expression	value
+bitwise_and_expression	value
+additive_expression	value
+multiplicative_expression	value
+cast_expression	value
+unary_expression	value
+postfix_expression	value
+primary_expression	value
+;	;
+block_tail	copy
+statement_expression	copy
+statement_assignment_expression	copy
+statement_logical_or_expression	copy
+statement_logical_and_expression	copy
+statement_comparison_expression	copy
+statement_nonrange_comparison_expression	copy
+statement_bitwise_or_expression	copy
+statement_bitwise_xor_expression	copy
+statement_bitwise_and_expression	copy
+statement_additive_expression	copy
+statement_multiplicative_expression	copy
+statement_cast_expression	copy
+statement_unary_expression	copy
+statement_postfix_expression	copy
+statement_primary_expression	copy
+function_item	async fn async_return() -> usize { #![allow(unused)] 1 }
+keyword_async	async
+function_inner_block	{ #![allow(unused)] 1 }
+block_tail	1
+statement_expression	1
+statement_assignment_expression	1
+statement_logical_or_expression	1
+statement_logical_and_expression	1
+statement_comparison_expression	1
+statement_nonrange_comparison_expression	1
+statement_bitwise_or_expression	1
+statement_bitwise_xor_expression	1
+statement_bitwise_and_expression	1
+statement_additive_expression	1
+statement_multiplicative_expression	1
+statement_cast_expression	1
+statement_unary_expression	1
+statement_postfix_expression	1
+statement_primary_expression	1
+integer	1
+function_item	fn unit() { #![allow(unused)] }
+function_inner_block	{ #![allow(unused)] }
+function_item	fn return_where() -> usize where usize: Copy { #![allow(unused)] 2 }
+function_inner_block	{ #![allow(unused)] 2 }
+where_clause	where usize: Copy
+keyword_where	where
+where_predicates	usize: Copy
+where_predicate	usize: Copy
+type_bounds	Copy
+type_path	Copy
+type_path_segment	Copy
+identifier	Copy
+function_item	fn generic_where<T>() where T: Copy { #![allow(unused)] }
+<	<
+>	>
+generic_parameter_list	T
+generic_parameter	T
+identifier	T
+where_clause	where T: Copy
+where_predicates	T: Copy
+where_predicate	T: Copy
+type_path	T
+type_path_segment	T
+function_item	async fn async_return_where() -> usize where usize: Copy { #![allow(unused)] 3 }
+function_inner_block	{ #![allow(unused)] 3 }
+function_item	async fn async_generic_return_where<T>() -> usize where T: Copy { #![allow(unused)] 4 }
+function_inner_block	{ #![allow(unused)] 4 }
+function_item	async fn async_generic_where<T>() where T: Copy { #![allow(unused)] }
+function_item	async fn async_unit() { #![allow(unused)] }
+function_item	fn unit_where() where usize: Copy { #![allow(unused)] }
+function_item	fn generic_return<T>() -> usize { #![allow(unused)] 5 }
+function_inner_block	{ #![allow(unused)] 5 }
+function_item	fn generic_unit<T>() { #![allow(unused)] }
+function_item	async fn async_generic_return<T>() -> usize { #![allow(unused)] 6 }
+function_inner_block	{ #![allow(unused)] 6 }
+function_item	async fn async_generic_unit<T>() { #![allow(unused)] }
+function_item	fn generic_return_where<T>() -> usize where T: Copy { #![allow(unused)] 7 }
+function_inner_block	{ #![allow(unused)] 7 }
+struct_item	struct Service;
+keyword_struct	struct
+impl_item	impl Service { fn poll_frame(&mut self) -> usize { #![allow(clippy::unreachable)] 8 } }
+keyword_impl	impl
+type_path	Service
+type_path_segment	Service
+identifier	Service
+function_item	fn poll_frame(&mut self) -> usize { #![allow(clippy::unreachable)] 8 }
+parameters	&mut self
+parameter_list	&mut self
+parameter	&mut self
+&	&
+keyword_mut	mut
+keyword_self	self
+function_inner_block	{ #![allow(clippy::unreachable)] 8 }
+function_inner_attributes	#![allow(clippy::unreachable)]
+trait_item	trait Inspect { fn inspect(&self) { #![allow(unused)] } }
+keyword_trait	trait
+trait_members	fn inspect(&self) { #![allow(unused)] }
+trait_member	fn inspect(&self) { #![allow(unused)] }
+function_item	fn inspect(&self) { #![allow(unused)] }
+parameters	&self
+parameter_list	&self
+parameter	&self
+const_item	const fn constant() -> usize { #![allow(unused)] 9 }
+keyword_const	const
+const_function	fn constant() -> usize { #![allow(unused)] 9 }
+function_inner_block	{ #![allow(unused)] 9 }
+const_item	const fn constant_unit() { #![allow(unused)] }
+const_function	fn constant_unit() { #![allow(unused)] }
+statement	fn local_unit() { #![allow(unused)] }
+block_function_item	fn local_unit() { #![allow(unused)] }
+block_function_item	fn local_where() where usize: Copy { #![allow(unused)] }
+block_function_item	async fn local_async() { #![allow(unused)] }
+block_function_item	async fn local_async_return() -> usize { #![allow(unused)] 10 }
+function_inner_block	{ #![allow(unused)] 10 }
+block_function_item	async fn local_async_where() where usize: Copy { #![allow(unused)] }
+block_function_item	fn local_return() -> usize { #![allow(unused)] 11 }
+function_inner_block	{ #![allow(unused)] 11 }
+block_function_item	fn local_generic<T>() { #![allow(unused)] }
+block_function_item	fn local_generic_return<T>() -> usize { #![allow(unused)] 12 }
+function_inner_block	{ #![allow(unused)] 12 }
+block_function_item	fn local_generic_where<T>() where T: Copy { #![allow(unused)] }
+block_function_item	fn local_generic_return_where<T>() -> usize where T: Copy { #![allow(unused)] 13 }
+function_inner_block	{ #![allow(unused)] 13 }
+block_function_item	async fn local_async_generic<T>() { #![allow(unused)] }
+block_function_item	async fn local_async_generic_return<T>() -> usize { #![allow(unused)] 14 }
+function_inner_block	{ #![allow(unused)] 14 }
+block_function_item	async fn local_async_generic_where<T>() where T: Copy { #![allow(unused)] }
+statement	#[allow(unused)] async fn local_async_generic_return_where<T>(value: T) -> T where T: Copy { #![allow(unused)] #![allow(clippy::unreachable)] value }
+attributed_statement	#[allow(unused)] async fn local_async_generic_return_where<T>(value: T) -> T where T: Copy { #![allow(unused)] #![allow(clippy::unreachable)] value }
+statement_attributes	#[allow(unused)]
+outer_attribute	#[allow(unused)]
+block_function_item	async fn local_async_generic_return_where<T>(value: T) -> T where T: Copy { #![allow(unused)] #![allow(clippy::unreachable)] value }
+parameters	value: T
+parameter_list	value: T
+parameter	value: T
+type	T
+function_inner_block	{ #![allow(unused)] #![allow(clippy::unreachable)] value }
+block_tail	value
+statement_expression	value
+statement_assignment_expression	value
+statement_logical_or_expression	value
+statement_logical_and_expression	value
+statement_comparison_expression	value
+statement_nonrange_comparison_expression	value
+statement_bitwise_or_expression	value
+statement_bitwise_xor_expression	value
+statement_bitwise_and_expression	value
+statement_additive_expression	value
+statement_multiplicative_expression	value
+statement_cast_expression	value
+statement_unary_expression	value
+statement_postfix_expression	value
+statement_primary_expression	value
+statement	const fn local_constant() -> usize { #![allow(unused)] 15 }
+const_item	const fn local_constant() -> usize { #![allow(unused)] 15 }
+const_function	fn local_constant() -> usize { #![allow(unused)] 15 }
+function_inner_block	{ #![allow(unused)] 15 }
+function_item	fn bare_before_local() { { let seed = 20; seed } let next = 21; }
+block	{ { let seed = 20; seed } let next = 21; }
+statements	{ let seed = 20; seed } let next = 21;
+statements	{ let seed = 20; seed }
+statement	{ let seed = 20; seed }
+block	{ let seed = 20; seed }
+statements	let seed = 20;
+statement	let seed = 20;
+let_statement	let seed = 20
+pattern	seed
+path	seed
+identifier	seed
+local_initializer	20
+expression	20
+assignment_expression	20
+logical_or_expression	20
+logical_and_expression	20
+comparison_expression	20
+nonrange_comparison_expression	20
+bitwise_or_expression	20
+bitwise_xor_expression	20
+bitwise_and_expression	20
+additive_expression	20
+multiplicative_expression	20
+cast_expression	20
+unary_expression	20
+postfix_expression	20
+primary_expression	20
+integer	20
+block_tail	seed
+statement_expression	seed
+statement_assignment_expression	seed
+statement_logical_or_expression	seed
+statement_logical_and_expression	seed
+statement_comparison_expression	seed
+statement_nonrange_comparison_expression	seed
+statement_bitwise_or_expression	seed
+statement_bitwise_xor_expression	seed
+statement_bitwise_and_expression	seed
+statement_additive_expression	seed
+statement_multiplicative_expression	seed
+statement_cast_expression	seed
+statement_unary_expression	seed
+statement_postfix_expression	seed
+statement_primary_expression	seed
+statement	let next = 21;
+let_statement	let next = 21
+local_initializer	21
+expression	21
+function_item	fn bare_before_control(flag: bool) { { 22 } if flag {} }
+block	{ { 22 } if flag {} }
+statements	{ 22 }
+statement	{ 22 }
+block	{ 22 }
+block_tail	22
+block_tail	if flag {}
+if_statement	if flag {}
+keyword_if	if
+condition_expression	flag
+condition_assignment_expression	flag
+condition_logical_or_expression	flag
+condition_logical_and_expression	flag
+condition_comparison_expression	flag
+condition_nonrange_comparison_expression	flag
+condition_bitwise_or_expression	flag
+condition_bitwise_xor_expression	flag
+condition_bitwise_and_expression	flag
+condition_additive_expression	flag
+condition_multiplicative_expression	flag
+condition_cast_expression	flag
+condition_unary_expression	flag
+condition_postfix_expression	flag
+condition_primary_expression	flag
+path	flag
+identifier	flag
+block	{}
+function_item	fn bare_before_tail() -> usize { { 23 } 24 }
+block	{ { 23 } 24 }
+statements	{ 23 }
+statement	{ 23 }
+block	{ 23 }
+block_tail	23
+block_tail	24
+statement_expression	24
+function_item	fn bare_before_call(value: usize) { { 25 } (value); }
+block	{ { 25 } (value); }
+statements	{ 25 } (value);
+statements	{ 25 }
+statement	{ 25 }
+block	{ 25 }
+statement	(value);
+statement_expression	(value)
+statement_assignment_expression	(value)
+statement_logical_or_expression	(value)
+statement_logical_and_expression	(value)
+statement_comparison_expression	(value)
+statement_nonrange_comparison_expression	(value)
+statement_bitwise_or_expression	(value)
+statement_bitwise_xor_expression	(value)
+statement_bitwise_and_expression	(value)
+statement_additive_expression	(value)
+statement_multiplicative_expression	(value)
+statement_cast_expression	(value)
+statement_unary_expression	(value)
+statement_postfix_expression	(value)
+statement_primary_expression	(value)
+function_item	fn bare_before_array(value: usize) { { 26 } [value]; }
+block	{ { 26 } [value]; }
+statements	{ 26 } [value];
+statements	{ 26 }
+statement	{ 26 }
+block	{ 26 }
+statement	[value];
+statement_expression	[value]
+statement_assignment_expression	[value]
+statement_logical_or_expression	[value]
+statement_logical_and_expression	[value]
+statement_comparison_expression	[value]
+statement_nonrange_comparison_expression	[value]
+statement_bitwise_or_expression	[value]
+statement_bitwise_xor_expression	[value]
+statement_bitwise_and_expression	[value]
+statement_additive_expression	[value]
+statement_multiplicative_expression	[value]
+statement_cast_expression	[value]
+statement_unary_expression	[value]
+statement_postfix_expression	[value]
+statement_primary_expression	[value]
+argument_list	value
+function_item	fn attributed_before_local() { #[cfg(feature = "block")] { let seed = 27; seed } let next = 28; }
+block	{ #[cfg(feature = "block")] { let seed = 27; seed } let next = 28; }
+statements	#[cfg(feature = "block")] { let seed = 27; seed } let next = 28;
+statements	#[cfg(feature = "block")] { let seed = 27; seed }
+statement	#[cfg(feature = "block")] { let seed = 27; seed }
+attributed_statement	#[cfg(feature = "block")] { let seed = 27; seed }
+statement_attributes	#[cfg(feature = "block")]
+outer_attribute	#[cfg(feature = "block")]
+meta_item	cfg(feature = "block")
+path	cfg
+identifier	cfg
+meta_items	feature = "block"
+meta_item	feature = "block"
+path	feature
+identifier	feature
+string	"block"
+block	{ let seed = 27; seed }
+statements	let seed = 27;
+statement	let seed = 27;
+let_statement	let seed = 27
+local_initializer	27
+expression	27
+statement	let next = 28;
+let_statement	let next = 28
+local_initializer	28
+expression	28
+function_item	fn attributed_before_control(flag: bool) { #[allow(unused)] { 29 } while flag {} }
+block	{ #[allow(unused)] { 29 } while flag {} }
+statements	#[allow(unused)] { 29 }
+statement	#[allow(unused)] { 29 }
+attributed_statement	#[allow(unused)] { 29 }
+block	{ 29 }
+block_tail	while flag {}
+while_expression	while flag {}
+keyword_while	while
+function_item	fn attributed_before_tail() -> usize { #[allow(unused)] #[cfg(feature = "block")] { 30 } 31 }
+block	{ #[allow(unused)] #[cfg(feature = "block")] { 30 } 31 }
+statements	#[allow(unused)] #[cfg(feature = "block")] { 30 }
+statement	#[allow(unused)] #[cfg(feature = "block")] { 30 }
+attributed_statement	#[allow(unused)] #[cfg(feature = "block")] { 30 }
+statement_attributes	#[allow(unused)] #[cfg(feature = "block")]
+block	{ 30 }
+block_tail	30
+block_tail	31
+statement_expression	31
+function_item	fn attributed_before_call(value: usize) { #[allow(unused)] { 32 } (value); }
+block	{ #[allow(unused)] { 32 } (value); }
+statements	#[allow(unused)] { 32 } (value);
+statements	#[allow(unused)] { 32 }
+statement	#[allow(unused)] { 32 }
+attributed_statement	#[allow(unused)] { 32 }
+block	{ 32 }
+function_item	fn attributed_before_array(value: usize) { #[allow(unused)] { 33 } [value]; }
+block	{ #[allow(unused)] { 33 } [value]; }
+statements	#[allow(unused)] { 33 } [value];
+statements	#[allow(unused)] { 33 }
+statement	#[allow(unused)] { 33 }
+attributed_statement	#[allow(unused)] { 33 }
+block	{ 33 }
+function_item	fn after_control(flag: bool) -> usize { if flag {} { 34 } #[allow(unused)] { 35 } let next = 36; next }
+block	{ if flag {} { 34 } #[allow(unused)] { 35 } let next = 36; next }
+block_tail	if flag {} { 34 } #[allow(unused)] { 35 } let next = 36; next
+block_continuation	{ 34 } #[allow(unused)] { 35 } let next = 36; next
+statement	{ 34 }
+block	{ 34 }
+block_tail	34
+block_continuation	#[allow(unused)] { 35 } let next = 36; next
+statement	#[allow(unused)] { 35 }
+attributed_statement	#[allow(unused)] { 35 }
+block	{ 35 }
+block_tail	35
+block_continuation	let next = 36; next
+statement	let next = 36;
+let_statement	let next = 36
+local_initializer	36
+expression	36
+block_continuation	next
+block_tail	next
+statement_expression	next
+statement_assignment_expression	next
+statement_logical_or_expression	next
+statement_logical_and_expression	next
+statement_comparison_expression	next
+statement_nonrange_comparison_expression	next
+statement_bitwise_or_expression	next
+statement_bitwise_xor_expression	next
+statement_bitwise_and_expression	next
+statement_additive_expression	next
+statement_multiplicative_expression	next
+statement_cast_expression	next
+statement_unary_expression	next
+statement_postfix_expression	next
+statement_primary_expression	next
+path	next
+identifier	next
+function_item	fn nested_statements() { { { 37 } let _ = 38; } let _ = 39; }
+block	{ { { 37 } let _ = 38; } let _ = 39; }
+statements	{ { 37 } let _ = 38; } let _ = 39;
+statements	{ { 37 } let _ = 38; }
+statement	{ { 37 } let _ = 38; }
+block	{ { 37 } let _ = 38; }
+statements	{ 37 } let _ = 38;
+statements	{ 37 }
+statement	{ 37 }
+block	{ 37 }
+statement	let _ = 38;
+statement	let _ = 39;
+closure_expression	|| { 40 }
+block	{ 40 }
+local_initializer	|| { 40 }
+block_initializer	{ 41 }
+block	{ 41 }
+block_argument	{ 42 }
+block	{ 42 }
+arguments	({ 42 })
+argument_list	{ 42 }
+const_item	const VALUE: usize = { 43 };
+block	{ 43 }
+match_expression	match block_value { _ => { 44 } }
+match_arm_list	_ => { 44 }
+block_match_arm	_ => { 44 }
+block	{ 44 }

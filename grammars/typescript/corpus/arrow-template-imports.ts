@@ -1,0 +1,14 @@
+const versioned = () => `v${version}`;
+const transformed = async value => `${value}-g`;
+const loader = () => import('module');
+const asyncLoader = async value => import(value);
+const configured = () => import('module', { with: { type: 'json' } });
+const blockLoader = () => { return import('module'); };
+`v${version}`;
+import('module');
+const method = value as 'GET';
+value as 'POST';
+const grouped = (value as 'GET');
+const object = ({key}) as 'shape';
+const methods = value as 'GET' | 'POST' & Marker;
+const assertedArrow = () => value as 'GET';

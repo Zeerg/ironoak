@@ -1,0 +1,17 @@
+/* Malformed: missing binding pattern. */ fn bad() { let; }
+/* Malformed: missing binding type. */ fn bad() { let value:; }
+/* Malformed: missing binding semicolon. */ fn bad() { let value }
+/* Malformed: missing initializer after equals. */ fn bad() { let value =; }
+/* Malformed: missing semicolon between bindings. */ fn bad() { let value let next = 1; }
+/* Malformed: receiver lifetime follows mut. */ trait Bad<'a> { fn method(&mut 'a self); }
+/* Malformed: missing receiver after lifetime. */ trait Bad<'a> { fn method(&'a); }
+/* Malformed: repeated receiver lifetime. */ trait Bad<'a> { fn method(&'a 'a self); }
+/* Malformed: missing tuple pattern comma. */ fn bad(value: Value) { match value { (true false) => (), _ => () } }
+/* Malformed: nested alternative without right pattern. */ fn bad(value: Value) { match value { Some(true |) => (), _ => () } }
+/* Malformed: missing trait close brace. */ trait Bad { fn method() {}
+/* Malformed: method has no semicolon or body. */ trait Bad { fn method() }
+/* Malformed: generic method has no where subject. */ trait Bad { fn method<T>() where : Clone; }
+/* Valid Rust syntax; unsupported nested range pattern. */ fn limit(value: Value) { match value { (1..=2,) => (), _ => () } }
+/* Valid Rust syntax; unsupported nested float pattern. */ fn limit(value: Value) { match value { (1.5,) => (), _ => () } }
+/* Valid Rust syntax; unsupported async trait signature. */ trait Limit { async fn method(); }
+/* Valid Rust syntax; unsupported generic async trait signature. */ trait Limit { async fn method<T>() -> T where T: Clone; }

@@ -1,0 +1,150 @@
+export_declaration	export default defineConfig({ schema: "schema.prisma" });
+expression	defineConfig({ schema: "schema.prisma" })
+assignment_expression	defineConfig({ schema: "schema.prisma" })
+logical_or_expression	defineConfig({ schema: "schema.prisma" })
+logical_and_expression	defineConfig({ schema: "schema.prisma" })
+equality_expression	defineConfig({ schema: "schema.prisma" })
+comparison_expression	defineConfig({ schema: "schema.prisma" })
+relational_expression	defineConfig({ schema: "schema.prisma" })
+additive_expression	defineConfig({ schema: "schema.prisma" })
+multiplicative_expression	defineConfig({ schema: "schema.prisma" })
+unary_expression	defineConfig({ schema: "schema.prisma" })
+postfix_expression	defineConfig({ schema: "schema.prisma" })
+call_expression	defineConfig({ schema: "schema.prisma" })
+postfix_expression	defineConfig
+primary_expression	defineConfig
+identifier_name	defineConfig
+identifier	defineConfig
+identifier_token	defineConfig
+arguments	({ schema: "schema.prisma" })
+argument_list	{ schema: "schema.prisma" }
+argument	{ schema: "schema.prisma" }
+expression	{ schema: "schema.prisma" }
+object_literal	{ schema: "schema.prisma" }
+noncandidate_object	{ schema: "schema.prisma" }
+noncandidate_object_properties	schema: "schema.prisma"
+nonshorthand_property	schema: "schema.prisma"
+identifier_name	schema
+string	"schema.prisma"
+object_property_tail	
+export	export
+default	default
+(	(
+)	)
+{	{
+}	}
+:	:
+;	;
+export_declaration	export default { driver: "postgres", strict: true };
+expression	{ driver: "postgres", strict: true }
+object_literal	{ driver: "postgres", strict: true }
+noncandidate_object	{ driver: "postgres", strict: true }
+noncandidate_object_properties	driver: "postgres", strict: true
+nonshorthand_property	driver: "postgres"
+object_property_tail	, strict: true
+object_property	strict: true
+nonshorthand_property	strict: true
+identifier_token	strict
+true	true
+export_declaration	export default () => ({ port: 3000 });
+expression	() => ({ port: 3000 })
+assignment_expression	() => ({ port: 3000 })
+arrow_function	() => ({ port: 3000 })
+arrow_body	({ port: 3000 })
+statement_assignment	({ port: 3000 })
+statement_logical_or	({ port: 3000 })
+statement_postfix_expression	({ port: 3000 })
+statement_primary	({ port: 3000 })
+parenthesized_assignment_expression	{ port: 3000 }
+parenthesized_logical_or_expression	{ port: 3000 }
+parenthesized_postfix_expression	{ port: 3000 }
+parenthesized_primary_expression	{ port: 3000 }
+noncandidate_object	{ port: 3000 }
+nonshorthand_property	port: 3000
+=>	=>
+number	3000
+export_declaration	export default value => value;
+arrow_function	value => value
+arrow_body	value
+statement_assignment	value
+statement_postfix_expression	value
+identifier_token	value
+export_declaration	export default (value: number) => value + 1;
+arrow_function	(value: number) => value + 1
+typed_arrow_parameters	value: number
+typed_arrow_parameter	value: number
+parenthesized_identifier_expression	value
+type	number
+arrow_body	value + 1
+statement_additive	value + 1
++	+
+export_declaration	export default function () { return 1; };
+expression	function () { return 1; }
+function_expression	function () { return 1; }
+runtime_parameters	
+statement_block	{ return 1; }
+return_statement	return 1;
+return	return
+function	function
+export_declaration	export default function build() { return config; };
+function_expression	function build() { return config; }
+identifier_token	build
+return_statement	return config;
+export_declaration	export default class {};
+expression	class {}
+class_expression	class {}
+class_members	
+class	class
+export_declaration	export default class Local { value = 1; };
+class_expression	class Local { value = 1; }
+identifier	Local
+identifier_token	Local
+class_members	value = 1;
+class_member	value = 1;
+member_modifiers	
+expression	1
+=	=
+export_declaration	export default (config);
+expression	(config)
+parenthesized_identifier	(config)
+parenthesized_identifier_expression	config
+identifier_name	config
+export_declaration	export default [config, fallback];
+expression	[config, fallback]
+candidate_array	[config, fallback]
+candidate_array_elements	config, fallback
+array_identifier_expression	config
+candidate_array_tail	, fallback
+array_identifier_expression	fallback
+,	,
+export_declaration	export default enabled ? config : fallback;
+expression	enabled ? config : fallback
+conditional_expression	enabled ? config : fallback
+?	?
+export_declaration	export default base + 1 * scale;
+expression	base + 1 * scale
+additive_expression	base + 1 * scale
+multiplicative_expression	1 * scale
+*	*
+export_declaration	export default config as Config;
+asserted_comparison_expression	config as Config
+assertion_target	Config
+type_assertion	Config
+as	as
+export_declaration	export default config satisfies Config;
+satisfies_expression	config satisfies Config
+type	Config
+satisfies_token	satisfies
+export_declaration	export default config as Config satisfies Shape;
+satisfies_expression	config as Config satisfies Shape
+asserted_comparison_expression	config as Config
+export_declaration	export default () => class {};
+arrow_body	class {}
+export_declaration	export default createConfig(options ?? {});
+nullish_expression	options ?? {}
+??	??
+export_declaration	export { config as namedConfig };
+export_names	config as namedConfig
+export_name	config as namedConfig
+export_declaration	export * from "./config";
+from	from

@@ -1,0 +1,370 @@
+statement	export declare class Kafka { constructor(config: KafkaConfig); producer(config?: ProducerConfig): Producer; consumer(config: ConsumerConfig): Consumer; admin(config?: AdminConfig): Admin; logger(): Logger; }
+export_declaration	export declare class Kafka { constructor(config: KafkaConfig); producer(config?: ProducerConfig): Producer; consumer(config: ConsumerConfig): Consumer; admin(config?: AdminConfig): Admin; logger(): Logger; }
+export	export
+declaration	declare class Kafka { constructor(config: KafkaConfig); producer(config?: ProducerConfig): Producer; consumer(config: ConsumerConfig): Consumer; admin(config?: AdminConfig): Admin; logger(): Logger; }
+declare	declare
+class_declaration	class Kafka { constructor(config: KafkaConfig); producer(config?: ProducerConfig): Producer; consumer(config: ConsumerConfig): Consumer; admin(config?: AdminConfig): Admin; logger(): Logger; }
+class_modifiers	
+class_extends	
+implements_list	
+class	class
+identifier	Kafka
+identifier_token	Kafka
+{	{
+}	}
+class_members	constructor(config: KafkaConfig); producer(config?: ProducerConfig): Producer; consumer(config: ConsumerConfig): Consumer; admin(config?: AdminConfig): Admin; logger(): Logger;
+class_members	constructor(config: KafkaConfig);
+class_member	constructor(config: KafkaConfig);
+member_modifiers	
+identifier	constructor
+identifier_token	constructor
+(	(
+)	)
+;	;
+runtime_parameters	config: KafkaConfig
+runtime_parameter_list	config: KafkaConfig
+runtime_parameter	config: KafkaConfig
+parameter	config: KafkaConfig
+identifier_name	config
+identifier	config
+identifier_token	config
+optional_type	: KafkaConfig
+optional_initializer	
+optional_return_type	
+:	:
+type	KafkaConfig
+union_type	KafkaConfig
+intersection_type	KafkaConfig
+type_postfix	KafkaConfig
+type_atom	KafkaConfig
+type_qualified_name	KafkaConfig
+type_identifier_name	KafkaConfig
+type_identifier	KafkaConfig
+identifier_token	KafkaConfig
+class_member	producer(config?: ProducerConfig): Producer;
+identifier	producer
+identifier_token	producer
+runtime_parameters	config?: ProducerConfig
+runtime_parameter_list	config?: ProducerConfig
+runtime_parameter	config?: ProducerConfig
+parameter	config?: ProducerConfig
+?	?
+optional_type	: ProducerConfig
+type	ProducerConfig
+type_qualified_name	ProducerConfig
+optional_return_type	: Producer
+type	Producer
+type_qualified_name	Producer
+class_member	consumer(config: ConsumerConfig): Consumer;
+runtime_parameter	config: ConsumerConfig
+parameter	config: ConsumerConfig
+optional_type	: ConsumerConfig
+optional_return_type	: Consumer
+class_member	admin(config?: AdminConfig): Admin;
+parameter	config?: AdminConfig
+optional_return_type	: Admin
+class_member	logger(): Logger;
+runtime_parameters	
+optional_return_type	: Logger
+declaration	declare class Empty {}
+class_declaration	class Empty {}
+class_members	
+declaration	declare abstract class Base<T> extends Parent<T> implements Port<T> { abstract use(value: T): T; }
+class_declaration	abstract class Base<T> extends Parent<T> implements Port<T> { abstract use(value: T): T; }
+class_modifiers	abstract
+abstract	abstract
+generic_parameters	<T>
+<	<
+>	>
+generic_parameter_list	T
+generic_parameter	T
+identifier	T
+identifier_token	T
+class_extends	extends Parent<T>
+extends	extends
+type	Parent<T>
+union_type	Parent<T>
+intersection_type	Parent<T>
+type_postfix	Parent<T>
+type_atom	Parent<T>
+type_atom	Parent
+type_qualified_name	Parent
+type_identifier_name	Parent
+type_identifier	Parent
+identifier_token	Parent
+type_arguments	<T>
+type_list	T
+implements_list	implements Port<T>
+implements	implements
+type_list	Port<T>
+type	Port<T>
+type_atom	Port<T>
+type_qualified_name	Port
+class_members	abstract use(value: T): T;
+class_member	abstract use(value: T): T;
+member_modifiers	abstract
+identifier	use
+runtime_parameters	value: T
+runtime_parameter_list	value: T
+runtime_parameter	value: T
+parameter	value: T
+identifier_name	value
+identifier	value
+identifier_token	value
+optional_type	: T
+optional_return_type	: T
+type	T
+union_type	T
+intersection_type	T
+type_postfix	T
+type_atom	T
+type_qualified_name	T
+type_identifier_name	T
+type_identifier	T
+type_alias_declaration	type AuthenticationProviderArgs = { saslAuthenticate: <ParseResult>(args: SaslAuthenticateArgs<ParseResult>,) => Promise<ParseResult | void>; };
+type_keyword	type
+identifier	AuthenticationProviderArgs
+identifier_token	AuthenticationProviderArgs
+=	=
+type	{ saslAuthenticate: <ParseResult>(args: SaslAuthenticateArgs<ParseResult>,) => Promise<ParseResult | void>; }
+union_type	{ saslAuthenticate: <ParseResult>(args: SaslAuthenticateArgs<ParseResult>,) => Promise<ParseResult | void>; }
+intersection_type	{ saslAuthenticate: <ParseResult>(args: SaslAuthenticateArgs<ParseResult>,) => Promise<ParseResult | void>; }
+type_postfix	{ saslAuthenticate: <ParseResult>(args: SaslAuthenticateArgs<ParseResult>,) => Promise<ParseResult | void>; }
+type_atom	{ saslAuthenticate: <ParseResult>(args: SaslAuthenticateArgs<ParseResult>,) => Promise<ParseResult | void>; }
+interface_members	saslAuthenticate: <ParseResult>(args: SaslAuthenticateArgs<ParseResult>,) => Promise<ParseResult | void>;
+interface_member_list	saslAuthenticate: <ParseResult>(args: SaslAuthenticateArgs<ParseResult>,) => Promise<ParseResult | void>;
+property_signature	saslAuthenticate: <ParseResult>(args: SaslAuthenticateArgs<ParseResult>,) => Promise<ParseResult | void>;
+identifier_name	saslAuthenticate
+identifier	saslAuthenticate
+identifier_token	saslAuthenticate
+optional_type	: <ParseResult>(args: SaslAuthenticateArgs<ParseResult>,) => Promise<ParseResult | void>
+type	<ParseResult>(args: SaslAuthenticateArgs<ParseResult>,) => Promise<ParseResult | void>
+function_type	<ParseResult>(args: SaslAuthenticateArgs<ParseResult>,) => Promise<ParseResult | void>
+generic_parameters	<ParseResult>
+generic_parameter_list	ParseResult
+generic_parameter	ParseResult
+identifier	ParseResult
+identifier_token	ParseResult
+parameters	args: SaslAuthenticateArgs<ParseResult>,
+trailing_parameter_list	args: SaslAuthenticateArgs<ParseResult>,
+parameter_list	args: SaslAuthenticateArgs<ParseResult>
+,	,
+parameter	args: SaslAuthenticateArgs<ParseResult>
+identifier_name	args
+identifier	args
+identifier_token	args
+optional_type	: SaslAuthenticateArgs<ParseResult>
+type	SaslAuthenticateArgs<ParseResult>
+union_type	SaslAuthenticateArgs<ParseResult>
+intersection_type	SaslAuthenticateArgs<ParseResult>
+type_postfix	SaslAuthenticateArgs<ParseResult>
+type_atom	SaslAuthenticateArgs<ParseResult>
+type_atom	SaslAuthenticateArgs
+type_qualified_name	SaslAuthenticateArgs
+type_identifier_name	SaslAuthenticateArgs
+type_identifier	SaslAuthenticateArgs
+identifier_token	SaslAuthenticateArgs
+type_arguments	<ParseResult>
+type_list	ParseResult
+type	ParseResult
+union_type	ParseResult
+intersection_type	ParseResult
+type_postfix	ParseResult
+type_atom	ParseResult
+type_qualified_name	ParseResult
+type_identifier_name	ParseResult
+type_identifier	ParseResult
+=>	=>
+type	Promise<ParseResult | void>
+union_type	Promise<ParseResult | void>
+intersection_type	Promise<ParseResult | void>
+type_postfix	Promise<ParseResult | void>
+type_atom	Promise<ParseResult | void>
+type_atom	Promise
+type_qualified_name	Promise
+type_identifier_name	Promise
+type_identifier	Promise
+identifier_token	Promise
+type_arguments	<ParseResult | void>
+type_list	ParseResult | void
+type	ParseResult | void
+union_type	ParseResult | void
+|	|
+intersection_type	void
+type_postfix	void
+type_atom	void
+void_type_qualified_name	void
+void_type_identifier_name	void
+void_type_identifier	void
+void	void
+type_alias_declaration	type Constrained = <T extends Base, U = T>(value: T, fallback?: U,) => U;
+type	<T extends Base, U = T>(value: T, fallback?: U,) => U
+function_type	<T extends Base, U = T>(value: T, fallback?: U,) => U
+generic_parameters	<T extends Base, U = T>
+generic_parameter_list	T extends Base, U = T
+generic_parameter_list	T extends Base
+generic_parameter	T extends Base
+type	Base
+union_type	Base
+intersection_type	Base
+type_postfix	Base
+type_atom	Base
+type_qualified_name	Base
+type_identifier_name	Base
+type_identifier	Base
+identifier_token	Base
+generic_parameter	U = T
+identifier	U
+identifier_token	U
+parameters	value: T, fallback?: U,
+trailing_parameter_list	value: T, fallback?: U,
+parameter_list	value: T, fallback?: U
+parameter_list	value: T
+parameter	fallback?: U
+identifier_name	fallback
+identifier	fallback
+identifier_token	fallback
+optional_type	: U
+type	U
+union_type	U
+intersection_type	U
+type_postfix	U
+type_atom	U
+type_qualified_name	U
+type_identifier_name	U
+type_identifier	U
+function_type	<T,>() => T
+generic_parameters	<T,>
+trailing_generic_parameter_list	T,
+parameters	
+function_type	<T>(...values: T[]) => T
+parameters	...values: T[]
+parameter_list	...values: T[]
+parameter	...values: T[]
+.	.
+identifier_name	values
+optional_type	: T[]
+type	T[]
+union_type	T[]
+intersection_type	T[]
+type_postfix	T[]
+[	[
+]	]
+function_type	<T>(callback: <U>(value: U) => U) => T
+parameters	callback: <U>(value: U) => U
+parameter_list	callback: <U>(value: U) => U
+parameter	callback: <U>(value: U) => U
+identifier_name	callback
+optional_type	: <U>(value: U) => U
+type	<U>(value: U) => U
+function_type	<U>(value: U) => U
+generic_parameters	<U>
+generic_parameter_list	U
+generic_parameter	U
+parameters	value: U
+parameter_list	value: U
+parameter	value: U
+type	(<T>(value: T) => T)[]
+union_type	(<T>(value: T) => T)[]
+intersection_type	(<T>(value: T) => T)[]
+type_postfix	(<T>(value: T) => T)[]
+type_postfix	(<T>(value: T) => T)
+type_atom	(<T>(value: T) => T)
+parenthesized_type	(<T>(value: T) => T)
+function_type	<T>(value: T) => T
+parameters	value: T
+interface_declaration	interface GenericFactory { create: <T>(keyof: T) => api.Box<T>; }
+interface_members	create: <T>(keyof: T) => api.Box<T>;
+property_signature	create: <T>(keyof: T) => api.Box<T>;
+function_type	<T>(keyof: T) => api.Box<T>
+parameters	keyof: T
+parameter_list	keyof: T
+parameter	keyof: T
+identifier_name	keyof
+identifier	keyof
+keyof	keyof
+type	api.Box<T>
+type_atom	api.Box<T>
+type_atom	api.Box
+type_qualified_name	api.Box
+type_qualified_name	api
+type_identifier_name	api
+type_identifier	api
+identifier_token	api
+identifier	Box
+identifier_token	Box
+variable_declaration	let transform: <T>(value: T) => T = handler;
+variable_declarator	transform: <T>(value: T) => T = handler
+binding_pattern	transform
+optional_type	: <T>(value: T) => T
+optional_initializer	= handler
+declaration	class Existing { constructor(config: KafkaConfig); constructor(config: KafkaConfig) {} producer(config?: ProducerConfig): Producer; method<T>(value: T): T; method<T>(value: T): T { return value; } }
+class_declaration	class Existing { constructor(config: KafkaConfig); constructor(config: KafkaConfig) {} producer(config?: ProducerConfig): Producer; method<T>(value: T): T; method<T>(value: T): T { return value; } }
+class_member	constructor(config: KafkaConfig) {}
+statement_block	{}
+statements	
+class_member	method<T>(value: T): T;
+class_member	method<T>(value: T): T { return value; }
+function_declaration	function identity<T>(value: T): T { return value; }
+function	function
+statement_block	{ return value; }
+statements	return value;
+statement	return value;
+matched_statement	return value;
+non_if_statement	return value;
+return_statement	return value;
+return	return
+expression	value
+assignment_expression	value
+logical_or_expression	value
+logical_and_expression	value
+equality_expression	value
+comparison_expression	value
+relational_expression	value
+additive_expression	value
+multiplicative_expression	value
+unary_expression	value
+postfix_expression	value
+primary_expression	value
+function_type	(value: Item) => void
+parameters	value: Item
+parameter_list	value: Item
+parameter	value: Item
+function_type	(value: Item,) => void
+parameters	value: Item,
+trailing_parameter_list	value: Item,
+function_declaration	function trailingIdentity<T,>(value: T,): T { return value; }
+runtime_parameters	value: T,
+trailing_runtime_parameter_list	value: T,
+runtime_parameter_list	value: T
+runtime_parameter	value: T
+class_declaration	class TrailingSignatures<T,> { constructor(config: T,); method<U,>(value: U,): U; }
+class_member	constructor(config: T,);
+runtime_parameters	config: T,
+trailing_runtime_parameter_list	config: T,
+runtime_parameter_list	config: T
+runtime_parameter	config: T
+parameter	config: T
+class_member	method<U,>(value: U,): U;
+generic_parameters	<U,>
+trailing_generic_parameter_list	U,
+generic_parameter_list	U
+generic_parameter	U
+runtime_parameters	value: U,
+trailing_runtime_parameter_list	value: U,
+runtime_parameter_list	value: U
+runtime_parameter	value: U
+keyof_type	keyof T
+type_qualified_name	api.keyof
+arrow_function	<T>(value: T): T => value
+typed_arrow_parameters	value: T
+typed_arrow_parameter	value: T
+arrow_body	value
+candidate_array	[first, , second,]
+array_identifier_expression	first
+noncandidate_array	[first, { value }, ...rest]
+array_value_expression	{ value }
+regular_expression	/^ready$/
+regular_expression_start	/^
+regular_expression_body	ready$
+regular_expression_end	/

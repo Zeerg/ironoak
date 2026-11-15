@@ -1,0 +1,10 @@
+{
+  "project": {
+    "name": "Release checklist",
+    "description": "Track the local example release."
+  },
+  "tasks": [
+    {"title": "Review API changes", "priority": 5, "due_date": "2025-02-01"},
+    {"title": "Write release notes", "priority": 3, "status": "in_progress"}
+  ]
+}

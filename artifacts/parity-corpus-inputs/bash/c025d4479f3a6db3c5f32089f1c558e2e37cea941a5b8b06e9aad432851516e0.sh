@@ -1,0 +1,3 @@
+
+$(eval echo $`echo ${foo}`)
+
