@@ -10,19 +10,30 @@
 .globl ENTRY(asast_parse)
 ENTRY(asast_parse):
     mov x1, #0
+    mov x4, #0
     mov w16, #0
     b .Lparse_entry
 .globl ENTRY(asast_parse_modes)
 ENTRY(asast_parse_modes):
     mov x1, #0
+    mov x4, #0
     mov w16, #1
     b .Lparse_entry
 .globl ENTRY(asast_parse_context)
 ENTRY(asast_parse_context):
+    mov x4, #0
     mov w16, #2
+    b .Lparse_entry
+.globl ENTRY(asast_parse_with_resume)
+ENTRY(asast_parse_with_resume):
+    cmp w3, #3
+    b.hs .Lambiguity_entry
+    mov w16, w3
     b .Lparse_entry
 .globl ENTRY(asast_parse_ambiguous)
 ENTRY(asast_parse_ambiguous):
+    mov x4, #0
+.Lambiguity_entry:
     cbz x0, .Lnull_argument
     cbz x2, .Lnull_argument
     sub sp, sp, #64
@@ -32,6 +43,7 @@ ENTRY(asast_parse_ambiguous):
     str x0, [sp, #32]
     str x1, [sp, #40]
     str x2, [sp, #48]
+    str x4, [sp, #56]
     ldr w9, [x2, #8]
     cbz w9, .Lambiguity_state_valid
     ldr x10, [x2]
@@ -39,6 +51,10 @@ ENTRY(asast_parse_ambiguous):
 .Lambiguity_state_valid:
     ldr w9, [x2, #20]
     cbz w9, .Lambiguity_outer_capacity
+    cbz x4, .Lambiguity_reset_fresh
+    ldr w9, [x4, #32]
+    cbnz w9, .Lambiguity_attempt_resumed
+.Lambiguity_reset_fresh:
     str wzr, [x2, #12]
     str wzr, [x2, #16]
     str wzr, [x2, #24]
@@ -54,9 +70,21 @@ ENTRY(asast_parse_ambiguous):
     str w9, [x20, #24]
     str wzr, [x19, #68]
     str wzr, [x19, #88]
+    b .Lambiguity_dispatch
+.Lambiguity_attempt_resumed:
+    ldr x19, [sp, #32]
+    ldr x20, [sp, #48]
+    ldr w9, [x20, #24]
+    ldr w10, [x20, #20]
+    cmp w9, w10
+    b.hs .Lambiguity_outer_capacity
+    add w9, w9, #1
+    str w9, [x20, #24]
+.Lambiguity_dispatch:
     ldr x0, [sp, #32]
     ldr x1, [sp, #40]
     ldr x2, [sp, #48]
+    ldr x4, [sp, #56]
     mov w16, #3
     ldr x9, [x0]
     cbz x9, .Lambiguity_parse_attempt
@@ -124,26 +152,45 @@ ENTRY(asast_parse_ambiguous):
     cbz x9, .Lambiguity_return
     str w0, [x9, #80]
     b .Lambiguity_return
+
+/* Fixed frame (2352 bytes) anchored at x29; dynamic buffers grow below sp.
+ * 416: mode_count, 420: mode_frame_idx, 424: dyn_lookahead_hi
+ * 428: classifier_count, 432: classifier_0, 436: runtime_flags
+ * 440: cp_count (0..64), 444: undo_count (0..4096)
+ * 448: hash_table_ptr, 456: cp_base_ptr, 464: undo_base_ptr
+ * 472: cached_productions, 480: cached_parse_gotos
+ * 488: cached_reduction_actions, 496: cached_scope_actions, 504: cached_conflict_lookup
+ * 2336: resume_control_ptr */
 .Lparse_entry:
     cbz x0, .Lnull_argument
-    sub sp, sp, #2336
-    str x1, [sp, #2304]
-    str xzr, [sp, #2328]
-    cmp w16, #3
-    b.lo .Lnot_ambiguous_entry
-    str x2, [sp, #2328]
-.Lnot_ambiguous_entry:
-    str w16, [sp, #416]
+    sub sp, sp, #2352
     stp x29, x30, [sp]
     mov x29, sp
-    stp x19, x20, [sp, #16]
-    stp x21, x22, [sp, #32]
-    stp x23, x24, [sp, #48]
-    stp x25, x26, [sp, #64]
-    stp x27, x28, [sp, #80]
+    str x1, [x29, #2304]
+    str xzr, [x29, #2328]
+    str x4, [x29, #2336]
+    cmp w16, #3
+    b.lo .Lnot_ambiguous_entry
+    str x2, [x29, #2328]
+.Lnot_ambiguous_entry:
+    str w16, [x29, #416]
+    stp x19, x20, [x29, #16]
+    stp x21, x22, [x29, #32]
+    stp x23, x24, [x29, #48]
+    stp x25, x26, [x29, #64]
+    stp x27, x28, [x29, #80]
     mov x19, x0
     mov w17, #0
     mov w27, #0
+    str wzr, [x29, #428]
+    str wzr, [x29, #432]
+    str wzr, [x29, #436]
+    str wzr, [x29, #440]
+    str wzr, [x29, #444]
+    stp xzr, xzr, [x29, #448]
+    stp xzr, xzr, [x29, #464]
+    stp xzr, xzr, [x29, #480]
+    stp xzr, xzr, [x29, #496]
     str wzr, [x19, #36]
     str wzr, [x19, #52]
     str wzr, [x19, #76]
@@ -156,7 +203,7 @@ ENTRY(asast_parse_ambiguous):
     ldr x20, [x19]
     cbz x20, .Lbad_argument
     ldr w9, [x20]
-    ldr w10, [sp, #416]
+    ldr w10, [x29, #416]
     add w10, w10, #1
     cmp w9, w10
     b.ne .Lbad_abi
@@ -186,33 +233,37 @@ ENTRY(asast_parse_ambiguous):
     add x9, x9, #8
     cmp x9, #80
     b.lo .Lcheck_tables
-    ldr w9, [sp, #416]
+    ldr x9, [x20, #64]
+    str x9, [x29, #472]
+    ldr x9, [x20, #56]
+    str x9, [x29, #480]
+    ldr w9, [x29, #416]
     cbz w9, .Lmodes_initialized
     ldr w9, [x20, #88]
     cbnz w9, .Lmode_count_present
-    ldr w10, [sp, #416]
+    ldr w10, [x29, #416]
     sub w10, w10, #2
     cmp w10, #2
     b.hi .Lbad_table
 .Lmode_count_empty_valid:
     ldr w10, [x20, #92]
     cbnz w10, .Lbad_table
-    str wzr, [sp, #416]
+    str wzr, [x29, #416]
     b .Lmodes_initialized
 .Lmode_count_present:
     cmp w9, #256
     b.hi .Lbad_table
-    str w9, [sp, #416]
+    str w9, [x29, #416]
     ldr w9, [x20, #92]
     cbnz w9, .Lbad_table
     ldr x9, [x20, #96]
     cbz x9, .Lbad_table
     ldr x9, [x20, #104]
     cbz x9, .Lbad_table
-    str wzr, [sp, #420]
-    str xzr, [sp, #512]
-    str xzr, [sp, #520]
-    str xzr, [sp, #528]
+    str wzr, [x29, #420]
+    str xzr, [x29, #512]
+    str xzr, [x29, #520]
+    str xzr, [x29, #528]
 .Lmodes_initialized:
     ldr x21, [x19, #8]
     ldr x28, [x19, #16]
@@ -239,7 +290,7 @@ ENTRY(asast_parse_ambiguous):
     cmp w9, #3
     b.lo .Lnames_initialized
 .Lcontext_metadata:
-    ldr x9, [sp, #2304]
+    ldr x9, [x29, #2304]
     cbz x9, .Lbad_argument
     ldr w10, [x20, #116]
     cbnz w10, .Lbad_table
@@ -295,12 +346,65 @@ ENTRY(asast_parse_ambiguous):
     str wzr, [x10]
     mov w10, #1
     str w10, [x9, #28]
+    /* Cache context table pointers and allocate O(1) name hash table if needed. */
+    ldr x10, [x20, #128]
+    str x10, [x29, #488]
+    ldr x10, [x20, #136]
+    str x10, [x29, #496]
+    mov w14, #2                  /* runtime_flags bit 1: has_context */
+    ldr w10, [x20, #112]
+    str w10, [x29, #428]
+    cbz w10, .Lcheck_active_conflicts
+    orr w14, w14, #4             /* runtime_flags bit 2: has_classifiers */
+    ldr x11, [x20, #120]
+    ldr w12, [x11]
+    str w12, [x29, #432]
+    sub sp, sp, #1024
+    mov x11, sp
+    str x11, [x29, #448]
+    movi v0.16b, #0xff
+    mov w12, #16
+.Linit_name_hash:
+    stp q0, q0, [x11], #32
+    stp q0, q0, [x11], #32
+    subs w12, w12, #1
+    b.ne .Linit_name_hash
+.Lcheck_active_conflicts:
+    ldr w10, [x20]
+    cmp w10, #5
+    b.ne .Lcheck_abi4_conflicts
+    orr w14, w14, #8             /* runtime_flags bit 3: is_abi5 */
+.Lcheck_abi4_conflicts:
+    cmp w10, #4
+    b.lo .Lstore_runtime_flags
+    ldr x11, [x29, #2328]
+    cbz x11, .Lstore_runtime_flags
+    ldr w12, [x11, #28]
+    cbnz w12, .Lstore_runtime_flags
+    ldr w12, [x20, #144]
+    cbz w12, .Lstore_runtime_flags
+    orr w14, w14, #1             /* runtime_flags bit 0: has_active_conflicts */
+    ldr x12, [x20, #152]
+    str x12, [x29, #504]
+    /* Allocate 57,344B (8192B checkpoints + 49152B stack undo) with 4KB probing. */
+    mov w12, #14
+.Lprobe_cp_stack:
+    sub sp, sp, #4096
+    ldr wzr, [sp]
+    subs w12, w12, #1
+    b.ne .Lprobe_cp_stack
+    mov x12, sp
+    str x12, [x29, #456]
+    add x12, x12, #8192
+    str x12, [x29, #464]
+.Lstore_runtime_flags:
+    str w14, [x29, #436]
 .Lnames_initialized:
     ldr x21, [x20, #48]
     ldr x24, [x20, #72]
     /* Keep action and flag tables in registers throughout parsing. */
-    stp wzr, wzr, [sp, #112]
-    str wzr, [sp, #120]
+    stp wzr, wzr, [x29, #112]
+    str wzr, [x29, #120]
     ldr x9, [x20, #72]
     ldr w10, [x20, #8]
     mov w11, #2
@@ -309,13 +413,13 @@ ENTRY(asast_parse_ambiguous):
     b.hs .Llayout_symbols_done
     ldr w12, [x9, x11, lsl #2]
     tbz w12, #2, .Llayout_check_indent
-    str w11, [sp, #112]
+    str w11, [x29, #112]
 .Llayout_check_indent:
     tbz w12, #3, .Llayout_check_dedent
-    str w11, [sp, #116]
+    str w11, [x29, #116]
 .Llayout_check_dedent:
     tbz w12, #4, .Llayout_symbol_next
-    str w11, [sp, #120]
+    str w11, [x29, #120]
 .Llayout_symbol_next:
     add w11, w11, #1
     b .Llayout_symbols
@@ -323,33 +427,125 @@ ENTRY(asast_parse_ambiguous):
     ldr w9, [x20]
     cmp w9, #5
     b.ne .Llayout_prefix_checked
-    ldp w9, w10, [sp, #112]
-    ldr w11, [sp, #120]
+    ldp w9, w10, [x29, #112]
+    ldr w11, [x29, #120]
     orr w9, w9, w10
     orr w9, w9, w11
     cbnz w9, .Lbad_table
 .Llayout_prefix_checked:
-    ldr w9, [sp, #112]
+    ldr w9, [x29, #112]
     cbz w9, .Llayout_initialized
-    ldr w10, [sp, #116]
-    ldr w11, [sp, #120]
+    ldr w10, [x29, #116]
+    ldr w11, [x29, #120]
     cbz w10, .Lbad_table
     cbz w11, .Lbad_table
     str wzr, [x19, #68]
-    stp wzr, wzr, [sp, #124]
-    stp wzr, wzr, [sp, #132]
+    stp wzr, wzr, [x29, #124]
+    stp wzr, wzr, [x29, #132]
     mov w9, #1
-    str w9, [sp, #140]
-    str wzr, [sp, #160]
+    str w9, [x29, #140]
+    str wzr, [x29, #160]
+    ldr w9, [x29, #436]
+    orr w9, w9, #16              /* runtime_flags bit 4: has_layout */
+    str w9, [x29, #436]
 .Llayout_initialized:
     mov w9, #-1
     stp wzr, w9, [x23]
     mov w27, #1
     mov x25, #0
     mov x26, #0
+    ldr x9, [x29, #2336]
+    cbz x9, .Lresume_init_done
+    ldr x10, [x9]
+    cbz x10, .Lresume_init_done
+    ldr w10, [x9, #8]
+    cbz w10, .Lresume_init_done
+    ldr w10, [x29, #436]
+    orr w10, w10, #64            /* runtime_flags bit 6: capture_enabled */
+    ldr w11, [x9, #32]
+    cbnz w11, .Lresume_activate
+    /* Fresh parse with snapshot capture enabled: reset capture cursor. */
+    str wzr, [x9, #12]
+    ldr w11, [x9, #16]
+    str w11, [x9, #20]
+    str w11, [x29, #2344]
+    str wzr, [x9, #24]
+    str wzr, [x9, #28]
+    str w10, [x29, #436]
+    b .Lresume_init_done
+.Lresume_activate:
+    orr w10, w10, #32            /* runtime_flags bit 5: resume_active */
+    str w10, [x29, #436]
+    ldr w11, [x9, #20]
+    str w11, [x29, #2344]
+    ldr w11, [x9, #36]           /* resume_snap_idx */
+    ldr x12, [x9]                /* snaps base */
+    add x12, x12, x11, lsl #9
+    add x12, x12, x11, lsl #7    /* snap_ptr = snaps + idx * 640 */
+    ldp w25, w26, [x12]          /* src_pos, tok_idx */
+    ldp w17, w27, [x12, #8]      /* node_count, stack_len */
+    ldr w11, [x9, #40]           /* resume_reused_tokens */
+    str w11, [x19, #88]
+    /* Restore mode frame 0 if mode grammar. */
+    ldr w11, [x29, #416]
+    cbz w11, .Lresume_check_layout
+    str wzr, [x29, #420]
+    ldp x0, x1, [x12, #72]
+    str x0, [x29, #512]
+    str x1, [x29, #520]
+    ldr x0, [x12, #88]
+    str x0, [x29, #528]
+    ldr w0, [x12, #96]
+    str w0, [x29, #2048]
+.Lresume_check_layout:
+    tbz w10, #4, .Lresume_check_names
+    str w26, [x19, #68]          /* layout fresh-lex appends at tok_idx */
+    ldp w0, w1, [x12, #24]       /* depth, brackets */
+    stp w0, w1, [x29, #124]
+    ldp w0, w1, [x12, #32]       /* line_start_offset, at_line_start */
+    str w0, [x29, #132]
+    str wzr, [x29, #136]         /* pending = 0 */
+    str w1, [x29, #140]
+    ldp x0, x1, [x12, #40]       /* indent_stack[0..4] */
+    stp x0, x1, [x29, #160]
+    ldp x0, x1, [x12, #56]       /* indent_stack[4..8] */
+    stp x0, x1, [x29, #176]
+.Lresume_check_names:
+    tbz w10, #1, .Lresume_init_done
+    ldr w11, [x12, #16]          /* snap.binding_count */
+    cbz w11, .Lresume_init_done
+    ldr x1, [x29, #2304]
+    str w11, [x1, #12]           /* names->binding_count = snap.binding_count */
+    ldr x13, [x29, #448]         /* hash_table_ptr */
+    cbz x13, .Lresume_init_done
+    ldr x14, [x1]                /* bindings base */
+    ldr x15, [x19, #8]           /* source base */
+    mov w0, #0
+.Lresume_rebuild_hash:
+    add x2, x14, x0, lsl #4
+    ldp w4, w7, [x2]
+    sub w5, w7, w4
+    ldrb w6, [x15, x4]
+    sub w7, w7, #1
+    ldrb w7, [x15, x7]
+    eor w6, w6, w5
+    eor w6, w6, w7, lsl #3
+    and w6, w6, #255
+    ldr w7, [x13, x6, lsl #2]
+    str w7, [x2, #12]
+    str w0, [x13, x6, lsl #2]
+    add w0, w0, #1
+    cmp w0, w11
+    b.lo .Lresume_rebuild_hash
+.Lresume_init_done:
+    ldr w16, [x29, #436]
 .Lconsume:
-    ldr w9, [sp, #112]
-    cbnz w9, .Lconsume_layout
+    tbz w16, #6, .Lconsume_fetch
+    ldr w10, [x29, #2344]        /* cached next_capture_tok */
+    cmp w26, w10
+    b.hs .Ltry_capture
+.Lconsume_fetch:
+    tbnz w16, #4, .Lconsume_layout
     bl .Lnext_token
     b .Lconsumed_token
 .Lconsume_layout:
@@ -357,20 +553,24 @@ ENTRY(asast_parse_ambiguous):
 .Lconsumed_token:
     cmn w0, #1
     b.eq .Lreturn_status
-    stp w0, w1, [sp, #96]
-    str w2, [sp, #104]
+    stp w0, w1, [x29, #96]
+    str w2, [x29, #104]
     ldr x30, [x20, #8]
+    ldr w16, [x29, #436]
 .Laction:
     sub w9, w27, #1
     add x9, x23, x9, lsl #3
     ldr w9, [x9]
-    ldr w10, [x20, #16]
-    cmp w9, w10
-    b.hs .Lbad_table
 .Laction_valid_state:
-    ldr w11, [sp, #96]
-    ldr x12, [sp, #2304]
-    cbz x12, .Lname_classified
+    ldr w11, [x29, #96]
+    tbz w16, #2, .Lname_classified
+    ldr w12, [x29, #428]
+    cmp w12, #1
+    b.ne .Lcall_classify_name
+    ldr w13, [x29, #432]
+    cmp w11, w13
+    b.ne .Lname_classified
+.Lcall_classify_name:
     mov w0, w11
     bl .Lclassify_name
     cmn w0, #1
@@ -378,17 +578,16 @@ ENTRY(asast_parse_ambiguous):
     mov w11, w0
     ldr x30, [x20, #8]
 .Lname_classified:
-    str w11, [sp, #2312]
+    str w11, [x29, #2312]
     cmp w11, w30
     b.hs .Lbad_table
+.Laction_classified_fast:
     umaddl x9, w9, w30, x11
     ldr w10, [x21, x9, lsl #2]
     /* Preserve every raw action, including reductions. Commit a prefix only once. */
     cbnz w10, .Lprefix_checked
-    ldr w12, [x20]
-    cmp w12, #5
-    b.ne .Lprefix_checked
-    ldr w12, [sp, #96]
+    tbz w16, #3, .Lprefix_checked
+    ldr w12, [x29, #96]
     cmp w11, w12
     b.ne .Lprefix_checked
     ldr x12, [x20, #176]
@@ -424,7 +623,7 @@ ENTRY(asast_parse_ambiguous):
     add x2, x2, x0
     ldr w3, [x21, x2, lsl #2]
     cbz w3, .Lprefix_checked
-    ldp w4, w5, [sp, #100]
+    ldp w4, w5, [x29, #100]
     sub w6, w5, w4
     cmp w1, w6
     b.hs .Lbad_table
@@ -448,7 +647,7 @@ ENTRY(asast_parse_ambiguous):
     cmp w6, w11
     b.ne .Lbad_table
     ldr w6, [x7, #4]
-    ldr w8, [sp, #100]
+    ldr w8, [x29, #100]
     cmp w6, w8
     b.ne .Lbad_table
     ldr w6, [x7, #8]
@@ -469,31 +668,20 @@ ENTRY(asast_parse_ambiguous):
     add w14, w14, #1
     b .Lprefix_modes
 .Lprefix_commit:
-    str w0, [sp, #96]
-    str w0, [sp, #2312]
-    str w4, [sp, #104]
+    str w0, [x29, #96]
+    str w0, [x29, #2312]
+    str w4, [x29, #104]
     str w0, [x7]
     str w4, [x7, #8]
     mov w25, w4
     mov x9, x2
     mov w10, w3
 .Lprefix_checked:
-    ldr x12, [sp, #2304]
-    cbz x12, .Laction_named
-    ldr x12, [x20, #136]
-    ldr w12, [x12, x9, lsl #2]
-    str w12, [sp, #2320]
-.Laction_named:
-    ldr w14, [x20]
-    cmp w14, #4
-    b.lo .Laction_ready
-    ldr x12, [sp, #2328]
-    cbz x12, .Laction_ready
-    ldr w14, [x12, #28]
-    cbnz w14, .Laction_ready
-    ldr x13, [x20, #152]
+    tbz w16, #0, .Laction_ready
+    ldr x13, [x29, #504]
     ldr w8, [x13, x9, lsl #2]
     cbz w8, .Laction_ready
+    ldr x12, [x29, #2328]
     sub w8, w8, #1
     ldr x13, [x20, #160]
     add x13, x13, x8, lsl #4
@@ -527,8 +715,70 @@ ENTRY(asast_parse_ambiguous):
     str w1, [x12, #12]
     mov w4, #0
 .Lambiguity_decision_ready:
-    add w0, w0, #1
-    str w0, [x12, #16]
+    add w1, w0, #1
+    str w1, [x12, #16]
+    /* Push an in-place rollback checkpoint whenever untried choices remain. */
+    add w2, w4, #1
+    cmp w2, w15
+    b.hs .Lambiguity_select_action
+    ldr x6, [x29, #456]
+    cbz x6, .Lambiguity_select_action
+    ldr w5, [x29, #440]
+    cmp w5, #64
+    b.lo .Lambiguity_cp_slot
+    mov w5, #0
+    str wzr, [x29, #444]
+.Lambiguity_cp_slot:
+    add x6, x6, x5, lsl #7
+    stp w0, w8, [x6]
+    stp w4, w15, [x6, #8]
+    stp w14, w27, [x6, #16]
+    stp w17, w25, [x6, #24]
+    ldr w7, [x19, #68]
+    stp w26, w7, [x6, #32]
+    ldp w1, w2, [x29, #96]
+    stp w1, w2, [x6, #40]
+    ldr w1, [x29, #104]
+    ldr w2, [x29, #2312]
+    stp w1, w2, [x6, #48]
+    str x9, [x6, #56]
+    ldr x1, [x29, #2304]
+    ldr w2, [x1, #12]
+    ldr w3, [x1, #28]
+    stp w2, w3, [x6, #64]
+    ldr w2, [x29, #444]
+    ldr w3, [x19, #76]
+    stp w2, w3, [x6, #72]
+    ldr w2, [x19, #92]
+    ldr w3, [x29, #420]
+    stp w2, w3, [x6, #80]
+    cbz w26, .Lambiguity_cp_no_prev_tok
+    sub w1, w26, #1
+    ldr x2, [x19, #56]
+    add x2, x2, x1, lsl #4
+    ldr w1, [x2]
+    ldr w2, [x2, #8]
+    stp w1, w2, [x6, #88]
+    b .Lambiguity_cp_mode
+.Lambiguity_cp_no_prev_tok:
+    stp wzr, wzr, [x6, #88]
+.Lambiguity_cp_mode:
+    ldr w1, [x29, #416]
+    cbz w1, .Lambiguity_cp_done
+    add x1, x29, #512
+    add w2, w3, w3, lsl #1
+    add x1, x1, x2, lsl #3
+    ldp x2, x7, [x1]
+    stp x2, x7, [x6, #96]
+    ldr x2, [x1, #16]
+    add x1, x29, #2048
+    ldr w7, [x1, x3, lsl #2]
+    str x2, [x6, #112]
+    str w7, [x6, #120]
+.Lambiguity_cp_done:
+    add w5, w5, #1
+    str w5, [x29, #440]
+.Lambiguity_select_action:
     add w14, w14, w4
     ldr x13, [x20, #168]
     ldr w10, [x13, x14, lsl #2]
@@ -539,6 +789,12 @@ ENTRY(asast_parse_ambiguous):
     cbz w10, .Lsyntax_error
     tbnz w10, #31, .Lreduce
 
+    /* Shift path: load scope_actions only on shifts, never on reductions. */
+    tbz w16, #1, .Lshift_no_scope
+    ldr x12, [x29, #496]
+    ldr w12, [x12, x9, lsl #2]
+    str w12, [x29, #2320]
+.Lshift_no_scope:
     sub w10, w10, #1
     ldr w9, [x20, #16]
     cmp w10, w9
@@ -546,12 +802,13 @@ ENTRY(asast_parse_ambiguous):
     ldr w9, [x19, #48]
     cmp w27, w9
     b.hs .Lstack_full
-    ldr w0, [sp, #2312]
+    ldr w0, [x29, #2312]
     ldr w1, [x24, x0, lsl #2]
     and w1, w1, #1
-    ldp w2, w3, [sp, #100]
+    ldp w2, w3, [x29, #100]
     cmp w0, #1
     b.ne .Lshift_allocate
+    tbnz w16, #5, .Lresume_fallback
     orr w1, w1, #6
     bl .Lrecord_error
     ldr x30, [x20, #8]
@@ -569,9 +826,8 @@ ENTRY(asast_parse_ambiguous):
     stp w10, w17, [x9]
     add w17, w17, #1
     add w27, w27, #1
-    ldr x9, [sp, #2304]
-    cbz x9, .Lconsume
-    ldr w0, [sp, #2320]
+    tbz w16, #1, .Lconsume
+    ldr w0, [x29, #2320]
     cbz w0, .Lconsume
     bl .Lname_scope_action
     cmn w0, #1
@@ -584,8 +840,8 @@ ENTRY(asast_parse_ambiguous):
     ldr w10, [x20, #20]
     cmp w9, w10
     b.hs .Lbad_table
-    str w9, [sp, #2316]
-    ldr x10, [x20, #64]
+    str w9, [x29, #2316]
+    ldr x10, [x29, #472]
     add x10, x10, x9, lsl #3
     ldp w10, w11, [x10]
     cmp w10, w30
@@ -597,9 +853,38 @@ ENTRY(asast_parse_ambiguous):
     b.hs .Lbad_table
     sub w9, w27, w11
     add x12, x23, x9, lsl #3
+    /* Log popped stack entries when an in-place ambiguity checkpoint is active. */
+    tbz w16, #0, .Lreduce_undo_done
+    cbz w11, .Lreduce_undo_done
+    ldr w5, [x29, #440]
+    cbz w5, .Lreduce_undo_done
+    ldr w6, [x29, #444]
+    add w7, w6, w11
+    cmp w7, #4096
+    b.hi .Lreduce_undo_overflow
+    ldr x8, [x29, #464]
+    add w15, w6, w6, lsl #1
+    add x8, x8, x15, lsl #2
+    mov w14, #0
+.Lreduce_undo_loop:
+    add w15, w9, w14
+    add x0, x12, x14, lsl #3
+    ldp w1, w2, [x0]
+    stp w15, w1, [x8]
+    str w2, [x8, #8]
+    add x8, x8, #12
+    add w14, w14, #1
+    cmp w14, w11
+    b.lo .Lreduce_undo_loop
+    str w7, [x29, #444]
+    b .Lreduce_undo_done
+.Lreduce_undo_overflow:
+    str wzr, [x29, #440]
+    str wzr, [x29, #444]
+.Lreduce_undo_done:
     cmp w11, #1
     b.eq .Lreduce_single
-    ldr w2, [sp, #100]
+    ldr w2, [x29, #100]
     mov w3, w2
     ldr w1, [x24, x10, lsl #2]
     and w1, w1, #1
@@ -633,9 +918,9 @@ ENTRY(asast_parse_ambiguous):
     ldr w7, [x12, #4]
     cmp w7, w13
     b.hs .Lbad_table
-    add x16, x22, x7, lsl #5
-    ldr w6, [x16, #4]
-    str w13, [x16, #28]
+    add x5, x22, x7, lsl #5
+    ldr w6, [x5, #4]
+    str w13, [x5, #28]
     str w7, [x14, #16]
     mov w15, #1
 .Lreduce_children:
@@ -647,8 +932,8 @@ ENTRY(asast_parse_ambiguous):
     ldr w9, [x8, #4]
     orr w6, w6, w9
     str w13, [x8, #28]
-    str w7, [x16, #24]
-    mov x16, x8
+    str w7, [x5, #24]
+    mov x5, x8
     add w15, w15, #1
     cmp w15, w11
     b.lo .Lreduce_children
@@ -661,13 +946,10 @@ ENTRY(asast_parse_ambiguous):
     str w9, [x14, #4]
 .Lreduce_goto_ready:
     ldr w9, [x12, #-8]
-    ldr w4, [x20, #16]
-    cmp w9, w4
-    b.hs .Lbad_table
     sub w10, w10, w30
     lsr x4, x30, #32
     umaddl x9, w9, w4, x10
-    ldr x4, [x20, #56]
+    ldr x4, [x29, #480]
     ldr w9, [x4, x9, lsl #2]
     ldr w4, [x20, #16]
     cmp w9, w4
@@ -678,22 +960,29 @@ ENTRY(asast_parse_ambiguous):
     b.hs .Lstack_full
     stp w9, w13, [x12]
     add w27, w5, #1
-    ldr x12, [sp, #2304]
-    cbz x12, .Laction_valid_state
-    ldr w0, [sp, #2316]
+    tbz w16, #1, .Lreduce_fast_next
+    ldr x12, [x29, #488]
+    ldr w0, [x29, #2316]
+    add x2, x12, x0, lsl #4
+    ldp x3, x4, [x2]
+    orr x5, x3, x4
+    cbz x5, .Lreduce_fast_next
     mov w1, w13
     bl .Lname_reduce_action
     cmn w0, #1
     b.eq .Lreturn_status
     ldr x30, [x20, #8]
     b .Laction
+.Lreduce_fast_next:
+    ldr w11, [x29, #2312]
+    b .Laction_classified_fast
 
 /* Unit productions still emit their complete wrapper node. Link one child directly. */
 .Lreduce_single:
-    ldr w16, [x12, #4]
-    cmp w16, w17
+    ldr w5, [x12, #4]
+    cmp w5, w17
     b.hs .Lbad_table
-    add x14, x22, x16, lsl #5
+    add x14, x22, x5, lsl #5
     ldp w2, w3, [x14, #8]
     ldr w1, [x24, x10, lsl #2]
     and w1, w1, #1
@@ -708,7 +997,7 @@ ENTRY(asast_parse_ambiguous):
     add x6, x22, x13, lsl #5
     stp w10, w1, [x6]
     stp w2, w3, [x6, #8]
-    stp w16, w16, [x6, #16]
+    stp w5, w5, [x6, #16]
     mov w7, #-1
     stp w7, w7, [x6, #24]
     str w13, [x14, #28]
@@ -716,7 +1005,7 @@ ENTRY(asast_parse_ambiguous):
     b .Lreduce_goto_ready
 
 .Lsyntax_error:
-    ldr x9, [sp, #2328]
+    ldr x9, [x29, #2328]
     cbz x9, .Lsyntax_recover
     ldr w10, [x20]
     cmp w10, #4
@@ -725,17 +1014,173 @@ ENTRY(asast_parse_ambiguous):
     cbnz w10, .Lsyntax_recover
     ldr w10, [x9, #16]
     cbz w10, .Lsyntax_recover
+    /* Try O(rollback_distance) in-place checkpoint rollback before full restart. */
+    ldr w5, [x29, #440]
+    cbz w5, .Lsyntax_full_restart
+    sub w5, w5, #1
+    ldr x6, [x29, #456]
+    add x6, x6, x5, lsl #7
+    ldp w0, w1, [x9, #20]
+    cmp w1, w0
+    b.hs .Lambiguity_capacity
+    add w1, w1, #1
+    str w1, [x9, #24]
+    ldp w4, w15, [x6, #8]
+    add w4, w4, #1
+    str w4, [x6, #8]
+    add w0, w4, #1
+    cmp w0, w15
+    cinc w5, w5, lo
+    str w5, [x29, #440]
+    ldr w2, [x6]
+    ldr x3, [x9]
+    add x3, x3, x2, lsl #3
+    str w4, [x3, #4]
+    add w2, w2, #1
+    stp w2, w2, [x9, #12]
+    /* Rewind popped stack entries and restore parent/next_sibling on pre-checkpoint nodes. */
+    ldr w7, [x29, #444]
+    ldr w8, [x6, #72]
+    ldr w17, [x6, #24]
+    ldr x10, [x29, #464]
+    mov w14, #-1
+.Lrollback_undo_loop:
+    cmp w7, w8
+    b.ls .Lrollback_undo_done
+    sub w7, w7, #1
+    add w11, w7, w7, lsl #1
+    add x11, x10, x11, lsl #2
+    ldp w0, w1, [x11]
+    ldr w2, [x11, #8]
+    add x13, x23, x0, lsl #3
+    stp w1, w2, [x13]
+    cmp w2, w17
+    b.hs .Lrollback_undo_loop
+    add x13, x22, x2, lsl #5
+    stp w14, w14, [x13, #24]
+    b .Lrollback_undo_loop
+.Lrollback_undo_done:
+    cbz w5, .Lrollback_zero_undo
+    str w8, [x29, #444]
+    b .Lrollback_names
+.Lrollback_zero_undo:
+    str wzr, [x29, #444]
+.Lrollback_names:
+    ldr x1, [x29, #2304]
+    cbz x1, .Lrollback_modes
+    ldr w14, [x1, #12]
+    ldp w10, w11, [x6, #64]
+    ldr x12, [x29, #448]
+    cbz x12, .Lrollback_names_store
+    cmp w14, w10
+    b.ls .Lrollback_names_store
+    ldr x13, [x1]
+    ldr x15, [x19, #8]
+.Lrollback_hash_unlink:
+    sub w14, w14, #1
+    add x0, x13, x14, lsl #4
+    ldp w2, w3, [x0]
+    ldr w7, [x0, #12]
+    sub w3, w3, w2
+    ldrb w8, [x15, x2]
+    add w2, w2, w3
+    sub w2, w2, #1
+    ldrb w2, [x15, x2]
+    eor w8, w8, w3
+    eor w8, w8, w2, lsl #3
+    and w8, w8, #255
+    str w7, [x12, x8, lsl #2]
+    cmp w14, w10
+    b.hi .Lrollback_hash_unlink
+.Lrollback_names_store:
+    str w10, [x1, #12]
+    str w11, [x1, #28]
+.Lrollback_modes:
+    ldr w0, [x29, #416]
+    cbz w0, .Lrollback_core
+    ldr w3, [x6, #84]
+    str w3, [x29, #420]
+    add x1, x29, #512
+    add w2, w3, w3, lsl #1
+    add x1, x1, x2, lsl #3
+    ldp x2, x7, [x6, #96]
+    stp x2, x7, [x1]
+    ldr x2, [x6, #112]
+    str x2, [x1, #16]
+    ldr w7, [x6, #120]
+    add x1, x29, #2048
+    str w7, [x1, x3, lsl #2]
+.Lrollback_core:
+    ldr w27, [x6, #20]
+    ldr w25, [x6, #28]
+    ldp w26, w0, [x6, #32]
+    str w0, [x19, #68]
+    cbz w26, .Lrollback_lookahead
+    sub w1, w26, #1
+    ldr x2, [x19, #56]
+    add x2, x2, x1, lsl #4
+    ldp w0, w1, [x6, #88]
+    str w0, [x2]
+    str w1, [x2, #8]
+.Lrollback_lookahead:
+    /* Discard any prefix snapshots captured past the rollback point w26. */
+    ldr x1, [x29, #2336]
+    cbz x1, .Lrollback_snaps_done
+    ldr w2, [x1, #12]
+    cbz w2, .Lrollback_snaps_done
+    ldr x3, [x1]
+.Lrollback_snaps_loop:
+    sub w7, w2, #1
+    add x8, x3, x7, lsl #9
+    add x8, x8, x7, lsl #7
+    ldr w0, [x8, #4]             /* snap.tok_idx */
+    cmp w0, w26
+    b.ls .Lrollback_snaps_store
+    mov w2, w7
+    cbnz w2, .Lrollback_snaps_loop
+    str wzr, [x1, #12]
+    ldr w0, [x1, #16]
+    str w0, [x1, #20]
+    str w0, [x29, #2344]
+    b .Lrollback_snaps_done
+.Lrollback_snaps_store:
+    str w2, [x1, #12]
+    ldr w7, [x1, #16]
+    add w0, w0, w7
+    str w0, [x1, #20]
+    str w0, [x29, #2344]
+.Lrollback_snaps_done:
+    ldp w0, w1, [x6, #40]
+    stp w0, w1, [x29, #96]
+    ldp w0, w1, [x6, #48]
+    str w0, [x29, #104]
+    str w1, [x29, #2312]
+    ldr w0, [x6, #76]
+    str w0, [x19, #76]
+    ldr w0, [x6, #80]
+    str w0, [x19, #92]
+    ldr x9, [x6, #56]
+    ldr w14, [x6, #16]
+    add w14, w14, w4
+    ldr x13, [x20, #168]
+    ldr w10, [x13, x14, lsl #2]
+    ldr x30, [x20, #8]
+    ldr w16, [x29, #436]
+    b .Laction_ready
+.Lsyntax_full_restart:
+    tbnz w16, #5, .Lresume_fallback
     mov w0, #11
     b .Lstore_status
 .Lsyntax_recover:
+    tbnz w16, #5, .Lresume_fallback
     mov w0, #1
     mov w1, #7
-    ldp w2, w3, [sp, #100]
+    ldp w2, w3, [x29, #100]
     bl .Lnew_node
     cmn w0, #1
     b.eq .Lreturn_status
     bl .Lrecord_error
-    ldr w9, [sp, #96]
+    ldr w9, [x29, #96]
     cbnz w9, .Lconsume
     ldr w0, [x20, #28]
     mov w1, #7
@@ -746,7 +1191,7 @@ ENTRY(asast_parse_ambiguous):
     b.eq .Lreturn_status
     b .Lfinish
 .Laccept:
-    ldr x9, [sp, #2304]
+    ldr x9, [x29, #2304]
     cbz x9, .Laccept_names_valid
     ldr w10, [x19, #76]
     cbnz w10, .Laccept_names_valid
@@ -754,7 +1199,7 @@ ENTRY(asast_parse_ambiguous):
     cmp w10, #1
     b.ne .Lbad_table
 .Laccept_names_valid:
-    ldr w9, [sp, #96]
+    ldr w9, [x29, #96]
     cbnz w9, .Lbad_table
     cmp w27, #2
     b.ne .Lbad_table
@@ -941,27 +1386,116 @@ ENTRY(asast_parse_ambiguous):
     b .Lstore_status
 .Lambiguity_capacity:
     mov w0, #10
+    b .Lstore_status
+.Lresume_fallback:
+    mov w0, #12
 .Lstore_status:
     str w0, [x19, #80]
 .Lreturn_status:
     str w17, [x19, #36]
     str w27, [x19, #52]
     ldr w0, [x19, #80]
-    ldp x19, x20, [sp, #16]
-    ldp x21, x22, [sp, #32]
-    ldp x23, x24, [sp, #48]
-    ldp x25, x26, [sp, #64]
-    ldp x27, x28, [sp, #80]
-    ldp x29, x30, [sp]
-    add sp, sp, #2336
+    mov sp, x29
+    ldp x19, x20, [x29, #16]
+    ldp x21, x22, [x29, #32]
+    ldp x23, x24, [x29, #48]
+    ldp x25, x26, [x29, #64]
+    ldp x27, x28, [x29, #80]
+    ldp x29, x30, [x29]
+    add sp, sp, #2352
     ret
 .Lnull_argument:
     mov w0, #2
     ret
 
-/* Cached token IDs stay raw. Recheck names after every LR reduction. Preserve x9. */
+/* Cold out-of-line prefix snapshot capture (zero token-array scanning). */
+.Ltry_capture:
+    cmp x25, x28
+    b.hs .Lconsume_fetch
+    ldr w0, [x19, #76]
+    cbnz w0, .Lcap_disable
+    cmp w27, #64
+    b.hi .Lconsume_fetch
+    ldr x9, [x29, #2336]
+    ldp w0, w1, [x9, #8]         /* w0 = snap_cap, w1 = snap_count */
+    cmp w1, w0
+    b.hs .Lcap_disable
+    ldr w0, [x29, #416]
+    cbz w0, .Lcap_check_layout
+    ldr w0, [x29, #420]
+    cbnz w0, .Lconsume_fetch
+    ldr w0, [x29, #532]          /* frame[0].delimiter_state */
+    cbnz w0, .Lconsume_fetch
+.Lcap_check_layout:
+    tbz w16, #4, .Lcap_check_context
+    ldr w0, [x29, #136]          /* pending must be 0 */
+    cbnz w0, .Lconsume_fetch
+    ldr w0, [x29, #124]          /* depth must be <= 7 */
+    cmp w0, #7
+    b.hi .Lconsume_fetch
+.Lcap_check_context:
+    mov w4, #0                   /* binding_count */
+    mov w5, #0                   /* decision_count */
+    tbz w16, #1, .Lcap_write
+    ldr x0, [x29, #2304]
+    ldr w2, [x0, #28]            /* scope_count */
+    cmp w2, #1
+    b.ne .Lconsume_fetch
+    ldr w4, [x0, #12]            /* binding_count */
+    ldr x0, [x29, #2328]
+    cbz x0, .Lcap_write
+    ldr w5, [x0, #16]            /* active_depth */
+.Lcap_write:
+    ldr x6, [x9]                 /* snaps base */
+    add x6, x6, x1, lsl #9
+    add x6, x6, x1, lsl #7       /* snap_ptr = snaps + snap_count * 640 */
+    stp w25, w26, [x6]
+    stp w17, w27, [x6, #8]
+    stp w4, w5, [x6, #16]
+    tbz w16, #4, .Lcap_write_mode
+    ldp w0, w2, [x29, #124]      /* depth, brackets */
+    stp w0, w2, [x6, #24]
+    ldr w0, [x29, #132]          /* line_start_offset */
+    ldr w2, [x29, #140]          /* at_line_start */
+    stp w0, w2, [x6, #32]
+    ldp x0, x2, [x29, #160]      /* indent_stack[0..4] */
+    stp x0, x2, [x6, #40]
+    ldp x0, x2, [x29, #176]      /* indent_stack[4..8] */
+    stp x0, x2, [x6, #56]
+.Lcap_write_mode:
+    ldr w0, [x29, #416]
+    cbz w0, .Lcap_copy_stack
+    ldr x0, [x29, #512]
+    ldr x2, [x29, #520]
+    stp x0, x2, [x6, #72]
+    ldr x0, [x29, #528]
+    str x0, [x6, #88]
+    ldr w0, [x29, #2048]
+    str w0, [x6, #96]
+.Lcap_copy_stack:
+    add x7, x6, #128
+    mov w0, #0
+.Lcap_stack_loop:
+    ldr x2, [x23, x0, lsl #3]
+    str x2, [x7, x0, lsl #3]
+    add w0, w0, #1
+    cmp w0, w27
+    b.lo .Lcap_stack_loop
+    add w1, w1, #1
+    str w1, [x9, #12]            /* snap_count += 1 */
+    ldr w0, [x9, #16]            /* capture_stride */
+    add w0, w26, w0
+    str w0, [x9, #20]            /* next_capture_tok = tok_idx + stride */
+    str w0, [x29, #2344]
+    b .Lconsume_fetch
+.Lcap_disable:
+    mov w0, #-1
+    str w0, [x29, #2344]
+    b .Lconsume_fetch
+
+/* Cached token IDs stay raw. O(1) hash-indexed name lookup. Preserve x9. */
 .Lclassify_name:
-    ldr w1, [x20, #112]
+    ldr w1, [x29, #428]
     cbz w1, .Lname_unchanged
     ldr x2, [x20, #120]
 .Lname_candidate:
@@ -973,41 +1507,64 @@ ENTRY(asast_parse_ambiguous):
 .Lname_unchanged:
     ret
 .Lname_candidate_found:
-    ldp w6, w7, [sp, #100]
+    ldp w6, w7, [x29, #100]
     cmp w6, w7
     b.hs .Lname_invalid
     cmp w7, w28
     b.hi .Lname_invalid
-    ldr x1, [sp, #2304]
+    ldr x1, [x29, #2304]
     ldr w2, [x1, #12]
-    ldr x1, [x1]
-    /* Reduction actions validate every stored span and terminal before insertion. */
-.Lname_binding_next:
     cbz w2, .Lname_unchanged
-    sub w2, w2, #1
+    ldr x1, [x1]
+    ldr x8, [x19, #8]
+    sub w7, w7, w6
+    ldrb w12, [x8, x6]
+    add w13, w6, w7
+    sub w13, w13, #1
+    ldrb w13, [x8, x13]
+    eor w12, w12, w7
+    eor w12, w12, w13, lsl #3
+    and w12, w12, #255
+    ldr x13, [x29, #448]
+    ldr w2, [x13, x12, lsl #2]
+.Lname_binding_next:
+    cmn w2, #1
+    b.eq .Lname_unchanged
     add x3, x1, x2, lsl #4
     ldp w4, w5, [x3]
     sub w5, w5, w4
-    ldp w6, w7, [sp, #100]
-    sub w7, w7, w6
     cmp w5, w7
-    b.ne .Lname_binding_next
-    ldr x8, [x19, #8]
+    b.ne .Lname_binding_step
     add x4, x8, x4
-    add x6, x8, x6
-.Lname_compare:
+    add x14, x8, x6
+    cmp w5, #8
+    b.lo .Lname_compare_byte
+.Lname_compare_8:
+    ldr x10, [x4], #8
+    ldr x11, [x14], #8
+    cmp x10, x11
+    b.ne .Lname_binding_step
+    sub w5, w5, #8
+    cbz w5, .Lname_binding_hit
+    cmp w5, #8
+    b.hs .Lname_compare_8
+.Lname_compare_byte:
     ldrb w10, [x4], #1
-    ldrb w11, [x6], #1
+    ldrb w11, [x14], #1
     cmp w10, w11
-    b.ne .Lname_binding_next
+    b.ne .Lname_binding_step
     subs w5, w5, #1
-    b.ne .Lname_compare
+    b.ne .Lname_compare_byte
+.Lname_binding_hit:
     ldr w0, [x3, #8]
     ret
+.Lname_binding_step:
+    ldr w2, [x3, #12]
+    b .Lname_binding_next
 
 /* Reduction rows select a complete RHS child, never a guessed token spelling. */
 .Lname_reduce_action:
-    ldr x2, [x20, #128]
+    ldr x2, [x29, #488]
     add x2, x2, x0, lsl #4
     ldp w3, w4, [x2]
     ldp w5, w6, [x2, #8]
@@ -1030,7 +1587,7 @@ ENTRY(asast_parse_ambiguous):
     b.hs .Lname_invalid
     ldr w6, [x24, x5, lsl #2]
     tbnz w6, #1, .Lname_invalid
-    ldr x2, [x20, #64]
+    ldr x2, [x29, #472]
     add x2, x2, x0, lsl #3
     ldr w6, [x2, #4]
     cmp w4, w6
@@ -1053,15 +1610,32 @@ ENTRY(asast_parse_ambiguous):
     b.hs .Lname_invalid
     cmp w7, w28
     b.hi .Lname_invalid
-    ldr x1, [sp, #2304]
+    ldr x1, [x29, #2304]
     ldr w6, [x1, #12]
     ldr w3, [x1, #8]
     cmp w6, w3
     b.hs .Lname_bindings_full
     ldr x2, [x1]
     add x2, x2, x6, lsl #4
+    ldr x10, [x29, #448]
+    cbz x10, .Lname_bind_no_hash
+    ldr x8, [x19, #8]
+    sub w11, w7, w4
+    ldrb w12, [x8, x4]
+    sub w13, w7, #1
+    ldrb w13, [x8, x13]
+    eor w12, w12, w11
+    eor w12, w12, w13, lsl #3
+    and w12, w12, #255
+    ldr w13, [x10, x12, lsl #2]
+    stp w4, w7, [x2]
+    stp w5, w13, [x2, #8]
+    str w6, [x10, x12, lsl #2]
+    b .Lname_bind_done
+.Lname_bind_no_hash:
     stp w4, w7, [x2]
     stp w5, wzr, [x2, #8]
+.Lname_bind_done:
     add w6, w6, #1
     str w6, [x1, #12]
     mov w0, #0
@@ -1079,7 +1653,7 @@ ENTRY(asast_parse_ambiguous):
 .Lname_scope_action:
     and w2, w0, #0xffff
     lsr w3, w0, #16
-    ldr x1, [sp, #2304]
+    ldr x1, [x29, #2304]
     ldr w4, [x1, #28]
     cmp w2, w4
     b.hs .Lname_invalid
@@ -1095,6 +1669,43 @@ ENTRY(asast_parse_ambiguous):
     ldr w10, [x8, x5, lsl #2]
     cmp w10, w6
     b.hi .Lname_invalid
+    /* Unlink popped bindings from the O(1) name hash table in LIFO order. */
+    ldr x11, [x29, #448]
+    cbz x11, .Lname_scope_cp_check
+    cmp w6, w10
+    b.ls .Lname_scope_cp_check
+    ldr x12, [x1]
+    ldr x13, [x19, #8]
+    mov w14, w6
+.Lname_scope_unlink:
+    sub w14, w14, #1
+    add x15, x12, x14, lsl #4
+    ldp w0, w4, [x15]
+    ldr w9, [x15, #12]
+    sub w4, w4, w0
+    ldrb w6, [x13, x0]
+    add w0, w0, w4
+    sub w0, w0, #1
+    ldrb w0, [x13, x0]
+    eor w6, w6, w4
+    eor w6, w6, w0, lsl #3
+    and w6, w6, #255
+    str w9, [x11, x6, lsl #2]
+    cmp w14, w10
+    b.hi .Lname_scope_unlink
+.Lname_scope_cp_check:
+    /* If the top checkpoint was inside a popped scope, clear all checkpoints to preserve exact DFS order. */
+    ldr w11, [x29, #440]
+    cbz w11, .Lname_scope_apply_pop
+    sub w13, w11, #1
+    ldr x12, [x29, #456]
+    add x14, x12, x13, lsl #7
+    ldr w14, [x14, #68]
+    cmp w14, w5
+    b.ls .Lname_scope_apply_pop
+    str wzr, [x29, #440]
+    str wzr, [x29, #444]
+.Lname_scope_apply_pop:
     mov w6, w10
     str w6, [x1, #12]
 .Lname_scope_push:
@@ -1125,7 +1736,7 @@ ENTRY(asast_parse_ambiguous):
     ldr w9, [x19, #76]
     add w9, w9, #1
     str w9, [x19, #76]
-    ldr w9, [sp, #100]
+    ldr w9, [x29, #100]
     str w9, [x19, #92]
     ret
 
@@ -1177,11 +1788,11 @@ ENTRY(asast_parse_ambiguous):
     str w9, [x19, #88]
     b .Llex_deliver
 .Llex_scan:
-    str w25, [sp, #424]
-    ldr w9, [sp, #416]
+    str w25, [x29, #424]
+    ldr w9, [x29, #416]
     cbz w9, .Llex_dfa
-    ldr w9, [sp, #420]
-    add x0, sp, #512
+    ldr w9, [x29, #420]
+    add x0, x29, #512
     add w9, w9, w9, lsl #1
     add x0, x0, x9, lsl #3
     ldr w9, [x0, #20]
@@ -1192,6 +1803,11 @@ ENTRY(asast_parse_ambiguous):
     sub x9, x25, #1
     ldrb w9, [x4, x9]
     cmp w9, #10
+    b.eq .Llex_delimiter_line
+    ldr w9, [x29, #420]
+    add x3, x29, #2048
+    ldr w9, [x3, x9, lsl #2]
+    cmp w25, w9
     b.ne .Llex_dfa
 .Llex_delimiter_line:
     ldp w6, w7, [x0, #8]
@@ -1204,7 +1820,7 @@ ENTRY(asast_parse_ambiguous):
     b.hs .Llex_delimiter_miss
     ldrb w9, [x4, x11]
     add x10, x11, #1
-    str w10, [sp, #424]
+    str w10, [x29, #424]
     cmp w9, #9
     b.ne .Llex_delimiter_compare
     add x11, x11, #1
@@ -1217,7 +1833,7 @@ ENTRY(asast_parse_ambiguous):
     b.hs .Llex_delimiter_miss
     ldrb w9, [x4, x11]
     add x10, x11, #1
-    str w10, [sp, #424]
+    str w10, [x29, #424]
     cmp w9, #32
     b.eq .Llex_delimiter_indent_byte
     cmp w9, #9
@@ -1241,7 +1857,7 @@ ENTRY(asast_parse_ambiguous):
     ldrb w9, [x4, x6]
     ldrb w10, [x4, x11]
     add x11, x11, #1
-    str w11, [sp, #424]
+    str w11, [x29, #424]
     add w6, w6, #1
     cmp w9, w10
     b.ne .Llex_delimiter_miss
@@ -1252,7 +1868,7 @@ ENTRY(asast_parse_ambiguous):
     b.hs .Llex_delimiter_match
     ldrb w9, [x4, x11]
     add x11, x11, #1
-    str w11, [sp, #424]
+    str w11, [x29, #424]
     tbnz w8, #26, .Llex_delimiter_boundary
     cmp w9, #10
     b.ne .Llex_delimiter_miss
@@ -1273,8 +1889,8 @@ ENTRY(asast_parse_ambiguous):
     tbz w8, #27, .Llex_delimiter_ready
     cbnz w13, .Llex_delimiter_invalid_indent
     cbz w5, .Llex_delimiter_ready
-    ldr w6, [sp, #420]
-    add x3, sp, #2048
+    ldr w6, [x29, #420]
+    add x3, x29, #2048
     ldr w6, [x3, x6, lsl #2]
     /* Check only the required prefix. Extra body indentation remains literal. */
 .Llex_delimiter_body_line:
@@ -1327,20 +1943,21 @@ ENTRY(asast_parse_ambiguous):
 .Llex_delimiter_miss:
     /* The DFA still owns the body token. Preserve bytes inspected by matching. */
 .Llex_dfa:
+    ldr x6, [x20, #32]
+    ldr x7, [x20, #40]
+    ldr w8, [x20, #24]
+    ldr x4, [x19, #8]
+.Llex_dfa_fast:
     mov x10, x25
     mov x11, x25
     mov w12, #0
     mov w13, #-1
     mov w14, w25
     mov w15, w25
-    ldr x6, [x20, #32]
-    ldr x7, [x20, #40]
-    ldr w8, [x20, #24]
-    ldr x4, [x19, #8]
-    ldr w9, [sp, #416]
+    ldr w9, [x29, #416]
     cbz w9, .Llex_start_ready
-    ldr w9, [sp, #420]
-    add x0, sp, #512
+    ldr w9, [x29, #420]
+    add x0, x29, #512
     add w9, w9, w9, lsl #1
     add x0, x0, x9, lsl #3
     ldr w9, [x0]
@@ -1356,11 +1973,11 @@ ENTRY(asast_parse_ambiguous):
     ldrb w9, [x4, x11]
     add x11, x11, #1
     mov w15, w11
-    lsl x0, x12, #8
-    add x0, x0, x9
-    ldr w12, [x6, x0, lsl #2]
+    add x0, x6, x12, lsl #10
+    ldr w12, [x0, x9, lsl #2]
     cmn w12, #1
     b.eq .Llex_matched
+.Llex_after_trans:
     cmp w12, w8
     b.hs .Llex_bad_scanned_table
     ldr w0, [x7, x12, lsl #2]
@@ -1374,34 +1991,121 @@ ENTRY(asast_parse_ambiguous):
     b.eq .Llex_same_state
     mov w16, w12
     b .Llex_byte
-/* Equal DFA states let four independent transitions share one row address.
- * This path is grammar-independent and still emits the same longest-match token. */
+/* Equal DFA states: fast 4-byte probe with partial-advance + direct -1 exit
+ * (zero rescanning on short tokens), escalating to an 8-byte parallel loop for long runs. */
 .Llex_same_state:
+    add x5, x6, x12, lsl #10
     sub x3, x28, x11
     cmp x3, #4
     b.lo .Llex_byte
-    add x5, x6, x12, lsl #10
     ldr w9, [x4, x11]
-    and w0, w9, #255
+    and x0, x9, #255
     ldr w0, [x5, x0, lsl #2]
     cmp w0, w12
-    b.ne .Llex_byte
-    ubfx w0, w9, #8, #8
+    b.ne .Llex_same_miss0
+    ubfx x0, x9, #8, #8
     ldr w0, [x5, x0, lsl #2]
     cmp w0, w12
-    b.ne .Llex_byte
-    ubfx w0, w9, #16, #8
+    b.ne .Llex_same_miss1
+    ubfx x0, x9, #16, #8
     ldr w0, [x5, x0, lsl #2]
     cmp w0, w12
-    b.ne .Llex_byte
-    lsr w0, w9, #24
+    b.ne .Llex_same_miss2
+    lsr x0, x9, #24
     ldr w0, [x5, x0, lsl #2]
     cmp w0, w12
-    b.ne .Llex_byte
+    b.ne .Llex_same_miss3
     add x11, x11, #4
-    mov w15, w11
     mov w14, w11
-    b .Llex_same_state
+    mov w15, w11
+.Llex_same_loop8:
+    sub x3, x28, x11
+    cmp x3, #8
+    b.lo .Llex_same_tail4
+    ldr x9, [x4, x11]
+    and x0, x9, #255
+    ubfx x1, x9, #8, #8
+    ubfx x2, x9, #16, #8
+    ubfx x3, x9, #24, #8
+    ldr w0, [x5, x0, lsl #2]
+    ldr w1, [x5, x1, lsl #2]
+    ldr w2, [x5, x2, lsl #2]
+    ldr w3, [x5, x3, lsl #2]
+    eor w0, w0, w12
+    eor w1, w1, w12
+    eor w2, w2, w12
+    eor w3, w3, w12
+    orr w0, w0, w1
+    orr w2, w2, w3
+    orr w0, w0, w2
+    cbnz w0, .Llex_same_break4
+    ubfx x1, x9, #32, #8
+    ubfx x2, x9, #40, #8
+    ubfx x3, x9, #48, #8
+    lsr x9, x9, #56
+    ldr w1, [x5, x1, lsl #2]
+    ldr w2, [x5, x2, lsl #2]
+    ldr w3, [x5, x3, lsl #2]
+    ldr w9, [x5, x9, lsl #2]
+    eor w1, w1, w12
+    eor w2, w2, w12
+    eor w3, w3, w12
+    eor w9, w9, w12
+    orr w1, w1, w2
+    orr w3, w3, w9
+    orr w1, w1, w3
+    cbnz w1, .Llex_same_adv4_break
+    add x11, x11, #8
+    mov w14, w11
+    mov w15, w11
+    b .Llex_same_loop8
+.Llex_same_adv4_break:
+    add x11, x11, #4
+    mov w14, w11
+    mov w15, w11
+.Llex_same_tail4:
+    sub x3, x28, x11
+    cmp x3, #4
+    b.lo .Llex_byte
+.Llex_same_break4:
+    ldr w9, [x4, x11]
+    and x0, x9, #255
+    ldr w0, [x5, x0, lsl #2]
+    cmp w0, w12
+    b.ne .Llex_same_miss0
+    ubfx x0, x9, #8, #8
+    ldr w0, [x5, x0, lsl #2]
+    cmp w0, w12
+    b.ne .Llex_same_miss1
+    ubfx x0, x9, #16, #8
+    ldr w0, [x5, x0, lsl #2]
+    cmp w0, w12
+    b.ne .Llex_same_miss2
+    lsr x0, x9, #24
+    ldr w0, [x5, x0, lsl #2]
+    cmp w0, w12
+    b.ne .Llex_same_miss3
+    add x11, x11, #4
+    mov w14, w11
+    mov w15, w11
+    b .Llex_byte
+.Llex_same_miss3:
+    add x11, x11, #3
+    b .Llex_same_finish_miss
+.Llex_same_miss2:
+    add x11, x11, #2
+    b .Llex_same_finish_miss
+.Llex_same_miss1:
+    add x11, x11, #1
+.Llex_same_finish_miss:
+    mov w14, w11
+.Llex_same_miss0:
+    add x11, x11, #1
+    mov w15, w11
+    mov w12, w0
+    cmn w12, #1
+    b.eq .Llex_matched
+    b .Llex_after_trans
 .Llex_matched:
     sub w3, w11, w10
     ldr w0, [x19, #84]
@@ -1413,7 +2117,7 @@ ENTRY(asast_parse_ambiguous):
     mov w13, #1
     add w14, w10, #1
 .Llex_save:
-    ldr w9, [sp, #424]
+    ldr w9, [x29, #424]
     cmp w15, w9
     csel w15, w15, w9, hs
     ldr w9, [x19, #64]
@@ -1428,14 +2132,30 @@ ENTRY(asast_parse_ambiguous):
     mov w0, w13
     mov w1, w10
     mov w2, w14
+    ldr w10, [x29, #416]
+    cbnz w10, .Llex_deliver
+    /* Fast skip path for fresh non-mode tokens: keep x4/x6/x7/w8 live across skips. */
+    ldr w9, [x20, #8]
+    cmp w0, w9
+    b.hs .Llex_bad_table
+    mov w25, w2
+    add w26, w26, #1
+    ldr w9, [x24, x0, lsl #2]
+    tbz w9, #1, .Llex_ret_fast
+    cmp x25, x28
+    b.hs .Llex_eof
+    str w25, [x29, #424]
+    b .Llex_dfa_fast
+.Llex_ret_fast:
+    ret
 .Llex_deliver:
     ldr w9, [x20, #8]
     cmp w0, w9
     b.hs .Llex_bad_table
-    ldr w10, [sp, #416]
+    ldr w10, [x29, #416]
     cbz w10, .Llex_mode_applied
-    ldr w11, [sp, #420]
-    add x12, sp, #512
+    ldr w11, [x29, #420]
+    add x12, x29, #512
     add w13, w11, w11, lsl #1
     add x12, x12, x13, lsl #3
     ldr w13, [x12]
@@ -1485,7 +2205,17 @@ ENTRY(asast_parse_ambiguous):
 .Llex_mode_pop:
     cbz w11, .Llex_bad_table
     sub w11, w11, #1
-    str w11, [sp, #420]
+    str w11, [x29, #420]
+    ldr w13, [x29, #440]
+    cbz w13, .Llex_mode_applied
+    sub w15, w13, #1
+    ldr x14, [x29, #456]
+    add x3, x14, x15, lsl #7
+    ldr w3, [x3, #84]
+    cmp w3, w11
+    b.ls .Llex_mode_applied
+    str wzr, [x29, #440]
+    str wzr, [x29, #444]
     b .Llex_mode_applied
 .Llex_mode_open:
     ldr w13, [x12, #4]
@@ -1499,7 +2229,7 @@ ENTRY(asast_parse_ambiguous):
     add w11, w11, #1
     cmp w11, #64
     b.hs .Llex_mode_full
-    str w11, [sp, #420]
+    str w11, [x29, #420]
     stp w14, wzr, [x12, #24]
     str xzr, [x12, #32]
     str xzr, [x12, #40]
@@ -1550,7 +2280,9 @@ ENTRY(asast_parse_ambiguous):
     mov w3, #1
     stp w14, w3, [x12, #16]
     sub w11, w11, #1
-    str w11, [sp, #420]
+    str w11, [x29, #420]
+    str wzr, [x29, #440]
+    str wzr, [x29, #444]
     b .Llex_mode_applied
 .Llex_mode_begin:
     cmp w14, w10
@@ -1575,9 +2307,11 @@ ENTRY(asast_parse_ambiguous):
     mov w13, #2
     stp w14, w13, [x12, #40]
     str wzr, [x12, #20]
-    str w11, [sp, #420]
-    add x3, sp, #2048
+    str w11, [x29, #420]
+    add x3, x29, #2048
     str w2, [x3, x11, lsl #2]
+    str wzr, [x29, #440]
+    str wzr, [x29, #444]
     b .Llex_mode_applied
 .Llex_mode_applied:
     mov w25, w2
@@ -1615,8 +2349,8 @@ ENTRY(asast_parse_ambiguous):
  * 136 pending; 140 line start; 144..148 token; 108 end; 152 LR; 160..412 indents.
  * Layout grammars rebuild their cache. Virtual tokens never enter that cache. */
 .Llayout_next:
-    str x30, [sp, #152]
-    ldr w9, [sp, #136]
+    str x30, [x29, #152]
+    ldr w9, [x29, #136]
     cbnz w9, .Llayout_pending
 .Llayout_read:
     bl .Lnext_token
@@ -1625,13 +2359,13 @@ ENTRY(asast_parse_ambiguous):
     cbz w0, .Llayout_eof
     ldr w9, [x24, x0, lsl #2]
     tbnz w9, #2, .Llayout_newline
-    stp w0, w1, [sp, #144]
-    str w2, [sp, #108]
-    ldr w9, [sp, #128]
+    stp w0, w1, [x29, #144]
+    str w2, [x29, #108]
+    ldr w9, [x29, #128]
     cbnz w9, .Llayout_deliver
-    ldr w9, [sp, #140]
+    ldr w9, [x29, #140]
     cbz w9, .Llayout_deliver
-    ldr w10, [sp, #132]
+    ldr w10, [x29, #132]
     mov w11, #0
     ldr x4, [x19, #8]
 .Llayout_spaces:
@@ -1644,10 +2378,10 @@ ENTRY(asast_parse_ambiguous):
     add w11, w11, #1
     b .Llayout_spaces
 .Llayout_compare:
-    str wzr, [sp, #140]
-    str w11, [sp, #132]
-    ldr w9, [sp, #124]
-    add x10, sp, #160
+    str wzr, [x29, #140]
+    str w11, [x29, #132]
+    ldr w9, [x29, #124]
+    add x10, x29, #160
     ldr w12, [x10, x9, lsl #2]
     cmp w11, w12
     b.eq .Llayout_deliver
@@ -1655,103 +2389,112 @@ ENTRY(asast_parse_ambiguous):
     cmp w9, #63
     b.hs .Llayout_limit
     add w9, w9, #1
-    str w9, [sp, #124]
+    str w9, [x29, #124]
     str w11, [x10, x9, lsl #2]
     mov w9, #1
-    str w9, [sp, #136]
-    ldr w0, [sp, #116]
+    str w9, [x29, #136]
+    ldr w0, [x29, #116]
     mov w2, w1
     b .Llayout_return
 .Llayout_queue_dedent:
     mov w9, #1
-    str w9, [sp, #136]
+    str w9, [x29, #136]
 .Llayout_pending:
-    ldr w9, [sp, #124]
-    ldr w11, [sp, #132]
-    add x10, sp, #160
+    ldr w9, [x29, #124]
+    ldr w11, [x29, #132]
+    add x10, x29, #160
     ldr w12, [x10, x9, lsl #2]
     cmp w11, w12
     b.eq .Llayout_pending_done
     b.hi .Llayout_mismatched_indent
     cbz w9, .Llayout_mismatched_indent
     sub w9, w9, #1
-    str w9, [sp, #124]
-    ldr w0, [sp, #120]
-    ldr w1, [sp, #148]
+    str w9, [x29, #124]
+    ldr w0, [x29, #120]
+    ldr w1, [x29, #148]
     mov w2, w1
     b .Llayout_return
 .Llayout_pending_done:
-    str wzr, [sp, #136]
-    ldp w0, w1, [sp, #144]
-    ldr w2, [sp, #108]
+    str wzr, [x29, #136]
+    ldp w0, w1, [x29, #144]
+    ldr w2, [x29, #108]
     cbz w0, .Llayout_return
     b .Llayout_deliver
 .Llayout_bad_indent:
-    str wzr, [sp, #140]
+    ldr w9, [x29, #436]
+    tbnz w9, #5, .Llayout_resume_fallback
+    str wzr, [x29, #140]
     mov w0, #1
-    ldr w1, [sp, #132]
-    ldr w2, [sp, #148]
+    ldr w1, [x29, #132]
+    ldr w2, [x29, #148]
     mov w9, #1
-    str w9, [sp, #136]
-    ldr w10, [sp, #124]
-    add x9, sp, #160
+    str w9, [x29, #136]
+    ldr w10, [x29, #124]
+    add x9, x29, #160
     ldr w10, [x9, x10, lsl #2]
-    str w10, [sp, #132]
+    str w10, [x29, #132]
     b .Llayout_return
 .Llayout_mismatched_indent:
-    str wzr, [sp, #136]
+    ldr w9, [x29, #436]
+    tbnz w9, #5, .Llayout_resume_fallback
+    str wzr, [x29, #136]
     mov w0, #1
-    ldr w1, [sp, #148]
+    ldr w1, [x29, #148]
     mov w2, w1
     mov w9, #1
-    str w9, [sp, #136]
-    add x10, sp, #160
-    ldr w9, [sp, #124]
+    str w9, [x29, #136]
+    add x10, x29, #160
+    ldr w9, [x29, #124]
     ldr w11, [x10, x9, lsl #2]
-    str w11, [sp, #132]
+    str w11, [x29, #132]
+    b .Llayout_return
+.Llayout_resume_fallback:
+    mov w9, #12
+    str w9, [x19, #80]
+    mov w0, #-1
     b .Llayout_return
 .Llayout_newline:
-    ldr w9, [sp, #128]
+    ldr w9, [x29, #128]
     cbnz w9, .Llayout_read
-    ldr w9, [sp, #140]
-    str w2, [sp, #132]
+    ldr w9, [x29, #140]
+    str w2, [x29, #132]
     cbnz w9, .Llayout_read
     mov w9, #1
-    str w9, [sp, #140]
+    str w9, [x29, #140]
     b .Llayout_return
 .Llayout_deliver:
     ldr w9, [x24, x0, lsl #2]
     tbz w9, #5, .Llayout_close
-    ldr w10, [sp, #128]
+    ldr w10, [x29, #128]
     add w10, w10, #1
-    str w10, [sp, #128]
+    str w10, [x29, #128]
 .Llayout_close:
     tbz w9, #6, .Llayout_mark_line
-    ldr w10, [sp, #128]
+    ldr w10, [x29, #128]
     cbz w10, .Llayout_mark_line
     sub w10, w10, #1
-    str w10, [sp, #128]
+    str w10, [x29, #128]
 .Llayout_mark_line:
-    str wzr, [sp, #140]
+    str wzr, [x29, #140]
     b .Llayout_return
 .Llayout_eof:
-    stp w0, w1, [sp, #144]
-    str w2, [sp, #108]
-    str wzr, [sp, #132]
+    stp w0, w1, [x29, #144]
+    str w2, [x29, #108]
+    str wzr, [x29, #132]
     mov w9, #1
-    str w9, [sp, #136]
-    ldr w9, [sp, #140]
+    str w9, [x29, #136]
+    ldr w9, [x29, #140]
     cbnz w9, .Llayout_pending
     mov w9, #1
-    str w9, [sp, #140]
-    ldr w0, [sp, #112]
+    str w9, [x29, #140]
+    ldr w0, [x29, #112]
     b .Llayout_return
 .Llayout_limit:
     mov w9, #4
     str w9, [x19, #80]
     mov w0, #-1
 .Llayout_return:
-    ldr x30, [sp, #152]
+    ldr x30, [x29, #152]
     ret
 
 .p2align 2
@@ -1779,13 +2522,27 @@ ENTRY(asast_invalidate):
     ldr x4, [x0, #56]
     cbz x4, .Linvalidate_argument
     mov w5, #0
+    dup v16.4s, w2
+.Linvalidate_simd:
+    sub w7, w3, w5
+    cmp w7, #4
+    b.lo .Linvalidate_loop
+    ld4 {v0.4s, v1.4s, v2.4s, v3.4s}, [x4], #64
+    cmhs v3.4s, v3.4s, v16.4s
+    umaxv s3, v3.4s
+    fmov w7, s3
+    cbnz w7, .Linvalidate_simd_hit
+    add w5, w5, #4
+    b .Linvalidate_simd
+.Linvalidate_simd_hit:
+    sub x4, x4, #64
 .Linvalidate_loop:
     cmp w5, w3
     b.hs .Linvalidate_done
-    add x6, x4, x5, lsl #4
-    ldr w6, [x6, #12]
+    ldr w6, [x4, #12]
     cmp w6, w2
     b.hs .Linvalidate_done
+    add x4, x4, #16
     add w5, w5, #1
     b .Linvalidate_loop
 .Linvalidate_done:

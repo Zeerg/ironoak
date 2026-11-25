@@ -911,3 +911,133 @@ fn c_ffi_host_functions_parse_reparse_and_inspect_trees() {
         asast::asast_parser_free(parser);
     }
 }
+
+#[test]
+fn resumed_prefix_reparse_matches_fresh_nodes_across_abis() {
+    let cases: &[(&str, Language<'static>, String, &str, &str)] = &[
+        (
+            "go",
+            Language::go(),
+            format!(
+                "package main\n{}\nfunc tail() int {{ return 100 }}\n",
+                (0..300)
+                    .map(|i| format!("func f{i}(x int) int {{ return x + {i} }}\n"))
+                    .collect::<String>()
+            ),
+            "return 100",
+            "return 200",
+        ),
+        (
+            "python",
+            Language::python(),
+            format!(
+                "{}def tail():\n    return 100\n",
+                (0..260)
+                    .map(|i| format!("def f{i}(x):\n    return x + {i}\n\n"))
+                    .collect::<String>()
+            ),
+            "return 100",
+            "return 200",
+        ),
+        (
+            "python_nested_dict",
+            Language::python(),
+            format!(
+                "def make_schema():\n    return {{\n{}        \"tail\": {{\"value\": 100}},\n    }}\n",
+                (0..260)
+                    .map(|i| format!("        \"k{i}\": {{\"a\": {i}, \"b\": [1, 2, {i}]}},\n"))
+                    .collect::<String>()
+            ),
+            "\"value\": 100",
+            "\"value\": 200",
+        ),
+        (
+            "python_indented_block",
+            Language::python(),
+            format!(
+                "class Container:\n    def run(self, x):\n        if x:\n{}            return 100\n",
+                (0..220)
+                    .map(|i| format!("            x = x + {i}\n"))
+                    .collect::<String>()
+            ),
+            "return 100",
+            "return 200",
+        ),
+        (
+            "rust",
+            Language::rust(),
+            format!(
+                "{}fn tail() -> i32 {{ 100 }}\n",
+                (0..260)
+                    .map(|i| format!("fn f{i}(x: i32) -> i32 {{ x + {i} }}\n"))
+                    .collect::<String>()
+            ),
+            "{ 100 }",
+            "{ 200 }",
+        ),
+        (
+            "php",
+            Language::php(),
+            format!(
+                "<?php\n{}function tail() {{ return 100; }}\n",
+                (0..260)
+                    .map(|i| format!("function f{i}($x) {{ return $x + {i}; }}\n"))
+                    .collect::<String>()
+            ),
+            "return 100;",
+            "return 200;",
+        ),
+        (
+            "cpp",
+            Language::cpp(),
+            format!(
+                "typedef int my_int;\n{}my_int tail() {{ return (my_int)100; }}\n",
+                (0..220)
+                    .map(|i| format!("my_int f{i}(my_int x) {{ return (my_int)(x + {i}); }}\n"))
+                    .collect::<String>()
+            ),
+            "(my_int)100",
+            "(my_int)200",
+        ),
+    ];
+
+    for (name, lang, src, old, new) in cases {
+        assert!(src.len() >= 4096, "{name} fixture too small for resume");
+        let limits = Limits {
+            nodes: 262_144,
+            stack: 16_384,
+            tokens: 131_072,
+        };
+        let mut parser = Parser::with_limits(*lang, limits);
+        let base = parser.parse(src).unwrap();
+        assert_eq!(base.statistics().errors, 0, "{name} base");
+        drop(base);
+
+        let pos = src.rfind(old).unwrap();
+        let edited = format!("{}{}{}", &src[..pos], new, &src[pos + old.len()..]);
+        let edit = Edit {
+            start_byte: pos as u32,
+            old_end_byte: (pos + old.len()) as u32,
+            new_end_byte: (pos + new.len()) as u32,
+        };
+        let reparsed = parser.reparse(&edited, edit).unwrap();
+        let fresh = Parser::with_limits(*lang, limits).parse(&edited).unwrap();
+        assert_eq!(reparsed.statistics().errors, 0, "{name} reparsed");
+        assert_eq!(
+            reparsed.nodes(),
+            fresh.nodes(),
+            "{name} resumed reparse nodes differed from fresh parse"
+        );
+        drop(reparsed);
+
+        // Toggle back to original to verify snapshots survived resumed reparse.
+        let back_edit = Edit {
+            start_byte: pos as u32,
+            old_end_byte: (pos + new.len()) as u32,
+            new_end_byte: (pos + old.len()) as u32,
+        };
+        let restored = parser.reparse(src, back_edit).unwrap();
+        let fresh_orig = Parser::with_limits(*lang, limits).parse(src).unwrap();
+        assert_eq!(restored.nodes(), fresh_orig.nodes(), "{name} restored");
+    }
+}

@@ -16,10 +16,111 @@ pub use python_index::{
 };
 
 use asast_abi as abi;
-use std::{cell::RefCell, fmt, slice, str, sync::OnceLock};
+use std::{
+    cell::RefCell,
+    fmt, slice, str,
+    sync::{
+        Arc, OnceLock,
+        atomic::{AtomicU64, Ordering},
+    },
+};
+
+const MAX_PREFIX_SNAPS: usize = 128;
+const MAX_SNAP_STACK: usize = 64;
+const STATUS_RESUME_FALLBACK: u32 = 12;
+
+static NEXT_PARSER_ID: AtomicU64 = AtomicU64::new(1);
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct PrefixSnapshot {
+    src_pos: u32,
+    tok_idx: u32,
+    node_count: u32,
+    stack_len: u32,
+    binding_count: u32,
+    decision_count: u32,
+    layout_depth: u32,
+    layout_brackets: u32,
+    layout_line_start: u32,
+    layout_at_line_start: u32,
+    layout_indents: [u32; 8],
+    mode_frame0: [u64; 3],
+    mode_body_start0: u32,
+    pad: [u32; 7],
+    stack: [abi::StackEntry; MAX_SNAP_STACK],
+}
+
+const _: () = {
+    assert!(std::mem::size_of::<PrefixSnapshot>() == 640);
+    assert!(std::mem::offset_of!(PrefixSnapshot, src_pos) == 0);
+    assert!(std::mem::offset_of!(PrefixSnapshot, tok_idx) == 4);
+    assert!(std::mem::offset_of!(PrefixSnapshot, node_count) == 8);
+    assert!(std::mem::offset_of!(PrefixSnapshot, stack_len) == 12);
+    assert!(std::mem::offset_of!(PrefixSnapshot, binding_count) == 16);
+    assert!(std::mem::offset_of!(PrefixSnapshot, decision_count) == 20);
+    assert!(std::mem::offset_of!(PrefixSnapshot, layout_depth) == 24);
+    assert!(std::mem::offset_of!(PrefixSnapshot, layout_brackets) == 28);
+    assert!(std::mem::offset_of!(PrefixSnapshot, layout_line_start) == 32);
+    assert!(std::mem::offset_of!(PrefixSnapshot, layout_at_line_start) == 36);
+    assert!(std::mem::offset_of!(PrefixSnapshot, layout_indents) == 40);
+    assert!(std::mem::offset_of!(PrefixSnapshot, mode_frame0) == 72);
+    assert!(std::mem::offset_of!(PrefixSnapshot, mode_body_start0) == 96);
+    assert!(std::mem::offset_of!(PrefixSnapshot, stack) == 128);
+};
+
+impl Default for PrefixSnapshot {
+    fn default() -> Self {
+        Self {
+            src_pos: 0,
+            tok_idx: 0,
+            node_count: 0,
+            stack_len: 0,
+            binding_count: 0,
+            decision_count: 0,
+            layout_depth: 0,
+            layout_brackets: 0,
+            layout_line_start: 0,
+            layout_at_line_start: 0,
+            layout_indents: [0; 8],
+            mode_frame0: [0; 3],
+            mode_body_start0: 0,
+            pad: [0; 7],
+            stack: [abi::StackEntry::default(); MAX_SNAP_STACK],
+        }
+    }
+}
+
+#[repr(C)]
+struct ResumeControl {
+    snaps: *mut PrefixSnapshot,
+    snap_cap: u32,
+    snap_count: u32,
+    capture_stride: u32,
+    next_capture_tok: u32,
+    last_snap_tok: u32,
+    max_lookahead: u32,
+    resume_active: u32,
+    resume_snap_idx: u32,
+    resume_reused_tokens: u32,
+    resume_is_layout: u32,
+    reserved0: u64,
+    reserved1: u64,
+}
+
+unsafe extern "C" {
+    fn asast_parse_with_resume(
+        context: *mut abi::Context,
+        names: *mut abi::NameState,
+        ambiguity: *mut abi::AmbiguityState,
+        mode_kind: u32,
+        resume: *mut ResumeControl,
+    ) -> u32;
+}
 
 thread_local! {
-    static RECYCLED_ARENA: RefCell<(Vec<Node>, String)> = const { RefCell::new((Vec::new(), String::new())) };
+    static RECYCLED_ARENA: RefCell<(Vec<Node>, u64, u64, String)> =
+        const { RefCell::new((Vec::new(), 0, 0, String::new())) };
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -43,9 +144,8 @@ pub struct Language<'g> {
 impl Language<'static> {
     pub fn java() -> Self {
         static LANGUAGE: OnceLock<Language<'static>> = OnceLock::new();
-        // The extension owns its immutable tables for the process lifetime.
-        *LANGUAGE.get_or_init(|| unsafe {
-            Self::from_raw(asast_java::grammar()).expect("valid built-in Java grammar")
+        *LANGUAGE.get_or_init(|| {
+            Self::from_grammar(asast_java::tables()).expect("valid built-in Java grammar")
         })
     }
 
@@ -865,7 +965,10 @@ pub struct Statistics {
 }
 
 pub struct Parser<'g> {
+    id: u64,
+    generation: u64,
     language: Language<'g>,
+    has_layout: bool,
     nodes: Vec<Node>,
     node_capacity: usize,
     stack: Vec<abi::StackEntry>,
@@ -875,7 +978,9 @@ pub struct Parser<'g> {
     ambiguity_decisions: Vec<abi::AmbiguityDecision>,
     ambiguity_attempt_capacity: u32,
     token_count: u32,
-    previous_source: Option<String>,
+    previous_source: Option<Arc<String>>,
+    prefix_snaps: Vec<PrefixSnapshot>,
+    prefix_snap_count: u32,
 }
 
 impl<'g> Parser<'g> {
@@ -896,8 +1001,19 @@ impl<'g> Parser<'g> {
     ) -> Self {
         let node_capacity = limits.nodes as usize;
         let has_context = language.context.is_some();
+        let has_layout = unsafe {
+            let g = language.grammar;
+            let flags = slice::from_raw_parts(g.symbol_flags, g.terminal_count as usize);
+            flags
+                .iter()
+                .skip(2)
+                .any(|&f| (f & abi::SYMBOL_NEWLINE) != 0)
+        };
         Self {
+            id: NEXT_PARSER_ID.fetch_add(1, Ordering::Relaxed),
+            generation: 0,
             language,
+            has_layout,
             nodes: vec![Node::default(); node_capacity],
             node_capacity,
             stack: vec![abi::StackEntry::default(); limits.stack as usize],
@@ -920,6 +1036,8 @@ impl<'g> Parser<'g> {
             ambiguity_attempt_capacity: attempt_capacity,
             token_count: 0,
             previous_source: None,
+            prefix_snaps: Vec::new(),
+            prefix_snap_count: 0,
         }
     }
 
@@ -935,6 +1053,7 @@ impl<'g> Parser<'g> {
         let old = self
             .previous_source
             .as_deref()
+            .map(String::as_str)
             .ok_or_else(|| Error("reparse requires a successful earlier parse".into()))?;
         let start = edit.start_byte as usize;
         let old_end = edit.old_end_byte as usize;
@@ -961,24 +1080,28 @@ impl<'g> Parser<'g> {
         }
         let has_ambiguity = self.language.has_ambiguity();
         let mut tree_source = String::new();
+        let mut nodes_intact = false;
         if self.nodes.len() < self.node_capacity {
             RECYCLED_ARENA.with(|slot| {
                 let mut recycled = slot.borrow_mut();
                 if recycled.0.capacity() >= self.node_capacity {
+                    nodes_intact = recycled.1 == self.id && recycled.2 == self.generation;
                     self.nodes = std::mem::take(&mut recycled.0);
+                    recycled.1 = 0;
+                    recycled.2 = 0;
                     // SAFETY: `Node` is a Copy #[repr(C)] POD struct of u32s initialized up to capacity.
                     unsafe {
                         self.nodes.set_len(self.node_capacity);
                     }
                 }
-                tree_source = std::mem::take(&mut recycled.1);
+                tree_source = std::mem::take(&mut recycled.3);
             });
             if self.nodes.len() < self.node_capacity {
                 self.nodes.resize(self.node_capacity, Node::default());
             }
         } else {
             RECYCLED_ARENA.with(|slot| {
-                tree_source = std::mem::take(&mut slot.borrow_mut().1);
+                tree_source = std::mem::take(&mut slot.borrow_mut().3);
             });
         }
         let mut context = abi::Context {
@@ -1014,6 +1137,7 @@ impl<'g> Parser<'g> {
             }
             context.source_len = source.len() as u64;
         }
+        let saved_valid_tokens = context.token_count;
         // Buffers are disjoint, initialized, and correctly sized. Tables were validated.
         let mut names = abi::NameState {
             bindings: self.name_bindings.as_mut_ptr(),
@@ -1032,40 +1156,202 @@ impl<'g> Parser<'g> {
             attempts: 0,
             reserved: 0,
         };
-        let status = unsafe {
-            if has_ambiguity {
-                abi::asast_parse_ambiguous(&mut context, &mut names, &mut ambiguity)
-            } else if self.language.context.is_some() {
-                abi::asast_parse_context(&mut context, &mut names)
-            } else if self.language.grammar.abi_version == abi::MODE_ABI_VERSION {
-                abi::asast_parse_modes(&mut context)
+        let capture_eligible = source.len() >= 4096;
+        if capture_eligible && self.prefix_snaps.len() < MAX_PREFIX_SNAPS {
+            self.prefix_snaps
+                .resize(MAX_PREFIX_SNAPS, PrefixSnapshot::default());
+        }
+        let capture_stride = ((source.len() / 220) as u32).clamp(256, 4096);
+        let mut resume = ResumeControl {
+            snaps: if capture_eligible {
+                self.prefix_snaps.as_mut_ptr()
             } else {
-                abi::asast_parse(&mut context)
-            }
+                std::ptr::null_mut()
+            },
+            snap_cap: if capture_eligible {
+                MAX_PREFIX_SNAPS as u32
+            } else {
+                0
+            },
+            snap_count: 0,
+            capture_stride,
+            next_capture_tok: capture_stride,
+            last_snap_tok: 0,
+            max_lookahead: 0,
+            resume_active: 0,
+            resume_snap_idx: 0,
+            resume_reused_tokens: 0,
+            resume_is_layout: u32::from(self.has_layout),
+            reserved0: 0,
+            reserved1: 0,
         };
+        if let Some(edit) = edit
+            && nodes_intact
+            && capture_eligible
+            && self.prefix_snap_count > 0
+        {
+            // Compute the exact safe token prefix with NEON asast_invalidate lazily on reparse.
+            let safe_prefix_tokens = if !has_ambiguity && !self.has_layout {
+                saved_valid_tokens
+            } else {
+                let mut probe = abi::Context {
+                    source_len: self.previous_source.as_ref().unwrap().len() as u64,
+                    token_count: self.token_count,
+                    ..context
+                };
+                if unsafe { abi::asast_invalidate(&mut probe, &edit) } == abi::OK {
+                    probe.token_count
+                } else {
+                    0
+                }
+            };
+            let count = (self.prefix_snap_count as usize).min(self.prefix_snaps.len());
+            let mut best_idx = None;
+            for i in (0..count).rev() {
+                let s = &self.prefix_snaps[i];
+                if s.tok_idx <= safe_prefix_tokens
+                    && s.src_pos < edit.start_byte
+                    && s.tok_idx < self.tokens.len() as u32
+                    && s.stack_len >= 1
+                    && (s.stack_len as usize) <= MAX_SNAP_STACK
+                    && (s.stack_len as usize) <= self.stack.len()
+                    && s.node_count <= self.node_capacity as u32
+                    && s.binding_count <= self.name_bindings.len() as u32
+                    && s.decision_count <= self.ambiguity_decisions.len() as u32
+                {
+                    best_idx = Some(i);
+                    break;
+                }
+            }
+            if let Some(idx) = best_idx {
+                let snap = self.prefix_snaps[idx];
+                let slen = snap.stack_len as usize;
+                self.stack[..slen].copy_from_slice(&snap.stack[..slen]);
+                for entry in &snap.stack[1..slen] {
+                    let nid = entry.node as usize;
+                    self.nodes[nid].next_sibling = abi::NONE;
+                    self.nodes[nid].parent = abi::NONE;
+                }
+                if has_ambiguity {
+                    context.token_count = snap.tok_idx;
+                    ambiguity.decision_count = snap.decision_count;
+                    ambiguity.active_depth = snap.decision_count;
+                } else if self.has_layout {
+                    context.token_count = snap.tok_idx;
+                }
+                resume.snap_count = (idx + 1) as u32;
+                resume.next_capture_tok = snap.tok_idx.saturating_add(capture_stride);
+                resume.resume_active = 1;
+                resume.resume_snap_idx = idx as u32;
+                resume.resume_reused_tokens = if has_ambiguity || self.has_layout {
+                    0
+                } else {
+                    snap.tok_idx
+                };
+            }
+        }
+        let mode_kind = if has_ambiguity {
+            3
+        } else if self.language.context.is_some() {
+            2
+        } else if self.language.grammar.abi_version == abi::MODE_ABI_VERSION {
+            1
+        } else {
+            0
+        };
+        let has_context = self.language.context.is_some();
+        let mut status = unsafe {
+            asast_parse_with_resume(
+                &mut context,
+                if has_context {
+                    &mut names as *mut abi::NameState
+                } else {
+                    std::ptr::null_mut()
+                },
+                if has_ambiguity {
+                    &mut ambiguity as *mut abi::AmbiguityState
+                } else {
+                    std::ptr::null_mut()
+                },
+                mode_kind,
+                if capture_eligible {
+                    &mut resume as *mut ResumeControl
+                } else {
+                    std::ptr::null_mut()
+                },
+            )
+        };
+        if status == STATUS_RESUME_FALLBACK {
+            context.node_count = 0;
+            context.stack_len = 0;
+            context.token_count = saved_valid_tokens;
+            context.root = abi::NONE;
+            context.error_count = 0;
+            context.status = 0;
+            context.lexed_bytes = 0;
+            context.reused_tokens = 0;
+            context.last_error_byte = abi::NONE;
+            ambiguity.decision_count = 0;
+            ambiguity.active_depth = 0;
+            ambiguity.attempts = 0;
+            ambiguity.reserved = 0;
+            resume.resume_active = 0;
+            resume.snap_count = 0;
+            resume.next_capture_tok = capture_stride;
+            resume.last_snap_tok = 0;
+            resume.max_lookahead = 0;
+            status = unsafe {
+                asast_parse_with_resume(
+                    &mut context,
+                    if has_context {
+                        &mut names as *mut abi::NameState
+                    } else {
+                        std::ptr::null_mut()
+                    },
+                    if has_ambiguity {
+                        &mut ambiguity as *mut abi::AmbiguityState
+                    } else {
+                        std::ptr::null_mut()
+                    },
+                    mode_kind,
+                    if capture_eligible {
+                        &mut resume as *mut ResumeControl
+                    } else {
+                        std::ptr::null_mut()
+                    },
+                )
+            };
+        }
         if status != abi::OK {
             self.token_count = 0;
             self.previous_source = None;
+            self.prefix_snap_count = 0;
             return Err(runtime_error(status));
         }
         self.token_count = context.token_count;
-        match &mut self.previous_source {
-            Some(prev) => {
-                prev.clear();
-                prev.push_str(source);
-            }
-            None => {
-                self.previous_source = Some(source.into());
-            }
+        self.prefix_snap_count = if capture_eligible && context.error_count == 0 {
+            resume.snap_count
+        } else {
+            0
+        };
+        self.generation = self.generation.wrapping_add(1);
+        if let Some(prev) = self.previous_source.take()
+            && let Ok(prev_buf) = Arc::try_unwrap(prev)
+            && prev_buf.capacity() > tree_source.capacity()
+        {
+            tree_source = prev_buf;
         }
         tree_source.clear();
         tree_source.push_str(source);
+        let shared_source = Arc::new(tree_source);
+        self.previous_source = Some(Arc::clone(&shared_source));
         let mut nodes = std::mem::take(&mut self.nodes);
         nodes.truncate(context.node_count as usize);
         Ok(Tree {
             language: self.language,
-            source: tree_source,
+            source: Some(shared_source),
             nodes,
+            arena_owner: (self.id, self.generation),
             root: context.root,
             statistics: Statistics {
                 lexed_bytes: context.lexed_bytes,
@@ -1106,8 +1392,9 @@ pub struct Point {
 
 pub struct Tree<'g> {
     language: Language<'g>,
-    source: String,
+    source: Option<Arc<String>>,
     nodes: Vec<Node>,
+    arena_owner: (u64, u64),
     root: u32,
     statistics: Statistics,
     line_starts: OnceLock<Vec<usize>>,
@@ -1115,16 +1402,21 @@ pub struct Tree<'g> {
 
 impl Drop for Tree<'_> {
     fn drop(&mut self) {
-        if self.nodes.capacity() > 0 || self.source.capacity() > 0 {
-            let nodes = std::mem::take(&mut self.nodes);
-            let source = std::mem::take(&mut self.source);
+        let nodes = std::mem::take(&mut self.nodes);
+        let owner = self.arena_owner;
+        let recycled_source = self.source.take().and_then(|s| Arc::try_unwrap(s).ok());
+        if nodes.capacity() > 0 || recycled_source.as_ref().is_some_and(|s| s.capacity() > 0) {
             let _ = RECYCLED_ARENA.try_with(|slot| {
                 if let Ok(mut recycled) = slot.try_borrow_mut() {
                     if nodes.capacity() >= recycled.0.capacity() {
                         recycled.0 = nodes;
+                        recycled.1 = owner.0;
+                        recycled.2 = owner.1;
                     }
-                    if source.capacity() >= recycled.1.capacity() {
-                        recycled.1 = source;
+                    if let Some(src) = recycled_source
+                        && src.capacity() >= recycled.3.capacity()
+                    {
+                        recycled.3 = src;
                     }
                 }
             });
@@ -1147,7 +1439,7 @@ impl<'g> Tree<'g> {
     fn line_starts(&self) -> &[usize] {
         self.line_starts.get_or_init(|| {
             let mut starts = vec![0usize];
-            for (idx, b) in self.source.bytes().enumerate() {
+            for (idx, b) in self.source().bytes().enumerate() {
                 if b == b'\n' {
                     starts.push(idx + 1);
                 }
@@ -1162,7 +1454,7 @@ impl<'g> Tree<'g> {
 
     /// Converts a byte offset into a zero-based `(row, column)` [`Point`] in `O(log lines)`.
     pub fn point_for_byte(&self, byte: usize) -> Point {
-        let clamped = byte.min(self.source.len());
+        let clamped = byte.min(self.source().len());
         let starts = self.line_starts();
         let row = starts
             .partition_point(|&start| start <= clamped)
@@ -1179,7 +1471,7 @@ impl<'g> Tree<'g> {
         let line_start = *starts.get(point.row)?;
         let line_end = starts
             .get(point.row + 1)
-            .map_or(self.source.len(), |&next| next.saturating_sub(1));
+            .map_or(self.source().len(), |&next| next.saturating_sub(1));
         let offset = line_start.checked_add(point.column)?;
         (offset <= line_end).then_some(offset)
     }
@@ -1223,7 +1515,7 @@ impl<'g> Tree<'g> {
     }
 
     pub fn source(&self) -> &str {
-        &self.source
+        self.source.as_deref().map_or("", String::as_str)
     }
 
     pub fn nodes(&self) -> &[Node] {
@@ -1314,7 +1606,7 @@ impl<'t, 'g> NodeRef<'t, 'g> {
 
     /// Error tokens can cover part of a UTF-8 code point, so text is byte-oriented.
     pub fn text(self) -> &'t [u8] {
-        &self.tree.source.as_bytes()[self.byte_range()]
+        &self.tree.source().as_bytes()[self.byte_range()]
     }
 
     pub fn is_named(self) -> bool {
