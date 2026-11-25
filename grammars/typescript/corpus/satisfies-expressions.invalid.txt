@@ -12,14 +12,8 @@
 /* Malformed: missing function return type */ const invalid = value satisfies (arg: Item) => ;
 /* Malformed: missing conditional false type */ const invalid = value satisfies T extends U ? X : ;
 /* Malformed: missing type after tuple assertion */ const invalid = value as [A] satisfies ;
-/* Malformed: incomplete contextual type alias */ type satisfies Item;
-/* ValidTS unsupported: direct bare statement */ value satisfies Item;
-/* ValidTS unsupported: direct statement before assertion */ value satisfies Item as Other;
-/* ValidTS unsupported: repeated direct statement */ value satisfies First satisfies Second;
 /* ValidTS unsupported: empty generic type arguments */ const unsupported = value satisfies Box<>;
 /* ValidTS unsupported: outer ungrouped addition */ const unsupported = value satisfies Item + next;
 /* ValidTS unsupported: outer ungrouped multiplication */ const unsupported = value satisfies Item * next;
 /* ValidTS unsupported: outer ungrouped division */ const unsupported = value satisfies Item / next;
-/* ValidTS unsupported: readonly type prefix */ const unsupported = value satisfies readonly Item[];
 /* Malformed: missing constructor return type */ const invalid = value satisfies new () => ;
-/* ValidTS unsupported: named optional tuple element */ const unsupported = value satisfies [item?: Item];

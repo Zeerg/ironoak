@@ -6,7 +6,6 @@
 /* Malformed: missing comma after the first tuple element. */ fn bad(value: Value) { let (A | B C,) = value; }
 /* Malformed: missing slice alternative after a pipe. */ fn bad(value: Value) { let [1 |, 2] = value; }
 /* Malformed: missing struct-field alternative after a pipe. */ fn bad(value: Value) { let Packet { status: A |, .. } = value; }
-/* Malformed: top-level alternative in a let binding. */ fn bad(value: Value) { let A | B = value; }
 /* Malformed: top-level alternative in a function parameter. */ fn bad(A | B: Value) {}
 /* Malformed: missing field if condition. */ fn bad() { let value = Packet { status: if {} else {} }; }
 /* Malformed: missing field else body. */ fn bad() { let value = Packet { status: if true { 1 } else }; }
@@ -16,10 +15,5 @@
 /* Malformed: missing qualified-expression path separator. */ fn bad() { let value = <Value>build(); }
 /* Malformed: missing qualified-expression path. */ fn bad() { let value = <Value>::(); }
 /* Malformed: missing as-qualified trait path. */ fn bad() { let value = <Value as>::build(); }
-/* Valid Rust syntax; unsupported grouped or-pattern. */ fn limit(value: Value) { let Some((A | B)) = value; }
-/* Valid Rust syntax; unsupported range-pattern alternative. */ fn limit(value: Value) { let Some(1..=2 | 4) = value; }
-/* Valid Rust syntax; unsupported direct slice match pattern. */ fn limit(value: Value) { match value { [1 | 2] => (), _ => () } }
-/* Valid Rust syntax; unsupported top-level if-let alternatives. */ fn limit(value: Value) { if let A | B = value {} }
 /* Valid Rust syntax; unsupported field if without else. */ fn limit() { let value = Packet { status: if true {} }; }
-/* Valid Rust syntax; unsupported if expression as a call argument. */ fn limit() { consume(if true { 1 } else { 2 }); }
 /* Valid Rust syntax; unsupported no-as qualified type. */ type Limit = <Value>::Output;

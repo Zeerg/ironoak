@@ -12,9 +12,6 @@ consume({ 14: value );
 const arrow = item => ({ 15: });
 type NumericType = { 1: string; };
 interface NumericInterface { 2: number; }
-class NumericField { 3: number = 0; }
-class NumericClassMethod { 4() { return 0; } }
 const numericMethod = { 5() { return 0; } };
 const numericGetter = { get 6() { return 0; } };
 const numericSetter = { set 7(value: number) {} };
-const { 8: selected } = source;

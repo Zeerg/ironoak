@@ -83,6 +83,13 @@ fn html_structural_positive_probes_and_generated_combinations() {
         "<style>.a::before { content: '<'; }</style>",
         "<SCRIPT>const x = 1;</SCRIPT>",
         "<STYLE>.x { color: blue }</STYLE>",
+        "<div><p></div>",
+        "<ul><li>One<li>Two</ul>",
+        "<table><tr><th>One<th>Two<tr><td>Three<td>Four</table>",
+        "<dl><dt>Coffee<dd>Black hot drink</dl>",
+        "<ruby>東<rb>京<rt>とう<rt>きょう</ruby>",
+        "<!doctype html><html><head>",
+        "<p>&copy; {{< year >}}</p>",
     ]
     .into_iter()
     .map(str::to_owned)
@@ -296,7 +303,6 @@ fn html_malformed_or_unsupported_strict_structure_is_reported() {
     for source in [
         "<div>",
         "</div>",
-        "<div><p></div>",
         "<div><span></div>",
         "<div><b></div>",
         "<a href=></a>",

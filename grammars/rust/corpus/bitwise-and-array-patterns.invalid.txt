@@ -16,14 +16,8 @@
 /* Malformed: expression in slice pattern. */ fn bad() { let [left + 1, right] = values; }
 /* Malformed: match statement bitwise continuation. */ fn bad(value: u8) { match value { _ => value } ^ 1; }
 /* Malformed: open range comparison. */ fn bad() { let _ = 0.. < 1; }
-/* Unsupported: empty slice binding pattern. */ fn limit() { let [] = []; }
-/* Unsupported: slice rest pattern. */ fn limit(values: [u8; 3]) { let [first, ..] = values; }
-/* Unsupported: named array length expression. */ type Limit = [u8; COUNT + 1];
-/* Unsupported: array length expression. */ type Limit = [u8; 1 + 2];
 /* Malformed: missing prefix range operand. */ fn bad() { let _ = ..+; }
 /* Malformed: missing prefix range index close. */ fn bad(values: &[u8]) { let _ = &values[..2; }
 /* Unsupported: prefix inclusive range. */ fn limit(values: &[u8]) { let _ = &values[..=2]; }
 /* Unsupported: block expression operand. */ fn limit() { let _ = 1 + { 1 }; }
 /* Unsupported: closure-body inner attribute. */ fn limit() { let _ = || { #![allow(unused)] 1 }; }
-/* Unsupported: shift. */ fn limit(bits: u8) { let _ = bits << 1; }
-/* Unsupported: exponent float. */ fn limit() { let _ = 1e3; }

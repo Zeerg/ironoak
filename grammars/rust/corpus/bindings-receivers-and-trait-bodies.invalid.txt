@@ -11,7 +11,3 @@
 /* Malformed: missing trait close brace. */ trait Bad { fn method() {}
 /* Malformed: method has no semicolon or body. */ trait Bad { fn method() }
 /* Malformed: generic method has no where subject. */ trait Bad { fn method<T>() where : Clone; }
-/* Valid Rust syntax; unsupported nested range pattern. */ fn limit(value: Value) { match value { (1..=2,) => (), _ => () } }
-/* Valid Rust syntax; unsupported nested float pattern. */ fn limit(value: Value) { match value { (1.5,) => (), _ => () } }
-/* Valid Rust syntax; unsupported async trait signature. */ trait Limit { async fn method(); }
-/* Valid Rust syntax; unsupported generic async trait signature. */ trait Limit { async fn method<T>() -> T where T: Clone; }

@@ -12,8 +12,6 @@ interface Broken { (value: unknown): value is; }
 type Broken = { (value: unknown): asserts value is };
 interface Unsupported { <T>(value: T): ; }
 type Unsupported = { <T>(value: T): };
-interface Unsupported { (value: Item): Item, }
-type Unsupported = { (value: Item): Item, };
 interface Unsupported { new (value: Item): ; }
 type Unsupported = { new (value: Item): };
 interface Unsupported { new <T>(value: T): Box<T>; }

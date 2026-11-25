@@ -21,14 +21,7 @@
 /* Malformed: unparenthesized function after union separator */ const invalid = handler as A | () => B;
 /* Malformed: unparenthesized function after intersection separator */ const invalid = handler as A & () => B;
 /* Malformed: missing chained assertion target */ const invalid = handler as () => A as;
-/* ValidTS unsupported: named optional tuple element */ type Unsupported = [value?: A];
-/* ValidTS unsupported: named rest tuple element */ type Unsupported = [...values: A[]];
 /* ValidTS unsupported: nullable named tuple type */ type Unsupported = [value: A?];
-/* ValidTS unsupported: readonly named tuple */ type Unsupported = readonly [value: A];
-/* ValidTS unsupported: parenthesized single named tuple type */ type Unsupported = [value: (A)];
-/* ValidTS unsupported: grouped function assertion target */ const unsupported = handler as (() => A) | B;
-/* ValidTS unsupported: grouped function assertion union member */ const unsupported = handler as A | (() => B);
-/* ValidTS unsupported: function assertion type predicate */ const unsupported = handler as (value: T) => value is T;
 /* ValidTS unsupported: constructor assertion target */ const unsupported = handler as new () => Result;
 /* Malformed: missing named tuple assertion type */ const invalid = value as [value:];
 /* ValidTS unsupported: ungrouped arithmetic after assertion */ const unsupported = handler as (value: T) => Result + next;

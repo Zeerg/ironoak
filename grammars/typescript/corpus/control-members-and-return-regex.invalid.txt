@@ -18,14 +18,4 @@
 /* Malformed: incomplete return comment is not a regex */ function invalid() { return /*abc/; }
 /* Malformed: adjacent as belongs to flags */ function invalid() { return /plain/as Pattern; }
 /* ValidTS unsupported: async binding identifier */ const async = value;
-/* ValidTS unsupported: ordinary method named async */ class Unsupported { async() {} }
 /* ValidTS unsupported: optional untyped async field initializer */ class Unsupported { async? = true; }
-/* ValidTS unsupported: optional C-style clauses */ for (;;) use(value);
-/* ValidTS unsupported: member for/in binding */ for (object.name in values) use(object.name);
-/* ValidTS unsupported: bare for/in binding */ for (name in object) use(name);
-/* ValidTS unsupported: bare for/in binding with nearest else */ if (outer) for (name in object) if (inner) use(name); else other(name); else finish();
-/* ValidTS unsupported: bare for/in binding with unmatched body */ for (name in object) if (inner) use(name);
-/* ValidTS unsupported: unanchored regex in a template function */ const unsupported = `${function () { return /plain/; }}`;
-/* ValidTS unsupported: unanchored template operand */ const unsupported = `${/plain/.test(value)}`;
-/* ValidTS unsupported: unanchored statement */ /plain/.test(value);
-/* ValidTS unsupported: non-ASCII return regex */ function unsupported() { return /café/; }

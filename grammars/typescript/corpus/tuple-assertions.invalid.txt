@@ -22,8 +22,6 @@
 /* Malformed: missing assertion union member */ const invalid = value as [A] |;
 /* Malformed: missing assertion intersection member */ const invalid = value as [A] &;
 /* Malformed: missing outer index closing bracket */ const invalid = value as [A][0;
-/* ValidTS unsupported: named optional tuple element */ const unsupported = value as [item?: A];
-/* ValidTS unsupported: named rest tuple element */ const unsupported = value as [...items: A[]];
 /* ValidTS unsupported: nullable named tuple type */ const unsupported = value as [item: A?];
 /* ValidTS unsupported: nullable union member, not whole optional element */ const unsupported = value as [A | B?];
 /* ValidTS unsupported: nullable intersection member, not whole optional element */ const unsupported = value as [A & B?];
@@ -31,10 +29,6 @@
 /* ValidTS unsupported: nullable function return, not whole optional element */ const unsupported = value as [() => A?];
 /* ValidTS unsupported: nullable conditional branch, not whole optional element */ const unsupported = value as [A extends B ? C : D?];
 /* ValidTS unsupported: nullable rest operand */ const unsupported = value as [...A?];
-/* ValidTS unsupported: readonly tuple assertion */ const unsupported = value as readonly [A];
-/* ValidTS unsupported: parenthesized single optional operand */ const unsupported = value as [(A)?];
-/* ValidTS unsupported: grouped tuple assertion target */ const unsupported = value as ([A])[];
 /* Malformed: missing satisfies type after tuple assertion */ const invalid = value as [A] satisfies ;
 /* ValidTS unsupported: ungrouped arithmetic after tuple assertion */ const unsupported = value as [A] + other;
 /* Malformed: missing constructor return type */ const invalid = value as [new () => ];
-/* ValidTS unsupported: parenthesized single named type */ const unsupported = value as [item: (A)];

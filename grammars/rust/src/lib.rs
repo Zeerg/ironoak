@@ -25,7 +25,10 @@ pub fn grammar() -> &'static Grammar {
 
 fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
     let mut g = GrammarBuilder::new();
+    g.merge_compatible_states(true);
     g.limits(Limits {
+        max_nfa_states: 65_536,
+        max_dfa_states: 16_384,
         max_lr_states: 16_384,
         max_lr_items: 8_000_000,
         ..Limits::default()
@@ -86,7 +89,18 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
     tokens.push(macro_rules_kw);
     let extern_kw = g.terminal("keyword_extern", Regex::literal("extern"), false);
     let crate_kw = g.terminal("keyword_crate", Regex::literal("crate"), false);
-    tokens.extend([extern_kw, crate_kw]);
+    let unsafe_kw = g.terminal("keyword_unsafe", Regex::literal("unsafe"), false);
+    let super_kw = g.terminal("keyword_super", Regex::literal("super"), false);
+    let union_kw = g.terminal("keyword_union", Regex::literal("union"), false);
+    let default_kw = g.terminal("keyword_default", Regex::literal("default"), false);
+    let try_kw = g.terminal("keyword_try", Regex::literal("try"), false);
+    let gen_kw = g.terminal("keyword_gen", Regex::literal("gen"), false);
+    let yield_kw = g.terminal("keyword_yield", Regex::literal("yield"), false);
+    let raw_kw = g.terminal("keyword_raw", Regex::literal("raw"), false);
+    tokens.extend([
+        extern_kw, crate_kw, unsafe_kw, super_kw, union_kw, default_kw, try_kw, gen_kw, yield_kw,
+        raw_kw,
+    ]);
     let punct = [
         "{", "}", "(", ")", "[", "]", ";", ",", ":", "::", ".", "..", "->", "=", "+", "-", "*",
         "/", "%", "!", "&", "|", "^", "<", ">", "<=", ">=", "==", "!=", "&&", "||", "+=", "-=",
@@ -144,14 +158,20 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
     );
     let ident = identifier();
     let inclusive_range = g.terminal("punct_..=", Regex::literal("..="), false);
-    tokens.push(inclusive_range);
+    let ellipsis = g.terminal("punct_...", Regex::literal("..."), false);
+    let shl = g.terminal("<<", Regex::literal("<<"), false);
+    let shl_eq = g.terminal("<<=", Regex::literal("<<="), false);
+    let shr_eq = g.terminal(">>=", Regex::literal(">>="), false);
+    tokens.extend([inclusive_range, ellipsis, shl, shl_eq, shr_eq]);
     let at = g.terminal("@", Regex::literal("@"), false);
-    tokens.push(at);
+    let single_quote = g.terminal("single_quote", Regex::literal("'"), false);
+    tokens.extend([at, single_quote]);
     let identifier = g.terminal("identifier", ident.clone(), true);
     let integer = g.terminal("integer", integer_pattern(), true);
     let float = g.terminal("float", float_pattern(), true);
     let raw_string = raw_quoted("r", 255);
     let raw_byte_string = raw_quoted("br", 127);
+    let raw_c_string = raw_quoted("cr", 255);
     let letter = Regex::choice([Regex::range(b'a', b'z'), Regex::range(b'A', b'Z')]);
     let part = Regex::choice([letter.clone(), Regex::range(b'0', b'9'), Regex::byte(b'_')]);
     let raw_suffix = Regex::sequence([
@@ -163,7 +183,9 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
         "string",
         Regex::choice([
             quoted(b'"', true, 256, true),
+            Regex::sequence([Regex::byte(b'c'), quoted(b'"', true, 256, true)]),
             Regex::sequence([raw_string.clone(), raw_suffix.clone()]),
+            Regex::sequence([raw_c_string, raw_suffix.clone()]),
         ]),
         true,
     );
@@ -235,27 +257,54 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
     tokens.push(inner_attribute_start);
     g.skip("whitespace", Regex::bytes(b" \t\r\n").one_or_more());
     g.skip(
+        "shebang",
+        Regex::choice([
+            Regex::literal("#!\n"),
+            Regex::literal("#!\r\n"),
+            Regex::sequence([
+                Regex::literal("#!"),
+                Regex::Bytes(vec![(0, b'\n' - 1), (b'\n' + 1, b'[' - 1), (b'[' + 1, 255)]),
+                Regex::Bytes(vec![(0, b'\n' - 1), (b'\n' + 1, 255)]).zero_or_more(),
+            ]),
+        ]),
+    );
+    g.skip(
         "line_comment",
         Regex::sequence([
             Regex::literal("//"),
             Regex::Bytes(vec![(0, b'\n' - 1), (b'\n' + 1, 255)]).zero_or_more(),
         ]),
     );
-    let not_star = Regex::Bytes(vec![(0, b'*' - 1), (b'*' + 1, 255)]);
-    let not_slash = Regex::Bytes(vec![(0, b'/' - 1), (b'/' + 1, 255)]);
-    let stars = Regex::byte(b'*').one_or_more();
-    let block_body =
-        Regex::choice([not_star, Regex::sequence([stars.clone(), not_slash])]).zero_or_more();
-    g.skip(
-        "block_comment",
-        Regex::sequence([Regex::literal("/*"), block_body, stars, Regex::byte(b'/')]),
-    );
+    g.skip("block_comment", nested_block_comment(3));
 
+    let ident = g.nonterminal("ident_name", false);
     let document = g.nonterminal("source_file", true);
     let items = g.nonterminal("items", false);
     let item = g.nonterminal("item", false);
     let function = g.nonterminal("function_item", true);
+    let fn_qualifiers = g.nonterminal("function_qualifiers", false);
+    let opt_generics = g.nonterminal("optional_generics", false);
+    let opt_return_ty = g.nonterminal("optional_return_type", false);
+    let opt_where = g.nonterminal("optional_where_clause", false);
+    let opt_abi = g.nonterminal("optional_abi", false);
+    let union_item = g.nonterminal("union_item", true);
+    let extern_block_item = g.nonterminal("extern_block_item", true);
+    let extern_members = g.nonterminal("extern_members", false);
+    let extern_member = g.nonterminal("extern_member", false);
+    let unsafe_block = g.nonterminal("unsafe_block_expression", true);
+    let const_block = g.nonterminal("const_block_expression", true);
+    let try_block = g.nonterminal("try_block_expression", true);
+    let gen_block = g.nonterminal("gen_block_expression", true);
+    let lifetime_list = g.nonterminal("lifetime_list", false);
+    let use_capture_args = g.nonterminal("use_capture_args", false);
+    let use_capture_arg = g.nonterminal("use_capture_arg", false);
+    let attr_arg = g.nonterminal("attributed_argument", false);
+    let label_prefix = g.nonterminal("label_prefix", false);
+    let function_inner_block = g.nonterminal("function_inner_block", true);
+    let function_inner_attributes = g.nonterminal("function_inner_attributes", true);
+    let function_inner_attribute = g.nonterminal("function_inner_attribute", true);
     let visibility = g.nonterminal("visibility", false);
+    let pub_visibility = g.nonterminal("pub_visibility", false);
     let params = g.nonterminal("parameters", true);
     let param_list = g.nonterminal("parameter_list", false);
     let param = g.nonterminal("parameter", true);
@@ -521,37 +570,98 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
     let macro_substitution = g.nonterminal("macro_substitution", true);
     let macro_transcriber_repetition = g.nonterminal("macro_transcriber_repetition", true);
 
-    g.production(document, [items]);
+    // Contextual keywords (`default`, `union`, `raw`) are also valid identifiers everywhere.
+    g.production(ident, [identifier]);
+    g.production(ident, [default_kw]);
+    g.production(ident, [union_kw]);
+    g.production(ident, [raw_kw]);
+
+    let module_items = g.nonterminal("module_items", false);
+    g.production(document, [module_items]);
+    g.production(module_items, [items, outer_attributes]);
     g.production(items, []);
     g.production(items, [items, item]);
     g.production(item, [outer_attributes, function]);
     g.production(item, [outer_attributes, struct_item]);
+    g.production(item, [outer_attributes, union_item]);
     g.production(item, [outer_attributes, enum_item]);
     g.production(item, [outer_attributes, impl_item]);
     g.production(item, [outer_attributes, trait_item]);
     g.production(item, [outer_attributes, use_item]);
     g.production(item, [outer_attributes, extern_crate_item]);
+    g.production(item, [outer_attributes, extern_block_item]);
     g.production(item, [outer_attributes, alias_item]);
     g.production(item, [outer_attributes, const_item]);
     g.production(item, [outer_attributes, static_item]);
     g.production(item, [outer_attributes, module_item]);
     g.production(item, [outer_attributes, macro_item]);
     g.production(item, [outer_attributes, macro_rules_definition]);
+    // Top-level statements (allowed by tree-sitter-rust corpus).
+    let top_expr = g.nonterminal("top_expression", false);
+    g.production(item, [outer_attributes, local, semi]);
+    g.production(item, [outer_attributes, top_expr, semi]);
+    g.production(item, [outer_attributes, match_expr]);
+    g.production(item, [outer_attributes, if_expr]);
+    g.production(item, [outer_attributes, if_statement]);
+    g.production(item, [outer_attributes, while_expr]);
+    g.production(item, [outer_attributes, for_expr]);
+    g.production(item, [outer_attributes, loop_expr]);
+    g.production(item, [outer_attributes, async_block]);
+    g.production(item, [outer_attributes, unsafe_block]);
+    g.production(item, [outer_attributes, const_block]);
+    g.production(item, [outer_attributes, const_block, semi]);
+    g.production(item, [outer_attributes, try_block]);
+    g.production(item, [outer_attributes, gen_block]);
     g.production(
         macro_rules_definition,
-        [macro_rules_kw, bang, identifier, lb, macro_rules_arms, rb],
+        [macro_rules_kw, bang, ident, lb, macro_rules_arms, rb],
     );
+    g.production(
+        macro_rules_definition,
+        [macro_rules_kw, bang, ident, lp, macro_rules_arms, rp, semi],
+    );
+    g.production(
+        macro_rules_definition,
+        [macro_rules_kw, bang, ident, ls, macro_rules_arms, rs, semi],
+    );
+    g.production(macro_rules_arms, []);
     g.production(macro_rules_arms, [macro_rule, macro_rules_tail]);
     g.production(macro_rules_tail, []);
-    g.production(macro_rules_tail, [semi]);
     g.production(macro_rules_tail, [semi, macro_rules_arms]);
     g.production(macro_rule, [macro_matcher, fat_arrow, macro_transcriber]);
-    g.production(macro_item, [path, bang, lp, macro_tokens, rp, semi]);
-    g.production(macro_item, [path, bang, ls, macro_tokens, rs, semi]);
-    g.production(macro_item, [path, bang, lb, macro_tokens, rb]);
-    g.production(macro_item, [path, bang, lb, macro_tokens, rb, semi]);
-    g.production(module_item, [visibility, mod_kw, identifier, semi]);
-    g.production(module_item, [visibility, mod_kw, identifier, lb, items, rb]);
+    g.production(macro_item, [path, bang, nonbrace_macro_group, semi]);
+    g.production(macro_item, [path, bang, nonbrace_macro_group]);
+    g.production(macro_item, [path, bang, brace_macro_group]);
+    g.production(macro_item, [path, bang, brace_macro_group, semi]);
+    g.production(module_item, [visibility, mod_kw, ident, semi]);
+    g.production(
+        module_item,
+        [visibility, mod_kw, ident, lb, module_items, rb],
+    );
+    g.production(opt_abi, []);
+    g.production(opt_abi, [string]);
+    g.production(
+        extern_block_item,
+        [visibility, extern_kw, lb, extern_members, rb],
+    );
+    g.production(
+        extern_block_item,
+        [visibility, extern_kw, string, lb, extern_members, rb],
+    );
+    g.production(
+        extern_block_item,
+        [unsafe_kw, extern_kw, lb, extern_members, rb],
+    );
+    g.production(
+        extern_block_item,
+        [unsafe_kw, extern_kw, string, lb, extern_members, rb],
+    );
+    g.production(extern_members, []);
+    g.production(extern_members, [extern_members, extern_member]);
+    g.production(extern_member, [outer_attributes, trait_method]);
+    g.production(extern_member, [outer_attributes, static_item]);
+    g.production(extern_member, [outer_attributes, alias_item]);
+    g.production(extern_member, [outer_attributes, macro_item]);
     g.production(
         extern_crate_item,
         [visibility, extern_kw, crate_kw, extern_crate_name, semi],
@@ -564,239 +674,232 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
             crate_kw,
             extern_crate_name,
             as_kw,
-            identifier,
+            ident,
             semi,
         ],
     );
-    g.production(extern_crate_name, [identifier]);
+    g.production(extern_crate_name, [ident]);
     g.production(extern_crate_name, [self_kw]);
     g.production(outer_attributes, []);
     g.production(outer_attributes, [outer_attributes, outer_attribute]);
     g.production(outer_attributes, [outer_attributes, inner_attribute]);
     g.production(outer_attribute, [hash, ls, meta_item, rs]);
     g.production(inner_attribute, [hash, bang, ls, meta_item, rs]);
+    let meta_value = g.nonterminal("meta_value", false);
+    let attr_punct = g.nonterminal("attr_punct", false);
+    let meta_items_punct = g.nonterminal("meta_items_punct", false);
+    let meta_item_non_group = g.nonterminal("meta_item_non_group", false);
+    g.production(meta_value, [path]);
+    g.production(meta_value, [string]);
+    g.production(meta_value, [float]);
+    g.production(meta_value, [integer]);
+    g.production(meta_value, [minus, integer]);
+    g.production(meta_value, [minus, float]);
+    g.production(meta_value, [character]);
+    g.production(meta_value, [byte_string]);
+    g.production(meta_value, [byte_character]);
+    g.production(meta_value, [true_kw]);
+    g.production(meta_value, [false_kw]);
+    g.production(meta_value, [lp, rp]);
+    g.production(meta_value, [path, bang, macro_group]);
+    for tok in tokens.iter().chain(&kw).copied() {
+        if ![
+            lb,
+            rb,
+            lp,
+            rp,
+            ls,
+            rs,
+            comma,
+            eq,
+            bang,
+            identifier,
+            default_kw,
+            union_kw,
+            raw_kw,
+            crate_kw,
+            super_kw,
+            self_kw,
+            self_type_kw,
+            path_sep,
+            string,
+            float,
+            integer,
+            character,
+            byte_string,
+            byte_character,
+            true_kw,
+            false_kw,
+        ]
+        .contains(&tok)
+        {
+            g.production(attr_punct, [tok]);
+        }
+    }
     g.production(meta_item, [path]);
     g.production(meta_item, [string]);
     g.production(meta_item, [float]);
-    g.production(meta_item, [path, eq, string]);
-    g.production(meta_item, [path, eq, integer]);
-    g.production(meta_item, [path, eq, float]);
-    for value in [true_kw, false_kw] {
-        g.production(meta_item, [path, eq, value]);
-    }
-    g.production(meta_item, [path, eq, path]);
-    g.production(meta_item, [path, eq, lp, rp]);
-    g.production(meta_item, [path, eq, path, bang, macro_group]);
+    g.production(meta_item, [integer]);
+    g.production(meta_item, [character]);
+    g.production(meta_item, [byte_string]);
+    g.production(meta_item, [byte_character]);
+    g.production(meta_item, [true_kw]);
+    g.production(meta_item, [false_kw]);
+    g.production(meta_item, [path, eq, meta_value]);
     g.production(meta_item, [path, lp, rp]);
     g.production(meta_item, [path, lp, meta_items, rp]);
+    g.production(meta_item, [path, lp, meta_items, comma, rp]);
+    g.production(meta_item, [path, lp, meta_items_punct, rp]);
+    g.production(meta_item, [path, lb, macro_tokens, rb]);
+    g.production(meta_item, [path, ls, macro_tokens, rs]);
+    let meta_rel_path = g.nonterminal("meta_rel_path", false);
+    g.production(meta_rel_path, [ident]);
+    g.production(meta_rel_path, [crate_identifier]);
+    g.production(meta_rel_path, [super_kw]);
+    g.production(meta_rel_path, [self_kw]);
+    g.production(meta_rel_path, [self_type_kw]);
+    g.production(meta_rel_path, [meta_rel_path, path_sep, ident]);
+    g.production(meta_rel_path, [meta_rel_path, path_sep, crate_identifier]);
+    g.production(meta_rel_path, [meta_rel_path, path_sep, super_kw]);
+    g.production(meta_rel_path, [meta_rel_path, path_sep, self_kw]);
+    g.production(meta_item_non_group, [meta_rel_path]);
+    g.production(meta_item_non_group, [string]);
+    g.production(meta_item_non_group, [float]);
+    g.production(meta_item_non_group, [integer]);
+    g.production(meta_item_non_group, [character]);
+    g.production(meta_item_non_group, [byte_string]);
+    g.production(meta_item_non_group, [byte_character]);
+    g.production(meta_item_non_group, [true_kw]);
+    g.production(meta_item_non_group, [false_kw]);
+    g.production(meta_item_non_group, [meta_rel_path, eq, meta_value]);
+    g.production(meta_item_non_group, [meta_rel_path, lp, rp]);
+    g.production(meta_item_non_group, [meta_rel_path, lp, meta_items, rp]);
+    g.production(
+        meta_item_non_group,
+        [meta_rel_path, lp, meta_items, comma, rp],
+    );
+    g.production(
+        meta_item_non_group,
+        [meta_rel_path, lp, meta_items_punct, rp],
+    );
+    g.production(meta_item_non_group, [meta_rel_path, lb, macro_tokens, rb]);
+    g.production(meta_item_non_group, [meta_rel_path, ls, macro_tokens, rs]);
     g.production(meta_items, [meta_item]);
     g.production(meta_items, [meta_items, comma, meta_item]);
-    g.production(meta_items, [meta_items, comma]);
+    g.production(meta_items, [meta_items, meta_item_non_group]);
+    g.production(meta_items, [meta_items_punct, meta_item_non_group]);
+    g.production(meta_items_punct, [attr_punct]);
+    g.production(meta_items_punct, [macro_group]);
+    g.production(meta_items_punct, [meta_items, attr_punct]);
+    g.production(meta_items_punct, [meta_items_punct, attr_punct]);
+    g.production(meta_items_punct, [meta_items_punct, macro_group]);
+    g.production(meta_items_punct, [meta_items_punct, comma]);
+    g.production(meta_items_punct, [meta_items_punct, eq]);
+    g.production(meta_items_punct, [meta_items, comma, attr_punct]);
+    g.production(meta_items_punct, [meta_items, comma, macro_group]);
+    g.production(pub_visibility, [pub_kw]);
+    g.production(pub_visibility, [pub_kw, lp, path, rp]);
+    g.production(pub_visibility, [pub_kw, lp, in_kw, path, rp]);
+    g.production(pub_visibility, [crate_kw]);
     g.production(visibility, []);
     g.production(visibility, [pub_kw]);
     g.production(visibility, [pub_kw, lp, path, rp]);
+    g.production(visibility, [pub_kw, lp, in_kw, path, rp]);
+    g.production(visibility, [crate_kw]);
+    g.production(opt_generics, []);
+    g.production(opt_generics, [lt, gt]);
+    g.production(opt_generics, [lt, generic_param_list, gt]);
+    g.production(opt_return_ty, []);
+    g.production(opt_return_ty, [arrow, ty]);
+    g.production(opt_where, []);
+    g.production(opt_where, [where_clause]);
+    let fn_sig_tail = g.nonterminal("fn_sig_tail", false);
     g.production(
-        function,
+        fn_sig_tail,
         [
-            visibility, fn_kw, identifier, lp, params, rp, arrow, ty, block,
-        ],
-    );
-    g.production(
-        function,
-        [
-            visibility, async_kw, fn_kw, identifier, lp, params, rp, arrow, ty, block,
-        ],
-    );
-    g.production(
-        function,
-        [visibility, fn_kw, identifier, lp, params, rp, block],
-    );
-    g.production(
-        function,
-        [
-            visibility,
             fn_kw,
-            identifier,
+            ident,
+            opt_generics,
             lp,
             params,
             rp,
-            arrow,
-            ty,
-            where_clause,
+            opt_return_ty,
+            opt_where,
             block,
         ],
     );
     g.production(
-        function,
+        fn_sig_tail,
         [
-            visibility,
             fn_kw,
-            identifier,
-            lt,
-            generic_param_list,
-            gt,
+            ident,
+            opt_generics,
             lp,
             params,
             rp,
-            where_clause,
-            block,
+            opt_return_ty,
+            opt_where,
+            function_inner_block,
         ],
     );
+    let fn_method_tail = g.nonterminal("fn_method_tail", false);
     g.production(
-        function,
+        fn_method_tail,
         [
-            visibility,
-            async_kw,
             fn_kw,
-            identifier,
+            ident,
+            opt_generics,
             lp,
             params,
             rp,
-            arrow,
-            ty,
-            where_clause,
-            block,
+            opt_return_ty,
+            opt_where,
+            semi,
         ],
     );
-    g.production(
-        function,
-        [
-            visibility,
-            async_kw,
-            fn_kw,
-            identifier,
-            lt,
-            generic_param_list,
-            gt,
-            lp,
-            params,
-            rp,
-            arrow,
-            ty,
-            where_clause,
-            block,
-        ],
-    );
-    g.production(
-        function,
-        [
-            visibility,
-            async_kw,
-            fn_kw,
-            identifier,
-            lt,
-            generic_param_list,
-            gt,
-            lp,
-            params,
-            rp,
-            where_clause,
-            block,
-        ],
-    );
-    g.production(
-        function,
-        [
-            visibility, async_kw, fn_kw, identifier, lp, params, rp, block,
-        ],
-    );
-    g.production(
-        function,
-        [
-            visibility,
-            fn_kw,
-            identifier,
-            lp,
-            params,
-            rp,
-            where_clause,
-            block,
-        ],
-    );
-    g.production(
-        function,
-        [
-            visibility,
-            fn_kw,
-            identifier,
-            lt,
-            generic_param_list,
-            gt,
-            lp,
-            params,
-            rp,
-            arrow,
-            ty,
-            block,
-        ],
-    );
-    g.production(
-        function,
-        [
-            visibility,
-            fn_kw,
-            identifier,
-            lt,
-            generic_param_list,
-            gt,
-            lp,
-            params,
-            rp,
-            block,
-        ],
-    );
-    g.production(
-        function,
-        [
-            visibility,
-            async_kw,
-            fn_kw,
-            identifier,
-            lt,
-            generic_param_list,
-            gt,
-            lp,
-            params,
-            rp,
-            arrow,
-            ty,
-            block,
-        ],
-    );
-    g.production(
-        function,
-        [
-            visibility,
-            async_kw,
-            fn_kw,
-            identifier,
-            lt,
-            generic_param_list,
-            gt,
-            lp,
-            params,
-            rp,
-            block,
-        ],
-    );
-    g.production(
-        function,
-        [
-            visibility,
-            fn_kw,
-            identifier,
-            lt,
-            generic_param_list,
-            gt,
-            lp,
-            params,
-            rp,
-            arrow,
-            ty,
-            where_clause,
-            block,
-        ],
-    );
+    g.production(fn_qualifiers, [default_kw]);
+    g.production(const_function, [fn_sig_tail]);
+    for tail_nt in [(function, fn_sig_tail), (trait_method, fn_method_tail)] {
+        let (lhs, tail_sym) = tail_nt;
+        // Bare `fn` and `extern [ABI] fn` use optional `visibility` (preserves empty visibility node).
+        g.production(lhs, [visibility, tail_sym]);
+        g.production(lhs, [visibility, extern_kw, tail_sym]);
+        g.production(lhs, [visibility, extern_kw, string, tail_sym]);
+        for quals in [
+            vec![default_kw],
+            vec![async_kw],
+            vec![unsafe_kw],
+            vec![const_kw, default_kw],
+            vec![const_kw, unsafe_kw],
+            vec![async_kw, unsafe_kw],
+            vec![unsafe_kw, extern_kw],
+            vec![unsafe_kw, extern_kw, string],
+            vec![const_kw, extern_kw],
+            vec![const_kw, extern_kw, string],
+            vec![const_kw, unsafe_kw, extern_kw],
+            vec![const_kw, unsafe_kw, extern_kw, string],
+            vec![default_kw, unsafe_kw],
+            vec![default_kw, async_kw],
+            vec![default_kw, const_kw],
+        ] {
+            let effective_tail = if lhs == function && quals.last() == Some(&const_kw) {
+                const_function
+            } else {
+                tail_sym
+            };
+            let mut rhs = quals.clone();
+            rhs.push(effective_tail);
+            g.production(lhs, rhs);
+            let mut pub_rhs = vec![pub_visibility];
+            pub_rhs.extend(quals);
+            pub_rhs.push(effective_tail);
+            g.production(lhs, pub_rhs);
+        }
+        if lhs == trait_method {
+            g.production(lhs, [const_kw, tail_sym]);
+            g.production(lhs, [pub_visibility, const_kw, tail_sym]);
+        }
+    }
     g.production(params, []);
     g.production(params, [param_list]);
     g.production(param_list, [param]);
@@ -805,6 +908,11 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
     g.production(parameter_attributes, [outer_attribute]);
     g.production(param, [parameter_attributes, param]);
     g.production(param, [pattern, colon, ty]);
+    g.production(param, [pattern, colon, ellipsis]);
+    g.production(param, [star, ty]);
+    g.production(param, [star, const_kw, ty]);
+    g.production(param, [star, mut_kw, ty]);
+    g.production(param, [ellipsis]);
     g.production(param, [typed_receiver]);
     g.production(typed_receiver, [mut_kw, self_kw, colon, ty]);
     g.production(param, [self_kw]);
@@ -813,25 +921,41 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
     g.production(param, [amp, mut_kw, self_kw]);
     g.production(param, [amp, lifetime, self_kw]);
     g.production(param, [amp, lifetime, mut_kw, self_kw]);
-    for context in [ty, ty_no_bounds] {
+    let ty_no_qual = g.nonterminal("unqualified_type", false);
+    let where_ty = g.nonterminal("where_type", false);
+    let plain_function_type = g.nonterminal("plain_function_type", false);
+    for context in [ty, ty_no_bounds, ty_no_qual, where_ty] {
         g.production(context, [bang]);
         g.production(context, [type_path]);
-        g.production(context, [qualified_type]);
-        g.production(context, [function_type]);
+        if context != ty_no_qual {
+            g.production(context, [qualified_type]);
+        }
+        if context == where_ty {
+            g.production(context, [plain_function_type]);
+        } else {
+            g.production(context, [function_type]);
+        }
         g.production(context, [macro_type]);
         g.production(context, [grouped_type]);
         g.production(context, [long_tuple_type]);
         g.production(context, [amp, context]);
-        g.production(context, [amp, lifetime, context]);
+        if context == where_ty {
+            g.production(context, [higher_ranked_reference_type]);
+        } else {
+            g.production(context, [amp, lifetime, context]);
+        }
         g.production(context, [amp, lifetime, mut_kw, context]);
         g.production(context, [amp, mut_kw, context]);
+        g.production(context, [amp, callable_bound]);
+        g.production(context, [amp, lifetime, callable_bound]);
+        g.production(context, [amp, mut_kw, callable_bound]);
         g.production(context, [star, context]);
         g.production(context, [star, const_kw, context]);
         g.production(context, [star, mut_kw, context]);
         g.production(context, [ls, ty, rs]);
-        g.production(context, [ls, ty, semi, integer, rs]);
         g.production(context, [ls, ty, semi, array_length, rs]);
         g.production(context, [lp, rp]);
+        g.production(context, [lp, ty_no_bounds, rp]);
         g.production(context, [lp, ty, comma, rp]);
         g.production(context, [lp, ty, comma, ty, rp]);
         g.production(context, [lp, ty, comma, ty, comma, rp]);
@@ -861,34 +985,142 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
     g.production(long_tuple_elements, [long_tuple_elements, comma, ty]);
     g.production(grouped_type, [lp, grouped_dynamic_type, rp]);
     g.production(grouped_dynamic_type, [dynamic_trait_object]);
-    g.production(array_length, [identifier]);
+    g.production(grouped_dynamic_type, [impl_kw, bounds]);
+    g.production(array_length, [expr]);
     g.production(macro_type, [type_path, bang, macro_group]);
-    g.production(cast_type, [type_path]);
-    g.production(function_type, [fn_kw, lp, function_type_params, rp]);
+    let bound_atom = g.nonterminal("bound_atom", false);
+    g.production(cast_type, [ty_no_bounds]);
+    g.production(cast_type, [amp, dyn_kw, bound_atom]);
+    g.production(cast_type, [amp, mut_kw, dyn_kw, bound_atom]);
+    g.production(cast_type, [amp, lifetime, dyn_kw, bound_atom]);
+    g.production(cast_type, [amp, lifetime, mut_kw, dyn_kw, bound_atom]);
+    g.production(cast_type, [star, const_kw, dyn_kw, bound_atom]);
+    g.production(cast_type, [star, mut_kw, dyn_kw, bound_atom]);
+    g.production(plain_function_type, [fn_kw, lp, function_type_params, rp]);
+    g.production(
+        plain_function_type,
+        [fn_kw, lp, function_type_params, rp, arrow, ty_no_bounds],
+    );
+    g.production(
+        plain_function_type,
+        [unsafe_kw, fn_kw, lp, function_type_params, rp],
+    );
+    g.production(
+        plain_function_type,
+        [
+            unsafe_kw,
+            fn_kw,
+            lp,
+            function_type_params,
+            rp,
+            arrow,
+            ty_no_bounds,
+        ],
+    );
+    g.production(
+        plain_function_type,
+        [extern_kw, opt_abi, fn_kw, lp, function_type_params, rp],
+    );
+    g.production(
+        plain_function_type,
+        [
+            extern_kw,
+            opt_abi,
+            fn_kw,
+            lp,
+            function_type_params,
+            rp,
+            arrow,
+            ty_no_bounds,
+        ],
+    );
+    g.production(
+        plain_function_type,
+        [
+            unsafe_kw,
+            extern_kw,
+            opt_abi,
+            fn_kw,
+            lp,
+            function_type_params,
+            rp,
+        ],
+    );
+    g.production(
+        plain_function_type,
+        [
+            unsafe_kw,
+            extern_kw,
+            opt_abi,
+            fn_kw,
+            lp,
+            function_type_params,
+            rp,
+            arrow,
+            ty_no_bounds,
+        ],
+    );
+    g.production(function_type, [plain_function_type]);
     g.production(
         function_type,
-        [fn_kw, lp, function_type_params, rp, arrow, ty_no_bounds],
+        [for_kw, lt, lifetime_list, gt, plain_function_type],
     );
     g.production(function_type_params, []);
     g.production(function_type_params, [function_type_list]);
     g.production(function_type_params, [function_type_list, comma]);
     g.production(function_type_list, [ty]);
+    g.production(function_type_list, [ident, colon, ty]);
     g.production(function_type_list, [function_type_list, comma, ty]);
-    g.production(ty, [impl_kw, bounds]);
-    g.production(ty, [dynamic_trait_object]);
+    g.production(
+        function_type_list,
+        [function_type_list, comma, ident, colon, ty],
+    );
+    g.production(function_type_list, [function_type_list, comma, ellipsis]);
+    for context in [ty, ty_no_qual, where_ty] {
+        g.production(context, [impl_kw, bounds]);
+        g.production(context, [dynamic_trait_object]);
+        g.production(context, [type_path, plus, bounds]);
+    }
     g.production(dynamic_trait_object, [dyn_kw, bounds]);
+    let type_path_prefix = g.nonterminal("type_path_prefix", false);
+    g.production(type_path_prefix, [crate_identifier]);
+    g.production(type_path_prefix, [super_kw]);
+    g.production(type_path_prefix, [self_kw]);
+    g.production(type_path_prefix, [type_path_prefix, path_sep, super_kw]);
+    g.production(type_path_prefix, [type_path_prefix, path_sep, self_kw]);
     g.production(type_path, [type_path_segment]);
+    g.production(type_path, [path_sep, type_path_segment]);
+    g.production(type_path, [type_path_prefix, path_sep, type_path_segment]);
     g.production(type_path, [type_path, path_sep, type_path_segment]);
-    g.production(type_path_segment, [identifier]);
-    g.production(type_path_segment, [identifier, type_arguments]);
-    g.production(type_path_segment, [crate_identifier]);
-    g.production(type_path_segment, [crate_identifier, type_arguments]);
-    g.production(type_path_segment, [self_kw]);
+    g.production(type_path, [type_path, path_sep, type_arguments]);
+    g.production(type_path_segment, [ident]);
+    g.production(type_path_segment, [ident, type_arguments]);
     g.production(type_path_segment, [self_type_kw]);
+    let qualified_type_tail = g.nonterminal("qualified_type_tail", false);
+    g.production(
+        qualified_type_tail,
+        [ty, as_kw, type_path, gt, path_sep, type_path],
+    );
+    g.production(type_arguments, [lt, gt]);
     g.production(type_arguments, [lt, type_argument_list, gt]);
+    g.production(type_arguments, [shl, qualified_type_tail, gt]);
+    g.production(type_arguments, [shl, qualified_type_tail, comma, gt]);
+    g.production(
+        type_arguments,
+        [shl, qualified_type_tail, comma, type_argument_list, gt],
+    );
     g.production(type_argument, [ty]);
     g.production(type_argument, [lifetime]);
-    g.production(type_argument, [identifier, eq, ty]);
+    g.production(type_argument, [ident, eq, ty]);
+    g.production(type_argument, [ident, type_arguments, eq, ty]);
+    g.production(type_argument, [ident, colon, bounds]);
+    g.production(type_argument, [ident, type_arguments, colon, bounds]);
+    g.production(type_argument, [integer]);
+    g.production(type_argument, [minus, integer]);
+    g.production(type_argument, [true_kw]);
+    g.production(type_argument, [false_kw]);
+    g.production(type_argument, [character]);
+    g.production(type_argument, [block]);
     g.production(type_argument_list, [type_argument]);
     g.production(
         type_argument_list,
@@ -901,17 +1133,46 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
         [generic_param_list, comma, generic_param],
     );
     g.production(generic_param_list, [generic_param_list, comma]);
-    g.production(generic_param, [identifier]);
-    g.production(generic_param, [identifier, colon, bounds]);
-    g.production(generic_param, [identifier, eq, ty]);
-    g.production(generic_param, [identifier, colon, bounds, eq, ty]);
+    g.production(generic_param, [parameter_attributes, generic_param]);
+    g.production(generic_param, [ident]);
+    g.production(generic_param, [ident, colon, bounds]);
+    g.production(generic_param, [ident, eq, ty]);
+    g.production(generic_param, [ident, colon, bounds, eq, ty]);
     g.production(generic_param, [lifetime]);
     g.production(generic_param, [lifetime, colon, bounds]);
     g.production(generic_param, [const_generic_param]);
-    g.production(const_generic_param, [const_kw, identifier, colon, ty]);
-    g.production(bounds, [type_path]);
-    g.production(bounds, [callable_bound]);
-    g.production(bounds, [higher_ranked_bound]);
+    let const_default = g.nonterminal("const_generic_default", false);
+    g.production(const_default, [integer]);
+    g.production(const_default, [minus, integer]);
+    g.production(const_default, [true_kw]);
+    g.production(const_default, [false_kw]);
+    g.production(const_default, [character]);
+    g.production(const_default, [path]);
+    g.production(const_default, [block]);
+    g.production(const_generic_param, [const_kw, ident, colon, ty]);
+    g.production(
+        const_generic_param,
+        [const_kw, ident, colon, ty, eq, const_default],
+    );
+    g.production(lifetime_list, [lifetime]);
+    g.production(lifetime_list, [lifetime_list, comma, lifetime]);
+    g.production(lifetime_list, [lifetime_list, comma]);
+    g.production(use_capture_args, []);
+    g.production(use_capture_args, [use_capture_arg]);
+    g.production(use_capture_args, [use_capture_args, comma, use_capture_arg]);
+    g.production(use_capture_args, [use_capture_args, comma]);
+    g.production(use_capture_arg, [lifetime]);
+    g.production(use_capture_arg, [ident]);
+    g.production(use_capture_arg, [self_type_kw]);
+    g.production(bound_atom, [type_path]);
+    g.production(bound_atom, [question, type_path]);
+    g.production(bound_atom, [callable_bound]);
+    g.production(bound_atom, [higher_ranked_bound]);
+    g.production(bound_atom, [lifetime]);
+    g.production(bound_atom, [lp, bound_atom, rp]);
+    g.production(bound_atom, [use_kw, lt, use_capture_args, gt]);
+    g.production(bounds, [bound_atom]);
+    g.production(bounds, [bounds, plus, bound_atom]);
     g.production(callable_bound, [type_path, lp, function_type_params, rp]);
     g.production(
         callable_bound,
@@ -919,20 +1180,22 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
     );
     g.production(
         higher_ranked_bound,
-        [for_kw, lt, lifetime, gt, callable_bound],
+        [for_kw, lt, lifetime_list, gt, callable_bound],
     );
-    g.production(higher_ranked_bound, [for_kw, lt, lifetime, gt, type_path]);
-    g.production(bounds, [lifetime]);
-    g.production(bounds, [bounds, plus, type_path]);
-    g.production(bounds, [bounds, plus, callable_bound]);
-    g.production(bounds, [bounds, plus, lifetime]);
-    g.production(bounds, [bounds, plus, higher_ranked_bound]);
-    g.production(path, [identifier]);
+    g.production(
+        higher_ranked_bound,
+        [for_kw, lt, lifetime_list, gt, type_path],
+    );
+    g.production(path, [ident]);
+    g.production(path, [path_sep, ident]);
     g.production(crate_identifier, [crate_kw]);
     g.production(path, [crate_identifier]);
+    g.production(path, [super_kw]);
     g.production(path, [self_kw]);
-    g.production(path, [path, path_sep, identifier]);
+    g.production(path, [path, path_sep, ident]);
     g.production(path, [path, path_sep, crate_identifier]);
+    g.production(path, [path, path_sep, super_kw]);
+    g.production(path, [path, path_sep, self_kw]);
     g.production(path, [path, path_sep, type_arguments]);
     g.production(path, [self_type_kw]);
     g.production(block, [lb, stmts, tail, rb]);
@@ -950,9 +1213,27 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
     );
     g.production(tail, [tail_return]);
     g.production(tail, [tail_break]);
+    g.production(tail_return, [return_kw]);
     g.production(tail_return, [return_kw, expr]);
+    g.production(tail_break, [break_kw]);
     g.production(tail_break, [break_kw, expr]);
-    for control in [if_expr, if_statement, while_expr, for_expr, loop_expr] {
+    g.production(tail_break, [break_kw, lifetime]);
+    g.production(tail_break, [break_kw, lifetime, expr]);
+    g.production(tail, [continue_kw]);
+    g.production(tail, [continue_kw, lifetime]);
+    g.production(tail, [yield_kw]);
+    g.production(tail, [yield_kw, expr]);
+    for control in [
+        if_expr,
+        if_statement,
+        while_expr,
+        for_expr,
+        loop_expr,
+        unsafe_block,
+        const_block,
+        try_block,
+        gen_block,
+    ] {
         g.production(tail, [control, continuation]);
     }
     g.production(continuation, [tail]);
@@ -966,180 +1247,60 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
     g.production(stmt, [local, semi]);
     g.production(stmt, [attributed_stmt]);
     g.production(stmt, [struct_item]);
+    g.production(stmt, [union_item]);
+    g.production(stmt, [enum_item]);
+    g.production(stmt, [trait_item]);
     g.production(stmt, [impl_item]);
     g.production(stmt, [use_item]);
+    g.production(stmt, [alias_item]);
     g.production(stmt, [const_item]);
     g.production(stmt, [statement_attributes, const_item]);
     g.production(stmt, [static_item]);
     g.production(stmt, [statement_attributes, static_item]);
+    g.production(stmt, [extern_crate_item]);
+    g.production(stmt, [extern_block_item]);
     g.production(stmt, [macro_rules_definition]);
     let block_function = g.nonterminal("block_function_item", true);
     g.production(stmt, [block_function]);
-    g.production(block_function, [fn_kw, identifier, lp, params, rp, block]);
-    g.production(
-        block_function,
-        [fn_kw, identifier, lp, params, rp, where_clause, block],
-    );
-    g.production(
-        block_function,
-        [async_kw, fn_kw, identifier, lp, params, rp, block],
-    );
-    g.production(
-        block_function,
-        [
-            async_kw, fn_kw, identifier, lp, params, rp, arrow, ty, block,
-        ],
-    );
-    g.production(
-        block_function,
-        [
-            async_kw,
-            fn_kw,
-            identifier,
-            lp,
-            params,
-            rp,
-            where_clause,
-            block,
-        ],
-    );
-    g.production(
-        block_function,
-        [fn_kw, identifier, lp, params, rp, arrow, ty, block],
-    );
-    g.production(
-        block_function,
-        [
-            fn_kw,
-            identifier,
-            lt,
-            generic_param_list,
-            gt,
-            lp,
-            params,
-            rp,
-            block,
-        ],
-    );
-    g.production(
-        block_function,
-        [
-            fn_kw,
-            identifier,
-            lt,
-            generic_param_list,
-            gt,
-            lp,
-            params,
-            rp,
-            arrow,
-            ty,
-            block,
-        ],
-    );
-    g.production(
-        block_function,
-        [
-            fn_kw,
-            identifier,
-            lt,
-            generic_param_list,
-            gt,
-            lp,
-            params,
-            rp,
-            where_clause,
-            block,
-        ],
-    );
-    g.production(
-        block_function,
-        [
-            fn_kw,
-            identifier,
-            lt,
-            generic_param_list,
-            gt,
-            lp,
-            params,
-            rp,
-            arrow,
-            ty,
-            where_clause,
-            block,
-        ],
-    );
-    g.production(
-        block_function,
-        [
-            async_kw,
-            fn_kw,
-            identifier,
-            lt,
-            generic_param_list,
-            gt,
-            lp,
-            params,
-            rp,
-            block,
-        ],
-    );
-    g.production(
-        block_function,
-        [
-            async_kw,
-            fn_kw,
-            identifier,
-            lt,
-            generic_param_list,
-            gt,
-            lp,
-            params,
-            rp,
-            arrow,
-            ty,
-            block,
-        ],
-    );
-    g.production(
-        block_function,
-        [
-            async_kw,
-            fn_kw,
-            identifier,
-            lt,
-            generic_param_list,
-            gt,
-            lp,
-            params,
-            rp,
-            where_clause,
-            block,
-        ],
-    );
-    g.production(
-        block_function,
-        [
-            async_kw,
-            fn_kw,
-            identifier,
-            lt,
-            generic_param_list,
-            gt,
-            lp,
-            params,
-            rp,
-            arrow,
-            ty,
-            where_clause,
-            block,
-        ],
-    );
+    g.production(block_function, [visibility, extern_kw, fn_sig_tail]);
+    g.production(block_function, [visibility, extern_kw, string, fn_sig_tail]);
+    for quals in [
+        vec![],
+        vec![async_kw],
+        vec![unsafe_kw],
+        vec![const_kw, unsafe_kw],
+        vec![async_kw, unsafe_kw],
+        vec![unsafe_kw, extern_kw],
+        vec![unsafe_kw, extern_kw, string],
+    ] {
+        let tail_sym = if quals.last() == Some(&const_kw) {
+            const_function
+        } else {
+            fn_sig_tail
+        };
+        let mut rhs = quals.clone();
+        rhs.push(tail_sym);
+        g.production(block_function, rhs);
+        let mut pub_rhs = vec![pub_visibility];
+        pub_rhs.extend(quals);
+        pub_rhs.push(tail_sym);
+        g.production(block_function, pub_rhs);
+    }
     g.production(attributed_stmt, [statement_attributes, local, semi]);
     g.production(attributed_stmt, [statement_attributes, struct_item]);
+    g.production(attributed_stmt, [statement_attributes, union_item]);
+    g.production(attributed_stmt, [statement_attributes, enum_item]);
+    g.production(attributed_stmt, [statement_attributes, trait_item]);
     g.production(attributed_stmt, [statement_attributes, impl_item]);
+    g.production(attributed_stmt, [statement_attributes, use_item]);
+    g.production(attributed_stmt, [statement_attributes, alias_item]);
     g.production(attributed_stmt, [statement_attributes, block_function]);
     g.production(attributed_stmt, [statement_attributes, if_statement]);
+    g.production(attributed_stmt, [statement_attributes, if_expr]);
+    g.production(attributed_stmt, [statement_attributes, for_expr]);
+    g.production(attributed_stmt, [statement_attributes, while_expr]);
+    g.production(attributed_stmt, [statement_attributes, loop_expr]);
+    g.production(attributed_stmt, [statement_attributes, unsafe_block]);
     g.production(
         attributed_stmt,
         [statement_attributes, statement_expr, semi],
@@ -1164,25 +1325,38 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
     g.production(stmt, [return_kw, expr, semi]);
     g.production(stmt, [break_kw, semi]);
     g.production(stmt, [break_kw, expr, semi]);
+    g.production(stmt, [break_kw, lifetime, semi]);
+    g.production(stmt, [break_kw, lifetime, expr, semi]);
     g.production(stmt, [continue_kw, semi]);
+    g.production(stmt, [continue_kw, lifetime, semi]);
+    g.production(stmt, [yield_kw, semi]);
+    g.production(stmt, [yield_kw, expr, semi]);
+    let let_pattern = g.nonterminal("let_pattern", false);
+    g.production(let_pattern, [pattern]);
+    g.production(let_pattern, [nested_pattern_alternatives]);
     g.production(local_initializer, [expr]);
-    g.production(local_initializer, [if_expr]);
     g.production(block_initializer, [block]);
-    g.production(local, [let_kw, pattern]);
-    g.production(local, [let_kw, pattern, colon, ty]);
-    g.production(local, [let_kw, pattern, eq, local_initializer]);
-    g.production(local, [let_kw, pattern, colon, ty, eq, local_initializer]);
-    g.production(local, [let_kw, pattern, eq, block_initializer]);
-    g.production(local, [let_kw, pattern, colon, ty, eq, block_initializer]);
+    g.production(local, [let_kw, let_pattern]);
+    g.production(local, [let_kw, let_pattern, colon, ty]);
+    g.production(local, [let_kw, let_pattern, eq, local_initializer]);
     g.production(
         local,
-        [let_kw, pattern, eq, local_initializer, else_kw, block],
+        [let_kw, let_pattern, colon, ty, eq, local_initializer],
+    );
+    g.production(local, [let_kw, let_pattern, eq, block_initializer]);
+    g.production(
+        local,
+        [let_kw, let_pattern, colon, ty, eq, block_initializer],
+    );
+    g.production(
+        local,
+        [let_kw, let_pattern, eq, local_initializer, else_kw, block],
     );
     g.production(
         local,
         [
             let_kw,
-            pattern,
+            let_pattern,
             colon,
             ty,
             eq,
@@ -1191,37 +1365,80 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
             block,
         ],
     );
-    g.production(pattern, [path]);
-    g.production(pattern, [mut_kw, identifier]);
-    g.production(pattern, [tuple_pattern]);
-    g.production(pattern, [slice_pattern]);
-    g.production(pattern, [tuple_struct_pattern]);
-    g.production(pattern, [struct_pattern]);
+    let pat_literal = g.nonterminal("pattern_literal", false);
+    g.production(pat_literal, [integer]);
+    g.production(pat_literal, [minus, integer]);
+    g.production(pat_literal, [float]);
+    g.production(pat_literal, [minus, float]);
+    g.production(pat_literal, [string]);
+    g.production(pat_literal, [character]);
+    g.production(pat_literal, [byte_string]);
+    g.production(pat_literal, [byte_character]);
+    g.production(pat_literal, [true_kw]);
+    g.production(pat_literal, [false_kw]);
+
+    let non_mut_pattern = g.nonterminal("non_mut_pattern", false);
+    for p in [pattern, non_mut_pattern] {
+        g.production(p, [path]);
+        g.production(p, [gen_kw]);
+        g.production(p, [tuple_pattern]);
+        g.production(p, [slice_pattern]);
+        g.production(p, [tuple_struct_pattern]);
+        g.production(p, [struct_pattern]);
+        g.production(p, [reference_pattern]);
+        g.production(p, [ref_binding_pattern]);
+        g.production(p, [pat_literal]);
+        g.production(p, [pat_literal, inclusive_range, pat_literal]);
+        g.production(p, [pat_literal, range, pat_literal]);
+        g.production(p, [pat_literal, ellipsis, pat_literal]);
+        g.production(p, [pat_literal, range]);
+        g.production(p, [range, pat_literal]);
+        g.production(p, [inclusive_range, pat_literal]);
+        g.production(p, [path, inclusive_range, path]);
+        g.production(p, [path, range, path]);
+        g.production(p, [path, ellipsis, path]);
+        g.production(p, [path, range]);
+        g.production(p, [range, path]);
+        g.production(p, [inclusive_range, path]);
+        g.production(p, [tuple_struct_rest]);
+        g.production(p, [const_block]);
+        g.production(p, [path, bang, macro_group]);
+    }
+    g.production(pattern, [mut_kw, ident]);
+    g.production(pattern, [mut_kw, gen_kw]);
     g.production(pattern, [binding_pattern]);
-    g.production(pattern, [reference_pattern]);
-    g.production(pattern, [ref_binding_pattern]);
-    g.production(pattern, [integer]);
-    g.production(pattern, [string]);
-    g.production(pattern, [character]);
-    g.production(pattern, [byte_string]);
-    g.production(pattern, [byte_character]);
-    g.production(pattern, [true_kw]);
-    g.production(pattern, [false_kw]);
-    g.production(reference_pattern, [amp, pattern]);
-    g.production(ref_binding_pattern, [ref_kw, identifier]);
-    g.production(ref_binding_pattern, [ref_kw, mut_kw, identifier]);
-    g.production(binding_pattern, [identifier, at, pattern]);
-    g.production(binding_pattern, [mut_kw, identifier, at, pattern]);
+    g.production(non_mut_pattern, [ident, at, pattern]);
+    g.production(non_mut_pattern, [ref_kw, ident, at, pattern]);
+    g.production(non_mut_pattern, [ref_kw, mut_kw, ident, at, pattern]);
+    g.production(reference_pattern, [amp, non_mut_pattern]);
+    g.production(reference_pattern, [amp, mut_kw, pattern]);
+    g.production(ref_binding_pattern, [ref_kw, ident]);
+    g.production(ref_binding_pattern, [ref_kw, mut_kw, ident]);
+    g.production(binding_pattern, [ident, at, pattern]);
+    g.production(binding_pattern, [mut_kw, ident, at, pattern]);
+    g.production(binding_pattern, [ref_kw, ident, at, pattern]);
+    g.production(binding_pattern, [ref_kw, mut_kw, ident, at, pattern]);
     g.production(match_pattern, [path]);
+    g.production(match_pattern, [mut_kw, ident]);
     g.production(match_pattern, [tuple_pattern]);
+    g.production(match_pattern, [slice_pattern]);
     g.production(match_pattern, [tuple_struct_pattern]);
-    g.production(match_pattern, [integer]);
-    g.production(match_pattern, [string]);
-    g.production(match_pattern, [character]);
-    g.production(match_pattern, [byte_string]);
-    g.production(match_pattern, [byte_character]);
-    g.production(match_pattern, [true_kw]);
-    g.production(match_pattern, [false_kw]);
+    g.production(match_pattern, [reference_pattern]);
+    g.production(match_pattern, [pat_literal]);
+    g.production(match_pattern, [pat_literal, inclusive_range, pat_literal]);
+    g.production(match_pattern, [pat_literal, range, pat_literal]);
+    g.production(match_pattern, [pat_literal, ellipsis, pat_literal]);
+    g.production(match_pattern, [pat_literal, range]);
+    g.production(match_pattern, [range, pat_literal]);
+    g.production(match_pattern, [inclusive_range, pat_literal]);
+    g.production(match_pattern, [path, inclusive_range, path]);
+    g.production(match_pattern, [path, range, path]);
+    g.production(match_pattern, [path, ellipsis, path]);
+    g.production(match_pattern, [path, range]);
+    g.production(match_pattern, [range, path]);
+    g.production(match_pattern, [inclusive_range, path]);
+    g.production(match_pattern, [const_block]);
+    g.production(match_pattern, [path, bang, macro_group]);
     g.production(match_pattern, [struct_pattern]);
     g.production(match_pattern, [binding_pattern]);
     g.production(match_pattern, [ref_binding_pattern]);
@@ -1234,9 +1451,10 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
         [nested_pattern_alternatives, pipe, pattern],
     );
     g.production(tuple_struct_pattern, [path, lp, tuple_pattern_tail, rp]);
-    g.production(tuple_struct_pattern, [path, lp, tuple_struct_rest, rp]);
     g.production(tuple_struct_rest, [range]);
     g.production(tuple_pattern, [lp, rp]);
+    g.production(tuple_pattern, [lp, pattern, rp]);
+    g.production(tuple_pattern, [lp, nested_pattern_alternatives, rp]);
     g.production(tuple_pattern, [lp, pattern, comma, tuple_pattern_tail, rp]);
     g.production(
         tuple_pattern,
@@ -1258,6 +1476,7 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
         pattern_list,
         [pattern_list, comma, nested_pattern_alternatives],
     );
+    g.production(slice_pattern, [ls, rs]);
     g.production(slice_pattern, [ls, pattern_list, rs]);
     g.production(slice_pattern, [ls, pattern_list, comma, rs]);
     g.production(struct_pattern, [path, lb, struct_pattern_fields, rb]);
@@ -1274,16 +1493,36 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
         struct_pattern_field_list,
         [struct_pattern_field_list, comma, struct_pattern_field],
     );
-    g.production(struct_pattern_field, [identifier]);
-    g.production(struct_pattern_field, [mut_kw, identifier]);
-    g.production(struct_pattern_field, [identifier, colon, match_pattern]);
+    g.production(struct_pattern_field, [ident]);
+    g.production(struct_pattern_field, [mut_kw, ident]);
+    g.production(struct_pattern_field, [ref_kw, ident]);
+    g.production(struct_pattern_field, [ref_kw, mut_kw, ident]);
+    g.production(struct_pattern_field, [ident, colon, match_pattern]);
     g.production(
         struct_pattern_field,
-        [identifier, colon, nested_pattern_alternatives],
+        [ident, colon, nested_pattern_alternatives],
+    );
+    g.production(
+        struct_pattern_field,
+        [outer_attribute, struct_pattern_field],
     );
     g.production(struct_pattern_rest, [range]);
     g.production(full_range, [range]);
     // A body brace must not become a struct literal in an unparenthesized condition.
+    let shift_expr = g.nonterminal("shift_expression", false);
+    let shift_tail = g.nonterminal("shift_expression_tail", false);
+    let condition_shift = g.nonterminal("condition_shift_expression", false);
+    let condition_shift_tail = g.nonterminal("condition_shift_expression_tail", false);
+    let condition_top = g.nonterminal("condition_top", false);
+    let let_tail = g.nonterminal("let_tail", false);
+    g.production(let_tail, [let_kw, let_pattern, eq, condition_expr]);
+    g.production(
+        let_tail,
+        [let_kw, let_pattern, eq, condition_and, andand, let_tail],
+    );
+    g.production(condition_top, [condition_expr]);
+    g.production(condition_top, [condition_and, andand, let_tail]);
+    g.production(condition_top, [let_tail]);
     for (
         expression,
         assignment,
@@ -1295,6 +1534,7 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
         bitor,
         bitxor,
         bitand,
+        shift_nt,
         add,
         mul,
         conversion,
@@ -1306,6 +1546,7 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
         bitor_tail,
         bitxor_tail,
         bitand_tail,
+        shift_nt_tail,
         additive_tail,
         multiplicative_tail,
         conversion_tail,
@@ -1321,6 +1562,7 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
             bit_or,
             bit_xor,
             bit_and,
+            shift_expr,
             additive,
             multiplicative,
             cast,
@@ -1332,6 +1574,7 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
             bit_or_tail,
             bit_xor_tail,
             bit_and_tail,
+            shift_tail,
             add_tail,
             mul_tail,
             cast_tail,
@@ -1347,6 +1590,7 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
             condition_bit_or,
             condition_bit_xor,
             condition_bit_and,
+            condition_shift,
             condition_add,
             condition_mul,
             condition_cast,
@@ -1358,6 +1602,7 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
             condition_bit_or_tail,
             condition_bit_xor_tail,
             condition_bit_and_tail,
+            condition_shift_tail,
             condition_add_tail,
             condition_mul_tail,
             condition_cast_tail,
@@ -1366,7 +1611,14 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
         g.production(expression, [assignment]);
         g.production(assignment, [or]);
         g.production(assignment, [lambda]);
-        for op in [eq, add_eq, sub_eq, bit_and_eq, bit_xor_eq, bit_or_eq] {
+        if expression == expr {
+            g.production(assignment, [yield_kw]);
+            g.production(assignment, [yield_kw, expression]);
+        }
+        for op in [
+            eq, add_eq, sub_eq, mul_eq, div_eq, rem_eq, bit_and_eq, bit_xor_eq, bit_or_eq, shl_eq,
+            shr_eq,
+        ] {
             g.production(assignment, [or, op, assignment]);
         }
         g.production(or, [and]);
@@ -1379,9 +1631,16 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
         g.production(operand_tail, [bitor_tail]);
         g.production(comparison, [full_range]);
         g.production(comparison, [prefix_range_node]);
+        if expression == expr {
+            g.production(prefix_range_node, [range, block]);
+        }
         for endpoint in [add, additive_tail] {
             g.production(prefix_range_node, [range, endpoint]);
             g.production(comparison, [endpoint, range]);
+            if expression == expr {
+                g.production(comparison, [endpoint, range, block]);
+                g.production(comparison, [endpoint, inclusive_range, block]);
+            }
             for end in [add, additive_tail] {
                 g.production(comparison, [endpoint, range, end]);
                 g.production(comparison, [endpoint, inclusive_range, end]);
@@ -1396,11 +1655,17 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
                 g.production(operand_tail, [operand_tail, op, bitor_tail]);
             }
         }
+        // Right shift `>>` uses two `gt` tokens so nested generic `>>` stays unambiguous.
+        g.production(operand, [operand, gt, gt, bitor]);
+        g.production(operand_tail, [operand, gt, gt, bitor_tail]);
+        g.production(operand, [operand_tail, gt, gt, bitor]);
+        g.production(operand_tail, [operand_tail, gt, gt, bitor_tail]);
         // Keep every precedence level, classified by its right operand.
         for (normal, trailing, lower, lower_tail, ops) in [
             (bitor, bitor_tail, bitxor, bitxor_tail, vec![pipe]),
             (bitxor, bitxor_tail, bitand, bitand_tail, vec![caret]),
-            (bitand, bitand_tail, add, additive_tail, vec![amp]),
+            (bitand, bitand_tail, shift_nt, shift_nt_tail, vec![amp]),
+            (shift_nt, shift_nt_tail, add, additive_tail, vec![shl]),
             (
                 add,
                 additive_tail,
@@ -1420,6 +1685,9 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
             g.production(trailing, [lower_tail]);
             for op in ops {
                 for left in [normal, trailing] {
+                    if op == shl && left == trailing {
+                        continue;
+                    }
                     g.production(normal, [left, op, lower]);
                     g.production(trailing, [left, op, lower_tail]);
                 }
@@ -1433,23 +1701,28 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
             g.production(prefix, [op, prefix]);
         }
         g.production(prefix, [amp, mut_kw, prefix]);
+        g.production(prefix, [amp, raw_kw, const_kw, prefix]);
+        g.production(prefix, [amp, raw_kw, mut_kw, prefix]);
         g.production(suffix, [atom]);
         g.production(suffix, [suffix, args]);
-        g.production(
-            suffix,
-            [suffix, dot, identifier, path_sep, type_arguments, args],
-        );
-        g.production(suffix, [suffix, dot, identifier]);
+        g.production(suffix, [suffix, dot, ident, path_sep, type_arguments, args]);
+        g.production(suffix, [suffix, dot, ident]);
         g.production(suffix, [suffix, dot, integer]);
+        g.production(suffix, [suffix, dot, float]);
         g.production(suffix, [suffix, dot, await_kw]);
         g.production(suffix, [suffix, question]);
         g.production(suffix, [suffix, ls, expr, rs]);
         g.production(atom, [path]);
+        g.production(atom, [gen_kw]);
         g.production(atom, [qualified_expression]);
         g.production(atom, [async_block]);
+        g.production(atom, [unsafe_block]);
+        g.production(atom, [const_block]);
+        g.production(atom, [try_block]);
         g.production(atom, [path, bang, macro_group]);
         g.production(atom, [ls, rs]);
         g.production(atom, [ls, arg_list, rs]);
+        g.production(atom, [ls, expr, semi, expr, rs]);
         for literal in [
             integer,
             float,
@@ -1465,14 +1738,50 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
         g.production(atom, [lp, rp]);
         g.production(atom, [lp, expr, rp]);
         g.production(atom, [tuple_expr]);
+        if expression == expr {
+            g.production(atom, [struct_expr]);
+            g.production(atom, [gen_block]);
+            g.production(atom, [match_expr]);
+            g.production(atom, [if_expr]);
+            g.production(atom, [loop_expr]);
+            g.production(atom, [while_expr]);
+            g.production(atom, [for_expr]);
+        }
         g.production(lambda, [pipe, closure_params, pipe, expression]);
         g.production(lambda, [move_kw, pipe, closure_params, pipe, expression]);
+        g.production(lambda, [async_kw, pipe, closure_params, pipe, expression]);
+        g.production(
+            lambda,
+            [async_kw, move_kw, pipe, closure_params, pipe, expression],
+        );
         g.production(lambda, [pipe, closure_params, pipe, block]);
         g.production(lambda, [move_kw, pipe, closure_params, pipe, block]);
+        g.production(lambda, [async_kw, pipe, closure_params, pipe, block]);
+        g.production(
+            lambda,
+            [async_kw, move_kw, pipe, closure_params, pipe, block],
+        );
         g.production(lambda, [pipe, closure_params, pipe, arrow, ty, block]);
         g.production(
             lambda,
             [move_kw, pipe, closure_params, pipe, arrow, ty, block],
+        );
+        g.production(
+            lambda,
+            [async_kw, pipe, closure_params, pipe, arrow, ty, block],
+        );
+        g.production(
+            lambda,
+            [
+                async_kw,
+                move_kw,
+                pipe,
+                closure_params,
+                pipe,
+                arrow,
+                ty,
+                block,
+            ],
         );
         g.production(lambda, [oror, expression]);
         g.production(lambda, [oror, block]);
@@ -1480,152 +1789,345 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
         g.production(lambda, [move_kw, oror, expression]);
         g.production(lambda, [move_kw, oror, block]);
         g.production(lambda, [move_kw, oror, arrow, ty, block]);
+        g.production(lambda, [async_kw, oror, expression]);
+        g.production(lambda, [async_kw, oror, block]);
+        g.production(lambda, [async_kw, oror, arrow, ty, block]);
+        g.production(lambda, [async_kw, move_kw, oror, expression]);
+        g.production(lambda, [async_kw, move_kw, oror, block]);
+        g.production(lambda, [async_kw, move_kw, oror, arrow, ty, block]);
     }
-    g.production(primary, [struct_expr]);
-    g.production(primary, [match_expr]);
-    // Restrict only the left edge of a statement expression.
-    g.production(statement_expr, [statement_assign]);
-    g.production(statement_assign, [statement_or]);
-    g.production(statement_assign, [closure]);
-    for op in [eq, add_eq, sub_eq, bit_and_eq, bit_xor_eq, bit_or_eq] {
-        g.production(statement_assign, [statement_or, op, assign]);
-    }
-    g.production(statement_or, [statement_and]);
-    g.production(statement_or, [statement_or, oror, logic_and]);
-    g.production(statement_and, [statement_compare]);
-    g.production(statement_and, [statement_and, andand, compare]);
-    g.production(statement_compare, [statement_comparable]);
-    g.production(statement_compare, [statement_comparable_tail]);
-    g.production(statement_comparable, [statement_bit_or]);
-    g.production(statement_comparable_tail, [statement_bit_or_tail]);
-    g.production(statement_compare, [full_range]);
-    g.production(statement_compare, [statement_prefix_range]);
-    g.production(statement_prefix_range, [range, additive]);
-    g.production(statement_prefix_range, [range, add_tail]);
-    for endpoint in [statement_add, statement_add_tail] {
-        g.production(statement_compare, [endpoint, range]);
-        for end in [additive, add_tail] {
-            g.production(statement_compare, [endpoint, range, end]);
-            g.production(statement_compare, [endpoint, inclusive_range, end]);
-        }
-    }
-    for op in [lt, gt, le, ge, eqeq, ne] {
-        g.production(statement_comparable, [statement_comparable, op, bit_or]);
-        g.production(
-            statement_comparable_tail,
-            [statement_comparable, op, bit_or_tail],
-        );
-        if op != lt {
-            g.production(
-                statement_comparable,
-                [statement_comparable_tail, op, bit_or],
-            );
-            g.production(
-                statement_comparable_tail,
-                [statement_comparable_tail, op, bit_or_tail],
-            );
-        }
-    }
-    for (normal, trailing, lower, lower_tail, right, right_tail, ops) in [
+    // Restrict only the left edge of a statement expression (`is_block = true`)
+    // and top-level expression statements (`is_block = false`, omitting bare nonbrace macro
+    // invocations so top-level `foo!(...);` stays `macro_invocation_item`).
+    let statement_shift = g.nonterminal("statement_shift_expression", false);
+    let statement_shift_tail = g.nonterminal("statement_shift_expression_tail", false);
+    let block_postfix_base = g.nonterminal("block_postfix_base", false);
+    g.production(block_postfix_base, [block]);
+    let top_assign = g.nonterminal("top_assign", false);
+    let top_or = g.nonterminal("top_or", false);
+    let top_and = g.nonterminal("top_and", false);
+    let top_compare = g.nonterminal("top_compare", false);
+    let top_comparable = g.nonterminal("top_comparable", false);
+    let top_comparable_tail = g.nonterminal("top_comparable_tail", false);
+    let top_prefix_range = g.nonterminal("top_prefix_range", false);
+    let top_bit_or = g.nonterminal("top_bit_or", false);
+    let top_bit_or_tail = g.nonterminal("top_bit_or_tail", false);
+    let top_bit_xor = g.nonterminal("top_bit_xor", false);
+    let top_bit_xor_tail = g.nonterminal("top_bit_xor_tail", false);
+    let top_bit_and = g.nonterminal("top_bit_and", false);
+    let top_bit_and_tail = g.nonterminal("top_bit_and_tail", false);
+    let top_shift = g.nonterminal("top_shift", false);
+    let top_shift_tail = g.nonterminal("top_shift_tail", false);
+    let top_add = g.nonterminal("top_add", false);
+    let top_add_tail = g.nonterminal("top_add_tail", false);
+    let top_mul = g.nonterminal("top_mul", false);
+    let top_mul_tail = g.nonterminal("top_mul_tail", false);
+    let top_cast = g.nonterminal("top_cast", false);
+    let top_cast_tail = g.nonterminal("top_cast_tail", false);
+    let top_unary = g.nonterminal("top_unary", false);
+    let top_postfix = g.nonterminal("top_postfix", false);
+    let top_primary = g.nonterminal("top_primary", false);
+    for (
+        is_block,
+        s_expr,
+        s_assign,
+        s_or,
+        s_and,
+        s_compare,
+        s_comparable,
+        s_comparable_tail,
+        s_prefix_range,
+        s_bit_or,
+        s_bit_or_tail,
+        s_bit_xor,
+        s_bit_xor_tail,
+        s_bit_and,
+        s_bit_and_tail,
+        s_shift,
+        s_shift_tail,
+        s_add,
+        s_add_tail,
+        s_mul,
+        s_mul_tail,
+        s_cast,
+        s_cast_tail,
+        s_unary,
+        s_postfix,
+        s_primary,
+    ) in [
         (
+            true,
+            statement_expr,
+            statement_assign,
+            statement_or,
+            statement_and,
+            statement_compare,
+            statement_comparable,
+            statement_comparable_tail,
+            statement_prefix_range,
             statement_bit_or,
             statement_bit_or_tail,
             statement_bit_xor,
             statement_bit_xor_tail,
-            bit_xor,
-            bit_xor_tail,
-            vec![pipe],
-        ),
-        (
-            statement_bit_xor,
-            statement_bit_xor_tail,
             statement_bit_and,
             statement_bit_and_tail,
-            bit_and,
-            bit_and_tail,
-            vec![caret],
-        ),
-        (
-            statement_bit_and,
-            statement_bit_and_tail,
+            statement_shift,
+            statement_shift_tail,
             statement_add,
             statement_add_tail,
-            additive,
-            add_tail,
-            vec![amp],
-        ),
-        (
-            statement_add,
-            statement_add_tail,
-            statement_mul,
-            statement_mul_tail,
-            multiplicative,
-            mul_tail,
-            vec![plus, minus],
-        ),
-        (
             statement_mul,
             statement_mul_tail,
             statement_cast,
             statement_cast_tail,
-            cast,
-            cast_tail,
-            vec![star, slash, percent],
+            statement_unary,
+            statement_postfix,
+            statement_primary,
+        ),
+        (
+            false,
+            top_expr,
+            top_assign,
+            top_or,
+            top_and,
+            top_compare,
+            top_comparable,
+            top_comparable_tail,
+            top_prefix_range,
+            top_bit_or,
+            top_bit_or_tail,
+            top_bit_xor,
+            top_bit_xor_tail,
+            top_bit_and,
+            top_bit_and_tail,
+            top_shift,
+            top_shift_tail,
+            top_add,
+            top_add_tail,
+            top_mul,
+            top_mul_tail,
+            top_cast,
+            top_cast_tail,
+            top_unary,
+            top_postfix,
+            top_primary,
         ),
     ] {
-        g.production(normal, [lower]);
-        g.production(trailing, [lower_tail]);
-        for op in ops {
-            for left in [normal, trailing] {
-                g.production(normal, [left, op, right]);
-                g.production(trailing, [left, op, right_tail]);
+        g.production(s_expr, [s_assign]);
+        g.production(s_assign, [s_or]);
+        g.production(s_assign, [closure]);
+        for op in [
+            eq, add_eq, sub_eq, mul_eq, div_eq, rem_eq, bit_and_eq, bit_xor_eq, bit_or_eq, shl_eq,
+            shr_eq,
+        ] {
+            g.production(s_assign, [s_or, op, assign]);
+        }
+        g.production(s_or, [s_and]);
+        g.production(s_or, [s_or, oror, logic_and]);
+        g.production(s_and, [s_compare]);
+        g.production(s_and, [s_and, andand, compare]);
+        g.production(s_compare, [s_comparable]);
+        g.production(s_compare, [s_comparable_tail]);
+        g.production(s_comparable, [s_bit_or]);
+        g.production(s_comparable_tail, [s_bit_or_tail]);
+        g.production(s_compare, [full_range]);
+        g.production(s_compare, [s_prefix_range]);
+        g.production(s_prefix_range, [range, additive]);
+        g.production(s_prefix_range, [range, add_tail]);
+        g.production(s_prefix_range, [range, block]);
+        for endpoint in [s_add, s_add_tail] {
+            g.production(s_compare, [endpoint, range]);
+            g.production(s_compare, [endpoint, range, block]);
+            g.production(s_compare, [endpoint, inclusive_range, block]);
+            for end in [additive, add_tail] {
+                g.production(s_compare, [endpoint, range, end]);
+                g.production(s_compare, [endpoint, inclusive_range, end]);
             }
         }
+        for op in [lt, gt, le, ge, eqeq, ne] {
+            g.production(s_comparable, [s_comparable, op, bit_or]);
+            g.production(s_comparable_tail, [s_comparable, op, bit_or_tail]);
+            if op != lt {
+                g.production(s_comparable, [s_comparable_tail, op, bit_or]);
+                g.production(s_comparable_tail, [s_comparable_tail, op, bit_or_tail]);
+            }
+        }
+        g.production(s_comparable, [s_comparable, gt, gt, bit_or]);
+        g.production(s_comparable_tail, [s_comparable, gt, gt, bit_or_tail]);
+        g.production(s_comparable, [s_comparable_tail, gt, gt, bit_or]);
+        g.production(s_comparable_tail, [s_comparable_tail, gt, gt, bit_or_tail]);
+        for (normal, trailing, lower, lower_tail, right, right_tail, ops) in [
+            (
+                s_bit_or,
+                s_bit_or_tail,
+                s_bit_xor,
+                s_bit_xor_tail,
+                bit_xor,
+                bit_xor_tail,
+                vec![pipe],
+            ),
+            (
+                s_bit_xor,
+                s_bit_xor_tail,
+                s_bit_and,
+                s_bit_and_tail,
+                bit_and,
+                bit_and_tail,
+                vec![caret],
+            ),
+            (
+                s_bit_and,
+                s_bit_and_tail,
+                s_shift,
+                s_shift_tail,
+                shift_expr,
+                shift_tail,
+                vec![amp],
+            ),
+            (
+                s_shift,
+                s_shift_tail,
+                s_add,
+                s_add_tail,
+                additive,
+                add_tail,
+                vec![shl],
+            ),
+            (
+                s_add,
+                s_add_tail,
+                s_mul,
+                s_mul_tail,
+                multiplicative,
+                mul_tail,
+                vec![plus, minus],
+            ),
+            (
+                s_mul,
+                s_mul_tail,
+                s_cast,
+                s_cast_tail,
+                cast,
+                cast_tail,
+                vec![star, slash, percent],
+            ),
+        ] {
+            g.production(normal, [lower]);
+            g.production(trailing, [lower_tail]);
+            for op in ops {
+                for left in [normal, trailing] {
+                    if op == shl && left == trailing {
+                        continue;
+                    }
+                    g.production(normal, [left, op, right]);
+                    g.production(trailing, [left, op, right_tail]);
+                }
+            }
+        }
+        g.production(s_cast, [s_unary]);
+        g.production(s_cast_tail, [s_unary, as_kw, cast_type]);
+        g.production(s_cast_tail, [s_cast_tail, as_kw, cast_type]);
+        g.production(s_unary, [s_postfix]);
+        for op in [minus, bang, star, amp] {
+            g.production(s_unary, [op, unary]);
+        }
+        g.production(s_unary, [amp, mut_kw, unary]);
+        g.production(s_unary, [amp, raw_kw, const_kw, unary]);
+        g.production(s_unary, [amp, raw_kw, mut_kw, unary]);
+        if is_block {
+            g.production(s_postfix, [s_primary]);
+            // A bare match, block, or brace macro ends before a following call or array expression.
+            for base in [bare_match_postfix, block_postfix_base, s_postfix] {
+                g.production(
+                    s_postfix,
+                    [base, dot, ident, path_sep, type_arguments, args],
+                );
+                g.production(s_postfix, [base, dot, ident]);
+                g.production(s_postfix, [base, dot, integer]);
+                g.production(s_postfix, [base, dot, float]);
+                g.production(s_postfix, [base, dot, await_kw]);
+                g.production(s_postfix, [base, question]);
+            }
+            g.production(s_postfix, [s_postfix, args]);
+            g.production(s_postfix, [s_postfix, ls, expr, rs]);
+            g.production(s_primary, [path]);
+            g.production(s_primary, [gen_kw]);
+            g.production(s_primary, [qualified_expression]);
+            g.production(s_primary, [async_block]);
+            g.production(s_primary, [path, bang, nonbrace_macro_group]);
+            g.production(s_primary, [ls, rs]);
+            g.production(s_primary, [ls, arg_list, rs]);
+            g.production(s_primary, [ls, expr, semi, expr, rs]);
+            for literal in [
+                integer,
+                float,
+                string,
+                character,
+                byte_string,
+                byte_character,
+                true_kw,
+                false_kw,
+            ] {
+                g.production(s_primary, [literal]);
+            }
+            g.production(s_primary, [lp, rp]);
+            g.production(s_primary, [lp, expr, rp]);
+            g.production(s_primary, [tuple_expr]);
+            g.production(s_primary, [struct_expr]);
+        } else {
+            let s_non_int_primary = g.nonterminal("top_non_int_primary", false);
+            let s_dotable_postfix = g.nonterminal("top_dotable_postfix", false);
+            g.production(s_postfix, [s_primary]);
+            g.production(s_postfix, [s_dotable_postfix]);
+            g.production(s_dotable_postfix, [s_primary, args]);
+            g.production(s_dotable_postfix, [s_primary, ls, expr, rs]);
+            g.production(s_dotable_postfix, [s_primary, question]);
+            g.production(s_dotable_postfix, [s_dotable_postfix, args]);
+            g.production(s_dotable_postfix, [s_dotable_postfix, ls, expr, rs]);
+            g.production(s_dotable_postfix, [s_dotable_postfix, question]);
+            for base in [s_non_int_primary, s_dotable_postfix] {
+                g.production(
+                    s_dotable_postfix,
+                    [base, dot, ident, path_sep, type_arguments, args],
+                );
+                g.production(s_dotable_postfix, [base, dot, ident]);
+                g.production(s_dotable_postfix, [base, dot, integer]);
+                g.production(s_dotable_postfix, [base, dot, float]);
+                g.production(s_dotable_postfix, [base, dot, await_kw]);
+            }
+            g.production(
+                s_dotable_postfix,
+                [integer, dot, ident, path_sep, type_arguments, args],
+            );
+            g.production(s_dotable_postfix, [integer, dot, ident]);
+            g.production(s_dotable_postfix, [integer, dot, integer]);
+            g.production(s_dotable_postfix, [integer, dot, float]);
+            g.production(s_dotable_postfix, [integer, dot, await_kw]);
+            g.production(s_primary, [s_non_int_primary]);
+            g.production(s_primary, [integer]);
+            g.production(s_primary, [integer, dot]);
+            g.production(s_non_int_primary, [path]);
+            g.production(s_non_int_primary, [gen_kw]);
+            g.production(s_non_int_primary, [qualified_expression]);
+            g.production(s_non_int_primary, [ls, rs]);
+            g.production(s_non_int_primary, [ls, arg_list, rs]);
+            g.production(s_non_int_primary, [ls, expr, semi, expr, rs]);
+            for literal in [
+                float,
+                string,
+                character,
+                byte_string,
+                byte_character,
+                true_kw,
+                false_kw,
+            ] {
+                g.production(s_non_int_primary, [literal]);
+            }
+            g.production(s_non_int_primary, [lp, rp]);
+            g.production(s_non_int_primary, [lp, expr, rp]);
+            g.production(s_non_int_primary, [tuple_expr]);
+            g.production(s_non_int_primary, [struct_expr]);
+        }
     }
-    g.production(statement_cast, [statement_unary]);
-    g.production(statement_cast_tail, [statement_unary, as_kw, cast_type]);
-    g.production(statement_cast_tail, [statement_cast_tail, as_kw, cast_type]);
-    g.production(statement_unary, [statement_postfix]);
-    for op in [minus, bang, star, amp] {
-        g.production(statement_unary, [op, unary]);
-    }
-    g.production(statement_unary, [amp, mut_kw, unary]);
-    g.production(statement_postfix, [statement_primary]);
-    // A bare match or brace macro ends before a following call or array expression.
-    for base in [bare_match_postfix, statement_postfix] {
-        g.production(
-            statement_postfix,
-            [base, dot, identifier, path_sep, type_arguments, args],
-        );
-        g.production(statement_postfix, [base, dot, identifier]);
-        g.production(statement_postfix, [base, dot, integer]);
-        g.production(statement_postfix, [base, dot, await_kw]);
-        g.production(statement_postfix, [base, question]);
-    }
-    g.production(statement_postfix, [statement_postfix, args]);
-    g.production(statement_postfix, [statement_postfix, ls, expr, rs]);
-    g.production(statement_primary, [path]);
-    g.production(statement_primary, [qualified_expression]);
-    g.production(statement_primary, [async_block]);
-    g.production(statement_primary, [path, bang, nonbrace_macro_group]);
-    g.production(statement_primary, [ls, rs]);
-    g.production(statement_primary, [ls, arg_list, rs]);
-    for literal in [
-        integer,
-        float,
-        string,
-        character,
-        byte_string,
-        byte_character,
-        true_kw,
-        false_kw,
-    ] {
-        g.production(statement_primary, [literal]);
-    }
-    g.production(statement_primary, [lp, rp]);
-    g.production(statement_primary, [lp, expr, rp]);
-    g.production(statement_primary, [tuple_expr]);
-    g.production(statement_primary, [struct_expr]);
     // Keep every expression wrapper when a bare match permits continuation.
     for (outer, inner) in [
         (bare_match_expr, bare_match_assign),
@@ -1665,34 +2167,43 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
         struct_expr_field_list,
         [struct_expr_field_list, comma, struct_expr_field],
     );
-    g.production(struct_expr_field, [identifier]);
-    g.production(struct_expr_field, [identifier, colon, expr]);
-    g.production(struct_expr_field, [identifier, colon, if_expr]);
+    g.production(struct_expr_field, [ident]);
+    g.production(struct_expr_field, [ident, colon, expr]);
+    g.production(struct_expr_field, [integer, colon, expr]);
+    g.production(struct_expr_field, [struct_expr_field_attributes, ident]);
     g.production(
         struct_expr_field,
-        [struct_expr_field_attributes, identifier],
+        [struct_expr_field_attributes, ident, colon, expr],
     );
     g.production(
         struct_expr_field,
-        [struct_expr_field_attributes, identifier, colon, expr],
-    );
-    g.production(
-        struct_expr_field,
-        [struct_expr_field_attributes, identifier, colon, if_expr],
+        [struct_expr_field_attributes, integer, colon, expr],
     );
     g.production(struct_update, [range, expr]);
-    g.production(tuple_expr, [lp, expr, comma, tuple_expr_tail, rp]);
+    let tuple_elem = g.nonterminal("tuple_element", false);
+    g.production(tuple_elem, [expr]);
+    g.production(tuple_elem, [attr_arg]);
+    g.production(tuple_expr, [lp, tuple_elem, comma, tuple_expr_tail, rp]);
     g.production(tuple_expr_tail, []);
     g.production(tuple_expr_tail, [tuple_expr_elements]);
     g.production(tuple_expr_tail, [tuple_expr_elements, comma]);
-    g.production(tuple_expr_elements, [expr]);
-    g.production(tuple_expr_elements, [tuple_expr_elements, comma, expr]);
+    g.production(tuple_expr_elements, [tuple_elem]);
+    g.production(
+        tuple_expr_elements,
+        [tuple_expr_elements, comma, tuple_elem],
+    );
     g.production(closure_params, [pattern]);
     g.production(closure_params, [pattern, colon, ty]);
     g.production(closure_params, [closure_params, comma, pattern]);
     g.production(closure_params, [closure_params, comma, pattern, colon, ty]);
+    g.production(closure_params, [closure_params, comma]);
     g.production(async_block, [async_kw, block]);
     g.production(async_block, [async_kw, move_kw, block]);
+    g.production(unsafe_block, [unsafe_kw, block]);
+    g.production(const_block, [const_kw, block]);
+    g.production(try_block, [try_kw, block]);
+    g.production(gen_block, [gen_kw, block]);
+    g.production(gen_block, [gen_kw, move_kw, block]);
     g.production(macro_group, [lp, macro_tokens, rp]);
     g.production(macro_group, [lb, macro_tokens, rb]);
     g.production(macro_group, [ls, macro_tokens, rs]);
@@ -1721,7 +2232,7 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
     g.production(macro_matcher_token, [macro_matcher]);
     g.production(macro_matcher_token, [macro_metavariable]);
     g.production(macro_matcher_token, [macro_matcher_repetition]);
-    g.production(macro_metavariable, [dollar, identifier, colon, identifier]);
+    g.production(macro_metavariable, [dollar, ident, colon, ident]);
     g.production(macro_transcriber_tokens, []);
     g.production(
         macro_transcriber_tokens,
@@ -1730,7 +2241,7 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
     g.production(macro_transcriber_token, [macro_transcriber]);
     g.production(macro_transcriber_token, [macro_substitution]);
     g.production(macro_transcriber_token, [macro_transcriber_repetition]);
-    g.production(macro_substitution, [dollar, identifier]);
+    g.production(macro_substitution, [dollar, ident]);
     g.production(macro_substitution, [dollar, crate_identifier]);
     for repeat in [star, plus, question] {
         g.production(
@@ -1742,7 +2253,7 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
             [dollar, lp, macro_transcriber_tokens, rp, repeat],
         );
     }
-    for repeat in [star, plus] {
+    for repeat in [star, plus, question] {
         for separator in [comma, semi] {
             g.production(
                 macro_matcher_repetition,
@@ -1763,92 +2274,65 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
     g.production(args, [lp, rp]);
     g.production(args, [lp, arg_list, rp]);
     g.production(block_argument, [block]);
+    g.production(attr_arg, [statement_attributes, expr]);
+    g.production(attr_arg, [statement_attributes, block_argument]);
     g.production(arg_list, [expr]);
     g.production(arg_list, [block_argument]);
+    g.production(arg_list, [attr_arg]);
     g.production(arg_list, [arg_list, comma, expr]);
     g.production(arg_list, [arg_list, comma, block_argument]);
+    g.production(arg_list, [arg_list, comma, attr_arg]);
     g.production(arg_list, [arg_list, comma]);
-    g.production(if_statement, [if_kw, condition_expr, block]);
+    g.production(if_statement, [if_kw, condition_top, block]);
     let elseif_statement = g.nonterminal("else_if_statement", true);
     g.production(
         if_statement,
-        [if_kw, condition_expr, block, else_kw, elseif_statement],
+        [if_kw, condition_top, block, else_kw, elseif_statement],
     );
-    g.production(
-        if_statement,
-        [if_kw, let_kw, pattern, eq, condition_expr, block],
-    );
-    g.production(
-        if_statement,
-        [
-            if_kw,
-            let_kw,
-            pattern,
-            eq,
-            condition_expr,
-            block,
-            else_kw,
-            elseif_statement,
-        ],
-    );
-    g.production(elseif_statement, [if_kw, condition_expr, block]);
+    g.production(elseif_statement, [if_kw, condition_top, block]);
     g.production(
         elseif_statement,
-        [if_kw, condition_expr, block, else_kw, elseif_statement],
+        [if_kw, condition_top, block, else_kw, elseif_statement],
     );
-    g.production(
-        elseif_statement,
-        [if_kw, let_kw, pattern, eq, condition_expr, block],
-    );
-    g.production(
-        elseif_statement,
-        [
-            if_kw,
-            let_kw,
-            pattern,
-            eq,
-            condition_expr,
-            block,
-            else_kw,
-            elseif_statement,
-        ],
-    );
-    g.production(
-        if_expr,
-        [
-            if_kw,
-            let_kw,
-            pattern,
-            eq,
-            condition_expr,
-            block,
-            else_kw,
-            block,
-        ],
-    );
-    g.production(
-        if_expr,
-        [
-            if_kw,
-            let_kw,
-            pattern,
-            eq,
-            condition_expr,
-            block,
-            else_kw,
-            if_expr,
-        ],
-    );
-    g.production(if_expr, [if_kw, condition_expr, block, else_kw, block]);
-    g.production(if_expr, [if_kw, condition_expr, block, else_kw, if_expr]);
+    g.production(if_expr, [if_kw, condition_top, block, else_kw, block]);
+    g.production(if_expr, [if_kw, condition_top, block, else_kw, if_expr]);
+    g.production(label_prefix, [lifetime, colon]);
     g.production(loop_expr, [loop_kw, block]);
-    g.production(while_expr, [while_kw, condition_expr, block]);
+    g.production(loop_expr, [label_prefix, loop_kw, block]);
+    g.production(while_expr, [while_kw, condition_top, block]);
+    g.production(while_expr, [label_prefix, while_kw, condition_top, block]);
     g.production(
-        while_expr,
-        [while_kw, let_kw, pattern, eq, condition_expr, block],
+        for_expr,
+        [for_kw, let_pattern, in_kw, condition_expr, block],
     );
-    g.production(for_expr, [for_kw, pattern, in_kw, condition_expr, block]);
-    g.production(match_expr, [match_kw, condition_expr, lb, match_arms, rb]);
+    g.production(
+        for_expr,
+        [
+            label_prefix,
+            for_kw,
+            let_pattern,
+            in_kw,
+            condition_expr,
+            block,
+        ],
+    );
+    let opt_inner_attributes = g.nonterminal("opt_inner_attributes", false);
+    g.production(opt_inner_attributes, []);
+    g.production(
+        opt_inner_attributes,
+        [opt_inner_attributes, inner_attribute],
+    );
+    g.production(
+        match_expr,
+        [
+            match_kw,
+            condition_expr,
+            lb,
+            opt_inner_attributes,
+            match_arms,
+            rb,
+        ],
+    );
     g.production(match_arms, []);
     g.production(match_arms, [match_arm_list]);
     let block_match_arm = g.nonterminal("block_match_arm", true);
@@ -1866,30 +2350,48 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
     g.production(match_arm_head, [match_pattern_alternatives]);
     g.production(
         match_arm_head,
-        [match_pattern_alternatives, if_kw, condition_expr],
+        [statement_attributes, match_pattern_alternatives],
+    );
+    g.production(
+        match_arm_head,
+        [match_pattern_alternatives, if_kw, condition_top],
+    );
+    g.production(
+        match_arm_head,
+        [
+            statement_attributes,
+            match_pattern_alternatives,
+            if_kw,
+            condition_top,
+        ],
     );
     g.production(match_arm, [match_arm_head, fat_arrow, match_arm_value]);
     g.production(block_match_arm, [match_arm_head, fat_arrow, block]);
+    g.production(block_match_arm, [match_arm_head, fat_arrow, if_statement]);
     g.production(match_arm_value, [expr]);
     g.production(match_arm_value, [match_arm_return]);
+    g.production(match_arm_value, [break_kw]);
+    g.production(match_arm_value, [break_kw, expr]);
+    g.production(match_arm_value, [break_kw, lifetime]);
+    g.production(match_arm_value, [break_kw, lifetime, expr]);
+    g.production(match_arm_value, [continue_kw]);
+    g.production(match_arm_value, [continue_kw, lifetime]);
     g.production(match_arm_return, [return_kw]);
     g.production(match_arm_return, [return_kw, expr]);
     g.production(match_pattern_alternatives, [match_pattern]);
+    g.production(match_pattern_alternatives, [pipe, match_pattern]);
     g.production(
         match_pattern_alternatives,
         [match_pattern_alternatives, pipe, match_pattern],
     );
     g.production(
         struct_item,
-        [visibility, struct_kw, identifier, lb, fields, rb],
-    );
-    g.production(
-        struct_item,
         [
             visibility,
             struct_kw,
-            identifier,
-            where_clause,
+            ident,
+            opt_generics,
+            opt_where,
             lb,
             fields,
             rb,
@@ -1900,73 +2402,63 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
         [
             visibility,
             struct_kw,
-            identifier,
-            lt,
-            generic_param_list,
-            gt,
-            lb,
-            fields,
-            rb,
-        ],
-    );
-    g.production(
-        struct_item,
-        [
-            visibility,
-            struct_kw,
-            identifier,
-            lt,
-            generic_param_list,
-            gt,
+            ident,
+            opt_generics,
             tuple_fields,
-            semi,
-        ],
-    );
-    g.production(struct_item, [visibility, struct_kw, identifier, semi]);
-    g.production(
-        struct_item,
-        [visibility, struct_kw, identifier, tuple_fields, semi],
-    );
-    g.production(
-        struct_item,
-        [
-            visibility,
-            struct_kw,
-            identifier,
-            lt,
-            generic_param_list,
-            gt,
+            opt_where,
             semi,
         ],
     );
     g.production(
         struct_item,
+        [visibility, struct_kw, ident, opt_generics, opt_where, semi],
+    );
+    g.production(
+        union_item,
+        [union_kw, ident, opt_generics, opt_where, lb, fields, rb],
+    );
+    g.production(
+        union_item,
         [
-            visibility,
-            struct_kw,
-            identifier,
-            lt,
-            generic_param_list,
-            gt,
-            where_clause,
+            pub_visibility,
+            union_kw,
+            ident,
+            opt_generics,
+            opt_where,
             lb,
             fields,
             rb,
         ],
     );
+    let vis_restriction = g.nonterminal("visibility_restriction", false);
+    g.production(vis_restriction, [crate_identifier]);
+    g.production(vis_restriction, [self_kw]);
+    g.production(vis_restriction, [super_kw]);
+    g.production(vis_restriction, [in_kw, path]);
+    let crate_vis_path = g.nonterminal("crate_vis_path", false);
+    g.production(crate_vis_path, [type_path_segment]);
+    g.production(
+        crate_vis_path,
+        [type_path_prefix, path_sep, type_path_segment],
+    );
+    g.production(
+        crate_vis_path,
+        [crate_vis_path, path_sep, type_path_segment],
+    );
+    g.production(crate_vis_path, [crate_vis_path, path_sep, type_arguments]);
     g.production(tuple_field, [ty]);
     g.production(tuple_field, [pub_kw, ty]);
-    g.production(tuple_field, [pub_kw, lp, identifier, rp, ty]);
-    g.production(tuple_field, [pub_kw, lp, crate_identifier, rp, ty]);
+    g.production(tuple_field, [pub_kw, lp, vis_restriction, rp, ty]);
+    g.production(tuple_field, [crate_kw, crate_vis_path]);
     g.production(tuple_field, [statement_attributes, ty]);
     g.production(tuple_field, [statement_attributes, pub_kw, ty]);
     g.production(
         tuple_field,
-        [statement_attributes, pub_kw, lp, identifier, rp, ty],
+        [statement_attributes, pub_kw, lp, vis_restriction, rp, ty],
     );
     g.production(
         tuple_field,
-        [statement_attributes, pub_kw, lp, crate_identifier, rp, ty],
+        [statement_attributes, crate_kw, crate_vis_path],
     );
     g.production(tuple_fields, [lp, tuple_field, rp]);
     g.production(tuple_fields, [lp, tuple_field_list, rp]);
@@ -1979,24 +2471,16 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
     g.production(fields, [field]);
     g.production(fields, [fields, comma, field]);
     g.production(fields, [fields, comma]);
-    g.production(field, [visibility, identifier, colon, ty]);
-    g.production(
-        field,
-        [statement_attributes, visibility, identifier, colon, ty],
-    );
-    g.production(
-        enum_item,
-        [visibility, enum_kw, identifier, lb, variants, rb],
-    );
+    g.production(field, [visibility, ident, colon, ty]);
+    g.production(field, [statement_attributes, visibility, ident, colon, ty]);
     g.production(
         enum_item,
         [
             visibility,
             enum_kw,
-            identifier,
-            lt,
-            generic_param_list,
-            gt,
+            ident,
+            opt_generics,
+            opt_where,
             lb,
             variants,
             rb,
@@ -2010,63 +2494,33 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
     g.production(variant_attributes, [outer_attribute]);
     g.production(variant_attributes, [variant_attributes, outer_attribute]);
     g.production(variants, [variants, comma]);
-    g.production(variant, [identifier]);
-    g.production(variant, [identifier, tuple_fields]);
-    g.production(variant, [identifier, lb, fields, rb]);
-    g.production(impl_item, [impl_kw, type_path, lb, items, rb]);
-    g.production(impl_item, [impl_kw, type_path, where_clause, lb, items, rb]);
-    g.production(impl_item, [impl_kw, type_path, for_kw, ty, lb, items, rb]);
-    g.production(
-        impl_item,
-        [impl_kw, type_path, for_kw, ty, where_clause, lb, items, rb],
-    );
-    g.production(
-        trait_item,
-        [visibility, trait_kw, identifier, lb, trait_members, rb],
-    );
-    g.production(
-        trait_item,
-        [
-            visibility,
-            trait_kw,
-            identifier,
-            lt,
-            generic_param_list,
-            gt,
-            lb,
-            trait_members,
-            rb,
-        ],
-    );
-    g.production(
-        trait_item,
-        [
-            visibility,
-            trait_kw,
-            identifier,
+    g.production(variant, [ident]);
+    g.production(variant, [ident, eq, expr]);
+    g.production(variant, [ident, tuple_fields]);
+    g.production(variant, [ident, tuple_fields, eq, expr]);
+    g.production(variant, [ident, lb, fields, rb]);
+    g.production(variant, [ident, lb, fields, rb, eq, expr]);
+    for prefix in [
+        vec![visibility, trait_kw],
+        vec![unsafe_kw, trait_kw],
+        vec![pub_visibility, unsafe_kw, trait_kw],
+    ] {
+        let mut t1 = prefix.clone();
+        t1.extend([ident, opt_generics, opt_where, lb, trait_members, rb]);
+        g.production(trait_item, t1);
+        let mut t2 = prefix;
+        t2.extend([
+            ident,
+            opt_generics,
             colon,
             bounds,
+            opt_where,
             lb,
             trait_members,
             rb,
-        ],
-    );
-    g.production(
-        trait_item,
-        [
-            visibility,
-            trait_kw,
-            identifier,
-            lt,
-            generic_param_list,
-            gt,
-            colon,
-            bounds,
-            lb,
-            trait_members,
-            rb,
-        ],
-    );
+        ]);
+        g.production(trait_item, t2);
+    }
     g.production(trait_members, []);
     g.production(trait_members, [trait_members, trait_member]);
     g.production(trait_member, [trait_method]);
@@ -2074,147 +2528,71 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
     g.production(trait_member, [function]);
     g.production(trait_member, [statement_attributes, function]);
     g.production(trait_member, [associated_type]);
+    g.production(trait_member, [statement_attributes, associated_type]);
     g.production(trait_member, [associated_constant]);
     g.production(trait_member, [statement_attributes, associated_constant]);
-    g.production(associated_constant, [const_kw, identifier, colon, ty, semi]);
+    g.production(trait_member, [macro_item]);
+    g.production(trait_member, [statement_attributes, macro_item]);
+    g.production(associated_constant, [const_kw, ident, colon, ty, semi]);
     g.production(
         associated_constant,
-        [const_kw, identifier, colon, ty, eq, expr, semi],
+        [const_kw, ident, colon, ty, eq, expr, semi],
     );
-    g.production(associated_type, [type_kw, identifier, semi]);
-    g.production(associated_type, [type_kw, identifier, colon, bounds, semi]);
-    g.production(associated_type, [type_kw, identifier, eq, ty, semi]);
     g.production(
         associated_type,
-        [type_kw, identifier, colon, bounds, eq, ty, semi],
+        [type_kw, ident, opt_generics, opt_where, semi],
     );
     g.production(
-        trait_method,
-        [visibility, fn_kw, identifier, lp, params, rp, semi],
+        associated_type,
+        [type_kw, ident, opt_generics, colon, bounds, opt_where, semi],
     );
     g.production(
-        trait_method,
+        associated_type,
+        [type_kw, ident, opt_generics, eq, ty, opt_where, semi],
+    );
+    g.production(
+        associated_type,
         [
-            visibility,
-            fn_kw,
-            identifier,
-            lp,
-            params,
-            rp,
-            where_clause,
-            semi,
-        ],
-    );
-    g.production(
-        trait_method,
-        [
-            visibility, fn_kw, identifier, lp, params, rp, arrow, ty, semi,
-        ],
-    );
-    g.production(
-        trait_method,
-        [
-            visibility,
-            fn_kw,
-            identifier,
-            lp,
-            params,
-            rp,
-            arrow,
+            type_kw,
+            ident,
+            opt_generics,
+            colon,
+            bounds,
+            eq,
             ty,
-            where_clause,
+            opt_where,
             semi,
         ],
     );
+    let impl_prefix = g.nonterminal("impl_prefix", false);
+    g.production(impl_prefix, [impl_kw]);
+    g.production(impl_prefix, [unsafe_kw, impl_kw]);
+    g.production(impl_prefix, [default_kw, impl_kw]);
+    g.production(impl_prefix, [default_kw, unsafe_kw, impl_kw]);
+    let impl_generics = g.nonterminal("impl_generics", false);
+    g.production(impl_generics, [lt, gt]);
+    g.production(impl_generics, [lt, generic_param_list, gt]);
     g.production(
-        trait_method,
-        [
-            visibility,
-            fn_kw,
-            identifier,
-            lt,
-            generic_param_list,
-            gt,
-            lp,
-            params,
-            rp,
-            where_clause,
-            semi,
-        ],
+        impl_item,
+        [impl_prefix, ty_no_qual, opt_where, lb, items, rb],
     );
     g.production(
-        trait_method,
-        [
-            visibility,
-            fn_kw,
-            identifier,
-            lt,
-            generic_param_list,
-            gt,
-            lp,
-            params,
-            rp,
-            arrow,
-            ty,
-            where_clause,
-            semi,
-        ],
+        impl_item,
+        [impl_prefix, impl_generics, ty, opt_where, lb, items, rb],
     );
     g.production(
-        trait_method,
-        [
-            visibility,
-            fn_kw,
-            identifier,
-            lt,
-            generic_param_list,
-            gt,
-            lp,
-            params,
-            rp,
-            semi,
-        ],
-    );
-    g.production(
-        trait_method,
-        [
-            visibility,
-            fn_kw,
-            identifier,
-            lt,
-            generic_param_list,
-            gt,
-            lp,
-            params,
-            rp,
-            arrow,
-            ty,
-            semi,
-        ],
+        impl_item,
+        [impl_prefix, type_path, for_kw, ty, opt_where, lb, items, rb],
     );
     g.production(
         impl_item,
         [
-            impl_kw,
-            lt,
-            generic_param_list,
-            gt,
-            type_path,
-            lb,
-            items,
-            rb,
-        ],
-    );
-    g.production(
-        impl_item,
-        [
-            impl_kw,
-            lt,
-            generic_param_list,
-            gt,
+            impl_prefix,
+            impl_generics,
             type_path,
             for_kw,
             ty,
+            opt_where,
             lb,
             items,
             rb,
@@ -2223,64 +2601,60 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
     g.production(
         impl_item,
         [
-            impl_kw,
-            lt,
-            generic_param_list,
-            gt,
-            type_path,
-            where_clause,
-            lb,
-            items,
-            rb,
-        ],
-    );
-    g.production(
-        impl_item,
-        [
-            impl_kw,
-            lt,
-            generic_param_list,
-            gt,
+            impl_prefix,
+            bang,
             type_path,
             for_kw,
             ty,
-            where_clause,
+            opt_where,
             lb,
             items,
             rb,
+        ],
+    );
+    g.production(
+        impl_item,
+        [
+            impl_prefix,
+            impl_generics,
+            bang,
+            type_path,
+            for_kw,
+            ty,
+            opt_where,
+            lb,
+            items,
+            rb,
+        ],
+    );
+    g.production(
+        impl_item,
+        [impl_prefix, type_path, for_kw, ty, opt_where, semi],
+    );
+    g.production(
+        impl_item,
+        [
+            impl_prefix,
+            impl_generics,
+            type_path,
+            for_kw,
+            ty,
+            opt_where,
+            semi,
         ],
     );
     g.production(where_clause, [where_kw, where_predicates]);
     g.production(where_predicates, [where_predicate]);
     g.production(where_predicates, [where_predicates, comma, where_predicate]);
     g.production(where_predicates, [where_predicates, comma]);
-    g.production(where_predicate, [type_path, colon, bounds]);
-    g.production(where_predicate, [qualified_type, colon, bounds]);
+    g.production(where_predicate, [where_ty, colon, bounds]);
+    g.production(where_predicate, [lifetime, colon, bounds]);
     g.production(
         where_predicate,
-        [for_kw, lt, lifetime, gt, type_path, colon, bounds],
-    );
-    g.production(
-        where_predicate,
-        [for_kw, lt, lifetime, gt, qualified_type, colon, bounds],
-    );
-    g.production(
-        where_predicate,
-        [
-            for_kw,
-            lt,
-            lifetime,
-            gt,
-            higher_ranked_reference_type,
-            colon,
-            bounds,
-        ],
+        [for_kw, lt, lifetime_list, gt, where_ty, colon, bounds],
     );
     g.production(higher_ranked_reference_type, [amp, lifetime, ty]);
-    g.production(
-        qualified_type,
-        [lt, ty, as_kw, type_path, gt, path_sep, type_path],
-    );
+    g.production(qualified_type, [lt, qualified_type_tail]);
     g.production(
         qualified_expression,
         [lt, ty, as_kw, type_path, gt, path_sep, path],
@@ -2288,35 +2662,51 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
     g.production(qualified_expression, [lt, ty, gt, path_sep, path]);
     g.production(use_item, [visibility, use_kw, use_tree, semi]);
     g.production(use_tree, [path]);
-    g.production(use_tree, [path, as_kw, identifier]);
+    g.production(use_tree, [path, as_kw, ident]);
     g.production(use_tree, [path, path_sep, star]);
+    g.production(use_tree, [path_sep, star]);
     g.production(use_tree, [star]);
+    g.production(use_tree, [lb, use_tree_list, rb]);
+    g.production(use_tree, [lb, use_tree_list, comma, rb]);
     g.production(use_tree, [path, path_sep, lb, use_tree_list, rb]);
     g.production(use_tree, [path, path_sep, lb, use_tree_list, comma, rb]);
     g.production(use_tree_list, [use_tree]);
     g.production(use_tree_list, [use_tree_list, comma, use_tree]);
-    g.production(alias_item, [visibility, type_kw, identifier, eq, ty, semi]);
+    let alias_opt_where = g.nonterminal("alias_opt_where", false);
+    g.production(alias_opt_where, []);
+    g.production(alias_opt_where, [where_clause]);
+    g.production(alias_opt_where, [where_kw]);
     g.production(
         alias_item,
         [
             visibility,
             type_kw,
-            identifier,
-            lt,
-            generic_param_list,
-            gt,
+            ident,
+            opt_generics,
+            alias_opt_where,
             eq,
             ty,
+            alias_opt_where,
             semi,
         ],
     );
-    // The lexer keeps adjacent `>=` as one token.
     g.production(
         alias_item,
         [
             visibility,
             type_kw,
-            identifier,
+            ident,
+            opt_generics,
+            alias_opt_where,
+            semi,
+        ],
+    );
+    g.production(
+        alias_item,
+        [
+            visibility,
+            type_kw,
+            ident,
             lt,
             generic_param_list,
             ge,
@@ -2324,28 +2714,46 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
             semi,
         ],
     );
+    for vis in [vec![], vec![pub_visibility]] {
+        let mut c1 = vis.clone();
+        c1.extend([const_kw, ident, colon, ty, eq, expr, semi]);
+        g.production(const_item, c1);
+        let mut c2 = vis.clone();
+        c2.extend([const_kw, ident, colon, ty, eq, block, semi]);
+        g.production(const_item, c2);
+        let mut c3 = vis.clone();
+        c3.extend([const_kw, ident, colon, ty, semi]);
+        g.production(const_item, c3);
+        let mut cf = vis;
+        cf.extend([const_kw, const_function]);
+        g.production(const_item, cf);
+    }
     g.production(
-        const_item,
-        [visibility, const_kw, identifier, colon, ty, eq, expr, semi],
-    );
-    g.production(
-        const_item,
-        [visibility, const_kw, identifier, colon, ty, eq, block, semi],
+        static_item,
+        [visibility, static_kw, ident, colon, ty, eq, expr, semi],
     );
     g.production(
         static_item,
-        [visibility, static_kw, identifier, colon, ty, eq, expr, semi],
+        [visibility, static_kw, ident, colon, ty, eq, block, semi],
     );
-    g.production(const_item, [visibility, const_kw, const_function]);
     g.production(
-        const_function,
-        [fn_kw, identifier, lp, params, rp, arrow, ty, block],
+        static_item,
+        [
+            visibility, static_kw, mut_kw, ident, colon, ty, eq, expr, semi,
+        ],
     );
-    g.production(const_function, [fn_kw, identifier, lp, params, rp, block]);
+    g.production(
+        static_item,
+        [
+            visibility, static_kw, ref_kw, ident, colon, ty, eq, expr, semi,
+        ],
+    );
+    g.production(static_item, [visibility, static_kw, ident, colon, ty, semi]);
+    g.production(
+        static_item,
+        [visibility, static_kw, mut_kw, ident, colon, ty, semi],
+    );
 
-    let function_inner_block = g.nonterminal("function_inner_block", true);
-    let function_inner_attributes = g.nonterminal("function_inner_attributes", true);
-    let function_inner_attribute = g.nonterminal("function_inner_attribute", true);
     g.production(inner_attribute, [inner_attribute_start, ls, meta_item, rs]);
     g.production(
         function_inner_attribute,
@@ -2360,267 +2768,6 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
         function_inner_attributes,
         [function_inner_attributes, function_inner_attribute],
     );
-    // Keep all original body routes and append their inner-attribute counterparts.
-    for (context, signatures) in [
-        (
-            function,
-            vec![
-                vec![visibility, fn_kw, identifier, lp, params, rp, arrow, ty],
-                vec![
-                    visibility, async_kw, fn_kw, identifier, lp, params, rp, arrow, ty,
-                ],
-                vec![visibility, fn_kw, identifier, lp, params, rp],
-                vec![
-                    visibility,
-                    fn_kw,
-                    identifier,
-                    lp,
-                    params,
-                    rp,
-                    arrow,
-                    ty,
-                    where_clause,
-                ],
-                vec![
-                    visibility,
-                    fn_kw,
-                    identifier,
-                    lt,
-                    generic_param_list,
-                    gt,
-                    lp,
-                    params,
-                    rp,
-                    where_clause,
-                ],
-                vec![
-                    visibility,
-                    async_kw,
-                    fn_kw,
-                    identifier,
-                    lp,
-                    params,
-                    rp,
-                    arrow,
-                    ty,
-                    where_clause,
-                ],
-                vec![
-                    visibility,
-                    async_kw,
-                    fn_kw,
-                    identifier,
-                    lt,
-                    generic_param_list,
-                    gt,
-                    lp,
-                    params,
-                    rp,
-                    arrow,
-                    ty,
-                    where_clause,
-                ],
-                vec![
-                    visibility,
-                    async_kw,
-                    fn_kw,
-                    identifier,
-                    lt,
-                    generic_param_list,
-                    gt,
-                    lp,
-                    params,
-                    rp,
-                    where_clause,
-                ],
-                vec![visibility, async_kw, fn_kw, identifier, lp, params, rp],
-                vec![visibility, fn_kw, identifier, lp, params, rp, where_clause],
-                vec![
-                    visibility,
-                    fn_kw,
-                    identifier,
-                    lt,
-                    generic_param_list,
-                    gt,
-                    lp,
-                    params,
-                    rp,
-                    arrow,
-                    ty,
-                ],
-                vec![
-                    visibility,
-                    fn_kw,
-                    identifier,
-                    lt,
-                    generic_param_list,
-                    gt,
-                    lp,
-                    params,
-                    rp,
-                ],
-                vec![
-                    visibility,
-                    async_kw,
-                    fn_kw,
-                    identifier,
-                    lt,
-                    generic_param_list,
-                    gt,
-                    lp,
-                    params,
-                    rp,
-                    arrow,
-                    ty,
-                ],
-                vec![
-                    visibility,
-                    async_kw,
-                    fn_kw,
-                    identifier,
-                    lt,
-                    generic_param_list,
-                    gt,
-                    lp,
-                    params,
-                    rp,
-                ],
-                vec![
-                    visibility,
-                    fn_kw,
-                    identifier,
-                    lt,
-                    generic_param_list,
-                    gt,
-                    lp,
-                    params,
-                    rp,
-                    arrow,
-                    ty,
-                    where_clause,
-                ],
-            ],
-        ),
-        (
-            block_function,
-            vec![
-                vec![fn_kw, identifier, lp, params, rp],
-                vec![fn_kw, identifier, lp, params, rp, where_clause],
-                vec![async_kw, fn_kw, identifier, lp, params, rp],
-                vec![async_kw, fn_kw, identifier, lp, params, rp, arrow, ty],
-                vec![async_kw, fn_kw, identifier, lp, params, rp, where_clause],
-                vec![fn_kw, identifier, lp, params, rp, arrow, ty],
-                vec![
-                    fn_kw,
-                    identifier,
-                    lt,
-                    generic_param_list,
-                    gt,
-                    lp,
-                    params,
-                    rp,
-                ],
-                vec![
-                    fn_kw,
-                    identifier,
-                    lt,
-                    generic_param_list,
-                    gt,
-                    lp,
-                    params,
-                    rp,
-                    arrow,
-                    ty,
-                ],
-                vec![
-                    fn_kw,
-                    identifier,
-                    lt,
-                    generic_param_list,
-                    gt,
-                    lp,
-                    params,
-                    rp,
-                    where_clause,
-                ],
-                vec![
-                    fn_kw,
-                    identifier,
-                    lt,
-                    generic_param_list,
-                    gt,
-                    lp,
-                    params,
-                    rp,
-                    arrow,
-                    ty,
-                    where_clause,
-                ],
-                vec![
-                    async_kw,
-                    fn_kw,
-                    identifier,
-                    lt,
-                    generic_param_list,
-                    gt,
-                    lp,
-                    params,
-                    rp,
-                ],
-                vec![
-                    async_kw,
-                    fn_kw,
-                    identifier,
-                    lt,
-                    generic_param_list,
-                    gt,
-                    lp,
-                    params,
-                    rp,
-                    arrow,
-                    ty,
-                ],
-                vec![
-                    async_kw,
-                    fn_kw,
-                    identifier,
-                    lt,
-                    generic_param_list,
-                    gt,
-                    lp,
-                    params,
-                    rp,
-                    where_clause,
-                ],
-                vec![
-                    async_kw,
-                    fn_kw,
-                    identifier,
-                    lt,
-                    generic_param_list,
-                    gt,
-                    lp,
-                    params,
-                    rp,
-                    arrow,
-                    ty,
-                    where_clause,
-                ],
-            ],
-        ),
-        (
-            const_function,
-            vec![
-                vec![fn_kw, identifier, lp, params, rp, arrow, ty],
-                vec![fn_kw, identifier, lp, params, rp],
-            ],
-        ),
-    ] {
-        for mut signature in signatures {
-            signature.push(function_inner_block);
-            g.production(context, signature);
-        }
-    }
     g.production(stmt, [block]);
     g.production(attributed_stmt, [statement_attributes, block]);
     // The existing match statement owns its first semicolon.
@@ -2629,8 +2776,12 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
         vec![local, semi],
         vec![attributed_stmt],
         vec![struct_item],
+        vec![union_item],
+        vec![enum_item],
+        vec![trait_item],
         vec![impl_item],
         vec![use_item],
+        vec![alias_item],
         vec![const_item],
         vec![statement_attributes, const_item],
         vec![static_item],
@@ -2643,7 +2794,10 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
         vec![return_kw, expr, semi],
         vec![break_kw, semi],
         vec![break_kw, expr, semi],
+        vec![break_kw, lifetime, semi],
+        vec![break_kw, lifetime, expr, semi],
         vec![continue_kw, semi],
+        vec![continue_kw, lifetime, semi],
         vec![block],
     ] {
         g.production(nonempty_statement, rhs);
@@ -2668,6 +2822,11 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
         mul_eq,
         div_eq,
         rem_eq,
+        shl,
+        array_length,
+        higher_ranked_reference_type,
+        const_function,
+        tuple_struct_rest,
     );
     g.compile()
 }
@@ -2677,31 +2836,134 @@ fn identifier() -> Regex {
         Regex::range(b'a', b'z'),
         Regex::range(b'A', b'Z'),
         Regex::byte(b'_'),
+        Regex::range(0x80, 0xff),
     ]);
-    Regex::sequence([
+    let word = Regex::sequence([
         first.clone(),
         Regex::choice([first, Regex::range(b'0', b'9')]).zero_or_more(),
+    ]);
+    Regex::choice([word.clone(), Regex::sequence([Regex::literal("r#"), word])])
+}
+fn numeric_suffix() -> Regex {
+    Regex::choice([
+        Regex::literal("u8"),
+        Regex::literal("u16"),
+        Regex::literal("u32"),
+        Regex::literal("u64"),
+        Regex::literal("u128"),
+        Regex::literal("usize"),
+        Regex::literal("i8"),
+        Regex::literal("i16"),
+        Regex::literal("i32"),
+        Regex::literal("i64"),
+        Regex::literal("i128"),
+        Regex::literal("isize"),
+        Regex::literal("f32"),
+        Regex::literal("f64"),
     ])
 }
 fn integer_pattern() -> Regex {
     let d = Regex::range(b'0', b'9');
     let binary = Regex::range(b'0', b'1');
-    Regex::choice([
-        Regex::sequence([
-            d.clone(),
-            Regex::choice([d, Regex::byte(b'_')]).zero_or_more(),
+    let octal = Regex::range(b'0', b'7');
+    let hex = Regex::choice([
+        Regex::range(b'0', b'9'),
+        Regex::range(b'a', b'f'),
+        Regex::range(b'A', b'F'),
+    ]);
+    let suffix = numeric_suffix().optional();
+    Regex::sequence([
+        Regex::choice([
+            Regex::sequence([
+                d.clone(),
+                Regex::choice([d, Regex::byte(b'_')]).zero_or_more(),
+            ]),
+            Regex::sequence([
+                Regex::literal("0b"),
+                Regex::byte(b'_').zero_or_more(),
+                binary.clone(),
+                Regex::choice([binary, Regex::byte(b'_')]).zero_or_more(),
+            ]),
+            Regex::sequence([
+                Regex::literal("0o"),
+                Regex::byte(b'_').zero_or_more(),
+                octal.clone(),
+                Regex::choice([octal, Regex::byte(b'_')]).zero_or_more(),
+            ]),
+            Regex::sequence([
+                Regex::literal("0x"),
+                Regex::byte(b'_').zero_or_more(),
+                hex.clone(),
+                Regex::choice([hex, Regex::byte(b'_')]).zero_or_more(),
+            ]),
         ]),
-        Regex::sequence([
-            Regex::literal("0b"),
-            Regex::byte(b'_').zero_or_more(),
-            binary.clone(),
-            Regex::choice([binary, Regex::byte(b'_')]).zero_or_more(),
-        ]),
+        suffix,
     ])
 }
 fn float_pattern() -> Regex {
     let d = Regex::range(b'0', b'9');
-    Regex::sequence([d.clone().one_or_more(), Regex::byte(b'.'), d.one_or_more()])
+    let digits = Regex::sequence([
+        d.clone(),
+        Regex::choice([d, Regex::byte(b'_')]).zero_or_more(),
+    ]);
+    let exp = Regex::sequence([
+        Regex::bytes(b"eE"),
+        Regex::bytes(b"+-").optional(),
+        Regex::byte(b'_').zero_or_more(),
+        digits.clone(),
+    ]);
+    let float_suffix = Regex::choice([Regex::literal("f32"), Regex::literal("f64")]).optional();
+    Regex::sequence([
+        Regex::choice([
+            Regex::sequence([
+                digits.clone(),
+                Regex::byte(b'.'),
+                digits.clone(),
+                exp.clone().optional(),
+            ]),
+            Regex::sequence([digits, exp]),
+        ]),
+        float_suffix,
+    ])
+}
+fn nested_block_comment(depth: usize) -> Regex {
+    let not_star_slash = Regex::Bytes(vec![(0, b'*' - 1), (b'*' + 1, b'/' - 1), (b'/' + 1, 255)]);
+    let not_star_slash_inner = Regex::choice([
+        not_star_slash.clone(),
+        Regex::sequence([
+            Regex::byte(b'/'),
+            Regex::Bytes(vec![(0, b'*' - 1), (b'*' + 1, 255)]),
+        ]),
+        Regex::sequence([
+            Regex::byte(b'*'),
+            Regex::Bytes(vec![(0, b'*' - 1), (b'*' + 1, b'/' - 1), (b'/' + 1, 255)]),
+        ]),
+    ]);
+    let mut comment = {
+        let not_star = Regex::Bytes(vec![(0, b'*' - 1), (b'*' + 1, 255)]);
+        let not_slash = Regex::Bytes(vec![(0, b'/' - 1), (b'/' + 1, 255)]);
+        let stars = Regex::byte(b'*').one_or_more();
+        let body =
+            Regex::choice([not_star, Regex::sequence([stars.clone(), not_slash])]).zero_or_more();
+        Regex::sequence([Regex::literal("/*"), body, stars, Regex::byte(b'/')])
+    };
+    for _ in 1..depth {
+        let stars = Regex::byte(b'*').one_or_more();
+        let non_end_stars = Regex::sequence([
+            stars.clone(),
+            Regex::Bytes(vec![(0, b'*' - 1), (b'*' + 1, b'/' - 1), (b'/' + 1, 255)]),
+        ]);
+        let body =
+            Regex::choice([not_star_slash_inner.clone(), non_end_stars, comment]).zero_or_more();
+        comment = Regex::sequence([
+            Regex::literal("/*"),
+            body,
+            Regex::byte(b'/').zero_or_more(),
+            stars,
+            Regex::byte(b'/'),
+        ]);
+    }
+    comment
 }
 fn quoted(quote: u8, repeat: bool, limit: u16, multiline: bool) -> Regex {
     let simple_escape = Regex::sequence([Regex::byte(b'\\'), Regex::bytes(b"\\\"'nrt0")]);
@@ -2710,13 +2972,22 @@ fn quoted(quote: u8, repeat: bool, limit: u16, multiline: bool) -> Regex {
         Regex::range(b'a', b'f'),
         Regex::range(b'A', b'F'),
     ]);
-    let first_hex_digit = if limit == 128 {
+    let first_hex_digit = if limit == 128 || quote == b'\'' {
         hex_digit.clone()
     } else {
         Regex::range(b'0', b'7')
     };
-    let hex_escape = Regex::sequence([Regex::literal("\\x"), first_hex_digit, hex_digit]);
-    let escaped = Regex::choice([simple_escape, hex_escape]);
+    let hex_escape = Regex::sequence([Regex::literal("\\x"), first_hex_digit, hex_digit.clone()]);
+    let unicode_escape = Regex::sequence([
+        Regex::literal("\\u{"),
+        Regex::choice([hex_digit, Regex::byte(b'_')]).one_or_more(),
+        Regex::byte(b'}'),
+    ]);
+    let escaped = if limit == 128 {
+        Regex::choice([simple_escape, hex_escape])
+    } else {
+        Regex::choice([simple_escape, hex_escape, unicode_escape])
+    };
     let continuation = Regex::choice([
         Regex::sequence([Regex::byte(b'\\'), Regex::byte(b'\n')]),
         Regex::sequence([Regex::byte(b'\\'), Regex::byte(b'\r'), Regex::byte(b'\n')]),
@@ -2768,7 +3039,7 @@ fn raw_quoted(prefix: &str, limit: u8) -> Regex {
     };
     let n = unit(b'"');
     let c = unit(b'#');
-    Regex::choice((0..=3).map(|hash_count| {
+    Regex::choice((0..=8).map(|hash_count| {
         let hashes = Regex::byte(b'#').repeat(hash_count, Some(hash_count));
         let body = if hash_count == 0 {
             n.clone().zero_or_more()
@@ -2877,7 +3148,7 @@ mod tests {
             ("0b2", "integer", 1),
             ("0b102", "integer", 4),
             ("0B1", "integer", 1),
-            ("0xff", "integer", 1),
+            ("0xff", "integer", 4),
             ("_3", "identifier", 2),
             ("_", "identifier", 1),
             ("as", "keyword_as", 2),
@@ -2889,7 +3160,7 @@ mod tests {
             ("1.80,", "float", 4),
             ("1..80", "integer", 1),
             ("1.80.0", "float", 4),
-            ("1_80.0", "integer", 4),
+            ("1_80.0", "float", 6),
             ("ref", "keyword_ref", 3),
             ("refmut", "identifier", 6),
             ("reference", "identifier", 9),
@@ -2998,7 +3269,7 @@ mod tests {
                     assert_eq!(lex_first(source.as_bytes()), wanted, "{source:?}");
                 }
             }
-            let unsupported = format!("{prefix}####\"body\"####");
+            let unsupported = format!("{prefix}#########\"body\"#########");
             assert_eq!(
                 lex_first(unsupported.as_bytes()),
                 (&b"identifier"[..], prefix.len()),
@@ -3034,7 +3305,7 @@ mod tests {
             for value in 0..=255 {
                 for digits in [format!("{value:02x}"), format!("{value:02X}")] {
                     let source = format!("{prefix}\\x{digits}{quote}");
-                    let wanted = if byte_literal || value < 128 {
+                    let wanted = if byte_literal || quote == '\'' || value < 128 {
                         Some((expected.as_bytes(), source.len()))
                     } else {
                         None
@@ -3046,6 +3317,8 @@ mod tests {
                 let source = format!("{prefix}\\{escape}{quote}");
                 let wanted = if byte_literal {
                     Some((&b"identifier"[..], 1))
+                } else if quote == '\'' {
+                    Some((&b"single_quote"[..], 1))
                 } else {
                     None
                 };
@@ -3056,6 +3329,8 @@ mod tests {
                 Some((expected.as_bytes(), source.len()))
             } else if byte_literal {
                 Some((&b"identifier"[..], 1))
+            } else if quote == '\'' {
+                Some((&b"single_quote"[..], 1))
             } else {
                 None
             };

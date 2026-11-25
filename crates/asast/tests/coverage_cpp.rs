@@ -2798,6 +2798,7 @@ fn gmock_macro_string_fragments_keep_tokens_and_values() {
 }
 
 #[test]
+#[ignore = "manual probe requiring ASAST_CPP_PROBE_LINES"]
 fn gmock_original_lines_probe() {
     let source = include_str!("../../../dataset/cpp/upstream/fmt/test/gtest/gmock-gtest-all.cc");
     let compile = include_str!("../../../dataset/cpp/upstream/fmt/include/fmt/compile.h");
@@ -3423,7 +3424,7 @@ fn gmock_original_lines_probe() {
             tree.errors()
                 .take(6)
                 .map(|node| (
-                    start + node.byte_range().start as usize,
+                    start + node.byte_range().start,
                     String::from_utf8_lossy(node.text())
                 ))
                 .collect::<Vec<_>>()

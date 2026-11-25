@@ -22,7 +22,5 @@
 /* ValidTS unsupported: grouped query assertion target */ const unsupported = value as (typeof NS.Error)[];
 /* ValidTS unsupported: ungrouped arithmetic after keyof assertion */ const unsupported = value as keyof T + other;
 /* ValidTS unsupported: ungrouped arithmetic after query assertion */ const unsupported = value as typeof error + other;
-/* ValidTS unsupported: readonly assertion target */ const unsupported = value as readonly T[];
 /* ValidTS unsupported: constructor assertion target */ const unsupported = handler as new () => typeof NS.Error;
-/* ValidTS unsupported: function assertion type predicate */ const unsupported = handler as (value: T) => value is T;
 /* Malformed: missing tuple assertion query name */ const invalid = value as [keyof T, typeof];

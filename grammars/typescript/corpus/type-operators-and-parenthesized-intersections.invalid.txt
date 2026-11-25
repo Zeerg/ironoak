@@ -16,16 +16,7 @@
 /* Malformed: missing conditional true branch */ type Invalid = T extends U ? : No;
 /* Malformed: missing conditional colon */ type Invalid = T extends U ? Yes No;
 /* Malformed: missing conditional false branch */ type Invalid = T extends U ? Yes :;
-/* ValidTS unsupported: parenthesized leading intersection */ type Unsupported = (& A);
-/* ValidTS unsupported: parenthesized single type */ type Unsupported = (A);
-/* ValidTS unsupported: keyof named optional tuple */ type Unsupported = keyof [value?: Item];
 /* ValidTS unsupported: leading keyof class heritage */ class Unsupported extends keyof {}
 /* ValidTS unsupported: leading keyof interface heritage */ interface Unsupported extends keyof {}
-/* ValidTS unsupported: parenthesized keyof operand */ type Unsupported = keyof (T);
-/* ValidTS unsupported: parenthesized conditional */ type Unsupported = (T extends U ? Yes : No);
 /* ValidTS unsupported: leading-union conditional */ type Unsupported = | T extends U ? Yes : No;
-/* ValidTS unsupported: readonly mapped modifier */ type Unsupported = { readonly [P in keyof T]: T[P] };
-/* ValidTS unsupported: mapped modifier removal */ type Unsupported = { [P in keyof T]-?: T[P] };
-/* ValidTS unsupported: mapped key remapping */ type Unsupported = { [P in keyof T as Other]: T[P] };
 /* ValidTS unsupported: mixed mapped and ordinary members; native parse-only */ type Unsupported = { [P in T]: U; name: Value };
-/* Malformed: mapped comma terminator */ type Invalid = { [P in T]: U, };

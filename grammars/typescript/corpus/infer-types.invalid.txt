@@ -19,15 +19,8 @@
 /* Malformed: ungrouped generic infer qualified suffix */ type Invalid = Box<infer R.Item>;
 /* Malformed: numeric inferred name */ type Invalid = infer 1;
 /* Malformed: repeated inferred name */ type Invalid = infer R R;
-/* ValidTS unsupported: standalone constrained infer */ type Unsupported = infer R extends Item;
-/* ValidTS unsupported: conditional constrained infer */ type Unsupported<T> = T extends Box<infer R extends Item> ? R : never;
-/* ValidTS unsupported: grouped infer array */ type Unsupported = (infer R)[];
-/* ValidTS unsupported: grouped single infer */ type Unsupported = (infer R);
 /* ValidTS unsupported: keyof infer operand */ type Unsupported = keyof infer R;
 /* ValidTS unsupported: inferred name infer */ type Unsupported = infer infer;
 /* ValidTS unsupported: inferred name keyof */ type Unsupported = infer keyof;
 /* ValidTS unsupported: direct infer assertion */ const unsupported = value as infer R;
 /* ValidTS unsupported: direct infer union assertion */ const unsupported = value as infer R | Other;
-/* ValidTS unsupported: grouped conditional type */ type Unsupported<T> = (T extends Box<infer R> ? R : never);
-/* ValidTS unsupported: readonly infer tuple */ type Unsupported = readonly [infer R];
-/* ValidTS unsupported: readonly conditional branch */ type Unsupported<T> = T extends Box<infer R> ? readonly R[] : never;

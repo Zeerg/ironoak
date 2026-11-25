@@ -7,3 +7,4 @@ license.workspace = true
 [dependencies]
 asast-abi.workspace = true
 asast-grammar.workspace = true
+regex-syntax = { version = "0.8.11", default-features = false, features = ["std", "unicode-gencat"] }

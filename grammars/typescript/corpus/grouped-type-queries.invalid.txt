@@ -18,4 +18,3 @@ type Unsupported = ((typeof value))[number];
 const unsupported = value as (typeof api.value);
 const unsupported = value as (typeof api.value)[];
 const unsupported = value as (typeof api.value)[Key];
-type Unsupported = readonly (typeof value)[];

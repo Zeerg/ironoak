@@ -14,7 +14,3 @@ const value = { static };
 const { static: flag } = value;
 type T = { static: ; };
 interface T { static: ; }
-const value = { public: true };
-const value = { private: false };
-const value = { protected: enabled };
-const value = { readonly: true };

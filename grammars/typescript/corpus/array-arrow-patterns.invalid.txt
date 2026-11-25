@@ -19,11 +19,5 @@
 /* Malformed: missing body */ const invalid = ([x]) => ;
 /* Malformed: missing async array body */ const invalid = async ([x]) => ;
 /* Malformed: missing array parameter type */ const invalid = ([x]:) => x;
-/* ValidTS unsupported: return type */ const unsupported = ([x]): Item => x;
 /* ValidTS unsupported: element default */ const unsupported = ([x=1]) => x;
-/* ValidTS unsupported: parameter default */ const unsupported = ([x]=source) => x;
-/* ValidTS unsupported: rest element */ const unsupported = ([...rest]) => rest;
-/* ValidTS unsupported: nested array */ const unsupported = ([[x]]) => x;
-/* ValidTS unsupported: nested object */ const unsupported = ([{x}]) => x;
-/* ValidTS unsupported: second parameter */ const unsupported = ([x], other) => x;
 /* ValidTS unsupported: parameter comma */ const unsupported = ([x],) => x;

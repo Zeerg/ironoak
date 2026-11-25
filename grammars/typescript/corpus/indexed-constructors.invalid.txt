@@ -15,7 +15,4 @@
 /* Malformed: empty grouped constructor index */ const invalid = (new C[]());
 /* Malformed: empty array-value constructor index */ const invalid = [new C[]()];
 /* ValidTS unsupported: generic indexed constructor */ const unsupported = new C[x]<Item>();
-/* ValidTS unsupported: generic indexed constructor after property */ const unsupported = new C[x].Factory<Item>(value);
-/* ValidTS unsupported: indexed constructor without arguments */ const unsupported = new C[x];
-/* ValidTS unsupported: property constructor without arguments after index */ const unsupported = new C[x].Factory;
 /* ValidTS unsupported: nested new constructor target */ const unsupported = new new C[x]()();

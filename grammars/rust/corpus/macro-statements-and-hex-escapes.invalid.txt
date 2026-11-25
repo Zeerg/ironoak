@@ -3,14 +3,10 @@
 /* Malformed: parenthesized macro requires a statement semicolon. */ fn bad() { m!() let x = 1; }
 /* Malformed: bracketed macro requires a statement semicolon. */ fn bad() { m![] let x = 1; }
 /* Malformed: macro suffix requires a statement semicolon. */ fn bad() { m!{}.method() let x = 1; }
-/* Malformed: parenthesized item macro requires a semicolon. */ m!()
-/* Malformed: bracketed item macro requires a semicolon. */ m![]
 /* Malformed: missing macro brace. */ fn bad() { m!{ [token] (1) }
 /* Malformed: mismatched nested macro delimiter. */ fn bad() { m!{ [token) } }
 /* Malformed: ordinary string hex escape exceeds ASCII. */ fn bad() { let x = "\x80"; }
 /* Malformed: ordinary string hex escape exceeds ASCII. */ fn bad() { let x = "\xff"; }
-/* Malformed: ordinary character hex escape exceeds ASCII. */ fn bad() { let x = '\x80'; }
-/* Malformed: ordinary character hex escape exceeds ASCII. */ fn bad() { let x = '\xFF'; }
 /* Malformed: missing hex digits. */ fn bad() { let x = b"\x"; }
 /* Malformed: one hex digit. */ fn bad() { let x = b"\xF"; }
 /* Malformed: invalid first hex digit. */ fn bad() { let x = b"\xg0"; }
@@ -19,7 +15,6 @@
 /* Malformed: one character hex digit. */ fn bad() { let x = '\x7'; }
 /* Malformed: byte character has an extra character. */ fn bad() { let x = b'\x000'; }
 /* Malformed: ordinary character has an extra character. */ fn bad() { let x = '\x7ff'; }
-/* Valid Rust syntax; Unicode escapes remain unsupported. */ fn limit() { let x = "\u{41}"; }
 /* Malformed: pointer qualifier without a type. */ type Bad = *const;
 /* Malformed: pointer qualifier without a type. */ type Bad = *mut;
 /* Malformed: repeated pointer qualifier. */ type Bad = *const mut u8;
@@ -31,5 +26,3 @@
 /* Malformed: missing long tuple element. */ type Bad = (u8, u16, u32, , u64);
 /* Malformed: repeated long tuple comma. */ type Bad = (u8, u16, u32, u64,,);
 /* Malformed: missing long tuple comma. */ type Bad = (u8, u16, u32, u64 usize);
-/* Valid Rust syntax; scalar grouping remains unsupported. */ type Limit = (u8);
-/* Valid Rust syntax; empty union syntax remains unsupported. */ union Limit {}

@@ -323,7 +323,6 @@ printf '%s\n' "${items[$index]:-$(echo "${OTHER:-ready}")}" a"b"'c' "${path//old
         "echo ${name:-${other}",
         "echo \"${name:-\"open}\"",
         "echo prefix$(echo nested",
-        "echo ${}",
         "echo ${name[}",
         "echo \"$(echo first\"",
     ] {

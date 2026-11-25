@@ -25,6 +25,7 @@ fn tables() -> &'static OwnedGrammar {
 
 fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
     let mut g = GrammarBuilder::new();
+    g.merge_compatible_states(true);
     g.limits(Limits {
         max_lr_states: 16_384,
         max_lr_items: 8_000_000,
@@ -238,11 +239,19 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
     let arithmetic_group_mode = g.lexer_mode("arithmetic_group");
     let regex_start_mode = g.lexer_mode("regex_start");
     let regex_mode = g.lexer_mode("regex_word");
+    let regex_group_mode = g.lexer_mode("regex_group");
     let regex_class_mode = g.lexer_mode("regex_class");
     let glob_mode = g.lexer_mode("extended_glob");
     let heredoc_capture_mode = g.lexer_mode("heredoc_delimiter");
     let heredoc_strip_mode = g.lexer_mode("heredoc_tab_delimiter");
+    let heredoc_cmd_capture_mode = g.lexer_mode("heredoc_cmd_delimiter");
+    let heredoc_cmd_strip_mode = g.lexer_mode("heredoc_cmd_tab_delimiter");
+    let heredoc_escaped_mode = g.lexer_mode("heredoc_escaped_delimiter");
+    let heredoc_strip_escaped_mode = g.lexer_mode("heredoc_strip_escaped_delimiter");
+    let heredoc_cmd_escaped_mode = g.lexer_mode("heredoc_cmd_escaped_delimiter");
+    let heredoc_cmd_strip_escaped_mode = g.lexer_mode("heredoc_cmd_strip_escaped_delimiter");
     let heredoc_mode = g.lexer_mode("heredoc_body");
+    let heredoc_cont_mode = g.lexer_mode("heredoc_body_cont");
     let heredoc_literal_mode = g.lexer_mode("heredoc_literal_body");
     g.copy_lexer_mode(LexerMode::DEFAULT, command_mode);
     g.copy_lexer_mode(LexerMode::DEFAULT, word_mode);
@@ -280,9 +289,10 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
             arithmetic_group_mode,
             regex_start_mode,
             regex_mode,
+            regex_group_mode,
             regex_class_mode,
             glob_mode,
-            heredoc_mode,
+            heredoc_cont_mode,
         ],
     );
     let single_text = g.terminal("single_quote_text", except(b"'").one_or_more(), true);
@@ -418,6 +428,11 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
         except(b" \t\r\n\\'\"`$()[]|.*+?^{}").one_or_more(),
         true,
     );
+    let regex_group_space = g.terminal(
+        "regex_group_space",
+        Regex::bytes(b" \t\r").one_or_more(),
+        true,
+    );
     let regex_punctuation = ["(", ")", "[", "]", "|", ".", "*", "+", "?", "^", "{", "}"]
         .map(|value| g.terminal(format!("regex_{value}"), Regex::literal(value), false));
     let [
@@ -459,6 +474,12 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
         except(b" \t\r\n\\'\"|&;<>()").one_or_more(),
         true,
     );
+    let heredoc_escape_prefix = g.terminal("heredoc_escape_prefix", Regex::byte(b'\\'), false);
+    let heredoc_escaped_delimiter = g.terminal(
+        "heredoc_escaped_delimiter",
+        except(b" \t\r\n|&;<>()").one_or_more(),
+        true,
+    );
     let heredoc_quoted_delimiter = g.terminal(
         "heredoc_quoted_delimiter",
         Regex::choice([
@@ -487,6 +508,21 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
     let heredoc_backslash = g.terminal("heredoc_backslash", Regex::byte(b'\\'), true);
     let heredoc_newline = g.terminal("heredoc_newline", Regex::byte(b'\n'), false);
     let heredoc_close = g.terminal("heredoc_close", Regex::choice([]), true);
+    let heredoc_variable = g.terminal(
+        "heredoc_variable_expansion",
+        Regex::sequence([
+            Regex::byte(b'$'),
+            Regex::choice([identifier(), Regex::bytes(b"0123456789@*#?-$!")]),
+        ]),
+        true,
+    );
+    let heredoc_dollar = g.terminal("heredoc_literal_dollar", Regex::byte(b'$'), true);
+    let heredoc_parameter_open = g.terminal("heredoc_parameter_open", Regex::literal("${"), false);
+    let heredoc_substitution_open =
+        g.terminal("heredoc_substitution_open", Regex::literal("$("), false);
+    let heredoc_arithmetic_open =
+        g.terminal("heredoc_arithmetic_open", Regex::literal("$(("), false);
+    let heredoc_backtick_open = g.terminal("heredoc_backtick_open", Regex::byte(b'`'), false);
     for token in arithmetic_operators.into_iter().chain([
         arithmetic_number,
         arithmetic_base,
@@ -533,9 +569,10 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
             arithmetic_group_mode,
             regex_start_mode,
             regex_mode,
+            regex_group_mode,
             regex_class_mode,
             glob_mode,
-            heredoc_mode,
+            heredoc_cont_mode,
             backtick_mode,
             backtick_word_mode,
         ],
@@ -623,14 +660,46 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
         ];
         modes.extend(extra);
         if token != identifier_token {
-            modes.extend([regex_start_mode, regex_mode, regex_class_mode, glob_mode]);
+            modes.extend([
+                regex_start_mode,
+                regex_mode,
+                regex_group_mode,
+                regex_class_mode,
+                glob_mode,
+            ]);
         }
         if [variable, dollar, parameter_open, substitution_open].contains(&token) {
-            modes.push(heredoc_mode);
+            modes.push(heredoc_cont_mode);
         }
         g.set_token_modes(token, &modes);
     }
-    for mode in [parameter_mode, regex_mode, regex_class_mode, glob_mode] {
+    g.set_token_modes(
+        process_open,
+        &[
+            LexerMode::DEFAULT,
+            command_mode,
+            word_mode,
+            command_word_mode,
+            backtick_mode,
+            backtick_word_mode,
+            parameter_mode,
+        ],
+    );
+    g.mode_action(
+        parameter_mode,
+        process_open,
+        ModeAction {
+            operation: MODE_PUSH,
+            target: command_mode.id(),
+        },
+    );
+    for mode in [
+        parameter_mode,
+        regex_mode,
+        regex_group_mode,
+        regex_class_mode,
+        glob_mode,
+    ] {
         for (token, target) in [
             (single_quote, single_mode),
             (double_quote, double_mode),
@@ -655,9 +724,10 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
         arithmetic_mode,
         arithmetic_group_mode,
         regex_mode,
+        regex_group_mode,
         regex_class_mode,
         glob_mode,
-        heredoc_mode,
+        heredoc_cont_mode,
     ] {
         for (token, target) in [
             (parameter_open, parameter_mode),
@@ -789,7 +859,6 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
         }
         for token in [
             horizontal,
-            newline,
             and,
             or,
             pipe,
@@ -819,6 +888,21 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
                 },
             );
         }
+        let target = if mode == word_mode {
+            LexerMode::DEFAULT
+        } else if mode == command_word_mode {
+            command_mode
+        } else {
+            backtick_mode
+        };
+        g.mode_action(
+            mode,
+            newline,
+            ModeAction {
+                operation: MODE_BEGIN,
+                target: target.id() + 1,
+            },
+        );
     }
     // Comments stay active in shell modes, but not in quoted or parameter text.
     g.set_token_modes(comment, &[LexerMode::DEFAULT, command_mode]);
@@ -921,32 +1005,68 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
         .filter(|&token| token != regex_class_close)
         .chain([regex_text])
     {
-        g.set_token_modes(token, &[regex_start_mode, regex_mode]);
+        g.set_token_modes(token, &[regex_start_mode, regex_mode, regex_group_mode]);
+        if token != regex_left {
+            g.mode_action(
+                regex_start_mode,
+                token,
+                ModeAction {
+                    operation: MODE_SWITCH,
+                    target: regex_mode.id(),
+                },
+            );
+        }
+    }
+    g.set_token_modes(regex_group_space, &[regex_group_mode]);
+    g.mode_action(
+        regex_start_mode,
+        regex_left,
+        ModeAction {
+            operation: MODE_ENTER,
+            target: regex_mode.id() << 16 | regex_group_mode.id(),
+        },
+    );
+    for mode in [regex_mode, regex_group_mode] {
         g.mode_action(
-            regex_start_mode,
-            token,
+            mode,
+            regex_left,
             ModeAction {
-                operation: MODE_SWITCH,
-                target: regex_mode.id(),
+                operation: MODE_PUSH,
+                target: regex_group_mode.id(),
             },
         );
     }
+    g.mode_action(
+        regex_group_mode,
+        regex_right,
+        ModeAction {
+            operation: MODE_POP,
+            target: 0,
+        },
+    );
     for token in [regex_class_text, regex_posix_class, regex_class_close] {
         g.set_token_modes(token, &[regex_class_mode]);
     }
     // A bracket can also be literal inside a bracket expression.
     g.set_token_modes(
         regex_class_open,
-        &[regex_start_mode, regex_mode, regex_class_mode],
+        &[
+            regex_start_mode,
+            regex_mode,
+            regex_group_mode,
+            regex_class_mode,
+        ],
     );
-    g.mode_action(
-        regex_mode,
-        regex_class_open,
-        ModeAction {
-            operation: MODE_PUSH,
-            target: regex_class_mode.id(),
-        },
-    );
+    for mode in [regex_mode, regex_group_mode] {
+        g.mode_action(
+            mode,
+            regex_class_open,
+            ModeAction {
+                operation: MODE_PUSH,
+                target: regex_class_mode.id(),
+            },
+        );
+    }
     g.mode_action(
         regex_start_mode,
         regex_class_open,
@@ -1043,9 +1163,12 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
     );
     g.set_token_modes(
         regex_alternation,
-        &[regex_start_mode, regex_mode, glob_mode],
+        &[regex_start_mode, regex_mode, regex_group_mode, glob_mode],
     );
-    g.set_token_modes(regex_right, &[regex_start_mode, regex_mode, glob_mode]);
+    g.set_token_modes(
+        regex_right,
+        &[regex_start_mode, regex_mode, regex_group_mode, glob_mode],
+    );
     g.mode_action(
         glob_mode,
         regex_right,
@@ -1058,36 +1181,124 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
     for (token, modes) in [
         (
             heredoc_delimiter,
-            vec![heredoc_capture_mode, heredoc_strip_mode],
+            vec![
+                heredoc_capture_mode,
+                heredoc_strip_mode,
+                heredoc_cmd_capture_mode,
+                heredoc_cmd_strip_mode,
+            ],
+        ),
+        (
+            heredoc_escape_prefix,
+            vec![
+                heredoc_capture_mode,
+                heredoc_strip_mode,
+                heredoc_cmd_capture_mode,
+                heredoc_cmd_strip_mode,
+            ],
+        ),
+        (
+            heredoc_escaped_delimiter,
+            vec![
+                heredoc_escaped_mode,
+                heredoc_strip_escaped_mode,
+                heredoc_cmd_escaped_mode,
+                heredoc_cmd_strip_escaped_mode,
+            ],
         ),
         (
             heredoc_quoted_delimiter,
-            vec![heredoc_capture_mode, heredoc_strip_mode],
+            vec![
+                heredoc_capture_mode,
+                heredoc_strip_mode,
+                heredoc_cmd_capture_mode,
+                heredoc_cmd_strip_mode,
+            ],
         ),
         (
             heredoc_space,
-            vec![heredoc_capture_mode, heredoc_strip_mode],
+            vec![
+                heredoc_capture_mode,
+                heredoc_strip_mode,
+                heredoc_cmd_capture_mode,
+                heredoc_cmd_strip_mode,
+            ],
         ),
-        (heredoc_text, vec![heredoc_mode]),
-        (heredoc_escape, vec![heredoc_mode]),
-        (heredoc_backslash, vec![heredoc_mode]),
+        (heredoc_text, vec![heredoc_mode, heredoc_cont_mode]),
+        (heredoc_escape, vec![heredoc_mode, heredoc_cont_mode]),
+        (heredoc_backslash, vec![heredoc_mode, heredoc_cont_mode]),
+        (heredoc_variable, vec![heredoc_mode]),
+        (heredoc_dollar, vec![heredoc_mode]),
+        (heredoc_parameter_open, vec![heredoc_mode]),
+        (heredoc_substitution_open, vec![heredoc_mode]),
+        (heredoc_arithmetic_open, vec![heredoc_mode]),
+        (heredoc_backtick_open, vec![heredoc_mode]),
         (heredoc_literal_text, vec![heredoc_literal_mode]),
-        (heredoc_newline, vec![heredoc_mode, heredoc_literal_mode]),
+        (
+            heredoc_newline,
+            vec![heredoc_mode, heredoc_cont_mode, heredoc_literal_mode],
+        ),
         (heredoc_close, vec![]),
     ] {
         g.set_token_modes(token, &modes);
     }
-    for (opener, capture, strip) in [
-        (heredoc_open, heredoc_capture_mode, false),
-        (heredoc_strip_open, heredoc_strip_mode, true),
+    for token in [
+        heredoc_text,
+        heredoc_escape,
+        heredoc_backslash,
+        heredoc_newline,
+        heredoc_variable,
+        heredoc_dollar,
     ] {
-        for (mode, saved) in [
-            (LexerMode::DEFAULT, LexerMode::DEFAULT),
-            (word_mode, LexerMode::DEFAULT),
-            (command_mode, command_mode),
-            (command_word_mode, command_mode),
-            (backtick_mode, backtick_mode),
-            (backtick_word_mode, backtick_mode),
+        g.mode_action(
+            heredoc_mode,
+            token,
+            ModeAction {
+                operation: MODE_SWITCH,
+                target: heredoc_cont_mode.id(),
+            },
+        );
+    }
+    for (token, target) in [
+        (heredoc_parameter_open, parameter_mode),
+        (heredoc_substitution_open, command_mode),
+        (heredoc_arithmetic_open, arithmetic_mode),
+        (heredoc_backtick_open, backtick_mode),
+    ] {
+        g.mode_action(
+            heredoc_mode,
+            token,
+            ModeAction {
+                operation: MODE_ENTER,
+                target: heredoc_cont_mode.id() << 16 | target.id(),
+            },
+        );
+    }
+    for (opener, top_capture, cmd_capture, top_escaped, cmd_escaped, strip) in [
+        (
+            heredoc_open,
+            heredoc_capture_mode,
+            heredoc_cmd_capture_mode,
+            heredoc_escaped_mode,
+            heredoc_cmd_escaped_mode,
+            false,
+        ),
+        (
+            heredoc_strip_open,
+            heredoc_strip_mode,
+            heredoc_cmd_strip_mode,
+            heredoc_strip_escaped_mode,
+            heredoc_cmd_strip_escaped_mode,
+            true,
+        ),
+    ] {
+        for (mode, saved, capture) in [
+            (LexerMode::DEFAULT, LexerMode::DEFAULT, top_capture),
+            (word_mode, LexerMode::DEFAULT, top_capture),
+            (command_mode, command_mode, cmd_capture),
+            (command_word_mode, command_mode, cmd_capture),
+            (backtick_mode, backtick_mode, top_capture),
+            (backtick_word_mode, backtick_mode, top_capture),
         ] {
             g.mode_action(
                 mode,
@@ -1098,29 +1309,49 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
                 },
             );
         }
-        g.capture_delimiter(
-            capture,
-            heredoc_delimiter,
-            heredoc_mode,
-            heredoc_close,
-            if strip {
-                asast_abi::CAPTURE_STRIP_TABS
-            } else {
-                0
-            },
-        );
-        g.capture_delimiter(
-            capture,
-            heredoc_quoted_delimiter,
-            heredoc_literal_mode,
-            heredoc_close,
-            asast_abi::CAPTURE_TRIM_PAIR
-                | if strip {
-                    asast_abi::CAPTURE_STRIP_TABS
-                } else {
-                    0
+        let strip_flag = if strip {
+            asast_abi::CAPTURE_STRIP_TABS
+        } else {
+            0
+        };
+        for (capture, escaped, extra_flags) in [
+            (top_capture, top_escaped, 0u32),
+            (
+                cmd_capture,
+                cmd_escaped,
+                asast_abi::CAPTURE_IDENTIFIER_BOUNDARY,
+            ),
+        ] {
+            g.mode_action(
+                capture,
+                heredoc_escape_prefix,
+                ModeAction {
+                    operation: MODE_SWITCH,
+                    target: escaped.id(),
                 },
-        );
+            );
+            g.capture_delimiter(
+                capture,
+                heredoc_delimiter,
+                heredoc_mode,
+                heredoc_close,
+                strip_flag | extra_flags,
+            );
+            g.capture_delimiter(
+                capture,
+                heredoc_quoted_delimiter,
+                heredoc_literal_mode,
+                heredoc_close,
+                asast_abi::CAPTURE_TRIM_PAIR | strip_flag | extra_flags,
+            );
+            g.capture_delimiter(
+                escaped,
+                heredoc_escaped_delimiter,
+                heredoc_literal_mode,
+                heredoc_close,
+                strip_flag | extra_flags,
+            );
+        }
     }
     for mode in [LexerMode::DEFAULT, command_mode, backtick_mode] {
         g.mode_action(
@@ -1132,7 +1363,7 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
             },
         );
     }
-    for mode in [heredoc_mode, heredoc_literal_mode] {
+    for mode in [heredoc_mode, heredoc_cont_mode, heredoc_literal_mode] {
         g.mode_action(
             mode,
             heredoc_close,
@@ -1158,9 +1389,10 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
             arithmetic_group_mode,
             regex_start_mode,
             regex_mode,
+            regex_group_mode,
             regex_class_mode,
             glob_mode,
-            heredoc_mode,
+            heredoc_cont_mode,
         ],
     );
     for mode in [
@@ -1172,9 +1404,9 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
         arithmetic_mode,
         arithmetic_group_mode,
         regex_mode,
+        regex_group_mode,
         regex_class_mode,
         glob_mode,
-        heredoc_mode,
     ] {
         g.mode_action(
             mode,
@@ -1204,10 +1436,14 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
     }
 
     let document = g.nonterminal("document", true);
-    let heredoc = g.nonterminal("heredoc_redirect", true);
     let heredoc_header = g.nonterminal("heredoc_header", true);
+    let heredoc_body = g.nonterminal("heredoc_body", true);
     let heredoc_parts = g.nonterminal("heredoc_parts", false);
+    let heredoc_first_part = g.nonterminal("heredoc_first_part", false);
     let heredoc_part = g.nonterminal("heredoc_part", true);
+    let heredoc_parameter = g.nonterminal("heredoc_parameter_expansion", true);
+    let heredoc_substitution = g.nonterminal("heredoc_command_substitution", true);
+    let heredoc_arithmetic = g.nonterminal("heredoc_arithmetic_expansion", true);
     let extended_glob = g.nonterminal("extended_glob", true);
     let glob_alternatives = g.nonterminal("glob_alternatives", false);
     let glob_parts = g.nonterminal("glob_parts", false);
@@ -1275,6 +1511,7 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
     let arithmetic_primary = g.nonterminal("arithmetic_primary", true);
     let arithmetic_lvalue = g.nonterminal("arithmetic_lvalue", true);
     let arithmetic_for = g.nonterminal("arithmetic_for_header", true);
+    let arithmetic_for_parens = g.nonterminal("arithmetic_for_parens", false);
     let timed = g.nonterminal("time_statement", true);
     let for_header = g.nonterminal("for_header", false);
     let for_spaced_header = g.nonterminal("for_spaced_header", false);
@@ -1339,7 +1576,9 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
     g.production(linebreak, []);
     g.production(linebreak, [linebreak, horizontal]);
     g.production(linebreak, [linebreak, newline]);
+    g.production(linebreak, [linebreak, heredoc_body]);
     g.production(document, [contents]);
+    g.production(document, [contents, double_semicolon, linebreak]);
     g.production(contents, [linebreak]);
     g.production(contents, [linebreak, list]);
     g.production(contents, [linebreak, list, separator]);
@@ -1452,10 +1691,22 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
             parameter_close,
         ],
     );
+    g.production(parameter, [parameter_open, parameter_close]);
+    g.production(
+        heredoc_parameter,
+        [
+            heredoc_parameter_open,
+            parameter_header,
+            parameter_tail,
+            parameter_close,
+        ],
+    );
+    g.production(heredoc_parameter, [heredoc_parameter_open, parameter_close]);
     g.production(parameter_header, [parameter_name]);
     // Shared completion scripts contain guarded Zsh parameter expansions.
     g.production(parameter_header, [parameter_flags, parameter_header]);
     g.production(parameter_header, [parameter_flags, parameter]);
+    g.production(parameter_header, [equal, parameter_header]);
     g.production(
         parameter_flags,
         [
@@ -1467,15 +1718,13 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
     g.production(parameter_header, [hash]);
     g.production(parameter_header, [hash, identifier_token]);
     g.production(parameter_header, [hash, identifier_token, parameter_index]);
-    for token in [at, star, parameter_number] {
+    for token in [star, parameter_number, indirect, dollar] {
         g.production(parameter_header, [hash, token]);
     }
     for token in [identifier_token, parameter_number] {
         g.production(parameter_header, [indirect, token]);
     }
-    for token in [at, star] {
-        g.production(parameter_header, [indirect, identifier_token, token]);
-    }
+    g.production(parameter_header, [indirect, identifier_token, star]);
     g.production(
         parameter_header,
         [indirect, identifier_token, parameter_index],
@@ -1507,6 +1756,8 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
         plus,
         percent,
         parameter_comma,
+        parameter_flags_open,
+        parameter_flags_close,
         parameter,
         arithmetic_expansion,
     ] {
@@ -1532,6 +1783,7 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
         percent,
         double_slash,
         slash,
+        at,
         parameter_comma,
         parameter_lower_all,
         parameter_upper,
@@ -1539,6 +1791,8 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
     ] {
         g.production(parameter_operation, [token, parameter_parts]);
     }
+    g.production(slice, [colon]);
+    g.production(slice, [colon, parameter_space]);
     g.production(slice, [colon, slice_value]);
     g.production(slice, [colon, slice_value, colon, slice_value]);
     g.production(slice, [colon, slice_value, default_unset, slice_value]);
@@ -1546,8 +1800,10 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
     g.production(slice, [colon, default_unset, slice_value]);
     g.production(slice_value, [slice_atom]);
     g.production(slice_value, [slice_value, parameter_space]);
-    for token in [plus, minus] {
+    for token in [plus, minus, star, slash, percent] {
         g.production(slice_value, [slice_value, token, slice_atom]);
+    }
+    for token in [plus, minus] {
         g.production(slice_atom, [token, slice_atom]);
     }
     for token in [
@@ -1555,10 +1811,15 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
         identifier_token,
         variable,
         parameter,
+        substitution,
         arithmetic_expansion,
     ] {
         g.production(slice_atom, [token]);
     }
+    g.production(
+        slice_atom,
+        [parameter_flags_open, slice_value, parameter_flags_close],
+    );
     g.production(slice_atom, [parameter_space, slice_atom]);
     g.production(parameter_parts, []);
     g.production(parameter_parts, [parameter_parts, parameter_part]);
@@ -1575,6 +1836,7 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
         ansi_string,
         parameter,
         substitution,
+        process_substitution,
         arithmetic_expansion,
     ] {
         g.production(parameter_part, [symbol]);
@@ -1591,12 +1853,28 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
         [subshell_substitution_open, contents, right_paren],
     );
     g.production(substitution, [backtick_open, contents, backtick_close]);
+    g.production(
+        heredoc_substitution,
+        [heredoc_substitution_open, contents, right_paren],
+    );
+    g.production(
+        heredoc_substitution,
+        [heredoc_backtick_open, contents, backtick_close],
+    );
     g.production(process_substitution, [process_open, contents, right_paren]);
     g.production(arithmetic_optional, []);
     g.production(arithmetic_optional, [arithmetic_expr]);
     g.production(
         arithmetic_expansion,
         [arithmetic_open, arithmetic_optional, arithmetic_close],
+    );
+    g.production(
+        heredoc_arithmetic,
+        [
+            heredoc_arithmetic_open,
+            arithmetic_optional,
+            arithmetic_close,
+        ],
     );
     g.production(
         arithmetic_command,
@@ -1736,24 +2014,37 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
         g.production(redirect, [operator, optspace, word]);
     }
     g.production(redirects, [redirect, optspace]);
-    g.production(redirect, [heredoc]);
+    g.production(redirect, [heredoc_header]);
+    g.production(heredoc_body, [heredoc_close]);
     g.production(
-        heredoc,
-        [
-            heredoc_header,
-            optspace,
-            newline,
-            heredoc_parts,
-            heredoc_close,
-        ],
+        heredoc_body,
+        [heredoc_first_part, heredoc_parts, heredoc_close],
     );
     for opener in [heredoc_open, heredoc_strip_open] {
         for delimiter in [heredoc_delimiter, heredoc_quoted_delimiter] {
             g.production(heredoc_header, [opener, delimiter]);
         }
+        g.production(
+            heredoc_header,
+            [opener, heredoc_escape_prefix, heredoc_escaped_delimiter],
+        );
     }
     g.production(heredoc_parts, []);
     g.production(heredoc_parts, [heredoc_parts, heredoc_part]);
+    for symbol in [
+        heredoc_text,
+        heredoc_literal_text,
+        heredoc_escape,
+        heredoc_backslash,
+        heredoc_newline,
+        heredoc_variable,
+        heredoc_dollar,
+        heredoc_parameter,
+        heredoc_substitution,
+        heredoc_arithmetic,
+    ] {
+        g.production(heredoc_first_part, [symbol]);
+    }
     for symbol in [
         heredoc_text,
         heredoc_literal_text,
@@ -1801,11 +2092,23 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
     g.production(for_word_tail, []);
     g.production(for_word_tail, [horizontal, for_word_tail]);
     g.production(for_word_tail, [word, for_words]);
-    g.production(for_stmt, [for_kw, for_header, do_kw, block, done_kw]);
-    g.production(for_header, [spacing, for_spaced_header]);
-    g.production(for_header, [arithmetic_for]);
+    g.production(
+        for_stmt,
+        [
+            for_kw,
+            spacing,
+            identifier_token,
+            for_intro,
+            do_kw,
+            block,
+            done_kw,
+        ],
+    );
+    g.production(for_stmt, [for_kw, for_header]);
+    g.production(for_stmt, [for_kw, spacing, for_header]);
+    g.production(for_header, [arithmetic_for, do_kw, block, done_kw]);
+    g.production(for_header, [arithmetic_for_parens, optspace, brace]);
     g.production(for_spaced_header, [identifier_token, for_intro]);
-    g.production(for_spaced_header, [arithmetic_for]);
     g.production(
         for_stmt,
         [
@@ -1819,7 +2122,7 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
         ],
     );
     g.production(
-        arithmetic_for,
+        arithmetic_for_parens,
         [
             arithmetic_command_open,
             arithmetic_optional,
@@ -1828,9 +2131,11 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
             a_semi,
             arithmetic_optional,
             arithmetic_close,
-            optspace,
-            for_separator,
         ],
+    );
+    g.production(
+        arithmetic_for,
+        [arithmetic_for_parens, optspace, for_separator],
     );
     g.production(function_name, [identifier_token]);
     g.production(function_name, [function_name_token]);
@@ -1905,6 +2210,10 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
     g.production(case_patterns, [word, case_pattern_tail]);
     g.production(case_patterns, [case_reserved_word, case_pattern_tail]);
     g.production(case_pattern_tail, [optspace, case_pattern_next]);
+    g.production(
+        case_pattern_tail,
+        [left_paren, case_patterns, right_paren, case_pattern_tail],
+    );
     g.production(case_pattern_next, []);
     g.production(case_pattern_next, [pipe, optspace, word, case_pattern_tail]);
     g.production(
@@ -1966,6 +2275,7 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
     g.production(regex_class_parts, [regex_class_parts, regex_class_part]);
     for symbol in [
         regex_text,
+        regex_group_space,
         regex_alternation,
         regex_any,
         regex_star,
@@ -2082,7 +2392,7 @@ mod tests {
         assert!(std::ptr::eq(first, grammar()));
         assert!(std::ptr::eq(first, &mode_grammar().common));
         assert_eq!(first.abi_version, asast_abi::MODE_ABI_VERSION);
-        assert_eq!(mode_grammar().mode_count, 20);
+        assert_eq!(mode_grammar().mode_count, 28);
         assert!(first.state_count > 0);
         assert!(first.lexer_state_count > 0);
     }

@@ -10,11 +10,6 @@
 /* Malformed: leading property comma */ const invalid = (value, { ,item }) => item;
 /* Malformed: missing property separator */ const invalid = (value, { item other }) => item;
 /* Malformed: unclosed object binding */ const invalid = (value, { item) => item;
-/* ValidTS unsupported: typed later object */ const unsupported = (value, { item }: Shape) => item;
-/* ValidTS unsupported: typed later object with default */ const unsupported = async (value, { item }: Shape = {}) => item;
 /* ValidTS unsupported: property after rest; native parse-only */ const unsupported = (value, { ...rest, item }) => item;
 /* ValidTS unsupported: comma after rest; native parse-only */ const unsupported = (value, { item, ...rest, }) => item;
-/* ValidTS unsupported: first object default */ const unsupported = ({ item } = source) => item;
 /* Malformed: missing first object type */ const invalid = ({ item }:) => item;
-/* ValidTS unsupported: empty first object */ const unsupported = ({}) => value;
-/* ValidTS unsupported: renamed first object */ const unsupported = ({ item: renamed }) => renamed;

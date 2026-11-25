@@ -17,14 +17,7 @@
 /* ValidTS unsupported: decorated optional untyped field */ class Unsupported { @dec public field?; }
 /* ValidTS unsupported: decorated definite untyped field; native parse-only acceptance */ class Unsupported { @dec public field!; }
 /* ValidTS unsupported: optional untyped field initializer */ class Unsupported { field? = source; }
-/* ValidTS unsupported: untyped computed field */ class Unsupported { [key]; }
-/* ValidTS unsupported: decorated untyped computed field */ class Unsupported { @dec [key]; }
-/* ValidTS unsupported: untyped contextual type field */ class Unsupported { type; }
-/* ValidTS unsupported: untyped contextual of field */ class Unsupported { of; }
-/* ValidTS unsupported: untyped contextual from field */ class Unsupported { from; }
-/* ValidTS unsupported: untyped contextual meta field */ class Unsupported { meta; }
 /* ValidTS unsupported: untyped async field */ class Unsupported { async; }
 /* ValidTS unsupported: untyped void field */ class Unsupported { void; }
 /* ValidTS unsupported: untyped switch field */ class Unsupported { switch; }
 /* ValidTS unsupported: untyped declare field */ class Unsupported { declare field; }
-/* ValidTS unsupported: quoted untyped field */ class Unsupported { 'quoted-name'; }

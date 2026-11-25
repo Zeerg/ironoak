@@ -10,11 +10,4 @@ function missingRest(...values: readonly) {}
 class MissingConstructor { constructor(public readonly values: readonly) {} }
 interface MissingProperty { values: readonly; }
 class MissingSetter { set values(value: readonly) {} }
-const directUnion: readonly Entry[] | Other = source;
 const directIntersection: readonly Entry[] & Other = source;
-function returns(): readonly ReturnEntry[] { return source; }
-type Alias = readonly AliasEntry[];
-const asserted = value as readonly AssertEntry[];
-const arrow = (value: readonly ArrowEntry[]) => value;
-class Field { value: readonly FieldEntry[]; }
-interface Final { value: readonly FinalEntry[] }

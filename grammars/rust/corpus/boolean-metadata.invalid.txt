@@ -1,7 +1,4 @@
 /* unsupported metadata syntax */ #[settings(enabled =)] fn invalid() {}
-/* unsupported metadata syntax */ #[settings(enabled true)] fn invalid() {}
-/* unsupported metadata syntax */ #[settings(enabled = true false)] fn invalid() {}
-/* unsupported metadata syntax */ #[settings(enabled = false true)] fn invalid() {}
 /* unsupported metadata syntax */ #[settings(enabled = true, disabled =)] fn invalid() {}
 #[settings(enabled = true] fn invalid() {}
 #[settings(enabled = false) fn invalid() {}

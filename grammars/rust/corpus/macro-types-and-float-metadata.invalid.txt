@@ -8,9 +8,4 @@
 /* Malformed: missing nested type-argument close. */ fn bad(values: Values) { values.collect::<Punctuated<Type, Token![,]>(); }
 /* Malformed: missing attribute parenthesis. */ #[rustversion::since(1.80] fn bad() {}
 /* Malformed: missing attribute bracket. */ #[settings(version = 1.80) fn bad() {}
-/* Valid Rust attribute tokens; unsupported bare integer metadata. */ #[settings(80)] fn limit() {}
-/* Valid Rust attribute tokens; unsupported exponent float. */ #[settings(1e3)] fn limit() {}
-/* Valid Rust attribute tokens; unsupported float separators. */ #[settings(1_000.50)] fn limit() {}
 /* Valid Rust attribute tokens; unsupported metadata structure. */ #[settings(version =)] fn limit() {}
-/* Valid Rust syntax; unsupported absolute macro path. */ type Limit = ::syn::Token![,];
-/* Valid Rust syntax; unsupported macro array length. */ type Limit = [u8; count!()];

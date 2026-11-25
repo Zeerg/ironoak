@@ -25,12 +25,5 @@
 /* ValidTS unsupported: nullable conditional branch, not whole optional tuple element */ type Unsupported = [A extends B ? C : D?];
 /* ValidTS unsupported: nullable rest operand */ type Unsupported = [...A?];
 /* ValidTS unsupported: nullable named tuple type */ type Unsupported = [value: A?];
-/* ValidTS unsupported: named optional tuple element */ type Unsupported = [value?: A];
-/* ValidTS unsupported: named rest tuple element */ type Unsupported = [...values: A[]];
-/* ValidTS unsupported: readonly tuple */ type Unsupported = readonly [A, B];
-/* ValidTS unsupported: parenthesized single tuple operand */ type Unsupported = [(A)?];
 /* ValidTS unsupported: optional type argument; native parse-only */ type Unsupported = Box<A?>;
-/* ValidTS unsupported: trailing type argument comma */ type Unsupported = Box<A,>;
-/* ValidTS unsupported: comma-terminated index signature */ type Unsupported = { [leader: string]: number[], };
-/* ValidTS unsupported: readonly final index signature */ type Unsupported = { readonly [leader: string]: number[] };
 /* Malformed: adjacent index signatures without separators */ interface Invalid { [leader: string]: number[] [offset: number]: A }

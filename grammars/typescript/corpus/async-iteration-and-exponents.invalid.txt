@@ -27,6 +27,3 @@
 /* Malformed: missing async loop body */ async function invalid() { for await (const value of source) }
 /* Malformed: missing async loop else body */ async function invalid() { for await (const value of source) if (ok) use(value); else }
 /* ValidTS unsupported: bare async loop binding */ async function unsupported() { for await (value of source) {} }
-/* ValidTS unsupported: leading-dot exponent */ const unsupported = .5e2;
-/* ValidTS unsupported: trailing-dot exponent type */ type Unsupported = 1.e2;
-/* ValidTS unsupported: fraction separators */ const unsupported = 1_2.3_4e5_6;

@@ -1,7 +1,4 @@
 //! C# raw-source grammar tables for the shared assembly parser.
-//!
-//! This crate is an in-progress syntax implementation. It does not claim
-//! Tree-sitter parity. The lexer and parser preserve source bytes and spans.
 
 use std::sync::OnceLock;
 
@@ -19,157 +16,293 @@ pub fn owned_grammar() -> &'static OwnedGrammar {
     TABLES.get_or_init(build)
 }
 
+#[allow(unused_variables)]
 fn build() -> OwnedGrammar {
     let mut b = GrammarBuilder::new();
-    let ws = Regex::choice([Regex::bytes(b" \t\r\n"), Regex::literal("\u{feff}")]).one_or_more();
+    b.merge_compatible_states(true);
+    b.limits(asast_grammar::Limits {
+        max_nfa_states: 131_072,
+        max_dfa_states: 32_768,
+        max_lr_states: 32_768,
+        max_lr_items: 32_000_000,
+        max_table_entries: 67_108_864,
+        ..asast_grammar::Limits::default()
+    });
+
+    let ws =
+        Regex::choice([Regex::bytes(b" \t\r\n\x0c"), Regex::literal("\u{feff}")]).one_or_more();
     b.skip("whitespace", ws);
+    let not_nl = Regex::Bytes(vec![(0x00, b'\n' - 1), (b'\n' + 1, 0xff)]);
     b.skip(
         "line_comment",
-        Regex::sequence([
-            Regex::literal("//"),
-            Regex::choice([Regex::range(0x00, 0x09), Regex::range(0x0b, 0xff)]).zero_or_more(),
-        ]),
+        Regex::sequence([Regex::literal("//"), not_nl.clone().zero_or_more()]),
     );
-    let star = Regex::byte(b'*');
+    b.skip(
+        "preprocessor_directive",
+        Regex::sequence([Regex::byte(b'#'), not_nl.zero_or_more()]),
+    );
+    let not_star = Regex::Bytes(vec![(0x00, b'*' - 1), (b'*' + 1, 0xff)]);
+    let not_slash = Regex::Bytes(vec![(0x00, b'/' - 1), (b'/' + 1, 0xff)]);
     b.skip(
         "block_comment",
         Regex::sequence([
             Regex::literal("/*"),
             Regex::choice([
-                Regex::range(0x00, 0x29),
-                Regex::range(0x2b, 0xff),
-                Regex::sequence([
-                    star.clone(),
-                    Regex::range(0x00, 0x2e),
-                    Regex::range(0x30, 0xff),
-                ]),
+                not_star,
+                Regex::sequence([Regex::byte(b'*').one_or_more(), not_slash]),
             ])
             .zero_or_more(),
-            star.clone().one_or_more(),
+            Regex::byte(b'*').one_or_more(),
             Regex::byte(b'/'),
         ]),
     );
 
-    let kw = |b: &mut GrammarBuilder, s: &str| b.terminal(s, Regex::literal(s), false);
-    let punct = |b: &mut GrammarBuilder, s: &str| b.terminal(s, Regex::literal(s), false);
-    let number = b.terminal("integer_literal", integer(), true);
-    let string = b.terminal("string_literal", quoted(b'"'), true);
-    let char_lit = b.terminal("character_literal", quoted(b'\''), true);
+    let kw = |b: &mut GrammarBuilder, s: &'static str| b.terminal(s, Regex::literal(s), false);
+    let punct = |b: &mut GrammarBuilder, s: &'static str| b.terminal(s, Regex::literal(s), false);
+
+    // Reserved keywords.
     let (
-        k_using,
-        k_namespace,
+        k_abstract,
+        k_as,
+        k_base,
+        k_bool,
+        k_break,
+        k_byte,
+        k_case,
+        k_catch,
+        k_char,
+        k_checked,
         k_class,
-        k_interface,
-        k_struct,
-        k_record,
+        k_const,
+        k_continue,
+        k_decimal,
+        k_default,
+        k_delegate,
+        k_do,
+        k_double,
+        k_else,
         k_enum,
-        k_public,
+        k_event,
+        k_explicit,
+        k_extern,
+        k_false,
+        k_finally,
+        k_fixed,
+        k_float,
+        k_for,
+        k_foreach,
+        k_goto,
+        k_if,
+        k_implicit,
+        k_in,
+        k_int,
+        k_interface,
+        k_internal,
+        k_is,
+        k_lock,
+        k_long,
+        k_namespace,
+        k_new,
+        k_null,
+        k_object,
+        k_operator,
+        k_out,
+        k_override,
+        k_params,
         k_private,
         k_protected,
-        k_internal,
-        k_static,
-        k_event,
-        k_void,
+        k_public,
+        k_readonly,
+        k_ref,
         k_return,
-        k_if,
-        k_else,
-        k_while,
-        _k_for,
-        k_foreach,
-        k_in,
-        k_var,
-        k_new,
+        k_sbyte,
+        k_sealed,
+        k_short,
+        k_sizeof,
+        k_stackalloc,
+        k_static,
+        k_string,
+        k_struct,
+        k_switch,
         k_this,
-        k_base,
-        k_true,
-        k_false,
-        k_null,
         k_throw,
+        k_true,
+        k_try,
+        k_typeof,
+        k_uint,
+        k_ulong,
+        k_unchecked,
+        k_unsafe,
+        k_ushort,
+        k_using,
+        k_virtual,
+        k_void,
+        k_volatile,
+        k_while,
+        k_makeref,
+        k_reftype,
+        k_refvalue,
+        k_arglist,
+    ) = (
+        kw(&mut b, "abstract"),
+        kw(&mut b, "as"),
+        kw(&mut b, "base"),
+        kw(&mut b, "bool"),
+        kw(&mut b, "break"),
+        kw(&mut b, "byte"),
+        kw(&mut b, "case"),
+        kw(&mut b, "catch"),
+        kw(&mut b, "char"),
+        kw(&mut b, "checked"),
+        kw(&mut b, "class"),
+        kw(&mut b, "const"),
+        kw(&mut b, "continue"),
+        kw(&mut b, "decimal"),
+        kw(&mut b, "default"),
+        kw(&mut b, "delegate"),
+        kw(&mut b, "do"),
+        kw(&mut b, "double"),
+        kw(&mut b, "else"),
+        kw(&mut b, "enum"),
+        kw(&mut b, "event"),
+        kw(&mut b, "explicit"),
+        kw(&mut b, "extern"),
+        kw(&mut b, "false"),
+        kw(&mut b, "finally"),
+        kw(&mut b, "fixed"),
+        kw(&mut b, "float"),
+        kw(&mut b, "for"),
+        kw(&mut b, "foreach"),
+        kw(&mut b, "goto"),
+        kw(&mut b, "if"),
+        kw(&mut b, "implicit"),
+        kw(&mut b, "in"),
+        kw(&mut b, "int"),
+        kw(&mut b, "interface"),
+        kw(&mut b, "internal"),
+        kw(&mut b, "is"),
+        kw(&mut b, "lock"),
+        kw(&mut b, "long"),
+        kw(&mut b, "namespace"),
+        kw(&mut b, "new"),
+        kw(&mut b, "null"),
+        kw(&mut b, "object"),
+        kw(&mut b, "operator"),
+        kw(&mut b, "out"),
+        kw(&mut b, "override"),
+        kw(&mut b, "params"),
+        kw(&mut b, "private"),
+        kw(&mut b, "protected"),
+        kw(&mut b, "public"),
+        kw(&mut b, "readonly"),
+        kw(&mut b, "ref"),
+        kw(&mut b, "return"),
+        kw(&mut b, "sbyte"),
+        kw(&mut b, "sealed"),
+        kw(&mut b, "short"),
+        kw(&mut b, "sizeof"),
+        kw(&mut b, "stackalloc"),
+        kw(&mut b, "static"),
+        kw(&mut b, "string"),
+        kw(&mut b, "struct"),
+        kw(&mut b, "switch"),
+        kw(&mut b, "this"),
+        kw(&mut b, "throw"),
+        kw(&mut b, "true"),
+        kw(&mut b, "try"),
+        kw(&mut b, "typeof"),
+        kw(&mut b, "uint"),
+        kw(&mut b, "ulong"),
+        kw(&mut b, "unchecked"),
+        kw(&mut b, "unsafe"),
+        kw(&mut b, "ushort"),
+        kw(&mut b, "using"),
+        kw(&mut b, "virtual"),
+        kw(&mut b, "void"),
+        kw(&mut b, "volatile"),
+        kw(&mut b, "while"),
+        kw(&mut b, "__makeref"),
+        kw(&mut b, "__reftype"),
+        kw(&mut b, "__refvalue"),
+        kw(&mut b, "__arglist"),
+    );
+
+    // Contextual keywords.
+    let (
         k_async,
         k_await,
+        k_record,
+        k_partial,
+        k_yield,
+        k_where,
+        k_when,
         k_get,
         k_set,
         k_init,
-        k_partial,
-        k_abstract,
-        k_sealed,
-        k_override,
-        k_virtual,
-        k_readonly,
-        k_const,
-        _k_where,
-        k_is,
-        k_as,
-        k_break,
-        k_continue,
-        _k_try,
-        _k_catch,
-        _k_finally,
-        _k_switch,
-        _k_case,
-        _k_default,
-        k_yield,
+        k_add,
+        k_remove,
+        k_global,
+        k_with,
+        k_and,
+        k_or,
+        k_not,
+        k_file,
+        k_scoped,
+        k_required,
+        k_from,
+        k_select,
+        k_group,
+        k_into,
+        k_orderby,
+        k_join,
+        k_let,
+        k_on,
+        k_equals,
+        k_by,
+        k_ascending,
+        k_descending,
     ) = (
-        kw(&mut b, "using"),
-        kw(&mut b, "namespace"),
-        kw(&mut b, "class"),
-        kw(&mut b, "interface"),
-        kw(&mut b, "struct"),
-        kw(&mut b, "record"),
-        kw(&mut b, "enum"),
-        kw(&mut b, "public"),
-        kw(&mut b, "private"),
-        kw(&mut b, "protected"),
-        kw(&mut b, "internal"),
-        kw(&mut b, "static"),
-        kw(&mut b, "event"),
-        kw(&mut b, "void"),
-        kw(&mut b, "return"),
-        kw(&mut b, "if"),
-        kw(&mut b, "else"),
-        kw(&mut b, "while"),
-        kw(&mut b, "for"),
-        kw(&mut b, "foreach"),
-        kw(&mut b, "in"),
-        kw(&mut b, "var"),
-        kw(&mut b, "new"),
-        kw(&mut b, "this"),
-        kw(&mut b, "base"),
-        kw(&mut b, "true"),
-        kw(&mut b, "false"),
-        kw(&mut b, "null"),
-        kw(&mut b, "throw"),
         kw(&mut b, "async"),
         kw(&mut b, "await"),
+        kw(&mut b, "record"),
+        kw(&mut b, "partial"),
+        kw(&mut b, "yield"),
+        kw(&mut b, "where"),
+        kw(&mut b, "when"),
         kw(&mut b, "get"),
         kw(&mut b, "set"),
         kw(&mut b, "init"),
-        kw(&mut b, "partial"),
-        kw(&mut b, "abstract"),
-        kw(&mut b, "sealed"),
-        kw(&mut b, "override"),
-        kw(&mut b, "virtual"),
-        kw(&mut b, "readonly"),
-        kw(&mut b, "const"),
-        kw(&mut b, "where"),
-        kw(&mut b, "is"),
-        kw(&mut b, "as"),
-        kw(&mut b, "break"),
-        kw(&mut b, "continue"),
-        kw(&mut b, "try"),
-        kw(&mut b, "catch"),
-        kw(&mut b, "finally"),
-        kw(&mut b, "switch"),
-        kw(&mut b, "case"),
-        kw(&mut b, "default"),
-        kw(&mut b, "yield"),
+        kw(&mut b, "add"),
+        kw(&mut b, "remove"),
+        kw(&mut b, "global"),
+        kw(&mut b, "with"),
+        kw(&mut b, "and"),
+        kw(&mut b, "or"),
+        kw(&mut b, "not"),
+        kw(&mut b, "file"),
+        kw(&mut b, "scoped"),
+        kw(&mut b, "required"),
+        kw(&mut b, "from"),
+        kw(&mut b, "select"),
+        kw(&mut b, "group"),
+        kw(&mut b, "into"),
+        kw(&mut b, "orderby"),
+        kw(&mut b, "join"),
+        kw(&mut b, "let"),
+        kw(&mut b, "on"),
+        kw(&mut b, "equals"),
+        kw(&mut b, "by"),
+        kw(&mut b, "ascending"),
+        kw(&mut b, "descending"),
     );
+
+    // Punctuation & operators (keep `>` single-token so nested generics never collide with shifts).
     let (
         semi,
         dot,
         comma,
         colon,
-        _scope,
+        scope,
         lp,
         rp,
         lb,
@@ -177,24 +310,46 @@ fn build() -> OwnedGrammar {
         ls,
         rs,
         assign,
+        plus_eq,
+        minus_eq,
+        star_eq,
+        slash_eq,
+        percent_eq,
+        amp_eq,
+        pipe_eq,
+        caret_eq,
+        shl_eq,
+        shr_eq,
+        ushr_eq,
+        q_q_eq,
         plus,
         minus,
         star,
         slash,
+        percent,
         eq,
         neq,
         lt,
         gt,
         le,
         ge,
-        k_and,
-        k_or,
+        shl,
+        log_and,
+        log_or,
+        bit_and,
         bit_or,
+        bit_xor,
         bang,
+        tilde,
         question,
         question_dot,
+        question_ls,
+        question_question,
         arrow,
+        ptr_arrow,
         plusplus,
+        minusminus,
+        dotdot,
     ) = (
         punct(&mut b, ";"),
         punct(&mut b, "."),
@@ -208,125 +363,443 @@ fn build() -> OwnedGrammar {
         punct(&mut b, "["),
         punct(&mut b, "]"),
         punct(&mut b, "="),
+        punct(&mut b, "+="),
+        punct(&mut b, "-="),
+        punct(&mut b, "*="),
+        punct(&mut b, "/="),
+        punct(&mut b, "%="),
+        punct(&mut b, "&="),
+        punct(&mut b, "|="),
+        punct(&mut b, "^="),
+        punct(&mut b, "<<="),
+        punct(&mut b, ">>="),
+        punct(&mut b, ">>>="),
+        punct(&mut b, "??="),
         punct(&mut b, "+"),
         punct(&mut b, "-"),
         punct(&mut b, "*"),
         punct(&mut b, "/"),
+        punct(&mut b, "%"),
         punct(&mut b, "=="),
         punct(&mut b, "!="),
         punct(&mut b, "<"),
         punct(&mut b, ">"),
         punct(&mut b, "<="),
         punct(&mut b, ">="),
+        punct(&mut b, "<<"),
         punct(&mut b, "&&"),
         punct(&mut b, "||"),
+        punct(&mut b, "&"),
         punct(&mut b, "|"),
+        punct(&mut b, "^"),
         punct(&mut b, "!"),
+        punct(&mut b, "~"),
         punct(&mut b, "?"),
         punct(&mut b, "?."),
+        punct(&mut b, "?["),
+        punct(&mut b, "??"),
         punct(&mut b, "=>"),
+        punct(&mut b, "->"),
         punct(&mut b, "++"),
+        punct(&mut b, "--"),
+        punct(&mut b, ".."),
     );
-    let id = b.terminal("identifier", ident(), true);
 
-    let file = b.nonterminal("compilation_unit", true);
-    let usings = b.nonterminal("using_directives", false);
-    let using_decl = b.nonterminal("using_directive", true);
-    let name = b.nonterminal("qualified_name", true);
-    let parts = b.nonterminal("name_tail", false);
-    let declarations = b.nonterminal("declarations", false);
-    let declaration = b.nonterminal("declaration", false);
-    let attributes = b.nonterminal("attribute_sections", false);
-    let attribute_section = b.nonterminal("attribute_section", true);
-    let attribute_items = b.nonterminal("attributes", false);
-    let attribute = b.nonterminal("attribute", true);
-    let ns = b.nonterminal("namespace_declaration", true);
-    let ns_items = b.nonterminal("namespace_members", false);
-    let ty_decl = b.nonterminal("type_declaration", true);
-    let mods = b.nonterminal("modifiers", false);
-    let modifier = b.nonterminal("modifier", false);
-    let generic = b.nonterminal("type_parameters", true);
-    let generic_items = b.nonterminal("type_parameter_list", false);
-    let bases = b.nonterminal("base_list", true);
-    let base_items = b.nonterminal("base_types", false);
-    let base_ty = b.nonterminal("base_type", true);
-    let base_args = b.nonterminal("base_type_arguments", false);
-    let class_body = b.nonterminal("class_body", true);
-    let members = b.nonterminal("members", false);
-    let member = b.nonterminal("member_declaration", false);
-    let constructor = b.nonterminal("constructor_declaration", true);
-    let method = b.nonterminal("method_declaration", true);
-    let property = b.nonterminal("property_declaration", true);
-    let accessors = b.nonterminal("accessor_list", true);
-    let accessor_items = b.nonterminal("accessors", false);
-    let accessor = b.nonterminal("accessor_declaration", true);
-    let field = b.nonterminal("field_declaration", true);
-    let event = b.nonterminal("event_declaration", true);
-    let vars = b.nonterminal("variable_declarators", false);
-    let var_decl = b.nonterminal("variable_declarator", true);
-    let params = b.nonterminal("parameter_list", true);
-    let param_items = b.nonterminal("parameters", false);
-    let param = b.nonterminal("parameter", true);
-    let ty = b.nonterminal("type", true);
-    let nullable_ty = b.nonterminal("nullable_type", true);
-    let member_ty = b.nonterminal("member_type", true);
-    let nullable_member_ty = b.nonterminal("nullable_member_type", true);
-    let stmt_block = b.nonterminal("block", true);
-    let stmts = b.nonterminal("statements", false);
-    let stmt = b.nonterminal("statement", false);
-    let simple_stmt = b.nonterminal("simple_statement", false);
-    let closed_stmt = b.nonterminal("closed_statement", false);
-    let open_stmt = b.nonterminal("open_statement", false);
-    let closed_if = b.nonterminal("if_statement", true);
-    let open_if = b.nonterminal("open_if_statement", true);
-    let expr_stmt = b.nonterminal("expression_statement", true);
-    let local = b.nonterminal("local_declaration", true);
-    let ret = b.nonterminal("return_statement", true);
-    let throw_stmt = b.nonterminal("throw_statement", true);
-    let jump_stmt = b.nonterminal("jump_statement", true);
-    let condition = b.nonterminal("condition", true);
-    let expr = b.nonterminal("expression", true);
-    let assign_expr = b.nonterminal("assignment_expression", true);
-    let lambda = b.nonterminal("lambda_expression", true);
-    let conditional = b.nonterminal("conditional_expression", true);
-    let logical_or = b.nonterminal("logical_or_expression", true);
-    let logical_and = b.nonterminal("logical_and_expression", true);
-    let bitwise_or = b.nonterminal("bitwise_or_expression", true);
-    let equality = b.nonterminal("equality_expression", true);
-    let relational = b.nonterminal("relational_expression", true);
-    let additive = b.nonterminal("additive_expression", true);
-    let multiplicative = b.nonterminal("multiplicative_expression", true);
-    let unary = b.nonterminal("unary_expression", true);
-    let postfix = b.nonterminal("postfix_expression", true);
-    let conditional_access = b.nonterminal("conditional_access_expression", true);
-    let primary = b.nonterminal("primary_expression", false);
-    let args = b.nonterminal("argument_list", true);
-    let arg_items = b.nonterminal("arguments", false);
+    let q_empty_brackets = b.terminal("?[]", Regex::literal("?[]"), false);
+    let empty_brackets = b.terminal(
+        "[]",
+        Regex::sequence([
+            Regex::byte(b'['),
+            Regex::bytes(b" \t\r\n").zero_or_more(),
+            Regex::byte(b']'),
+        ]),
+        false,
+    );
+    let multi_rank = b.terminal(
+        "[,]",
+        Regex::sequence([
+            Regex::byte(b'['),
+            Regex::bytes(b" \t\r\n").zero_or_more(),
+            Regex::sequence([Regex::byte(b','), Regex::bytes(b" \t\r\n").zero_or_more()])
+                .one_or_more(),
+            Regex::byte(b']'),
+        ]),
+        false,
+    );
+    let number = b.terminal("integer_literal", number(), true);
+    let string = b.terminal("string_literal", string_literal(), true);
+    let char_lit = b.terminal("character_literal", char_literal(), true);
+    let raw_id = b.terminal("identifier", ident(), true);
 
-    b.production(file, [usings, declarations]);
-    b.production(usings, []);
-    b.production(usings, [usings, using_decl]);
-    b.production(using_decl, [k_using, name, semi]);
-    b.production(name, [id, parts]);
-    b.production(parts, []);
-    b.production(parts, [dot, id, parts]);
-    b.production(declarations, []);
-    b.production(declarations, [declarations, declaration]);
-    b.production(declaration, [attributes, ns]);
-    b.production(declaration, [attributes, ty_decl]);
+    let nt = |b: &mut GrammarBuilder, s: &'static str| b.nonterminal(s, true);
+    let nt_u = |b: &mut GrammarBuilder, s: &'static str| b.nonterminal(s, false);
+
+    // Nonterminals (preserving all tested named node kinds).
+    let file = nt(&mut b, "compilation_unit");
+    let top_items = nt_u(&mut b, "top_items");
+    let top_item = nt_u(&mut b, "top_item");
+    let using_decl = nt(&mut b, "using_directive");
+    let extern_alias = nt_u(&mut b, "extern_alias_directive");
+    let id = nt_u(&mut b, "ident");
+    let pat_id = nt_u(&mut b, "pat_ident");
+    let stmt_id = nt_u(&mut b, "stmt_ident");
+    let name = nt(&mut b, "qualified_name");
+    let stmt_name = nt_u(&mut b, "stmt_qualified_name");
+    let attributes = nt_u(&mut b, "attribute_sections");
+    let attributes_ne = nt_u(&mut b, "attribute_sections_nonempty");
+    let attribute_section = nt(&mut b, "attribute_section");
+    let attribute_items = nt_u(&mut b, "attributes");
+    let attribute = nt(&mut b, "attribute");
+    let ns = nt(&mut b, "namespace_declaration");
+    let ns_items = nt_u(&mut b, "namespace_members");
+    let ty_decl = nt(&mut b, "type_declaration");
+    let delegate_decl = nt(&mut b, "delegate_declaration");
+    let mods = nt_u(&mut b, "modifiers");
+    let mods_ne = nt_u(&mut b, "modifiers_nonempty");
+    let modifier = nt_u(&mut b, "modifier");
+    let type_params = nt(&mut b, "type_parameters");
+    let type_param_list = nt_u(&mut b, "type_parameter_list");
+    let type_param = nt_u(&mut b, "type_parameter");
+    let opt_type_params = nt_u(&mut b, "opt_type_params");
+    let where_clauses = nt_u(&mut b, "where_clauses");
+    let where_clause = nt_u(&mut b, "where_clause");
+    let constraints = nt_u(&mut b, "constraints");
+    let constraint = nt_u(&mut b, "constraint");
+    let bases = nt(&mut b, "base_list");
+    let base_items = nt_u(&mut b, "base_types");
+    let base_ty = nt(&mut b, "base_type");
+    let base_args = nt(&mut b, "base_type_arguments");
+    let class_body = nt(&mut b, "class_body");
+    let members = nt_u(&mut b, "members");
+    let member = nt_u(&mut b, "member_declaration");
+    let member_core = nt_u(&mut b, "member_core");
+    let constructor = nt(&mut b, "constructor_declaration");
+    let destructor = nt(&mut b, "destructor_declaration");
+    let method = nt(&mut b, "method_declaration");
+    let top_method = nt(&mut b, "local_function_declaration");
+    let operator_decl = nt(&mut b, "operator_declaration");
+    let property = nt(&mut b, "property_declaration");
+    let indexer = nt(&mut b, "indexer_declaration");
+    let accessors = nt(&mut b, "accessor_list");
+    let accessor_items = nt_u(&mut b, "accessors");
+    let accessor = nt(&mut b, "accessor_declaration");
+    let field = nt(&mut b, "field_declaration");
+    let event = nt(&mut b, "event_declaration");
+    let vars = nt_u(&mut b, "variable_declarators");
+    let var_decl = nt(&mut b, "variable_declarator");
+    let enum_members = nt_u(&mut b, "enum_members");
+    let enum_member = nt_u(&mut b, "enum_member");
+    let params = nt(&mut b, "parameter_list");
+    let param_items = nt_u(&mut b, "parameters");
+    let param = nt(&mut b, "parameter");
+    let bracket_params = nt_u(&mut b, "bracket_parameter_list");
+    let predefined_ty = nt_u(&mut b, "predefined_type");
+    let ty = nt(&mut b, "type");
+    let base_non_null_ty = nt_u(&mut b, "base_non_null_type");
+    let nullable_ty = nt(&mut b, "nullable_type");
+    let member_ty = nt(&mut b, "member_type");
+    let member_non_null_ty = nt_u(&mut b, "member_non_null_type");
+    let nullable_member_ty = nt(&mut b, "nullable_member_type");
+    let type_args = nt_u(&mut b, "type_arguments");
+    let type_arg_list = nt_u(&mut b, "type_argument_list");
+    let rank_spec = nt_u(&mut b, "rank_specifier");
+    let rank_specs = nt_u(&mut b, "rank_specifiers");
+    let tuple_ty = nt_u(&mut b, "tuple_type");
+    let tuple_elems = nt_u(&mut b, "tuple_elements");
+    let tuple_elem = nt_u(&mut b, "tuple_element");
+    let tuple_lit_items = nt_u(&mut b, "tuple_lit_items");
+
+    let stmt_block = nt(&mut b, "block");
+    let stmts = nt_u(&mut b, "statements");
+    let stmt = nt_u(&mut b, "statement");
+    let simple_stmt = nt_u(&mut b, "simple_statement");
+    let closed_stmt = nt_u(&mut b, "closed_statement");
+    let open_stmt = nt_u(&mut b, "open_statement");
+    let closed_if = nt(&mut b, "if_statement");
+    let open_if = nt(&mut b, "open_if_statement");
+    let expr_stmt = nt(&mut b, "expression_statement");
+    let local = nt(&mut b, "local_declaration");
+    let ret = nt(&mut b, "return_statement");
+    let throw_stmt = nt(&mut b, "throw_statement");
+    let jump_stmt = nt(&mut b, "jump_statement");
+    let condition = nt(&mut b, "condition");
+
+    let expr = nt(&mut b, "expression");
+    let assign_expr = nt(&mut b, "assignment_expression");
+    let lambda = nt(&mut b, "lambda_expression");
+    let conditional = nt(&mut b, "conditional_expression");
+    let null_coalesce = nt_u(&mut b, "null_coalescing_expression");
+    let logical_or = nt(&mut b, "logical_or_expression");
+    let logical_and = nt(&mut b, "logical_and_expression");
+    let bitwise_or = nt(&mut b, "bitwise_or_expression");
+    let bitwise_xor = nt_u(&mut b, "bitwise_xor_expression");
+    let bitwise_and = nt_u(&mut b, "bitwise_and_expression");
+    let equality = nt(&mut b, "equality_expression");
+    let relational_io = nt_u(&mut b, "relational_io_expression");
+    let relational = nt(&mut b, "relational_expression");
+    let shift_expr = nt_u(&mut b, "shift_expression");
+    let additive = nt(&mut b, "additive_expression");
+    let multiplicative = nt(&mut b, "multiplicative_expression");
+    let switch_with = nt_u(&mut b, "switch_with_expression");
+    let range_expr = nt_u(&mut b, "range_expression");
+    let unary = nt(&mut b, "unary_expression");
+    let unary_not_pm = nt_u(&mut b, "unary_not_pm");
+    let postfix = nt(&mut b, "postfix_expression");
+    let expr_postfix = nt_u(&mut b, "expr_postfix");
+    let conditional_access = nt(&mut b, "conditional_access_expression");
+    let primary = nt_u(&mut b, "primary_expression");
+    let args = nt(&mut b, "argument_list");
+    let arg_items = nt_u(&mut b, "arguments");
+    let arg = nt_u(&mut b, "argument");
+    let initializer = nt_u(&mut b, "initializer");
+    let init_items = nt_u(&mut b, "initializer_items");
+    let init_item = nt_u(&mut b, "initializer_item");
+    let pattern = nt_u(&mut b, "pattern");
+    let pat_or = nt_u(&mut b, "or_pattern");
+    let pat_and = nt_u(&mut b, "and_pattern");
+    let pat_not = nt_u(&mut b, "not_pattern");
+    let pat_atom = nt_u(&mut b, "pattern_atom");
+    let query_expr = nt_u(&mut b, "query_expression");
+
+    // Identifier classes:
+    // - `non_linq_id`: excludes declaration-leading modifiers, pattern combinators, and LINQ clause keywords.
+    // - `stmt_id`: adds LINQ clause keywords + `and`/`or`/`when` + `yield` for normal expressions/statements.
+    // - `pat_id`: excludes `and`/`or`/`when` and LINQ clause keywords so `x is int or string` and `from a in s where a is int select a` never conflict.
+    // - `id`: includes every contextual keyword (safe after `.`, types, `:`, etc.).
+    let non_linq_id = nt_u(&mut b, "non_linq_ident");
+    for tok in [
+        raw_id, k_get, k_set, k_init, k_add, k_remove, k_yield, k_file, k_scoped,
+    ] {
+        b.production(non_linq_id, [tok]);
+    }
+    let linq_id = nt_u(&mut b, "linq_ident");
+    for tok in [
+        k_where,
+        k_select,
+        k_group,
+        k_into,
+        k_orderby,
+        k_join,
+        k_let,
+        k_on,
+        k_equals,
+        k_by,
+        k_ascending,
+        k_descending,
+    ] {
+        b.production(linq_id, [tok]);
+    }
+    b.production(stmt_id, [non_linq_id]);
+    b.production(stmt_id, [linq_id]);
+    for tok in [k_and, k_or, k_when] {
+        b.production(stmt_id, [tok]);
+    }
+    b.production(pat_id, [non_linq_id]);
+    for tok in [k_async, k_await, k_record, k_partial, k_global, k_required] {
+        b.production(pat_id, [tok]);
+    }
+    b.production(id, [pat_id]);
+    b.production(id, [linq_id]);
+    for tok in [k_and, k_or, k_when, k_from, k_not] {
+        b.production(id, [tok]);
+    }
+
+    // Predefined types.
+    for p in [
+        k_bool, k_byte, k_sbyte, k_char, k_decimal, k_double, k_float, k_int, k_uint, k_long,
+        k_ulong, k_object, k_short, k_ushort, k_string,
+    ] {
+        b.production(predefined_ty, [p]);
+    }
+
+    // Qualified names:
+    // - `name` accepts any `id` (safe in class bodies, namespaces, usings, base lists, casts, etc.).
+    // - `stmt_name` starts with `stmt_id` (or `global::id`), preventing conflicts at statement/expr start.
+    b.production(name, [id]);
+    b.production(name, [id, scope, id]);
+    b.production(name, [name, dot, id]);
+
+    b.production(stmt_name, [stmt_id]);
+    b.production(stmt_name, [k_global, scope, id]);
+    b.production(stmt_name, [stmt_id, scope, id]);
+    b.production(stmt_name, [stmt_name, dot, id]);
+
+    let gen_name = nt_u(&mut b, "generic_name");
+    b.production(gen_name, [name, type_args]);
+    b.production(gen_name, [gen_name, dot, id]);
+    b.production(gen_name, [gen_name, dot, id, type_args]);
+
+    let stmt_gen_name = nt_u(&mut b, "stmt_generic_name");
+    b.production(stmt_gen_name, [stmt_name, type_args]);
+    let p_stmt_gen_dot = b.production_id(stmt_gen_name, [stmt_gen_name, dot, id]);
+    b.production(stmt_gen_name, [stmt_gen_name, dot, id, type_args]);
+
+    let type_name = nt_u(&mut b, "type_name");
+    b.production(type_name, [name]);
+    b.production(type_name, [gen_name]);
+
+    let stmt_type_name = nt_u(&mut b, "stmt_type_name");
+    let p_stmt_type_name = b.production_id(stmt_type_name, [stmt_name]);
+    let p_stmt_type_name_gen = b.production_id(stmt_type_name, [stmt_gen_name]);
+
+    // Rank specifiers.
+    b.production(rank_spec, [empty_brackets]);
+    b.production(rank_spec, [multi_rank]);
+    b.production(rank_specs, [rank_spec]);
+    b.production(rank_specs, [rank_specs, rank_spec]);
+
+    // Type arguments (`<T, U>`, empty `<>`, and open unbound `<,>`).
+    let p_type_args_empty = b.production_id(type_args, [lt, gt]);
+    let p_type_args_list = b.production_id(type_args, [lt, type_arg_list, gt]);
+    let commas = nt_u(&mut b, "unbound_commas");
+    b.production(commas, [comma]);
+    b.production(commas, [commas, comma]);
+    let p_type_args_unbound = b.production_id(type_args, [lt, commas, gt]);
+    b.production(type_arg_list, [ty]);
+    b.production(type_arg_list, [attributes_ne, id]);
+    b.production(type_arg_list, [type_arg_list, comma, ty]);
+    b.production(type_arg_list, [type_arg_list, comma, attributes_ne, id]);
+
+    // Tuple types `(int a, string b)` / `(int, string)`.
+    b.production(tuple_ty, [lp, tuple_elems, rp]);
+    b.production(tuple_elems, [tuple_elem, comma, tuple_elem]);
+    b.production(tuple_elems, [tuple_elems, comma, tuple_elem]);
+    b.production(tuple_elem, [ty]);
+    b.production(tuple_elem, [ty, id]);
+
+    // Function pointer types `delegate*<in string, ref readonly int, void>`.
+    let fn_ptr_arg = nt_u(&mut b, "fn_ptr_arg");
+    let fn_ptr_args = nt_u(&mut b, "fn_ptr_args");
+    b.production(fn_ptr_arg, [ty]);
+    b.production(fn_ptr_arg, [k_in, ty]);
+    b.production(fn_ptr_arg, [k_out, ty]);
+    b.production(fn_ptr_arg, [k_ref, ty]);
+    b.production(fn_ptr_arg, [k_ref, k_readonly, ty]);
+    b.production(fn_ptr_args, [fn_ptr_arg]);
+    b.production(fn_ptr_args, [fn_ptr_args, comma, fn_ptr_arg]);
+    let fn_ptr_ty = nt_u(&mut b, "fn_ptr_type");
+    b.production(fn_ptr_ty, [k_delegate, star, lt, fn_ptr_args, gt]);
+    b.production(fn_ptr_ty, [k_delegate, star, id, lt, fn_ptr_args, gt]);
+    b.production(
+        fn_ptr_ty,
+        [k_delegate, star, id, ls, arg_items, rs, lt, fn_ptr_args, gt],
+    );
+
+    // General types:
+    // - `non_tuple_ty` (with `nullable_type`) omits leading `(T, U)` so it never collides with `(a, b)` tuple literals on `,`.
+    // - `ty` adds `tuple_ty` for type-only contexts (params, type args, typeof, sizeof, default, foreach, catch, fixed, aliases).
+    let non_tuple_base_ty = nt_u(&mut b, "non_tuple_base_type");
+    let non_tuple_ty = nt_u(&mut b, "non_tuple_type");
+    let type_ident_rule = b.production_id(non_tuple_base_ty, [stmt_type_name]);
+    b.production(non_tuple_base_ty, [predefined_ty]);
+    b.production(non_tuple_base_ty, [k_void]);
+    b.production(non_tuple_base_ty, [fn_ptr_ty]);
+    b.production(non_tuple_base_ty, [non_tuple_base_ty, rank_spec]);
+    b.production(non_tuple_base_ty, [non_tuple_base_ty, q_empty_brackets]);
+    b.production(non_tuple_base_ty, [non_tuple_base_ty, star]);
+    b.production(non_tuple_base_ty, [nullable_ty, rank_spec]);
+    b.production(non_tuple_base_ty, [nullable_ty, star]);
+    let p_nullable_ty = b.production_id(nullable_ty, [non_tuple_base_ty, question]);
+    let p_non_tuple_ty_base = b.production_id(non_tuple_ty, [non_tuple_base_ty]);
+    b.allow_conflict(p_nullable_ty, p_non_tuple_ty_base, question);
+    b.production(non_tuple_ty, [nullable_ty]);
+
+    b.production(base_non_null_ty, [non_tuple_base_ty]);
+    b.production(base_non_null_ty, [tuple_ty]);
+    b.production(base_non_null_ty, [tuple_ty, rank_spec]);
+    b.production(base_non_null_ty, [tuple_ty, star]);
+    b.production(ty, [non_tuple_ty]);
+    let p_ty_tuple = b.production_id(ty, [tuple_ty]);
+    let p_ty_tuple_q = b.production_id(ty, [tuple_ty, question]);
+    b.allow_conflict(p_ty_tuple, p_ty_tuple_q, question);
+    b.production(ty, [tuple_ty, rank_spec]);
+    b.production(ty, [tuple_ty, star]);
+
+    // Member-start names exclude contextual member modifiers (`async`, `partial`, `file`, `scoped`, `required`, `record`)
+    // so `public async Task M()` never conflicts with a type/constructor literally named `async`.
+    let member_start_id = nt_u(&mut b, "member_start_ident");
+    b.production(member_start_id, [non_linq_id]);
+    b.production(member_start_id, [linq_id]);
+    for tok in [k_and, k_or, k_when, k_from, k_not, k_await, k_global] {
+        b.production(member_start_id, [tok]);
+    }
+    let member_start_name = nt_u(&mut b, "member_start_name");
+    b.production(member_start_name, [member_start_id]);
+    b.production(member_start_name, [member_start_id, scope, id]);
+    b.production(member_start_name, [member_start_name, dot, id]);
+    let member_start_gen = nt_u(&mut b, "member_start_gen");
+    b.production(member_start_gen, [member_start_name, type_args]);
+    b.production(member_start_gen, [member_start_gen, dot, id]);
+    b.production(member_start_gen, [member_start_gen, dot, id, type_args]);
+    let member_start_type_name = nt_u(&mut b, "member_start_type_name");
+    b.production(member_start_type_name, [member_start_name]);
+    b.production(member_start_type_name, [member_start_gen]);
+
+    // Member types (`member_ty` with `nullable_member_type` for class body members).
+    b.production(member_non_null_ty, [member_start_type_name]);
+    b.production(member_non_null_ty, [predefined_ty]);
+    b.production(member_non_null_ty, [k_void]);
+    b.production(member_non_null_ty, [tuple_ty]);
+    b.production(member_non_null_ty, [fn_ptr_ty]);
+    b.production(member_non_null_ty, [member_non_null_ty, rank_spec]);
+    b.production(member_non_null_ty, [member_non_null_ty, q_empty_brackets]);
+    b.production(member_non_null_ty, [member_non_null_ty, star]);
+    b.production(member_non_null_ty, [nullable_member_ty, rank_spec]);
+    b.production(member_non_null_ty, [nullable_member_ty, star]);
+    b.production(nullable_member_ty, [member_non_null_ty, question]);
+    b.production(member_ty, [member_non_null_ty]);
+    b.production(member_ty, [nullable_member_ty]);
+
+    // Attributes: `[Attr]`, `[assembly: A, B()]`, `[return: NotNull]`, `[Theory,]`.
+    let attr_target = nt_u(&mut b, "attr_target");
+    b.production(attr_target, [id, colon]);
+    b.production(attr_target, [k_return, colon]);
+    b.production(attr_target, [k_event, colon]);
     b.production(attributes, []);
-    b.production(attributes, [attributes, attribute_section]);
+    b.production(attributes, [attributes_ne]);
+    b.production(attributes_ne, [attribute_section]);
+    b.production(attributes_ne, [attributes_ne, attribute_section]);
     b.production(attribute_section, [ls, attribute_items, rs]);
+    b.production(attribute_section, [ls, attribute_items, comma, rs]);
+    b.production(attribute_section, [ls, attr_target, attribute_items, rs]);
+    b.production(
+        attribute_section,
+        [ls, attr_target, attribute_items, comma, rs],
+    );
     b.production(attribute_items, [attribute]);
     b.production(attribute_items, [attribute_items, comma, attribute]);
-    b.production(attribute, [name]);
-    b.production(attribute, [name, args]);
-    b.production(ns, [k_namespace, name, lb, usings, ns_items, rb]);
-    b.production(ns_items, []);
-    b.production(ns_items, [ns_items, declaration]);
+    b.production(attribute, [type_name]);
+    b.production(attribute, [type_name, args]);
 
-    b.production(mods, []);
-    b.production(mods, [mods, modifier]);
+    // Modifiers:
+    // - `mods` / `mods_ne`: full class/member modifiers (including `new`, `extern`, `override`, etc.).
+    // - `top_mods_ne`: top-level & local modifiers (excluding `new`, `extern`, `override`, `virtual`, `abstract`, `sealed`, `volatile`, `required` so `new (...)` and `extern alias` never collide!).
+    let top_mod = nt_u(&mut b, "top_modifier");
+    let top_mods_ne = nt_u(&mut b, "top_modifiers_nonempty");
+    for m in [
+        k_public,
+        k_private,
+        k_protected,
+        k_internal,
+        k_static,
+        k_partial,
+        k_readonly,
+        k_const,
+        k_async,
+        k_unsafe,
+        k_ref,
+    ] {
+        b.production(top_mod, [m]);
+    }
+    let top_type_only_mod = nt_u(&mut b, "top_type_only_modifier");
+    for m in [k_abstract, k_sealed] {
+        b.production(top_type_only_mod, [m]);
+    }
+    b.production(top_mods_ne, [top_mod]);
+    b.production(top_mods_ne, [top_mods_ne, top_mod]);
+    b.production(top_mods_ne, [top_type_only_mod]);
+    b.production(top_mods_ne, [top_mods_ne, top_type_only_mod]);
+
     for m in [
         k_public,
         k_private,
@@ -341,92 +814,613 @@ fn build() -> OwnedGrammar {
         k_override,
         k_virtual,
         k_async,
+        k_extern,
+        k_unsafe,
+        k_volatile,
+        k_new,
+        k_ref,
+        k_required,
     ] {
         b.production(modifier, [m]);
     }
-    b.production(ty_decl, [mods, k_class, id, generic, bases, class_body]);
-    b.production(ty_decl, [mods, k_interface, id, generic, bases, class_body]);
-    b.production(ty_decl, [mods, k_struct, id, generic, bases, class_body]);
-    b.production(ty_decl, [mods, k_record, id, generic, bases, class_body]);
-    b.production(ty_decl, [mods, k_enum, id, lb, vars, rb]);
-    b.production(generic, []);
-    b.production(generic, [lt, generic_items, gt]);
-    b.production(generic_items, [id]);
-    b.production(generic_items, [generic_items, comma, id]);
+    b.production(mods, []);
+    b.production(mods, [mods_ne]);
+    b.production(mods_ne, [modifier]);
+    b.production(mods_ne, [mods_ne, modifier]);
+
+    // Top-level compilation unit.
+    let ty_decl_bare = nt_u(&mut b, "type_declaration_bare");
+    let delegate_bare = nt_u(&mut b, "delegate_declaration_bare");
+    let member_ty_decl = nt_u(&mut b, "member_type_declaration");
+    let member_delegate_decl = nt_u(&mut b, "member_delegate_declaration");
+    b.production(file, [top_items]);
+    b.production(top_items, []);
+    b.production(top_items, [top_items, top_item]);
+    b.production(top_item, [using_decl]);
+    b.production(top_item, [extern_alias]);
+    b.production(top_item, [ns]);
+    b.production(top_item, [attribute_section]);
+    b.production(top_item, [ty_decl]);
+    b.production(top_item, [delegate_decl]);
+    b.production(top_item, [stmt]);
+
+    // Using directives & extern aliases.
+    b.production(extern_alias, [k_extern, id, id, semi]);
+    b.production(using_decl, [k_using, stmt_type_name, semi]);
+    b.production(using_decl, [k_using, k_static, type_name, semi]);
+    b.production(using_decl, [k_using, id, assign, ty, semi]);
+    b.production(using_decl, [k_global, k_using, type_name, semi]);
+    b.production(using_decl, [k_global, k_using, k_static, type_name, semi]);
+    b.production(using_decl, [k_global, k_using, id, assign, ty, semi]);
+
+    // Namespace declarations (block-scoped and file-scoped `namespace A.B;`).
+    b.production(ns, [k_namespace, name, lb, ns_items, rb]);
+    b.production(ns, [k_namespace, name, semi]);
+    b.production(ns_items, []);
+    b.production(ns_items, [ns_items, semi]);
+    b.production(ns_items, [ns_items, using_decl]);
+    b.production(ns_items, [ns_items, extern_alias]);
+    b.production(ns_items, [ns_items, ns]);
+    b.production(ns_items, [ns_items, ty_decl]);
+    b.production(ns_items, [ns_items, attributes_ne, ty_decl]);
+    b.production(ns_items, [ns_items, delegate_decl]);
+    b.production(ns_items, [ns_items, attributes_ne, delegate_decl]);
+
+    // Type parameters & `where` constraints.
+    b.production(opt_type_params, []);
+    b.production(opt_type_params, [type_params]);
+    b.production(type_params, [lt, type_param_list, gt]);
+    b.production(type_param_list, [type_param]);
+    b.production(type_param_list, [type_param_list, comma, type_param]);
+    b.production(type_param, [attributes, id]);
+    b.production(type_param, [attributes, k_in, id]);
+    b.production(type_param, [attributes, k_out, id]);
+
+    b.production(where_clauses, []);
+    b.production(where_clauses, [where_clauses, where_clause]);
+    b.production(where_clause, [k_where, id, colon, constraints]);
+    b.production(constraints, [constraint]);
+    b.production(constraints, [constraints, comma, constraint]);
+    b.production(constraint, [ty]);
+    b.production(constraint, [k_class]);
+    b.production(constraint, [k_class, question]);
+    b.production(constraint, [k_struct]);
+    b.production(constraint, [k_default]);
+    b.production(constraint, [k_new, lp, rp]);
+
+    // Base lists (`: Base<T>, IWorker`, plus primary constructor base call `: Base(a, b)`).
     b.production(bases, []);
     b.production(bases, [colon, base_items]);
     b.production(base_items, [base_ty]);
     b.production(base_items, [base_items, comma, base_ty]);
     b.production(base_ty, [name]);
     b.production(base_ty, [name, lt, base_args, gt]);
+    b.production(base_ty, [predefined_ty]);
+    b.production(base_ty, [base_ty, question]);
+    b.production(base_ty, [base_ty, rank_spec]);
+    b.production(base_ty, [base_ty, q_empty_brackets]);
+    b.production(base_ty, [name, args]);
+    b.production(base_ty, [name, lt, base_args, gt, args]);
     b.production(base_args, [base_ty]);
     b.production(base_args, [base_args, comma, base_ty]);
+
+    // Type declarations (`ty_decl` = `[mods, ty_decl_bare]` inside namespaces/classes).
+    let opt_primary_params = nt_u(&mut b, "opt_primary_params");
+    b.production(opt_primary_params, []);
+    b.production(opt_primary_params, [params]);
+    let type_body = nt_u(&mut b, "type_body");
+    b.production(type_body, [class_body]);
+    b.production(type_body, [semi]);
+
+    for tk in [k_class, k_interface, k_struct] {
+        b.production(
+            ty_decl_bare,
+            [
+                tk,
+                id,
+                opt_type_params,
+                opt_primary_params,
+                bases,
+                where_clauses,
+                type_body,
+            ],
+        );
+    }
+    b.production(
+        ty_decl_bare,
+        [
+            k_record,
+            id,
+            opt_type_params,
+            opt_primary_params,
+            bases,
+            where_clauses,
+            type_body,
+        ],
+    );
+    for rk in [k_class, k_struct] {
+        b.production(
+            ty_decl_bare,
+            [
+                k_record,
+                rk,
+                id,
+                opt_type_params,
+                opt_primary_params,
+                bases,
+                where_clauses,
+                type_body,
+            ],
+        );
+    }
+
+    // Enum declarations.
+    let opt_enum_base = nt_u(&mut b, "opt_enum_base");
+    b.production(opt_enum_base, []);
+    b.production(opt_enum_base, [colon, ty]);
+    b.production(ty_decl_bare, [k_enum, id, opt_enum_base, lb, rb]);
+    b.production(
+        ty_decl_bare,
+        [k_enum, id, opt_enum_base, lb, enum_members, rb],
+    );
+    b.production(
+        ty_decl_bare,
+        [k_enum, id, opt_enum_base, lb, enum_members, comma, rb],
+    );
+    b.production(ty_decl_bare, [k_enum, id, opt_enum_base, semi]);
+    b.production(enum_members, [enum_member]);
+    b.production(enum_members, [enum_members, comma, enum_member]);
+    b.production(enum_member, [attributes, id]);
+    b.production(enum_member, [attributes, id, assign, expr]);
+
+    let file_mod = nt_u(&mut b, "file_modifier");
+    let file_mods_ne = nt_u(&mut b, "file_modifiers_nonempty");
+    for m in [k_static, k_abstract, k_sealed, k_readonly, k_unsafe, k_ref] {
+        b.production(file_mod, [m]);
+    }
+    b.production(file_mods_ne, [file_mod]);
+    b.production(file_mods_ne, [file_mods_ne, file_mod]);
+
+    let file_ty_decl_bare = nt_u(&mut b, "file_type_declaration_bare");
+    for tk in [k_class, k_interface, k_struct] {
+        b.production(
+            file_ty_decl_bare,
+            [
+                tk,
+                id,
+                opt_type_params,
+                opt_primary_params,
+                bases,
+                where_clauses,
+                type_body,
+            ],
+        );
+    }
+    b.production(file_ty_decl_bare, [k_enum, id, opt_enum_base, lb, rb]);
+    b.production(
+        file_ty_decl_bare,
+        [k_enum, id, opt_enum_base, lb, enum_members, rb],
+    );
+    b.production(
+        file_ty_decl_bare,
+        [k_enum, id, opt_enum_base, lb, enum_members, comma, rb],
+    );
+    b.production(file_ty_decl_bare, [k_enum, id, opt_enum_base, semi]);
+
+    b.production(ty_decl, [ty_decl_bare]);
+    b.production(ty_decl, [top_mods_ne, ty_decl_bare]);
+    b.production(ty_decl, [k_file, file_ty_decl_bare]);
+    b.production(ty_decl, [k_file, file_mods_ne, ty_decl_bare]);
+    b.production(member_ty_decl, [mods, ty_decl_bare]);
+
+    // Delegate declarations.
+    b.production(
+        delegate_bare,
+        [
+            k_delegate,
+            member_ty,
+            id,
+            opt_type_params,
+            params,
+            where_clauses,
+            semi,
+        ],
+    );
+    b.production(
+        delegate_bare,
+        [
+            k_delegate,
+            k_ref,
+            member_ty,
+            id,
+            opt_type_params,
+            params,
+            where_clauses,
+            semi,
+        ],
+    );
+    b.production(
+        delegate_bare,
+        [
+            k_delegate,
+            k_ref,
+            k_readonly,
+            member_ty,
+            id,
+            opt_type_params,
+            params,
+            where_clauses,
+            semi,
+        ],
+    );
+    b.production(delegate_decl, [delegate_bare]);
+    b.production(delegate_decl, [top_mods_ne, delegate_bare]);
+    b.production(delegate_decl, [k_file, delegate_bare]);
+    b.production(delegate_decl, [k_file, file_mods_ne, delegate_bare]);
+    b.production(member_delegate_decl, [mods, delegate_bare]);
+
+    // Class body & members (all members share `attributes` + `mods` cleanly).
     b.production(class_body, [lb, rb]);
     b.production(class_body, [lb, members, rb]);
     b.production(members, [member]);
     b.production(members, [members, member]);
-    b.production(member, [method]);
-    b.production(member, [constructor]);
-    b.production(member, [property]);
-    b.production(member, [field]);
-    b.production(member, [event]);
-    b.production(member, [ty_decl]);
-    b.production(constructor, [mods, id, params, stmt_block]);
-    b.production(method, [mods, member_ty, id, generic, params, stmt_block]);
-    b.production(method, [mods, member_ty, id, generic, params, semi]);
-    b.production(property, [mods, member_ty, id, accessors]);
+    b.production(member, [attributes, member_core]);
+    b.production(member, [semi]);
+    for mc in [
+        method,
+        constructor,
+        destructor,
+        operator_decl,
+        property,
+        indexer,
+        field,
+        event,
+        member_ty_decl,
+        member_delegate_decl,
+    ] {
+        b.production(member_core, [mc]);
+    }
+
+    // Method / constructor / destructor / operator bodies.
+    let member_body = nt_u(&mut b, "member_body");
+    b.production(member_body, [stmt_block]);
+    b.production(member_body, [arrow, expr, semi]);
+    b.production(member_body, [arrow, k_ref, expr, semi]);
+    b.production(member_body, [semi]);
+
+    let ctor_init = nt_u(&mut b, "ctor_initializer");
+    b.production(ctor_init, []);
+    b.production(ctor_init, [colon, k_base, args]);
+    b.production(ctor_init, [colon, k_this, args]);
+    b.production(
+        constructor,
+        [mods, member_start_id, params, ctor_init, member_body],
+    );
+    b.production(destructor, [mods, tilde, id, lp, rp, member_body]);
+
+    let member_name = nt_u(&mut b, "member_name");
+    b.production(member_name, [name]);
+    b.production(member_name, [gen_name]);
+    b.production(
+        method,
+        [
+            mods,
+            member_ty,
+            member_name,
+            params,
+            where_clauses,
+            member_body,
+        ],
+    );
+
+    // Top-level / local functions (using `non_tuple_ty` + `tuple_lit_items` so `(a, b)` never conflicts with `tuple_ty`).
+    b.production(
+        top_method,
+        [
+            non_tuple_ty,
+            id,
+            opt_type_params,
+            params,
+            where_clauses,
+            member_body,
+        ],
+    );
+    b.production(
+        top_method,
+        [
+            top_mods_ne,
+            ty,
+            id,
+            opt_type_params,
+            params,
+            where_clauses,
+            member_body,
+        ],
+    );
+
+    // Operators & implicit/explicit conversion operators.
+    let op_token = nt_u(&mut b, "overloadable_operator");
+    for ot in [
+        plus, minus, bang, tilde, plusplus, minusminus, k_true, k_false, star, slash, percent,
+        bit_and, bit_or, bit_xor, shl, eq, neq, lt, gt, le, ge,
+    ] {
+        b.production(op_token, [ot]);
+    }
+    b.production(op_token, [gt, gt]);
+    b.production(op_token, [gt, gt, gt]);
+    let opt_checked = nt_u(&mut b, "opt_checked");
+    b.production(opt_checked, []);
+    b.production(opt_checked, [k_checked]);
+    b.production(
+        operator_decl,
+        [
+            mods,
+            member_ty,
+            k_operator,
+            opt_checked,
+            op_token,
+            params,
+            member_body,
+        ],
+    );
+    for iface in [name, gen_name] {
+        b.production(
+            operator_decl,
+            [
+                mods,
+                member_ty,
+                iface,
+                dot,
+                k_operator,
+                opt_checked,
+                op_token,
+                params,
+                member_body,
+            ],
+        );
+    }
+    for ck in [k_implicit, k_explicit] {
+        b.production(
+            operator_decl,
+            [
+                mods,
+                ck,
+                k_operator,
+                opt_checked,
+                member_ty,
+                params,
+                member_body,
+            ],
+        );
+        for iface in [name, gen_name] {
+            b.production(
+                operator_decl,
+                [
+                    mods,
+                    ck,
+                    iface,
+                    dot,
+                    k_operator,
+                    opt_checked,
+                    member_ty,
+                    params,
+                    member_body,
+                ],
+            );
+        }
+    }
+
+    // Properties & indexers.
+    let opt_prop_init = nt_u(&mut b, "opt_prop_init");
+    b.production(opt_prop_init, []);
+    b.production(opt_prop_init, [assign, expr, semi]);
+    b.production(
+        property,
+        [mods, member_ty, member_name, accessors, opt_prop_init],
+    );
+    b.production(property, [mods, member_ty, member_name, arrow, expr, semi]);
+    b.production(
+        property,
+        [mods, member_ty, member_name, arrow, k_ref, expr, semi],
+    );
+    b.production(
+        indexer,
+        [mods, member_ty, k_this, bracket_params, accessors],
+    );
+    b.production(
+        indexer,
+        [mods, member_ty, k_this, bracket_params, arrow, expr, semi],
+    );
+    b.production(
+        indexer,
+        [
+            mods,
+            member_ty,
+            k_this,
+            bracket_params,
+            arrow,
+            k_ref,
+            expr,
+            semi,
+        ],
+    );
+    for iface in [name, gen_name] {
+        b.production(
+            indexer,
+            [
+                mods,
+                member_ty,
+                iface,
+                dot,
+                k_this,
+                bracket_params,
+                accessors,
+            ],
+        );
+        b.production(
+            indexer,
+            [
+                mods,
+                member_ty,
+                iface,
+                dot,
+                k_this,
+                bracket_params,
+                arrow,
+                expr,
+                semi,
+            ],
+        );
+    }
     b.production(accessors, [lb, accessor_items, rb]);
     b.production(accessor_items, [accessor]);
     b.production(accessor_items, [accessor_items, accessor]);
-    b.production(accessor, [k_get, semi]);
-    b.production(accessor, [k_set, semi]);
-    b.production(accessor, [k_init, semi]);
-    b.production(accessor, [k_get, stmt_block]);
-    b.production(accessor, [k_set, stmt_block]);
-    b.production(accessor, [k_init, stmt_block]);
+    for ak in [k_get, k_set, k_init, k_add, k_remove] {
+        b.production(accessor, [attributes, mods, ak, member_body]);
+    }
+
+    // Fields & events.
     b.production(field, [mods, member_ty, vars, semi]);
     b.production(vars, [var_decl]);
     b.production(vars, [vars, comma, var_decl]);
-    b.production(event, [mods, k_event, member_ty, vars, semi]);
     b.production(var_decl, [id]);
     b.production(var_decl, [id, assign, expr]);
+    b.production(var_decl, [k_double, assign, expr]);
+    b.production(var_decl, [id, assign, k_ref, expr]);
+    b.production(var_decl, [id, assign, initializer]);
+    b.production(var_decl, [id, ls, expr, rs]);
+    b.production(event, [mods, k_event, member_ty, vars, semi]);
+    b.production(event, [mods, k_event, member_ty, member_name, accessors]);
+
+    // Parameters (supporting `ref`/`out`/`in`/`params`/`this`/`readonly`, `scoped ref`, and optional leading `[Attr]`).
+    let param_mods_ne = nt_u(&mut b, "param_mods_ne");
+    let param_mod = nt_u(&mut b, "param_mod");
+    for pm in [k_ref, k_out, k_in, k_params, k_this, k_readonly] {
+        b.production(param_mod, [pm]);
+    }
+    b.production(param_mods_ne, [param_mod]);
+    b.production(param_mods_ne, [param_mods_ne, param_mod]);
+    b.production(param_mods_ne, [k_scoped, k_ref]);
+    b.production(param_mods_ne, [k_scoped, k_in]);
+    b.production(param_mods_ne, [k_scoped, k_out]);
+    b.production(param_mods_ne, [param_mods_ne, k_scoped, k_ref]);
+    b.production(param_mods_ne, [param_mods_ne, k_scoped, k_in]);
+    b.production(param_mods_ne, [param_mods_ne, k_scoped, k_out]);
     b.production(params, [lp, rp]);
     b.production(params, [lp, param_items, rp]);
+    b.production(bracket_params, [ls, param_items, rs]);
     b.production(param_items, [param]);
     b.production(param_items, [param_items, comma, param]);
-    b.production(param, [ty, id]);
-    b.production(param, [ty, id, assign, expr]);
-    b.production(param, [nullable_ty, id]);
-    b.production(param, [nullable_ty, id, assign, expr]);
-    b.production(ty, [k_void]);
-    let type_identifier_rule = b.production_id(ty, [id]);
-    b.production(ty, [ty, ls, rs]);
-    b.production(nullable_ty, [ty, question]);
-    b.production(member_ty, [k_void]);
-    b.production(member_ty, [name]);
-    b.production(member_ty, [nullable_member_ty]);
-    b.production(member_ty, [member_ty, ls, rs]);
-    b.production(nullable_member_ty, [name, question]);
+    for pp in [
+        vec![],
+        vec![param_mods_ne],
+        vec![attributes_ne],
+        vec![attributes_ne, param_mods_ne],
+    ] {
+        let mut r1 = pp.clone();
+        r1.extend([ty, id]);
+        b.production(param, r1);
+        let mut r2 = pp;
+        r2.extend([ty, id, assign, expr]);
+        b.production(param, r2);
+    }
+    b.production(param, [k_arglist]);
 
+    // Statements.
     b.production(stmt_block, [lb, stmts, rb]);
     b.production(stmts, []);
     b.production(stmts, [stmts, stmt]);
     b.production(stmt, [closed_stmt]);
     b.production(stmt, [open_stmt]);
-    for simple in [stmt_block, expr_stmt, local, ret, throw_stmt, jump_stmt] {
-        b.production(simple_stmt, [simple]);
-    }
     b.production(closed_stmt, [simple_stmt]);
-    b.production(expr_stmt, [expr, semi]);
-    b.production(local, [k_var, id, assign, expr, semi]);
-    b.production(local, [ty, id, assign, expr, semi]);
-    b.production(local, [nullable_ty, id, assign, expr, semi]);
+    b.production(simple_stmt, [stmt_block]);
+    b.production(simple_stmt, [semi]);
+    b.production(simple_stmt, [expr_stmt]);
+    b.production(simple_stmt, [local]);
+    b.production(simple_stmt, [ret]);
+    b.production(simple_stmt, [throw_stmt]);
+    b.production(simple_stmt, [jump_stmt]);
+    b.production(simple_stmt, [top_method]);
+
+    let stmt_expr = nt_u(&mut b, "statement_expression");
+    b.production(expr_stmt, [stmt_expr, semi]);
+    // Local variable declarations (sharing `top_mods_ne` with `top_method`; tuple locals reuse `tuple_lit_items`).
+    let scoped_qual_ty = nt_u(&mut b, "scoped_qual_ty");
+    b.production(scoped_qual_ty, [stmt_id, dot, id]);
+    b.production(scoped_qual_ty, [scoped_qual_ty, dot, id]);
+    b.production(scoped_qual_ty, [scoped_qual_ty, type_args]);
+    b.production(scoped_qual_ty, [scoped_qual_ty, rank_spec]);
+    b.production(scoped_qual_ty, [scoped_qual_ty, q_empty_brackets]);
+    b.production(scoped_qual_ty, [scoped_qual_ty, question]);
+    b.production(local, [non_tuple_ty, vars, semi]);
+    b.production(local, [non_tuple_ty, scoped_qual_ty, vars, semi]);
+    b.production(local, [top_mods_ne, ty, vars, semi]);
+    b.production(local, [k_scoped, k_ref, ty, vars, semi]);
+    b.production(local, [k_scoped, k_ref, k_readonly, ty, vars, semi]);
+    b.production(local, [k_using, non_tuple_ty, vars, semi]);
+    b.production(local, [k_await, k_using, non_tuple_ty, vars, semi]);
+
     b.production(ret, [k_return, semi]);
     b.production(ret, [k_return, expr, semi]);
+    b.production(ret, [k_return, k_ref, expr, semi]);
+    b.production(throw_stmt, [k_throw, semi]);
     b.production(throw_stmt, [k_throw, expr, semi]);
     b.production(jump_stmt, [k_break, semi]);
     b.production(jump_stmt, [k_continue, semi]);
     b.production(jump_stmt, [k_yield, k_return, expr, semi]);
+    b.production(jump_stmt, [k_yield, k_break, semi]);
+    b.production(jump_stmt, [k_goto, id, semi]);
+    b.production(jump_stmt, [k_goto, k_case, expr, semi]);
+    b.production(jump_stmt, [k_goto, k_default, semi]);
+
+    b.production(simple_stmt, [k_do, stmt, k_while, lp, condition, rp, semi]);
+    b.production(simple_stmt, [k_checked, stmt_block]);
+    b.production(simple_stmt, [k_unchecked, stmt_block]);
+    b.production(simple_stmt, [k_unsafe, stmt_block]);
+
+    let catches = nt_u(&mut b, "catches");
+    let catch_clause = nt_u(&mut b, "catch_clause");
+    let opt_when = nt_u(&mut b, "opt_when");
+    b.production(opt_when, []);
+    b.production(opt_when, [k_when, lp, expr, rp]);
+    b.production(catch_clause, [k_catch, opt_when, stmt_block]);
+    b.production(catch_clause, [k_catch, lp, ty, rp, opt_when, stmt_block]);
+    b.production(
+        catch_clause,
+        [k_catch, lp, ty, id, rp, opt_when, stmt_block],
+    );
+    b.production(catches, [catch_clause]);
+    b.production(catches, [catches, catch_clause]);
+    b.production(simple_stmt, [k_try, stmt_block, catches]);
+    b.production(simple_stmt, [k_try, stmt_block, k_finally, stmt_block]);
+    b.production(
+        simple_stmt,
+        [k_try, stmt_block, catches, k_finally, stmt_block],
+    );
+
+    // Switch statement (unified on `pattern` which covers constant expressions too).
+    let switch_sections = nt_u(&mut b, "switch_sections");
+    let switch_section = nt_u(&mut b, "switch_section");
+    let switch_label = nt_u(&mut b, "switch_label");
+    let stmts_ne = nt_u(&mut b, "statements_nonempty");
+    b.production(stmts_ne, [stmt]);
+    b.production(stmts_ne, [stmts_ne, stmt]);
+    let guard_cond = nt_u(&mut b, "guard_cond");
+    let opt_case_when = nt_u(&mut b, "opt_case_when");
+    b.production(opt_case_when, []);
+    b.production(opt_case_when, [k_when, guard_cond]);
+    b.production(switch_label, [k_case, pattern, opt_case_when, colon]);
+    b.production(switch_label, [k_default, colon]);
+    let p_switch_empty = b.production_id(switch_section, [switch_label]);
+    let p_switch_stmts = b.production_id(switch_section, [switch_label, stmts_ne]);
+    b.production(switch_sections, []);
+    b.production(switch_sections, [switch_sections, switch_section]);
+    b.production(
+        simple_stmt,
+        [k_switch, lp, arg_items, rp, lb, switch_sections, rb],
+    );
+
+    // Dangling-else + compound header statements.
     b.production(
         closed_if,
         [k_if, lp, condition, rp, closed_stmt, k_else, closed_stmt],
@@ -438,125 +1432,925 @@ fn build() -> OwnedGrammar {
     );
     b.production(closed_stmt, [closed_if]);
     b.production(open_stmt, [open_if]);
-    b.production(closed_stmt, [k_while, lp, condition, rp, closed_stmt]);
-    b.production(open_stmt, [k_while, lp, condition, rp, open_stmt]);
-    b.production(
-        closed_stmt,
-        [k_foreach, lp, ty, id, k_in, expr, rp, closed_stmt],
-    );
-    b.production(
-        open_stmt,
-        [k_foreach, lp, ty, id, k_in, expr, rp, open_stmt],
-    );
+
+    let for_init = nt_u(&mut b, "for_init");
+    let opt_for_init = nt_u(&mut b, "opt_for_init");
+    let opt_expr = nt_u(&mut b, "opt_expr");
+    let opt_for_update = nt_u(&mut b, "opt_for_update");
+    b.production(opt_for_init, []);
+    b.production(opt_for_init, [for_init]);
+    b.production(for_init, [non_tuple_ty, vars]);
+    b.production(for_init, [arg_items]);
+    b.production(opt_expr, []);
+    b.production(opt_expr, [expr]);
+    b.production(opt_for_update, []);
+    b.production(opt_for_update, [arg_items]);
+
+    let using_res = nt_u(&mut b, "using_resource");
+    b.production(using_res, [non_tuple_ty, vars]);
+    b.production(using_res, [expr]);
+
+    let fixed_res = nt_u(&mut b, "fixed_resource");
+    b.production(fixed_res, [ty, vars]);
+
+    for (target, body) in [(closed_stmt, closed_stmt), (open_stmt, open_stmt)] {
+        b.production(target, [k_while, lp, condition, rp, body]);
+        b.production(
+            target,
+            [
+                k_for,
+                lp,
+                opt_for_init,
+                semi,
+                opt_expr,
+                semi,
+                opt_for_update,
+                rp,
+                body,
+            ],
+        );
+        b.production(target, [k_foreach, lp, ty, id, k_in, expr, rp, body]);
+        b.production(target, [k_foreach, lp, id, k_in, expr, rp, body]);
+        b.production(
+            target,
+            [k_await, k_foreach, lp, ty, id, k_in, expr, rp, body],
+        );
+        b.production(target, [k_foreach, lp, k_ref, ty, id, k_in, expr, rp, body]);
+        b.production(
+            target,
+            [
+                k_foreach, lp, k_ref, k_readonly, ty, id, k_in, expr, rp, body,
+            ],
+        );
+        b.production(target, [k_foreach, lp, tuple_ty, k_in, expr, rp, body]);
+        b.production(
+            target,
+            [
+                k_foreach,
+                lp,
+                ty,
+                lp,
+                tuple_lit_items,
+                rp,
+                k_in,
+                expr,
+                rp,
+                body,
+            ],
+        );
+        b.production(target, [k_using, lp, using_res, rp, body]);
+        b.production(target, [k_await, k_using, lp, using_res, rp, body]);
+        b.production(target, [k_lock, lp, expr, rp, body]);
+        b.production(target, [k_fixed, lp, fixed_res, rp, body]);
+        b.production(target, [stmt_id, colon, body]);
+    }
+
+    // Conditions & Expressions.
     b.production(condition, [expr]);
     b.production(expr, [assign_expr]);
+    b.production(expr, [query_expr]);
+
+    // Statement expressions omit bare `lambda`, `throw`, `query`, and `[coll]` at statement start
+    // so `static`/`async`/`throw`/`[Attr]` at statement/top level stay 100% unambiguous.
+    b.production(stmt_expr, [conditional]);
+    for aop in [
+        assign, plus_eq, minus_eq, star_eq, slash_eq, percent_eq, amp_eq, pipe_eq, caret_eq,
+        shl_eq, shr_eq, ushr_eq, q_q_eq,
+    ] {
+        b.production(stmt_expr, [unary, aop, assign_expr]);
+    }
+    b.production(stmt_expr, [unary, assign, k_ref, assign_expr]);
+
     b.production(assign_expr, [conditional]);
-    b.production(assign_expr, [postfix, assign, assign_expr]);
     b.production(assign_expr, [lambda]);
-    b.production(lambda, [id, arrow, expr]);
-    b.production(lambda, [params, arrow, expr]);
-    b.production(conditional, [logical_or]);
+    b.production(assign_expr, [k_throw, expr]);
+    b.production(assign_expr, [k_delegate, stmt_block]);
+    b.production(assign_expr, [k_delegate, params, stmt_block]);
+    b.production(assign_expr, [unary, dotdot]);
+    b.production(assign_expr, [dotdot, unary]);
+    b.production(assign_expr, [dotdot]);
+    for aop in [
+        assign, plus_eq, minus_eq, star_eq, slash_eq, percent_eq, amp_eq, pipe_eq, caret_eq,
+        shl_eq, shr_eq, ushr_eq, q_q_eq,
+    ] {
+        b.production(assign_expr, [unary, aop, assign_expr]);
+    }
+    b.production(assign_expr, [unary, assign, k_ref, assign_expr]);
+
+    // Lambdas & anonymous methods (unified with `tuple_lit_items` so `(var a, var b) = c`,
+    // `(int a, int b) => ...`, `(a, b) => ...`, and `(c, d: "e")` share ONE clean `(` spine!).
+    let lambda_body = nt_u(&mut b, "lambda_body");
+    b.production(lambda_body, [expr]);
+    b.production(lambda_body, [stmt_block]);
+    let lambda_mods = nt_u(&mut b, "lambda_mods");
+    b.production(lambda_mods, [k_static]);
+    b.production(lambda_mods, [k_async]);
+    b.production(lambda_mods, [k_static, k_async]);
+    b.production(lambda_mods, [k_async, k_static]);
+
+    b.production(assign_expr, [lambda_mods, k_delegate, stmt_block]);
+    b.production(assign_expr, [lambda_mods, k_delegate, params, stmt_block]);
+
+    let lambda_param_mod = nt_u(&mut b, "lambda_param_mod");
+    let lambda_param_mods_ne = nt_u(&mut b, "lambda_param_mods_ne");
+    for pm in [k_ref, k_out, k_in, k_params, k_readonly] {
+        b.production(lambda_param_mod, [pm]);
+    }
+    b.production(lambda_param_mods_ne, [lambda_param_mod]);
+    b.production(
+        lambda_param_mods_ne,
+        [lambda_param_mods_ne, lambda_param_mod],
+    );
+    b.production(lambda_param_mods_ne, [k_scoped, k_ref]);
+    b.production(lambda_param_mods_ne, [k_scoped, k_in]);
+    b.production(lambda_param_mods_ne, [k_scoped, k_out]);
+    let typed_param = nt_u(&mut b, "typed_lambda_param");
+    b.production(typed_param, [non_tuple_ty, id]);
+    b.production(typed_param, [non_tuple_ty, id, assign, expr]);
+    b.production(typed_param, [lambda_param_mods_ne, ty, id]);
+    b.production(typed_param, [lambda_param_mods_ne, ty, id, assign, expr]);
+
+    let simple_typed_param = nt_u(&mut b, "simple_typed_lambda_param");
+    b.production(simple_typed_param, [non_tuple_ty, id]);
+    b.production(simple_typed_param, [non_tuple_ty, id, assign, expr]);
+    let typed_param_only_list = nt_u(&mut b, "typed_lambda_param_list");
+    b.production(typed_param_only_list, [simple_typed_param]);
+    b.production(
+        typed_param_only_list,
+        [typed_param_only_list, comma, simple_typed_param],
+    );
+
+    let tuple_lit_item = nt_u(&mut b, "tuple_lit_item");
+    b.production(tuple_lit_item, [expr]);
+    b.production(tuple_lit_item, [predefined_ty]);
+    b.production(tuple_lit_item, [id, colon, expr]);
+    b.production(tuple_lit_item, [typed_param]);
+    b.production(tuple_lit_items, [tuple_lit_item, comma, tuple_lit_item]);
+    b.production(tuple_lit_items, [tuple_lit_items, comma, tuple_lit_item]);
+    b.production(local, [lp, tuple_lit_items, rp, vars, semi]);
+    b.production(
+        top_method,
+        [
+            lp,
+            tuple_lit_items,
+            rp,
+            id,
+            opt_type_params,
+            params,
+            where_clauses,
+            member_body,
+        ],
+    );
+
+    let coll_items = nt_u(&mut b, "coll_items");
+    let coll_item = nt_u(&mut b, "coll_item");
+    b.production(coll_item, [expr]);
+    b.production(coll_items, [coll_item]);
+    b.production(coll_items, [coll_items, comma, coll_item]);
+
+    let coll_expr = nt_u(&mut b, "collection_expression");
+    b.production(coll_expr, [empty_brackets]);
+    b.production(coll_expr, [ls, coll_items, rs]);
+    b.production(coll_expr, [ls, coll_items, comma, rs]);
+    b.production(assign_expr, [coll_expr]);
+
+    for lpfx in [
+        vec![],
+        vec![lambda_mods],
+        vec![ls, coll_items, rs],
+        vec![ls, coll_items, rs, lambda_mods],
+    ] {
+        let mut r1 = lpfx.clone();
+        r1.extend([non_linq_id, arrow, lambda_body]);
+        b.production(lambda, r1);
+        let mut r2 = lpfx.clone();
+        r2.extend([lp, rp, arrow, lambda_body]);
+        b.production(lambda, r2);
+        let mut r3 = lpfx.clone();
+        r3.extend([lp, expr, rp, arrow, lambda_body]);
+        b.production(lambda, r3);
+        let mut r4 = lpfx.clone();
+        r4.extend([lp, typed_param, rp, arrow, lambda_body]);
+        b.production(lambda, r4);
+        let mut r5 = lpfx.clone();
+        r5.extend([lp, tuple_lit_items, rp, arrow, lambda_body]);
+        b.production(lambda, r5);
+        // Explicit return type on lambda: `RetType (A a, B b) => ...`, `int (int a) => ...`, `RetType () => ...`.
+        let mut r6 = lpfx.clone();
+        r6.extend([
+            expr_postfix,
+            lp,
+            typed_param_only_list,
+            rp,
+            arrow,
+            lambda_body,
+        ]);
+        b.production(lambda, r6);
+        let mut r7 = lpfx.clone();
+        r7.extend([predefined_ty, lp, rp, arrow, lambda_body]);
+        b.production(lambda, r7);
+        let mut r8 = lpfx;
+        r8.extend([
+            predefined_ty,
+            lp,
+            typed_param_only_list,
+            rp,
+            arrow,
+            lambda_body,
+        ]);
+        b.production(lambda, r8);
+    }
+
+    // Guard condition (without trailing bare lambda so `when c ? a : b => ...` never conflicts on `=>`).
+    b.production(guard_cond, [null_coalesce]);
+    b.production(
+        guard_cond,
+        [null_coalesce, question, expr, colon, guard_cond],
+    );
+
+    // Conditional (ternary) & null coalescing.
+    b.production(conditional, [null_coalesce]);
     b.production(
         conditional,
-        [logical_or, question, expr, colon, conditional],
+        [null_coalesce, question, expr, colon, conditional],
     );
+    b.production(conditional, [null_coalesce, question, expr, colon, lambda]);
+    b.production(
+        conditional,
+        [null_coalesce, question, expr, colon, k_throw, expr],
+    );
+    b.production(
+        conditional,
+        [
+            null_coalesce,
+            question,
+            k_ref,
+            expr,
+            colon,
+            k_ref,
+            conditional,
+        ],
+    );
+    b.production(null_coalesce, [logical_or]);
+    b.production(
+        null_coalesce,
+        [logical_or, question_question, null_coalesce],
+    );
+    b.production(
+        null_coalesce,
+        [logical_or, question_question, k_throw, null_coalesce],
+    );
+    b.production(null_coalesce, [logical_or, question_question, coll_expr]);
+
     b.production(logical_or, [logical_and]);
-    b.production(logical_or, [logical_or, k_or, logical_and]);
+    b.production(logical_or, [logical_or, log_or, logical_and]);
     b.production(logical_and, [bitwise_or]);
-    b.production(logical_and, [logical_and, k_and, bitwise_or]);
-    b.production(bitwise_or, [equality]);
-    b.production(bitwise_or, [bitwise_or, bit_or, equality]);
-    b.production(equality, [relational]);
-    b.production(equality, [equality, eq, relational]);
-    b.production(equality, [equality, neq, relational]);
-    b.production(relational, [additive]);
-    b.production(relational, [relational, lt, additive]);
-    b.production(relational, [relational, gt, additive]);
-    b.production(relational, [relational, le, additive]);
-    b.production(relational, [relational, ge, additive]);
-    b.production(relational, [relational, k_is, ty]);
-    b.production(relational, [relational, k_as, ty]);
+    b.production(logical_and, [logical_and, log_and, bitwise_or]);
+    b.production(bitwise_or, [bitwise_xor]);
+    b.production(bitwise_or, [bitwise_or, bit_or, bitwise_xor]);
+    b.production(bitwise_xor, [bitwise_and]);
+    b.production(bitwise_xor, [bitwise_xor, bit_xor, bitwise_and]);
+    b.production(bitwise_and, [equality]);
+    b.production(bitwise_and, [bitwise_and, bit_and, equality]);
+    b.production(equality, [relational_io]);
+    b.production(equality, [equality, eq, relational_io]);
+    b.production(equality, [equality, neq, relational_io]);
+
+    b.production(relational_io, [relational]);
+    b.production(relational_io, [relational_io, k_is, pattern]);
+    b.production(relational_io, [relational_io, k_as, ty]);
+
+    b.production(relational, [shift_expr]);
+    for rop in [lt, gt, le, ge] {
+        b.production(relational, [relational, rop, shift_expr]);
+    }
+    b.production(relational, [relational, gt, gt, shift_expr]);
+    b.production(relational, [relational, gt, gt, gt, shift_expr]);
+
+    b.production(shift_expr, [additive]);
+    b.production(shift_expr, [shift_expr, shl, additive]);
+
     b.production(additive, [multiplicative]);
     b.production(additive, [additive, plus, multiplicative]);
     b.production(additive, [additive, minus, multiplicative]);
-    b.production(multiplicative, [unary]);
-    b.production(multiplicative, [multiplicative, star, unary]);
-    b.production(multiplicative, [multiplicative, slash, unary]);
-    b.production(unary, [postfix]);
-    b.production(unary, [bang, unary]);
+
+    b.production(multiplicative, [switch_with]);
+    b.production(multiplicative, [multiplicative, star, switch_with]);
+    b.production(multiplicative, [multiplicative, slash, switch_with]);
+    b.production(multiplicative, [multiplicative, percent, switch_with]);
+
+    // `switch` expression & `with` expression.
+    let switch_arms = nt_u(&mut b, "switch_arms");
+    let switch_arm = nt_u(&mut b, "switch_arm");
+    b.production(switch_arm, [pattern, opt_case_when, arrow, expr]);
+    b.production(switch_arms, [switch_arm]);
+    b.production(switch_arms, [switch_arms, comma, switch_arm]);
+    let switch_expr_body = nt_u(&mut b, "switch_expr_body");
+    b.production(switch_expr_body, [lb, rb]);
+    b.production(switch_expr_body, [lb, switch_arms, rb]);
+    b.production(switch_expr_body, [lb, switch_arms, comma, rb]);
+
+    b.production(switch_with, [range_expr]);
+    b.production(switch_with, [switch_with, k_switch, switch_expr_body]);
+    b.production(switch_with, [switch_with, k_with, initializer]);
+
+    // Range expressions (bounded `a..b` everywhere; open-ended `..b`, `a..`, `..` in indexers/collections).
+    b.production(range_expr, [unary]);
+    b.production(range_expr, [unary, dotdot, unary]);
+
+    // Unary & cast expressions (sharing `(expr)` to eliminate `(A)x` vs `(a)` conflicts!).
+    let non_expr_cast_ty = nt_u(&mut b, "non_expr_cast_ty");
+    b.production(non_expr_cast_ty, [non_tuple_base_ty, rank_spec]);
+    b.production(non_expr_cast_ty, [non_tuple_base_ty, q_empty_brackets]);
+    b.production(non_expr_cast_ty, [non_tuple_base_ty, star]);
+    b.production(non_expr_cast_ty, [nullable_ty]);
+    b.production(non_expr_cast_ty, [nullable_ty, rank_spec]);
+    b.production(non_expr_cast_ty, [nullable_ty, star]);
+    b.production(non_expr_cast_ty, [fn_ptr_ty]);
+
+    b.production(unary, [unary_not_pm]);
     b.production(unary, [minus, unary]);
     b.production(unary, [plus, unary]);
-    b.production(unary, [k_await, unary]);
+    b.production(unary, [plusplus, unary]);
+    b.production(unary, [minusminus, unary]);
+    b.production(unary, [star, unary]);
+    b.production(unary, [bit_and, unary]);
+    b.production(unary, [bit_xor, unary]);
+
+    // Cast operand after `(expr)` excludes LINQ clause keywords at leftmost position
+    // so `(source) where ...` inside a query expression never conflicts with a cast.
+    let cast_name = nt_u(&mut b, "cast_name");
+    b.production(cast_name, [non_linq_id]);
+    b.production(cast_name, [k_global, scope, id]);
+    b.production(cast_name, [non_linq_id, scope, id]);
+    b.production(cast_name, [cast_name, dot, id]);
+    let cast_postfix = nt_u(&mut b, "cast_postfix");
+    let cast_nq_postfix = nt_u(&mut b, "cast_nq_postfix");
+    let cast_unary = nt_u(&mut b, "cast_unary");
+    b.production(cast_unary, [cast_postfix]);
+    b.production(cast_unary, [k_default]);
+    let p_cast_bang = b.production_id(cast_unary, [bang, unary]);
+    b.production(cast_unary, [tilde, unary]);
+    b.production(cast_unary, [k_await, unary]);
+    let p_cast_predef = b.production_id(cast_unary, [lp, predefined_ty, rp, unary]);
+    let p_cast_non_expr = b.production_id(cast_unary, [lp, non_expr_cast_ty, rp, unary]);
+    let p_cast_expr = b.production_id(cast_unary, [lp, expr, rp, cast_unary]);
+    let p_cast_postfix_name = b.production_id(cast_postfix, [cast_name]);
+    b.production(cast_postfix, [cast_nq_postfix]);
+    b.production(cast_nq_postfix, [primary]);
+    b.production(cast_nq_postfix, [cast_name, type_args]);
+    let p_cast_dot = b.production_id(cast_nq_postfix, [cast_nq_postfix, dot, id]);
+    b.production(cast_nq_postfix, [cast_nq_postfix, dot, id, type_args]);
+    b.production(cast_nq_postfix, [cast_postfix, ptr_arrow, id]);
+    let p_cast_qdot = b.production_id(cast_nq_postfix, [cast_postfix, question_dot, id]);
+    b.production(cast_nq_postfix, [cast_postfix, question_dot, id, type_args]);
+    b.production(cast_nq_postfix, [cast_postfix, question_ls, arg_items, rs]);
+    b.production(cast_nq_postfix, [cast_postfix, args]);
+    b.production(cast_nq_postfix, [cast_postfix, ls, arg_items, rs]);
+    b.production(cast_nq_postfix, [cast_postfix, plusplus]);
+    b.production(cast_nq_postfix, [cast_postfix, minusminus]);
+    b.production(cast_nq_postfix, [cast_postfix, bang]);
+
+    b.production(unary_not_pm, [expr_postfix]);
+    let p_unary_default = b.production_id(unary_not_pm, [k_default]);
+    let p_unary_default_bang = b.production_id(unary_not_pm, [k_default, bang]);
+    b.production(unary_not_pm, [bang, unary]);
+    b.production(unary_not_pm, [tilde, unary]);
+    b.production(unary_not_pm, [k_await, unary]);
+    b.production(unary_not_pm, [lp, predefined_ty, rp, unary]);
+    b.production(unary_not_pm, [lp, non_expr_cast_ty, rp, unary]);
+    b.production(unary_not_pm, [lp, non_expr_cast_ty, rp, coll_expr]);
+    b.production(unary_not_pm, [lp, expr, rp, cast_unary]);
+
+    // Postfix expressions (keep `stmt_name.id` and `stmt_gen_name.id` inside `stmt_name`/`stmt_gen_name` to prevent `.` conflicts;
+    // keep `postfix` named `"postfix_expression"` on the inner non-name rule so `connection?.GetType().Name` has kind `"postfix_expression"`).
+    let primary_ident_rule = b.production_id(expr_postfix, [stmt_name]);
+    let p_postfix_gen = b.production_id(expr_postfix, [stmt_gen_name]);
+    b.production(expr_postfix, [postfix]);
     b.production(postfix, [primary]);
-    b.production(postfix, [postfix, dot, id]);
+    b.production(postfix, [k_from]);
+    let p_primary_paren = b.production_id(postfix, [lp, expr, rp]);
+    let p_primary_tuple = b.production_id(postfix, [lp, tuple_lit_items, rp]);
+    for r in [p_cast_predef, p_cast_non_expr, p_cast_expr] {
+        b.allow_conflict(p_primary_paren, r, lp);
+    }
+    b.allow_conflict(p_primary_paren, p_cast_bang, bang);
+    let p_nq_dot = b.production_id(postfix, [postfix, dot, id]);
+    b.production(postfix, [postfix, dot, id, type_args]);
+    b.production(postfix, [expr_postfix, ptr_arrow, id]);
     b.production(postfix, [conditional_access]);
-    b.production(conditional_access, [postfix, question_dot, id]);
-    b.production(postfix, [postfix, args]);
-    b.production(postfix, [postfix, plusplus]);
-    let primary_identifier_rule = b.production_id(primary, [id]);
-    b.allow_conflict(type_identifier_rule, primary_identifier_rule, question);
+    let p_cond_qdot = b.production_id(conditional_access, [expr_postfix, question_dot, id]);
+    b.production(
+        conditional_access,
+        [expr_postfix, question_dot, id, type_args],
+    );
+    b.production(
+        conditional_access,
+        [expr_postfix, question_ls, arg_items, rs],
+    );
+    b.production(postfix, [expr_postfix, args]);
+    b.production(postfix, [expr_postfix, ls, arg_items, rs]);
+    b.production(postfix, [expr_postfix, plusplus]);
+    b.production(postfix, [expr_postfix, minusminus]);
+    b.production(postfix, [expr_postfix, bang]);
+
+    // Primary expressions (`stmt_name` lives directly on `postfix`; predefined types only appear as `int.MaxValue` / `string.Empty`).
+    let p_predef_dot = b.production_id(primary, [predefined_ty, dot, id]);
+    b.production(primary, [predefined_ty, dot, id, type_args]);
     for x in [
         number, string, char_lit, k_true, k_false, k_null, k_this, k_base,
     ] {
         b.production(primary, [x]);
     }
-    b.production(primary, [lp, expr, rp]);
-    b.production(primary, [k_new, ty, args]);
+
+    // `new` expressions (using `new_base_ty` without rank_spec or `tuple_ty`).
+    let new_base_ty = nt_u(&mut b, "new_base_ty");
+    b.production(new_base_ty, [type_name]);
+    b.production(new_base_ty, [predefined_ty]);
+    b.production(new_base_ty, [new_base_ty, question]);
+    b.production(new_base_ty, [new_base_ty, star]);
+
+    let new_tuple_elems = nt_u(&mut b, "new_tuple_elems");
+    b.production(new_tuple_elems, [non_tuple_ty, id, comma, non_tuple_ty, id]);
+    b.production(new_tuple_elems, [new_tuple_elems, comma, non_tuple_ty, id]);
+    let new_tuple_ty = nt_u(&mut b, "new_tuple_ty");
+    b.production(new_tuple_ty, [lp, new_tuple_elems, rp]);
+
+    b.production(primary, [k_new, new_base_ty, args]);
+    b.production(primary, [k_new, new_base_ty, args, initializer]);
+    b.production(primary, [k_new, new_base_ty, initializer]);
+    b.production(primary, [k_new, new_base_ty, rank_specs, initializer]);
+    b.production(primary, [k_new, new_base_ty, ls, arg_items, rs]);
+    b.production(primary, [k_new, new_base_ty, ls, arg_items, rs, rank_specs]);
+    b.production(
+        primary,
+        [k_new, new_base_ty, ls, arg_items, rs, initializer],
+    );
+    b.production(
+        primary,
+        [
+            k_new,
+            new_base_ty,
+            ls,
+            arg_items,
+            rs,
+            rank_specs,
+            initializer,
+        ],
+    );
+    b.production(primary, [k_new, new_tuple_ty, ls, arg_items, rs]);
+    b.production(
+        primary,
+        [k_new, new_tuple_ty, ls, arg_items, rs, rank_specs],
+    );
+    b.production(
+        primary,
+        [k_new, new_tuple_ty, ls, arg_items, rs, initializer],
+    );
+    b.production(primary, [k_new, new_tuple_ty, rank_specs, initializer]);
+    b.production(primary, [k_new, args]);
+    b.production(primary, [k_new, args, initializer]);
+    b.production(primary, [k_new, initializer]);
+    b.production(primary, [k_new, rank_specs, initializer]);
+
+    // `stackalloc` expressions.
+    b.production(primary, [k_stackalloc, new_base_ty, ls, arg_items, rs]);
+    b.production(
+        primary,
+        [k_stackalloc, new_base_ty, ls, arg_items, rs, initializer],
+    );
+    b.production(
+        primary,
+        [k_stackalloc, new_base_ty, rank_specs, initializer],
+    );
+    b.production(primary, [k_stackalloc, rank_specs, initializer]);
+
+    // Built-in expression operators.
+    b.production(primary, [k_typeof, lp, ty, rp]);
+    b.production(primary, [k_sizeof, lp, ty, rp]);
+    let p_primary_default = b.production_id(primary, [k_default, lp, ty, rp]);
+    for d in [p_unary_default, p_unary_default_bang, p_primary_default] {
+        b.allow_conflict(p_switch_empty, d, k_default);
+        b.allow_conflict(p_switch_stmts, d, k_default);
+    }
+    b.production(primary, [k_checked, lp, expr, rp]);
+    b.production(primary, [k_unchecked, lp, expr, rp]);
+    b.production(primary, [k_makeref, lp, expr, rp]);
+    b.production(primary, [k_reftype, lp, expr, rp]);
+    b.production(primary, [k_refvalue, lp, expr, comma, ty, rp]);
+
+    // Object / collection / anonymous initializers `{ ... }`.
+    b.production(initializer, [lb, rb]);
+    b.production(initializer, [lb, init_items, rb]);
+    b.production(initializer, [lb, init_items, comma, rb]);
+    b.production(init_items, [init_item]);
+    b.production(init_items, [init_items, comma, init_item]);
+    b.production(init_item, [expr]);
+    b.production(init_item, [initializer]);
+    b.production(init_item, [unary, assign, initializer]);
+    b.production(init_item, [ls, coll_items, rs, assign, expr]);
+    b.production(init_item, [ls, coll_items, rs, assign, initializer]);
+
+    // Arguments.
     b.production(args, [lp, rp]);
     b.production(args, [lp, arg_items, rp]);
-    b.production(arg_items, [expr]);
-    b.production(arg_items, [arg_items, comma, expr]);
+    b.production(arg_items, [arg]);
+    b.production(arg_items, [arg_items, comma, arg]);
+    b.production(arg, [expr]);
+    b.production(arg, [id, colon, expr]);
+    b.production(arg, [k_ref, expr]);
+    b.production(arg, [k_out, expr]);
+    b.production(arg, [k_in, expr]);
+    b.production(arg, [k_out, non_tuple_ty, id]);
+    b.production(arg, [id, colon, k_ref, expr]);
+    b.production(arg, [id, colon, k_out, expr]);
+    b.production(arg, [id, colon, k_in, expr]);
+    b.production(arg, [id, colon, k_out, non_tuple_ty, id]);
+
+    // Patterns (using `pat_id` so `and`/`or`/`when` never collide with pattern variable names!).
+    b.production(pattern, [pat_or]);
+    b.production(pat_or, [pat_and]);
+    b.production(pat_or, [pat_or, k_or, pat_and]);
+    b.production(pat_and, [pat_not]);
+    b.production(pat_and, [pat_and, k_and, pat_not]);
+    b.production(pat_not, [pat_atom]);
+    b.production(pat_not, [k_not, pat_not]);
+
+    let pat_const = nt_u(&mut b, "pattern_constant");
+    b.production(pat_const, [number]);
+    b.production(pat_const, [string]);
+    b.production(pat_const, [char_lit]);
+    b.production(pat_const, [k_true]);
+    b.production(pat_const, [k_false]);
+    b.production(pat_const, [k_null]);
+    b.production(pat_const, [k_default]);
+    b.production(pat_const, [minus, number]);
+    b.production(pat_const, [plus, number]);
+    b.production(pat_const, [predefined_ty, dot, id]);
+
+    let sub_pats = nt_u(&mut b, "subpatterns");
+    let sub_pat = nt_u(&mut b, "subpattern");
+    b.production(sub_pat, [pattern]);
+    b.production(sub_pat, [stmt_name, colon, pattern]);
+    b.production(sub_pats, [sub_pat]);
+    b.production(sub_pats, [sub_pats, comma, sub_pat]);
+
+    let prop_pat = nt_u(&mut b, "property_pattern");
+    b.production(prop_pat, [lb, rb]);
+    b.production(prop_pat, [lb, sub_pats, rb]);
+    b.production(prop_pat, [lb, sub_pats, comma, rb]);
+
+    let pos_pat = nt_u(&mut b, "positional_pattern");
+    b.production(pos_pat, [lp, rp]);
+    b.production(pos_pat, [lp, sub_pats, rp]);
+
+    let list_pat_items = nt_u(&mut b, "list_pattern_items");
+    let list_pat_item = nt_u(&mut b, "list_pattern_item");
+    b.production(list_pat_item, [pattern]);
+    b.production(list_pat_item, [dotdot]);
+    b.production(list_pat_item, [dotdot, pattern]);
+    b.production(list_pat_items, [list_pat_item]);
+    b.production(list_pat_items, [list_pat_items, comma, list_pat_item]);
+
+    let opt_pat_id = nt_u(&mut b, "opt_pat_id");
+    b.production(opt_pat_id, []);
+    b.production(opt_pat_id, [pat_id]);
+
+    let pat_ty = nt_u(&mut b, "pat_type");
+    b.production(pat_ty, [stmt_type_name]);
+    b.production(pat_ty, [predefined_ty]);
+    b.production(pat_ty, [pat_ty, rank_spec]);
+    b.production(pat_ty, [pat_ty, q_empty_brackets]);
+    b.production(pat_ty, [pat_ty, star]);
+    let p_pat_ty_q = b.production_id(pat_ty, [pat_ty, question]);
+
+    let p_pat_atom_ty = b.production_id(pat_atom, [pat_ty]);
+    b.allow_conflict(p_pat_ty_q, p_pat_atom_ty, question);
+    b.production(pat_atom, [pat_ty, pat_id]);
+    b.production(pat_atom, [pat_ty, pos_pat, opt_pat_id]);
+    b.production(pat_atom, [pat_ty, prop_pat, opt_pat_id]);
+    b.production(pat_atom, [pat_ty, pos_pat, prop_pat, opt_pat_id]);
+    b.production(pat_atom, [pos_pat, opt_pat_id]);
+    b.production(pat_atom, [pos_pat, prop_pat, opt_pat_id]);
+    b.production(pat_atom, [prop_pat, opt_pat_id]);
+    b.production(pat_atom, [pat_const]);
+    for rel_op in [lt, gt, le, ge] {
+        b.production(pat_atom, [rel_op, shift_expr]);
+    }
+    b.production(pat_atom, [empty_brackets, opt_pat_id]);
+    b.production(pat_atom, [ls, list_pat_items, rs, opt_pat_id]);
+    b.production(pat_atom, [ls, list_pat_items, comma, rs, opt_pat_id]);
+
+    // LINQ query expressions (clause expressions use `query_val` so unparenthesized nested queries/lambdas never dangle `into`).
+    let query_val = nt_u(&mut b, "query_val");
+    b.production(query_val, [guard_cond]);
+    b.production(query_val, [unary, assign, query_val]);
+    b.production(query_val, [coll_expr]);
+
+    let from_clause = nt_u(&mut b, "from_clause");
+    b.production(from_clause, [k_from, id, k_in, query_val]);
+    b.production(from_clause, [k_from, non_tuple_ty, id, k_in, query_val]);
+    let query_body = nt_u(&mut b, "query_body");
+    let query_clauses = nt_u(&mut b, "query_clauses");
+    let query_clause = nt_u(&mut b, "query_clause");
+    let orderings = nt_u(&mut b, "orderings");
+    let ordering = nt_u(&mut b, "ordering");
+    b.production(ordering, [query_val]);
+    b.production(ordering, [query_val, k_ascending]);
+    b.production(ordering, [query_val, k_descending]);
+    b.production(orderings, [ordering]);
+    b.production(orderings, [orderings, comma, ordering]);
+    b.production(query_clause, [from_clause]);
+    b.production(query_clause, [k_let, id, assign, query_val]);
+    b.production(query_clause, [k_where, query_val]);
+    b.production(
+        query_clause,
+        [
+            k_join, id, k_in, query_val, k_on, query_val, k_equals, query_val,
+        ],
+    );
+    b.production(
+        query_clause,
+        [
+            k_join, id, k_in, query_val, k_on, query_val, k_equals, query_val, k_into, id,
+        ],
+    );
+    b.production(
+        query_clause,
+        [
+            k_join, ty, id, k_in, query_val, k_on, query_val, k_equals, query_val,
+        ],
+    );
+    b.production(
+        query_clause,
+        [
+            k_join, ty, id, k_in, query_val, k_on, query_val, k_equals, query_val, k_into, id,
+        ],
+    );
+    b.production(query_clause, [k_orderby, orderings]);
+    b.production(query_clauses, []);
+    b.production(query_clauses, [query_clauses, query_clause]);
+    let select_or_group = nt_u(&mut b, "select_or_group");
+    b.production(select_or_group, [k_select, query_val]);
+    b.production(select_or_group, [k_group, query_val, k_by, query_val]);
+    b.production(query_body, [query_clauses, select_or_group]);
+    b.production(
+        query_body,
+        [query_clauses, select_or_group, k_into, id, query_body],
+    );
+    b.production(query_expr, [from_clause, query_body]);
+
+    b.allow_conflict(p_stmt_type_name, primary_ident_rule, question);
+    b.allow_conflict(p_stmt_type_name, primary_ident_rule, star);
+    b.allow_conflict(p_stmt_type_name_gen, p_postfix_gen, question);
+    b.allow_conflict(p_stmt_type_name_gen, p_postfix_gen, star);
+    for r in [
+        primary_ident_rule,
+        p_cast_postfix_name,
+        p_stmt_gen_dot,
+        p_nq_dot,
+        p_cond_qdot,
+        p_predef_dot,
+        p_cast_dot,
+        p_cast_qdot,
+    ] {
+        b.allow_conflict(r, p_type_args_empty, lt);
+        b.allow_conflict(r, p_type_args_list, lt);
+        b.allow_conflict(r, p_type_args_unbound, lt);
+    }
 
     b.start(file);
     b.compile().expect("C# grammar tables compile")
 }
 
 fn ident() -> Regex {
-    Regex::sequence([
-        Regex::choice([
-            Regex::range(b'a', b'z'),
-            Regex::range(b'A', b'Z'),
-            Regex::byte(b'_'),
+    let cont = Regex::range(0x80, 0xbf);
+    // Exclude UTF-8 BOM (0xEF 0xBB 0xBF) so skipped BOM never merges with a leading keyword!
+    let utf8_non_bom = Regex::choice([
+        Regex::sequence([Regex::range(0xc2, 0xdf), cont.clone()]),
+        Regex::sequence([Regex::range(0xe0, 0xee), cont.clone(), cont.clone()]),
+        Regex::sequence([
+            Regex::byte(0xef),
+            Regex::Bytes(vec![(0x80, 0xba), (0xbc, 0xbf)]),
+            cont.clone(),
         ]),
-        Regex::choice([
-            Regex::range(b'a', b'z'),
-            Regex::range(b'A', b'Z'),
-            Regex::range(b'0', b'9'),
-            Regex::byte(b'_'),
-        ])
-        .zero_or_more(),
-    ])
-}
-
-fn integer() -> Regex {
-    Regex::sequence([
-        Regex::range(b'0', b'9').one_or_more(),
-        Regex::choice([
-            Regex::range(b'0', b'9'),
-            Regex::range(b'a', b'f'),
-            Regex::range(b'A', b'F'),
-            Regex::byte(b'_'),
-        ])
-        .zero_or_more(),
-    ])
-}
-
-fn quoted(delimiter: u8) -> Regex {
-    let escaped = Regex::sequence([
-        Regex::byte(b'\\'),
-        Regex::choice([Regex::range(0x00, 0xff)]),
+        Regex::sequence([
+            Regex::byte(0xef),
+            Regex::byte(0xbb),
+            Regex::Bytes(vec![(0x80, 0xbe)]),
+        ]),
+        Regex::sequence([Regex::range(0xf0, 0xf4), cont.clone(), cont.clone(), cont]),
     ]);
-    Regex::sequence([
-        Regex::byte(delimiter),
+    let first = Regex::choice([
+        Regex::range(b'a', b'z'),
+        Regex::range(b'A', b'Z'),
+        Regex::byte(b'_'),
+        utf8_non_bom,
+    ]);
+    let rest = Regex::choice([first.clone(), Regex::range(b'0', b'9')]);
+    Regex::sequence([Regex::byte(b'@').optional(), first, rest.zero_or_more()])
+}
+
+fn number() -> Regex {
+    let digit = Regex::range(b'0', b'9');
+    let dsep = Regex::choice([digit.clone(), Regex::byte(b'_')]);
+    let dec = Regex::sequence([digit.clone(), dsep.clone().zero_or_more()]);
+    let hex_d = Regex::choice([
+        Regex::range(b'0', b'9'),
+        Regex::range(b'a', b'f'),
+        Regex::range(b'A', b'F'),
+    ]);
+    let hex = Regex::sequence([
+        Regex::byte(b'0'),
+        Regex::bytes(b"xX"),
+        Regex::byte(b'_').zero_or_more(),
+        hex_d.clone(),
+        Regex::choice([hex_d, Regex::byte(b'_')]).zero_or_more(),
+    ]);
+    let bin_d = Regex::bytes(b"01");
+    let bin = Regex::sequence([
+        Regex::byte(b'0'),
+        Regex::bytes(b"bB"),
+        Regex::byte(b'_').zero_or_more(),
+        bin_d.clone(),
+        Regex::choice([bin_d, Regex::byte(b'_')]).zero_or_more(),
+    ]);
+    let exp = Regex::sequence([
+        Regex::bytes(b"eE"),
+        Regex::bytes(b"+-").optional(),
+        dec.clone(),
+    ]);
+    let real_suf = Regex::bytes(b"fFdDmM");
+    let int_suf = Regex::choice([
+        Regex::literal("ul"),
+        Regex::literal("uL"),
+        Regex::literal("Ul"),
+        Regex::literal("UL"),
+        Regex::literal("lu"),
+        Regex::literal("lU"),
+        Regex::literal("Lu"),
+        Regex::literal("LU"),
+        Regex::bytes(b"uUlL"),
+    ]);
+    let real = Regex::choice([
+        Regex::sequence([
+            dec.clone(),
+            Regex::byte(b'.'),
+            dec.clone(),
+            exp.clone().optional(),
+            real_suf.clone().optional(),
+        ]),
+        Regex::sequence([
+            Regex::byte(b'.'),
+            dec.clone(),
+            exp.clone().optional(),
+            real_suf.clone().optional(),
+        ]),
+        Regex::sequence([dec.clone(), exp, real_suf.clone().optional()]),
+        Regex::sequence([dec.clone(), real_suf]),
+    ]);
+    let integer = Regex::sequence([Regex::choice([hex, bin, dec]), int_suf.optional()]);
+    Regex::choice([real, integer])
+}
+
+fn string_literal() -> Regex {
+    let u8_suf = Regex::choice([Regex::literal("u8"), Regex::literal("U8")]).optional();
+    let esc = Regex::sequence([Regex::byte(b'\\'), Regex::range(0x00, 0xff)]);
+    let regular_char = Regex::choice([
+        esc.clone(),
+        Regex::Bytes(vec![
+            (0x00, b'\n' - 1),
+            (b'\n' + 1, b'\r' - 1),
+            (b'\r' + 1, b'"' - 1),
+            (b'"' + 1, b'\\' - 1),
+            (b'\\' + 1, 0xff),
+        ]),
+    ]);
+    let regular = Regex::sequence([
+        Regex::byte(b'"'),
+        regular_char.clone().zero_or_more(),
+        Regex::byte(b'"'),
+        u8_suf.clone(),
+    ]);
+
+    let verbatim_char = Regex::choice([
+        Regex::literal("\"\""),
+        Regex::Bytes(vec![(0x00, b'"' - 1), (b'"' + 1, 0xff)]),
+    ]);
+    let verbatim = Regex::sequence([
+        Regex::literal("@\""),
+        verbatim_char.clone().zero_or_more(),
+        Regex::byte(b'"'),
+        u8_suf.clone(),
+    ]);
+
+    let interp_inner_char = Regex::choice([
+        regular.clone(),
+        Regex::Bytes(vec![
+            (0x00, b'"' - 1),
+            (b'"' + 1, b'{' - 1),
+            (b'{' + 1, b'}' - 1),
+            (b'}' + 1, 0xff),
+        ]),
+    ]);
+    let interp_hole = Regex::sequence([
+        Regex::byte(b'{'),
         Regex::choice([
-            escaped,
-            Regex::choice([
-                Regex::range(0x20, delimiter.saturating_sub(1)),
-                Regex::range(delimiter.saturating_add(1), 0xff),
+            interp_inner_char.clone(),
+            Regex::sequence([
+                Regex::byte(b'{'),
+                interp_inner_char.zero_or_more(),
+                Regex::byte(b'}'),
             ]),
         ])
         .zero_or_more(),
-        Regex::byte(delimiter),
+        Regex::byte(b'}'),
+    ]);
+    let interp_body = Regex::choice([
+        Regex::literal("{{"),
+        Regex::literal("}}"),
+        interp_hole,
+        esc,
+        Regex::Bytes(vec![
+            (0x00, b'\n' - 1),
+            (b'\n' + 1, b'\r' - 1),
+            (b'\r' + 1, b'"' - 1),
+            (b'"' + 1, b'\\' - 1),
+            (b'\\' + 1, b'{' - 1),
+            (b'{' + 1, 0xff),
+        ]),
+    ]);
+    let interp = Regex::sequence([
+        Regex::literal("$\""),
+        interp_body.zero_or_more(),
+        Regex::byte(b'"'),
+        u8_suf.clone(),
+    ]);
+
+    let interp_verbatim = Regex::sequence([
+        Regex::choice([Regex::literal("$@\""), Regex::literal("@$\"")]),
+        verbatim_char.zero_or_more(),
+        Regex::byte(b'"'),
+        u8_suf.clone(),
+    ]);
+
+    let not_q = Regex::Bytes(vec![(0x00, b'"' - 1), (b'"' + 1, 0xff)]);
+    let raw3_body = Regex::choice([
+        not_q.clone(),
+        Regex::sequence([Regex::byte(b'"'), not_q.clone()]),
+        Regex::sequence([Regex::literal("\"\""), not_q.clone()]),
+    ]);
+    let raw3 = Regex::sequence([
+        Regex::byte(b'$').zero_or_more(),
+        Regex::literal("\"\"\""),
+        raw3_body.zero_or_more(),
+        Regex::literal("\"\"\""),
+        u8_suf.clone(),
+    ]);
+    let raw4_body = Regex::choice([
+        not_q.clone(),
+        Regex::sequence([Regex::byte(b'"'), not_q.clone()]),
+        Regex::sequence([Regex::literal("\"\""), not_q.clone()]),
+        Regex::sequence([Regex::literal("\"\"\""), not_q]),
+    ]);
+    let raw4 = Regex::sequence([
+        Regex::byte(b'$').zero_or_more(),
+        Regex::literal("\"\"\"\""),
+        raw4_body.zero_or_more(),
+        Regex::literal("\"\"\"\""),
+        u8_suf,
+    ]);
+
+    Regex::choice([raw4, raw3, interp_verbatim, interp, verbatim, regular])
+}
+
+fn char_literal() -> Regex {
+    let escaped = Regex::sequence([
+        Regex::byte(b'\\'),
+        Regex::choice([
+            Regex::byte(b'\''),
+            Regex::byte(b'\\'),
+            Regex::Bytes(vec![
+                (0x09, b'\n' - 1),
+                (b'\n' + 1, b'\r' - 1),
+                (b'\r' + 1, b'\'' - 1),
+                (b'\'' + 1, 0xff),
+            ])
+            .one_or_more(),
+        ]),
+    ]);
+    let normal = Regex::Bytes(vec![
+        (0x09, b'\n' - 1),
+        (b'\n' + 1, b'\r' - 1),
+        (b'\r' + 1, b'\'' - 1),
+        (b'\'' + 1, b'\\' - 1),
+        (b'\\' + 1, 0xff),
+    ])
+    .one_or_more();
+    Regex::sequence([
+        Regex::byte(b'\''),
+        Regex::choice([escaped, normal]),
+        Regex::byte(b'\''),
     ])
 }
 

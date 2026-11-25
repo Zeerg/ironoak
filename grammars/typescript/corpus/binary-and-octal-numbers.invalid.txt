@@ -28,7 +28,3 @@ const unsupported = 0b1in source;
 const unsupported = 0B1instanceof Number;
 const unsupported = 0o1in source;
 const unsupported = 0O1instanceof Number;
-const unsupported = 0b1n;
-const unsupported = 0B1n;
-const unsupported = 0o7n;
-const unsupported = 0O7n;

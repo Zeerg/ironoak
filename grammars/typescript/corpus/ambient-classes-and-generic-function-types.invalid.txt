@@ -27,14 +27,6 @@
 /* Malformed: missing return type argument */ type Invalid = <T>(value: T) => Promise<;
 /* Malformed: unclosed parenthesized function type */ type Invalid = (<T>(value: T) => T;
 /* Malformed: missing nested function return type */ type Invalid = <T>(callback: <U>(value: U) =>) => T;
-/* ValidTS unsupported: ambient function */ export declare function unsupported<T>(value: T): T;
 /* Malformed: missing ambient variable type */ declare const unsupported:;
-/* ValidTS unsupported: ambient namespace */ declare namespace Unsupported { class Nested {} }
-/* ValidTS unsupported: default class export */ export default class Unsupported {}
-/* ValidTS unsupported: generic constructor type */ type Unsupported = new <T>(value: T) => Box<T>;
-/* ValidTS unsupported: object function-type parameter */ type Unsupported = <T>({ value }: Box<T>) => T;
 /* ValidTS unsupported: array function-type parameter */ type Unsupported = <T>([value]: T[]) => T;
 /* Malformed: missing generic interface method return */ interface Invalid { method<T>(value: T):; }
-/* ValidTS unsupported: function-type predicate return */ type Unsupported = <T>(value: T) => value is T;
-/* ValidTS unsupported: constructor signature without semicolon */ declare class Unsupported { constructor(config: KafkaConfig) }
-/* ValidTS unsupported: optional class method signature */ declare class Unsupported { producer?(config: ProducerConfig): Producer; }

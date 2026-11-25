@@ -431,3 +431,104 @@ fn gofmt_accepts(source: &str, expected: bool) {
         String::from_utf8_lossy(&output.stderr)
     );
 }
+
+#[test]
+fn go_parity_constructs_match_gofmt_and_roundtrip() {
+    let forms = [
+        // Array length expressions & 3-index slices
+        "type a [2+2]int",
+        "func f(e, s []int) { _ = e[:2:3]; _ = s[1:2:3] }",
+        // Multi-identifier var/const & bare iota consts
+        "var one, two = 1, 2",
+        "var one, two uint64 = 1, 2",
+        "var one, two uint64",
+        "const one, two = 1, 2",
+        "const one, two uint64 = 1, 2",
+        "const (\n\tzero = iota\n\tone\n\ttwo\n)",
+        // Go 1.13+ integer, float, hex-float, and imaginary literals
+        "const (\n\ti1 = 4_2\n\ti2 = 0_600\n\ti3 = 0o600\n\ti4 = 0O600\n\ti5 = 0xBad_Face\n\ti6 = 0x_67_7a\n\tf1 = 1_5.\n\tf2 = 0.15e+0_2\n\tf3 = 0x1p-2\n\tf4 = 0x2.p10\n\tf5 = 0x1.Fp+0\n\tf6 = 0X.8p-0\n\tf7 = 0X_1FFFP-16\n\tc1 = 0i\n\tc2 = 0o123i\n\tc3 = 0xabci\n\tc4 = 0.i\n\tc5 = 2.71828i\n\tc6 = .12345E+5i\n\tc7 = 0x1p-2i\n)",
+        // Unicode identifiers & rune escapes
+        "const (\n\tα = 1\n\tΑ = 2\n\tµs = 3\n\tδ1 = 4\n\tΔΔΔ = 5\n\tω_omega = 6\n\tr1 = '\\u0000'\n\tr2 = '\\U0010FFFF'\n\tr3 = '\\x41'\n\tr4 = '\\077'\n\tr5 = 'α'\n)",
+        // Interface type-set embeddings & recursive channels
+        "type Embeddings interface {\n\tstruct{ f int }\n\t~struct{ f int }\n\t*struct{ f int }\n\tstruct{ f int } | ~struct{ f int }\n\tint | int8 | ~uint | ~uint8\n}",
+        "type (\n\tc1 chan<- chan int\n\tc2 chan<- chan<- struct{}\n\tc3 chan<- <-chan int\n\tc4 chan (<-chan int)\n)",
+        // Type aliases (grouped & generic) & nested generic types
+        "type (\n\tA0 = int\n\tA1 = struct{}\n\tA2 = pkg.Value\n)",
+        "type S struct {\n\tnormal Array[T]\n\tnested Array[Array[T]]\n}",
+        "type G[T, U any, V interface{}, W Foo[Bar[T]]] struct{}",
+        "func g1[A int|string, B ~int, C ~int|~string](a foo.Bar[int]) {}",
+        "func g2() { a[b, c](d); a[b[c], d](e[f]); _ = Foo[float64, Bar[int]]{} }",
+        // Variadic & parenthesized parameter types
+        "type F func(int, ...*string) bool",
+        "func f3(...bool) {}",
+        "func (v *Value) ObjxMap(optionalDefault ...(Map)) Map { return optionalDefault[0] }",
+        // Explicit type conversions & IIFE
+        "func conv(c chan int, p unsafe.Pointer) {\n\t_ = map[string]int(nil)\n\t_ = []a.b(c)\n\t_ = ([]a.b)(c)\n\t_ = *(*[]byte)(p)\n\t_ = <-chan int(c)\n\t<-(chan int(c))\n\tfunc() { _ = c }()\n}",
+        // Optional 3-part for clauses, labels at end of block, expression map keys
+        "func loops(i int) {\n\tfor ; i < 10; i++ {}\n\tfor ;; { break }\n\tfor j, k := 0, 1; j < k; { j++ }\n\t{\n\tend_of_block:\n\t}\n\t_ = map[int]string{17: \"X\"}\n\t_ = map[*regexp.Regexp]string{regexp.MustCompile(\"^/old$\"): \"/new\"}\n}",
+        // Multi-target compound assignment & deterministic if/for headers without ambiguity
+        "func multi(a, b int, xs []int, tls bool) {\n\ta, b = b, a\n\tif tls {\n\t\tfor _, x := range xs {\n\t\t\t_ = x\n\t\t}\n\t}\n}",
+        // Go stdlib idioms: string & composite literal indexing/slicing, brace map keys, predeclared identifiers
+        "func lit_index(i int) {\n\t_ = \"0123456789abcdef\"[i&15]\n\t_ = \"abcdef\"[:3]\n\t_ = `raw`[1:]\n\t_ = [2]string{\"a\", \"b\"}[i]\n\t_ = []int{1, 2, 3}[:2]\n\t_ = struct{}{}.Foo\n\t_ = map[[2]int]bool{{0, 1}: true, {1, 2}: false}\n\t_ = new(**[3]int)\n\tif i != 0 && \"ab\"[0] == 'a' {\n\t\tfor ; ; []map[int]int{}[0][0] = 0 { break }\n\t}\n\treturn; ; ;\n}",
+        // Predeclared true/false/nil as ordinary identifiers, embedded & unnamed generic types, Go 1.18+ constraints
+        "const true = 0 == 0",
+        "type Flags struct { true bool; *canonMap[int]; node[string]; Cache[string, errValue[int]] }",
+        "func clone[P *T, T any](p P) P { return p }",
+        "func appendString[Bytes []byte | string, C <-chan int | chan<- int](b Bytes, c C) Bytes { return b }",
+        "func unnamedGen[A, B any](F[A, B], I[A]) {}",
+        "type nameConstraints[T *net.IPNet | string, V net.IP | string] struct{}",
+        "type ptrConstraint[P *struct{} | ~int] struct{}",
+        "type arrConstraint[P [10]byte] struct{}",
+        "type commaConstraint[P *int,] int",
+        "type parenCommaConstraint[P (*int),] int",
+        "func (x *(T7),) m4() {}",
+    ];
+    let lang = Language::go();
+    let bytes = lang.to_bytes();
+    let loaded = asast::PrecompiledGrammar::from_bytes(&bytes).unwrap();
+    for form in forms {
+        let source = format!("package p\n{form}\n");
+        let tree = Parser::new(lang).parse(&source).unwrap();
+        assert!(
+            !tree.root().has_error(),
+            "rejected {form:?}: {:?}",
+            tree.errors().map(|n| n.byte_range()).collect::<Vec<_>>()
+        );
+        assert_tree(&tree);
+        let reloaded = Parser::new(loaded.language()).parse(&source).unwrap();
+        assert_eq!(tree.nodes(), reloaded.nodes(), "image mismatch on {form:?}");
+        gofmt_accepts(&source, true);
+    }
+
+    // Multi-target compound assignment and 8-hex-digit \U syntax from upstream tree-sitter-go corpus
+    for snippet in [
+        "package p\nfunc main() { b, c += 2, 3 }\n",
+        "package p\nconst r = '\\U01234567'\n",
+    ] {
+        let tree = Parser::new(lang).parse(snippet).unwrap();
+        assert!(
+            !tree.root().has_error(),
+            "rejected upstream form {snippet:?}"
+        );
+        assert_tree(&tree);
+    }
+
+    // Additional malformed controls for new lexer/grammar rules
+    for bad in [
+        "const x = 0o",
+        "const x = 0b",
+        "const x = 0x1p",
+        "const x = 'ab'",
+        "const x = '\\u123'",
+        "func f() { _ = a[1:2:3:4] }",
+        "func f() { for i := 0; i++ {} }",
+        "func f() { if T{} {} }",
+        "func f() { if x := T{}; x.ok {} }",
+    ] {
+        let source = format!("package p\n{bad}\n");
+        let tree = Parser::new(lang).parse(&source).unwrap();
+        assert!(tree.root().has_error(), "accepted malformed {bad:?}");
+        assert_tree(&tree);
+        gofmt_accepts(&source, false);
+    }
+}

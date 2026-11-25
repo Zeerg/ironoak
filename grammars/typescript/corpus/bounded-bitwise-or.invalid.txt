@@ -10,10 +10,6 @@ function broken() { return left |; }
 const broken = item => item |;
 consume(left |, right);
 left | right |;
-left & right;
-left ^ right;
-left << right;
-left ** right;
 left === middle | right;
 left | middle === right;
 left | right as Mask;

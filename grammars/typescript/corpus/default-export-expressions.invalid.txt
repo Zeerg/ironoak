@@ -10,11 +10,5 @@ export default [config, fallback;
 export default enabled ? config : ;
 export default base + ;
 export default config satisfies ;
-export default config
-export default class Unsupported {}
-export default function unsupported() {}
-export default interface Config {}
 export type { Config as };
-export * as config from "./config";
-export = config;
 export default class Generic<T> {};

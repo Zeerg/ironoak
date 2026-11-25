@@ -14,16 +14,9 @@
 /* Malformed: missing heritage call argument */ const invalid = class extends make(,) {};
 /* Malformed: missing constructor parameter type */ const invalid = class extends Base { constructor(value:) {} };
 /* Malformed: missing class closing brace */ const invalid = class Named extends Base { constructor() { super(); }
-/* ValidTS unsupported: generator yield statement */ const unsupported = { *values() { yield value; } };
-/* ValidTS unsupported: async generator yield statement */ const unsupported = { async *values() { yield await value; } };
 /* ValidTS unsupported: generic generator method */ const unsupported = { *values<T>(value: T): T { return value; } };
 /* ValidTS unsupported: generic async method */ const unsupported = { async load<T>(value: T): T { return value; } };
-/* ValidTS unsupported: generator function expression */ const unsupported = function* () {};
-/* ValidTS unsupported: generator class method */ const unsupported = class { *values() {} };
-/* ValidTS unsupported: ordinary object method named async */ const unsupported = { async() {} };
 /* ValidTS unsupported: generic class expression */ const unsupported = class Named<T> extends Base<T> {};
 /* Malformed: missing qualified implements name */ const invalid = class extends Base implements api. {};
-/* ValidTS unsupported: parenthesized heritage expression */ const unsupported = class extends (Base) {};
-/* ValidTS unsupported: generic heritage call */ const unsupported = class extends make<Item>(Base) {};
 /* ValidTS unsupported: bodyless async generator; native parse-only acceptance */ const o={async *[key]()};
 /* ValidTS unsupported: empty heritage; native parse-only acceptance */ const C=class extends {};

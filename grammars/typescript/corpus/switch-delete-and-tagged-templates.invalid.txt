@@ -8,9 +8,6 @@
 /* Malformed: missing default colon */ switch (value) { default break; }
 /* Malformed: default expression */ switch (value) { default value: break; }
 /* Malformed: case outside switch */ case 1: work();
-/* ValidTS unsupported: automatic semicolon insertion after break */ break
-/* ValidTS unsupported: labeled break */ break outer;
-/* ValidTS unsupported: default class export */ export default class Unsupported {}
 /* Malformed: missing delete operand */ delete;
 /* Malformed: missing grouped delete operand */ const invalid = (delete);
 /* Malformed: missing delete arrow operand */ const invalid = () => delete;
@@ -27,7 +24,3 @@
 /* Malformed: direct array increment tag */ const invalid = [value++`x`];
 /* Malformed: empty tagged substitution */ const invalid = tag`a${}b`;
 /* Malformed: unclosed tagged literal */ const invalid = tag`x;
-/* ValidTS unsupported: generic call */ const unsupported = tag<Item>();
-/* ValidTS unsupported: predicate arrow */ const unsupported = (value): value is Item => true;
-/* ValidTS unsupported: automatic semicolon insertion */ const unsupported = tag`x`
-/* ValidTS unsupported: unanchored regex inside a template */ const unsupported = tag`${/plain/.test(value)}`;

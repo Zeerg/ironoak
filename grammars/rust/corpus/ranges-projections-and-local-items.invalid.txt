@@ -24,5 +24,3 @@
 /* Unsupported: closure-body inner attribute. */ fn limit() { let _ = || { #![allow(unused)] 1 }; }
 /* Malformed: missing fourth tuple element. */ type Bad = (u8, u8, u8, ,);
 /* Valid Rust syntax; unsupported no-as type projection. */ type Limit = <Vec<u8>>::Item;
-/* Unsupported: binary integer suffix. */ const LIMIT: u8 = 0b1u8;
-/* Unsupported: hexadecimal integer. */ const LIMIT: u8 = 0xff;

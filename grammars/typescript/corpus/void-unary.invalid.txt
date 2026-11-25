@@ -9,11 +9,8 @@ const invalid = void setup() ? left :;
 const void = value;
 function invalid(void) {}
 const invalid = void => value;
-/* unsupported nested array binding */ const unsupported = ([[value]]) => value;
 /* unsupported array default */ const unsupported = ([value = fallback]) => value;
-/* unsupported array rest */ const unsupported = ([...rest]) => rest;
 /* Malformed: missing array parameter type */ const invalid = ([value]:) => value;
-/* unsupported extra arrow parameter */ const unsupported = ([value], other) => value;
 /* Malformed: missing async array body */ const invalid = async ([value]) => ;
 const invalid = ([value + other]) => value;
 const invalid = ([call()]) => value;
@@ -22,4 +19,3 @@ const invalid = ([value].length) => value;
 const invalid = ([value]()) => value;
 const invalid = ([value] as Item[]) => value;
 const invalid = ([value] ? left : right) => value;
-/* unsupported array parameter default */ const unsupported = ([value] = source) => value;

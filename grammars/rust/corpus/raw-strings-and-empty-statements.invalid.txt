@@ -23,7 +23,4 @@
 /* Malformed: addition after a block and an empty statement. */ fn bad() { { 1 }; +2; }
 /* Malformed: missing block close after an empty statement. */ fn bad() { ;
 /* Malformed: empty local initializer. */ fn bad() { let value = ; }
-/* Valid Rust syntax; unsupported four-hash raw string. */ fn limit() { let value = r####"value"####; }
-/* Valid Rust syntax; unsupported four-hash raw byte string. */ fn limit() { let value = br####"value"####; }
 /* Valid Rust syntax; unsupported grouped block after an empty statement. */ fn limit() { ; ({ 1 }); }
-/* Valid Rust syntax; unsupported block postfix after an empty statement. */ fn limit() { ; { 1 }.count(); }

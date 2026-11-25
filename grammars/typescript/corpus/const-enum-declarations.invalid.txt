@@ -10,10 +10,6 @@ const enum Broken { A,, B }
 const enum Broken { A: 1 }
 const enum Broken { A = 1 + }
 const enum Broken { A; B }
-declare const enum Ambient { A }
-export declare const enum AmbientExport { A }
-const enum GenericCall { A = make<Item>() }
-export const enum GenericMemberCall { A = api.make<Item>() }
 const enum Computed { [key] = 1 }
 export const enum QuotedComputed { ["A"] = 1 }
 const enum NumericComputed { [1] = 1 }

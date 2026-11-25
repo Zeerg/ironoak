@@ -12,5 +12,3 @@
 /* Valid Rust syntax; unsupported empty where bound. */ trait Limit { fn method() -> Self where Self:; }
 /* Malformed: repeated where keyword. */ trait Bad { fn method() -> Self where where Self: Sized; }
 /* Malformed: nested alternative without right pattern. */ fn bad(value: Option<usize>) { match value { Some(A |) => (), _ => () } }
-/* Valid Rust syntax; unsupported async trait signature. */ trait Limit { async fn method(); }
-/* Valid Rust syntax; unsupported generic async trait signature. */ trait Limit { async fn method<T>() -> T where T: Clone; }

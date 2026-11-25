@@ -80,8 +80,7 @@ path	helper
 identifier	helper
 type	crate::Type
 type_path	crate::Type
-type_path	crate
-type_path_segment	crate
+crate_identifier	crate
 type_path_segment	Type
 identifier	Type
 type_alias	type ConstPtr = *const u8;

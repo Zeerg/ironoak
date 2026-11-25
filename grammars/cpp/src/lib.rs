@@ -134,6 +134,63 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
     let k_dynamic_cast = keyword("dynamic_cast");
     let k_const_cast = keyword("const_cast");
     let k_reinterpret_cast = keyword("reinterpret_cast");
+    let k_and = keyword("and");
+    let k_or = keyword("or");
+    let k_not = keyword("not");
+    let k_not_eq = keyword("not_eq");
+    let k_and_eq = keyword("and_eq");
+    let k_or_eq = keyword("or_eq");
+    let k_xor = keyword("xor");
+    let k_xor_eq = keyword("xor_eq");
+    let k_bitand = keyword("bitand");
+    let k_bitor = keyword("bitor");
+    let k_compl = keyword("compl");
+    let k_mutable = keyword("mutable");
+    let k_concept = keyword("concept");
+    let k_requires = keyword("requires");
+    let k_extension = keyword("__extension__");
+    let k_atomic = keyword("_Atomic");
+    let k_thread = keyword("__thread");
+    let k_generic = keyword("_Generic");
+    let k_offsetof = keyword("offsetof");
+    let k_restrict = g.terminal(
+        "keyword_restrict",
+        Regex::choice([
+            Regex::literal("restrict"),
+            Regex::literal("__restrict"),
+            Regex::literal("__restrict__"),
+        ]),
+        false,
+    );
+    let k_ms_ptr = g.terminal(
+        "keyword_ms_ptr_qualifier",
+        Regex::choice([
+            Regex::literal("__sptr"),
+            Regex::literal("__uptr"),
+            Regex::literal("__unaligned"),
+        ]),
+        false,
+    );
+    let k_alignas = g.terminal(
+        "keyword_alignas",
+        Regex::choice([Regex::literal("alignas"), Regex::literal("_Alignas")]),
+        false,
+    );
+    let k_alignof = g.terminal(
+        "keyword_alignof",
+        Regex::choice([
+            Regex::literal("alignof"),
+            Regex::literal("__alignof__"),
+            Regex::literal("__alignof"),
+            Regex::literal("_Alignof"),
+        ]),
+        false,
+    );
+    let k_asm_ext = g.terminal(
+        "keyword_gnu_asm",
+        Regex::choice([Regex::literal("__asm__"), Regex::literal("__asm")]),
+        false,
+    );
     let k_true = g.terminal("true", Regex::literal("true"), false);
     let k_false = g.terminal("false", Regex::literal("false"), false);
     let null_pointer = g.terminal("null_pointer_literal", Regex::literal("nullptr"), true);
@@ -153,6 +210,8 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
     let pp_ifdef = g.terminal("ifdef_directive_token", directive("ifdef"), false);
     let pp_ifndef = g.terminal("ifndef_directive_token", directive("ifndef"), false);
     let pp_elif = g.terminal("elif_directive_token", directive("elif"), false);
+    let pp_elifdef = g.terminal("elifdef_directive_token", directive("elifdef"), false);
+    let pp_elifndef = g.terminal("elifndef_directive_token", directive("elifndef"), false);
     let pp_else = g.terminal("else_directive_token", directive("else"), false);
     let pp_endif = g.terminal("endif_directive_token", directive("endif"), false);
     let pp_defined = g.terminal("defined", Regex::literal("defined"), false);
@@ -199,6 +258,7 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
         Regex::sequence([literal_prefix, quoted(b'\'')]),
         true,
     );
+    let raw_string = g.terminal("raw_string_literal", raw_string_regex(), true);
     let punct = |g: &mut GrammarBuilder, s: &str| g.terminal(s, Regex::literal(s), false);
     let (
         lb,
@@ -348,6 +408,30 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
         k_dynamic_cast,
         k_const_cast,
         k_reinterpret_cast,
+        k_and,
+        k_or,
+        k_not,
+        k_not_eq,
+        k_and_eq,
+        k_or_eq,
+        k_xor,
+        k_xor_eq,
+        k_bitand,
+        k_bitor,
+        k_compl,
+        k_mutable,
+        k_concept,
+        k_requires,
+        k_extension,
+        k_atomic,
+        k_thread,
+        k_generic,
+        k_offsetof,
+        k_restrict,
+        k_ms_ptr,
+        k_alignas,
+        k_alignof,
+        k_asm_ext,
         k_true,
         k_false,
         null_pointer,
@@ -365,8 +449,19 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
     let directive_newline = g.terminal("preprocessor_newline", Regex::byte(b'\n'), false);
     g.set_token_modes(directive_newline, &[directive_mode]);
     for start in [
-        pp_include, pp_pragma, pp_define, pp_undef, pp_error, pp_if, pp_ifdef, pp_ifndef, pp_elif,
-        pp_else, pp_endif,
+        pp_include,
+        pp_pragma,
+        pp_define,
+        pp_undef,
+        pp_error,
+        pp_if,
+        pp_ifdef,
+        pp_ifndef,
+        pp_elif,
+        pp_elifdef,
+        pp_elifndef,
+        pp_else,
+        pp_endif,
     ] {
         g.set_token_modes(start, &[LexerMode::DEFAULT]);
         g.mode_action(
@@ -393,6 +488,7 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
     let template = g.nonterminal("template_declaration", true);
     let constructor_template = g.nonterminal("constructor_template_declaration", true);
     let conversion_template = g.nonterminal("conversion_function_template", true);
+    let conversion_decl_template = g.nonterminal("conversion_function_template_declaration", false);
     let instantiation = g.nonterminal("template_instantiation", true);
     let instantiation_body = g.nonterminal("template_instantiation_body", false);
     let declaration_modifier = g.nonterminal("unresolved_declaration_modifier", true);
@@ -443,6 +539,7 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
     let unresolved_pointer_declaration = g.nonterminal("unresolved_pointer_declaration", true);
     let static_assert = g.nonterminal("static_assert_declaration", true);
     let attribute = g.nonterminal("attribute_specifier", true);
+    let gnu_attribute = g.nonterminal("gnu_attribute_specifier", false);
     let annotation = g.nonterminal("annotation", true);
     let type_spec = g.nonterminal("type_specifier", true);
     let type_definition = g.nonterminal("type_definition", true);
@@ -704,6 +801,57 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
     g.production(items, [items, item]);
     // Keep existing class-member declarations on their original AST paths.
     g.production(item, [unresolved_direct_declaration]);
+    let concept_def = g.nonterminal("concept_definition", true);
+    let requires_clause = g.nonterminal("requires_clause", true);
+    let requires_expr = g.nonterminal("requires_expression", true);
+    let complex_typedef = g.nonterminal("complex_type_definition", true);
+    let asm_stmt = g.nonterminal("gnu_asm_statement", true);
+    let top_level_expr_stmt = g.nonterminal("top_level_expression_statement", false);
+    g.production(top_level_expr_stmt, [concatenated_string, semi]);
+    g.production(top_level_expr_stmt, [number, semi]);
+    g.production(top_level_expr_stmt, [id, eq, initializer_clause, semi]);
+    g.production(
+        top_level_expr_stmt,
+        [id, k_and_eq, initializer_clause, semi],
+    );
+    g.production(
+        top_level_expr_stmt,
+        [qualified_type, eq, initializer_clause, semi],
+    );
+    let top_level_subscript_rules = [
+        g.production_id(
+            top_level_expr_stmt,
+            [id, lbracket, expr, rbracket, eq, initializer_clause, semi],
+        ),
+        g.production_id(
+            top_level_expr_stmt,
+            [
+                id,
+                lbracket,
+                initializer,
+                rbracket,
+                eq,
+                initializer_clause,
+                semi,
+            ],
+        ),
+    ];
+    g.production(
+        top_level_expr_stmt,
+        [
+            id,
+            dot,
+            k_template,
+            k_operator,
+            operator_name,
+            lt,
+            template_type_arguments,
+            gt,
+            lp,
+            rp,
+            semi,
+        ],
+    );
     for node in [
         module,
         import,
@@ -711,40 +859,92 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
         namespace,
         using_decl,
         alias,
+        concept_def,
         macro_call,
         macro_definition,
         top_level_macro,
         class,
         declaration,
         type_definition,
+        complex_typedef,
         unresolved_pointer_declaration,
         static_assert,
         function,
         operator_function,
+        conversion_declaration,
         qualified_constructor,
         qualified_destructor,
         co_return_stmt,
         coroutine_stmt,
+        if_stmt,
+        unmatched_if,
+        while_stmt,
+        unmatched_while,
+        top_level_expr_stmt,
+        asm_stmt,
         template,
         instantiation,
         preproc_line,
     ] {
         g.production(item, [node]);
     }
+    g.production(item, [tilde, id, parameters, body]);
+    g.production(item, [tilde, type_id, parameters, body]);
+    g.production(item, [k_virtual, conversion_prototype, eq, number, semi]);
+    g.production(
+        conversion_decl_template,
+        [
+            k_template,
+            lt,
+            template_parameters,
+            gt,
+            conversion_declaration,
+        ],
+    );
+    g.production(item, [conversion_decl_template]);
     for node in [
         class,
         declaration,
         function,
         operator_function,
         alias,
+        concept_def,
         qualified_constructor,
         qualified_destructor,
+        template,
     ] {
         g.production(template_item, [node]);
     }
+    let constraint_or = g.nonterminal("constraint_logical_or", false);
+    let constraint_and = g.nonterminal("constraint_logical_and", false);
+    let constraint_atom = g.nonterminal("constraint_atom", false);
+    let constraint_atom_rule = g.production_id(constraint_atom, [postfix]);
+    g.production(constraint_and, [constraint_atom]);
+    for oper in [andand, k_and] {
+        g.production(constraint_and, [constraint_and, oper, constraint_atom]);
+    }
+    g.production(constraint_or, [constraint_and]);
+    for oper in [oror, k_or] {
+        g.production(constraint_or, [constraint_or, oper, constraint_and]);
+    }
+    g.production(concept_def, [k_concept, id, eq, assign, semi]);
+    g.production(item, [attribute, semi]);
+    g.production(item, [k_operator, operator_name, parameters, body]);
+    g.production(requires_clause, [k_requires, constraint_or]);
     g.production(
         template,
         [k_template, lt, template_parameters, gt, template_item],
+    );
+    g.production(
+        template,
+        [
+            k_template,
+            lt,
+            template_parameters,
+            gt,
+            requires_clause,
+            template_item,
+        ],
     );
     g.production(template, [k_template, lt, gt, template_item]);
     for node in [constructor, constructor_declaration] {
@@ -843,6 +1043,8 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
         );
     }
     g.production(template_parameter, [k_class, id]);
+    g.production(template_parameter, [k_class, type_id]);
+    g.production(template_parameter, [k_typename, type_id]);
     for parameter_type in [type_spec, unresolved_parameter_type] {
         g.production(
             non_type_template_parameter,
@@ -873,6 +1075,10 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
     g.production(
         non_type_template_parameter,
         [template_type, template_value_default],
+    );
+    g.production(
+        non_type_template_parameter,
+        [dependent_type, template_value_default],
     );
     g.production(template_parameter, [k_typename, id]);
     g.production(
@@ -924,6 +1130,11 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
     g.production(include_directive, [pp_include, string]);
     g.production(include_directive, [pp_include, header_name]);
     g.production(include_directive, [pp_include, pp_id]);
+    g.production(include_directive, [pp_include, pp_id, lp, rp]);
+    g.production(
+        include_directive,
+        [pp_include, pp_id, lp, preproc_replacement, rp],
+    );
     g.production(header_name, [lt, header_components, gt]);
     g.production(header_components, [pp_id]);
     for token in [pp_id, pp_number, slash, dot, minus] {
@@ -935,6 +1146,8 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
     g.production(preproc_undef, [pp_undef, pp_id]);
     g.production(preproc_error, [pp_error]);
     g.production(preproc_error, [pp_error, preproc_replacement]);
+    g.production(preproc_conditional, [pp_elifdef, pp_id]);
+    g.production(preproc_conditional, [pp_elifndef, pp_id]);
     let preproc_conditional_rules = [
         (pp_if, g.production_id(preproc_conditional, [pp_if, expr])),
         (
@@ -961,6 +1174,7 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
         char_lit,
         encoded_string,
         encoded_char,
+        raw_string,
         pp_defined,
         lb,
         rb,
@@ -1000,19 +1214,55 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
     {
         g.production(preproc_token, [token]);
     }
+    let namespace_name = g.nonterminal("namespace_name", false);
+    g.production(namespace_name, [id, scope, id]);
+    g.production(namespace_name, [id, scope, k_inline, id]);
+    g.production(namespace_name, [namespace_name, scope, id]);
+    g.production(namespace_name, [namespace_name, scope, k_inline, id]);
     g.production(namespace, [k_namespace, id, lb, items, rb]);
+    g.production(namespace, [k_namespace, namespace_name, lb, items, rb]);
     g.production(namespace, [k_namespace, lb, items, rb]);
+    g.production(namespace, [k_namespace, id, eq, id, semi]);
+    g.production(namespace, [k_namespace, id, eq, namespace_name, semi]);
+    g.production(namespace, [k_namespace, id, eq, scope, id, semi]);
+    g.production(
+        namespace,
+        [k_namespace, id, eq, scope, namespace_name, semi],
+    );
     g.production(namespace, [k_inline, namespace]);
-    g.production(using_decl, [k_using, id, scope, id, semi]);
+    g.production(using_decl, [k_using, id, semi]);
+    g.production(using_decl, [k_using, type_id, semi]);
+    g.production(using_decl, [k_using, scope, qualified_type, semi]);
     for name in [id, type_id] {
         g.production(using_decl, [k_using, type_id, scope, name, semi]);
+        g.production(using_decl, [k_using, k_enum, name, semi]);
     }
-    g.production(using_decl, [k_using, qualified_type, scope, id, semi]);
+    g.production(using_decl, [k_using, k_enum, qualified_type, semi]);
+    g.production(using_decl, [k_using, qualified_type, semi]);
     g.production(using_decl, [k_using, template_type, scope, id, semi]);
+    g.production(
+        using_decl,
+        [
+            k_using,
+            template_type,
+            scope,
+            k_template,
+            template_type,
+            semi,
+        ],
+    );
     g.production(using_decl, [k_using, k_namespace, id, semi]);
     g.production(using_decl, [k_using, k_namespace, qualified_type, semi]);
+    let attr_seq = g.nonterminal("attribute_sequence", false);
+    g.production(attr_seq, [attribute]);
+    g.production(attr_seq, [attr_seq, attribute]);
     g.production(alias, [k_using, id, eq, type_descriptor, semi]);
+    g.production(alias, [k_using, id, attr_seq, eq, type_descriptor, semi]);
     g.production(alias, [k_using, type_id, eq, type_descriptor, semi]);
+    g.production(
+        alias,
+        [k_using, type_id, attr_seq, eq, type_descriptor, semi],
+    );
     for name in [id, type_id] {
         g.production(alias, [k_using, name, eq, conditional_alias_type]);
     }
@@ -1044,12 +1294,12 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
             type_descriptor,
             [k_const, declaration_modifier, primitive, pointers],
         ),
+        g.production_id(type_descriptor, [id, k_const]),
+        g.production_id(type_descriptor, [id, k_const, pointers]),
     ];
     g.production(type_descriptor, [type_spec, andand]);
     g.production(type_descriptor, [id, andand]);
-    for descriptor in [type_spec, id] {
-        g.production(type_descriptor, [descriptor, k_const]);
-    }
+    g.production(type_descriptor, [id, k_const, andand]);
     g.production(type_descriptor, [unresolved_qualified_member_type]);
     g.production(type_descriptor, [unresolved_template_member_type]);
     let unresolved_return_rule = g.production_id(unresolved_return_type, [id]);
@@ -1113,9 +1363,13 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
         [k_struct, class_name, optional_bases, lb, members, rb, semi],
     );
     // Keep the class name at child 1 for both early and late binding.
+    let mut class_declspec_rules = Vec::new();
     for tag in [k_class, k_struct] {
         g.production(annotated_class_key, [tag, declaration_modifier]);
+        g.production(annotated_class_key, [tag, attribute]);
+        class_declspec_rules.push(g.production_id(annotated_class_key, [tag, id, lp, id, rp]));
     }
+    g.production(annotated_class_key, [annotated_class_key, attribute]);
     g.production(
         class,
         [
@@ -1184,15 +1438,50 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
                 semi,
             ],
         );
+        g.production(
+            class,
+            [
+                tag,
+                qualified_type,
+                lt,
+                template_type_arguments,
+                gt,
+                optional_bases,
+                lb,
+                members,
+                rb,
+                semi,
+            ],
+        );
+        g.production(
+            class,
+            [
+                tag,
+                class_name,
+                optional_bases,
+                lb,
+                members,
+                rb,
+                gnu_attribute,
+                semi,
+            ],
+        );
     }
     g.production(optional_bases, []);
     g.production(optional_bases, [bases]);
     g.production(bases, [colon, base]);
     g.production(bases, [bases, comma, base]);
+    let base_core = g.nonterminal("base_class_core", false);
     g.production(base, [id]);
     g.production(base, [type_id]);
     g.production(base, [qualified_type]);
+    g.production(base, [unresolved_qualified_member_type]);
     g.production(base, [template_base]);
+    g.production(base_core, [id]);
+    g.production(base_core, [type_id]);
+    g.production(base_core, [qualified_type]);
+    g.production(base_core, [unresolved_qualified_member_type]);
+    g.production(base_core, [template_base]);
     for name in [id, type_id, qualified_type] {
         g.production(template_base, [name, lt, base_arguments, gt]);
         g.production(template_base, [name, lt, gt]);
@@ -1209,18 +1498,27 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
         g.production(base_arguments, [argument]);
         g.production(base_arguments, [base_arguments, comma, argument]);
     }
-    g.production(base, [k_public, id]);
-    g.production(base, [k_public, type_id]);
-    g.production(base, [k_private, id]);
-    g.production(base, [k_private, type_id]);
-    g.production(base, [k_protected, id]);
-    g.production(base, [k_protected, type_id]);
-    g.production(base, [k_virtual, id]);
-    g.production(base, [k_virtual, type_id]);
-    for visibility in [k_public, k_private, k_protected, k_virtual] {
-        g.production(base, [visibility, qualified_type]);
-        g.production(base, [visibility, template_base]);
+    for base_name in [
+        id,
+        type_id,
+        qualified_type,
+        unresolved_qualified_member_type,
+        template_base,
+    ] {
+        for visibility in [k_public, k_private, k_protected, k_virtual] {
+            g.production(base, [visibility, base_name]);
+            g.production(base_core, [visibility, base_name]);
+        }
+        for visibility in [k_public, k_private, k_protected] {
+            g.production(base, [visibility, k_virtual, base_name]);
+            g.production(base, [k_virtual, visibility, base_name]);
+            g.production(base_core, [visibility, k_virtual, base_name]);
+            g.production(base_core, [k_virtual, visibility, base_name]);
+        }
     }
+    g.production(base, [base_core, ellipsis]);
+    g.production(base, [attribute, base_core]);
+    g.production(base, [attribute, base_core, ellipsis]);
     g.production(members, []);
     g.production(members, [members, member]);
     g.production(member, [access, colon]);
@@ -1250,11 +1548,45 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
             [k_operator, type_descriptor, lp, rp, function_qualifiers],
         ),
     ];
+    let unqualified_conversion = g.nonterminal("unqualified_conversion_definition", false);
+    let unqualified_conversion_decl = g.nonterminal("unqualified_conversion_declaration", false);
+    g.production(unqualified_conversion_decl, [conversion_prototype, semi]);
     g.production(conversion_declaration, [conversion_prototype, semi]);
     g.production(conversion_declaration, [k_explicit, conversion_declaration]);
+    g.production(
+        conversion_declaration,
+        [k_explicit, lp, expr, rp, conversion_declaration],
+    );
     g.production(conversion, [k_explicit, conversion]);
+    g.production(conversion, [k_explicit, lp, expr, rp, conversion]);
     g.production(conversion_declaration, [k_inline, conversion_declaration]);
     g.production(conversion, [k_inline, conversion]);
+    g.production(conversion_declaration, [k_virtual, conversion_declaration]);
+    g.production(conversion, [k_virtual, conversion]);
+    g.production(conversion_declaration, [attribute, conversion_declaration]);
+    g.production(conversion, [attribute, conversion]);
+    let qualified_conversion = g.nonterminal("qualified_conversion_definition", false);
+    let qualified_conversion_rules = [
+        id,
+        type_id,
+        qualified_type,
+        template_type,
+        unresolved_qualified_member_type,
+    ]
+    .map(|prefix| {
+        [
+            g.production_id(
+                qualified_conversion,
+                [prefix, scope, unqualified_conversion],
+            ),
+            g.production_id(
+                conversion_declaration,
+                [prefix, scope, unqualified_conversion_decl],
+            ),
+        ]
+    });
+    g.production(conversion, [qualified_conversion]);
+    g.production(item, [qualified_conversion]);
     for node in [conversion, conversion_declaration] {
         g.production(node, [k_constexpr, node]);
     }
@@ -1273,8 +1605,12 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
             virtual_specifiers,
         ],
     );
-    for function_body in [body, special_function_body] {
+    for function_body in [body, try_stmt, special_function_body] {
         g.production(conversion, [conversion_prototype, function_body]);
+        g.production(
+            unqualified_conversion,
+            [conversion_prototype, function_body],
+        );
     }
     g.production(member, [unresolved_member_declaration]);
     g.production(
@@ -1305,7 +1641,7 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
     g.production(access, [k_protected]);
 
     let primitive_type_rule = g.production_id(type_spec, [primitive]);
-    g.production(type_spec, [elaborated_type]);
+    let elaborated_type_spec_rule = g.production_id(type_spec, [elaborated_type]);
     let mut class_tag_rules = Vec::new();
     for tag in [k_class, k_struct] {
         for (name, class_name_rule) in [id, type_id].into_iter().zip(class_name_rules) {
@@ -1315,7 +1651,13 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
             }
             if name == id {
                 class_tag_rules.push(tag_rule);
-                for lookahead in identifier_tokens.into_iter().chain([type_id]) {
+                for lookahead in identifier_tokens.into_iter().chain([
+                    type_id,
+                    lbracket,
+                    k_attribute,
+                    k_alignas,
+                    scope,
+                ]) {
                     g.allow_conflict(declaration_modifier_rule, tag_rule, lookahead);
                 }
             }
@@ -1334,9 +1676,23 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
     ] {
         g.production(type_spec, [node]);
     }
+    let annotated_union_key = g.nonterminal("annotated_union_key", false);
+    g.production(annotated_union_key, [k_union, attr_seq]);
+    let union_declspec_rule = g.production_id(annotated_union_key, [k_union, id, lp, id, rp]);
+    g.allow_conflict(union_tag_rule, union_declspec_rule, lp);
+    for rule in class_declspec_rules {
+        g.allow_conflict(declaration_modifier_rule, rule, lp);
+        for &tag_rule in &class_tag_rules {
+            g.allow_conflict(tag_rule, rule, lp);
+        }
+    }
     for (name, tag_rule) in [(id, union_tag_rule), (type_id, bound_union_tag_rule)] {
         let union_rule = g.production_id(union_specifier, [k_union, name, lb, members, rb]);
         g.allow_conflict(tag_rule, union_rule, lb);
+        g.production(
+            union_specifier,
+            [annotated_union_key, name, lb, members, rb],
+        );
     }
     let enum_name_rules = [
         g.production_id(enum_name, [id]),
@@ -1397,6 +1753,7 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
     let dependent_type_spec_rule = g.production_id(type_spec, [dependent_type]);
     let decltype_type_spec_rule = g.production_id(type_spec, [decltype_specifier]);
     g.production(decltype_specifier, [k_decltype, lp, expr, rp]);
+    g.production(decltype_specifier, [k_decltype, lp, k_auto, rp]);
     let template_type_spec_rule = g.production_id(type_spec, [template_type]);
     let unresolved_template_member_type_rule =
         g.production_id(unresolved_template_member_type, [template_type, scope, id]);
@@ -1426,7 +1783,41 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
     let qualified_type_spec_rule = g.production_id(type_spec, [qualified_type]);
     g.production(type_spec, [unresolved_type]);
     g.production(type_spec, [k_auto]);
+    let constrained_auto_rules = [type_id, qualified_type, template_type]
+        .map(|constraint| g.production_id(type_spec, [constraint, k_auto]));
     g.production(type_spec, [k_const, type_spec]);
+    let post_const_prim_rule = g.production_id(type_spec, [primitive, k_const]);
+    let post_static_prim_rule = g.production_id(type_spec, [primitive, k_static]);
+    let post_inline_prim_rule = g.production_id(type_spec, [primitive, k_inline]);
+    let post_si_prim_rule = g.production_id(type_spec, [primitive, k_static, k_inline]);
+    let post_is_prim_rule = g.production_id(type_spec, [primitive, k_inline, k_static]);
+    g.commit_shift(primitive_type_rule, post_const_prim_rule, k_const);
+    g.commit_shift(primitive_type_rule, post_static_prim_rule, k_static);
+    g.commit_shift(primitive_type_rule, post_inline_prim_rule, k_inline);
+    g.commit_shift(primitive_type_rule, post_si_prim_rule, k_static);
+    g.commit_shift(primitive_type_rule, post_is_prim_rule, k_inline);
+    g.commit_shift(post_inline_prim_rule, post_is_prim_rule, k_static);
+    g.commit_shift(post_static_prim_rule, post_si_prim_rule, k_inline);
+    let post_const_type_id_rule = g.production_id(type_spec, [type_id, k_const]);
+    let post_const_template_rule = g.production_id(type_spec, [template_type, k_const]);
+    let post_const_qualified_rule = g.production_id(type_spec, [qualified_type, k_const]);
+    let post_const_decltype_rule = g.production_id(type_spec, [decltype_specifier, k_const]);
+    g.commit_shift(known_type_rule, post_const_type_id_rule, k_const);
+    g.commit_shift(template_type_spec_rule, post_const_template_rule, k_const);
+    g.commit_shift(qualified_type_spec_rule, post_const_qualified_rule, k_const);
+    g.commit_shift(decltype_type_spec_rule, post_const_decltype_rule, k_const);
+    g.commit_shift(known_type_rule, constrained_auto_rules[0], k_auto);
+    g.commit_shift(qualified_type_spec_rule, constrained_auto_rules[1], k_auto);
+    g.commit_shift(template_type_spec_rule, constrained_auto_rules[2], k_auto);
+    g.production(type_spec, [k_atomic, type_spec]);
+    g.production(type_spec, [k_restrict, type_spec]);
+    g.production(declaration, [type_spec, gnu_attribute, semi]);
+    g.production(declaration, [k_mutable, declaration]);
+    g.production(parameter, [k_const, declaration_modifier, k_auto, pointers]);
+    g.production(
+        parameter,
+        [k_const, declaration_modifier, k_auto, declarator],
+    );
     let template_type_rule = g.production_id(template_type, [id, lt, template_type_arguments, gt]);
     let empty_template_type_rule = g.production_id(template_type, [id, lt, gt]);
     let bound_template_type_rule =
@@ -1441,8 +1832,32 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
     let unresolved_const_type_rule = g.production_id(unresolved_type, [k_const, id]);
     g.production(dependent_type, [k_typename, type_id, scope, id]);
     g.production(dependent_type, [k_typename, template_type, scope, id]);
-    g.production(dependent_type, [k_typename, decltype_specifier, scope, id]);
+    let dep_decltype_rule =
+        g.production_id(dependent_type, [k_typename, decltype_specifier, scope, id]);
+    let dep_template_chain = g.nonterminal("dependent_template_chain", false);
+    let dep_chain_id = g.production_id(dep_template_chain, [id, scope, k_template, template_type]);
+    let dep_chain_type_id = g.production_id(
+        dep_template_chain,
+        [type_id, scope, k_template, template_type],
+    );
+    let dep_chain_qual = g.production_id(
+        dep_template_chain,
+        [qualified_type, scope, k_template, template_type],
+    );
+    let dep_chain_rec_t = g.production_id(
+        dep_template_chain,
+        [dep_template_chain, scope, k_template, template_type],
+    );
+    let dep_type_tn_chain = g.production_id(dependent_type, [k_typename, dep_template_chain]);
     let nested_dependent_type_rule = g.production_id(dependent_type, [dependent_type, scope, id]);
+    g.production(
+        dependent_type,
+        [dependent_type, scope, k_template, template_type],
+    );
+    g.allow_conflict(dep_type_tn_chain, dep_chain_rec_t, scope);
+    g.allow_conflict(known_type_rule, dep_chain_type_id, scope);
+    g.allow_conflict(qualified_type_spec_rule, dep_chain_qual, scope);
+    g.allow_conflict(decltype_type_spec_rule, dep_decltype_rule, scope);
     for t in [
         k_void, k_bool, k_char, k_wchar, k_short, k_int, k_long, k_float, k_double, k_signed,
         k_unsigned,
@@ -1463,22 +1878,85 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
     let empty_bound_template_value_init_rule =
         g.production_id(value_init, [type_id, lt, gt, lp, rp]);
     g.production(primitive, [k_bitint, lp, conditional, rp]);
+    let multi_prim = g.nonterminal("multi_word_primitive", false);
     for sign in [k_signed, k_unsigned] {
         g.production(primitive, [sign, k_bitint, lp, conditional, rp]);
         for integer in [k_char, k_short, k_int, k_long] {
             g.production(primitive, [sign, integer]);
+            g.production(multi_prim, [sign, integer]);
             g.production(keyword_macro_arg, [sign, integer]);
         }
+        g.production(primitive, [sign, k_short, k_int]);
+        g.production(multi_prim, [sign, k_short, k_int]);
+        g.production(primitive, [sign, k_long, k_int]);
+        g.production(multi_prim, [sign, k_long, k_int]);
         g.production(primitive, [sign, k_long, k_long]);
+        g.production(multi_prim, [sign, k_long, k_long]);
+        g.production(primitive, [sign, k_long, k_long, k_int]);
+        g.production(multi_prim, [sign, k_long, k_long, k_int]);
         g.production(keyword_macro_arg, [sign, k_long, k_long]);
     }
+    g.production(primitive, [k_short, k_int]);
+    g.production(multi_prim, [k_short, k_int]);
+    g.production(multi_prim, [k_short, k_short]);
+    g.production(primitive, [k_long, k_int]);
+    g.production(multi_prim, [k_long, k_int]);
     g.production(primitive, [k_long, k_long]);
+    g.production(multi_prim, [k_long, k_long]);
+    g.production(primitive, [k_long, k_long, k_int]);
+    g.production(multi_prim, [k_long, k_long, k_int]);
+    g.production(multi_prim, [k_unsigned, k_unsigned, k_short]);
+    g.production(multi_prim, [k_signed, k_signed, k_short]);
+    g.production(multi_prim, [k_signed, k_signed, k_unsigned]);
     g.production(keyword_macro_arg, [k_long, k_long]);
     g.production(primitive, [k_long, k_double]);
     g.production(keyword_macro_arg, [k_long, k_double]);
     for name in [id, type_id] {
         g.production(type_definition, [k_typedef, type_spec, name, semi]);
     }
+    g.production(complex_typedef, [k_typedef, type_spec, pointers, id, semi]);
+    g.production(
+        complex_typedef,
+        [k_typedef, type_spec, id, pointers, id, semi],
+    );
+    g.production(complex_typedef, [k_typedef, type_spec, prototype, semi]);
+    g.production(
+        complex_typedef,
+        [k_typedef, type_spec, id, comma, declarators, semi],
+    );
+    g.production(
+        complex_typedef,
+        [k_typedef, type_spec, id, gnu_attribute, semi],
+    );
+    g.production(
+        complex_typedef,
+        [
+            k_typedef, type_spec, id, lbracket, lbracket, args, rbracket, rbracket, semi,
+        ],
+    );
+    g.production(
+        complex_typedef,
+        [k_typedef, k_struct, id, lb, members, rb, declarators, semi],
+    );
+    g.production(
+        complex_typedef,
+        [
+            k_typedef,
+            k_struct,
+            type_id,
+            lb,
+            members,
+            rb,
+            declarators,
+            semi,
+        ],
+    );
+    g.production(complex_typedef, [k_typedef, multi_prim, semi]);
+    g.production(complex_typedef, [k_extension, complex_typedef]);
+    g.production(item, [k_extension, type_definition]);
+    g.production(non_control_statement, [k_extension, type_definition]);
+    g.production(non_control_statement, [complex_typedef]);
+    g.production(member, [complex_typedef]);
     g.production(declaration, [type_spec, declarators, semi]);
     g.production(
         declaration,
@@ -1542,6 +2020,7 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
     }
     g.production(declaration, [type_spec, semi]);
     g.production(declaration, [type_spec, operator_prototype, semi]);
+    g.production(declaration, [type_spec, pointers, operator_prototype, semi]);
     g.production(
         declaration,
         [unresolved_return_type, operator_prototype, semi],
@@ -1588,6 +2067,8 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
         [k_static, unresolved_pointer_declaration],
     );
     g.production(declaration, [k_extern, declaration]);
+    g.production(declaration, [k_extension, declaration]);
+    g.production(declaration, [k_thread, declaration]);
     g.production(declaration, [k_inline, declaration]);
     g.production(declaration, [k_constexpr, declaration]);
     g.production(declaration, [k_constexpr, class]);
@@ -1598,23 +2079,61 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
     g.production(declaration, [k_virtual, declaration]);
     g.production(declaration, [attribute, declaration]);
     g.production(static_assert, [k_static_assert, lp, assign, rp, semi]);
-    for message in [string, concatenated_string] {
+    for message in [string, raw_string, concatenated_string] {
         g.production(
             static_assert,
             [k_static_assert, lp, assign, comma, message, rp, semi],
         );
     }
-    g.production(attribute, [k_attribute, lp, lp, args, rp, rp]);
-    g.production(attribute, [lbracket, lbracket, args, rbracket, rbracket]);
-    g.production(attribute, [lbracket, lbracket, rbracket, rbracket]);
-    g.production(annotation, [eq, conditional]);
+    g.production(gnu_attribute, [k_attribute, lp, lp, args, rp, rp]);
     g.production(
-        attribute,
-        [lbracket, lbracket, annotation, rbracket, rbracket],
+        gnu_attribute,
+        [k_attribute, lp, lp, structured_macro_args, rp, rp],
     );
+    g.production(attribute, [gnu_attribute]);
+    g.production(attribute, [k_alignas, lp, assign, rp]);
+    g.production(attribute, [k_alignas, lp, type_spec, rp]);
+    g.production(attribute, [k_alignas, lp, type_spec, pointers, rp]);
+    let cpp_attr_rules = [
+        g.production_id(attribute, [lbracket, lbracket, args, rbracket, rbracket]),
+        g.production_id(
+            attribute,
+            [
+                lbracket,
+                lbracket,
+                structured_macro_args,
+                rbracket,
+                rbracket,
+            ],
+        ),
+        g.production_id(attribute, [lbracket, lbracket, rbracket, rbracket]),
+        g.production_id(
+            attribute,
+            [lbracket, lbracket, annotation, rbracket, rbracket],
+        ),
+    ];
+    g.production(annotation, [eq, conditional]);
     g.production(declarators, [init_decl]);
     g.production(declarators, [declarators, comma, init_decl]);
     g.production(init_decl, [declarator]);
+    g.production(init_decl, [id, gnu_attribute]);
+    let attr_init_decl_rule = g.production_id(
+        init_decl,
+        [id, lbracket, lbracket, args, rbracket, rbracket],
+    );
+    g.production(
+        declaration,
+        [
+            type_spec, id, lbracket, lbracket, args, rbracket, rbracket, parameters, semi,
+        ],
+    );
+    let bitfield_decls = g.nonterminal("bitfield_declarator_list", false);
+    let bitfield_decl = g.nonterminal("bitfield_declarator", false);
+    g.production(bitfield_decl, [declarator, colon, conditional]);
+    g.production(bitfield_decls, [bitfield_decl]);
+    g.production(bitfield_decls, [bitfield_decls, comma, bitfield_decl]);
+    g.production(bitfield_decls, [bitfield_decls, comma, init_decl]);
+    g.production(member, [type_spec, bitfield_decls, semi]);
     g.production(init_decl, [declarator, eq, assign]);
     g.production(init_decl, [declarator, eq, macro_string]);
     g.production(init_decl, [declarator, initializer]);
@@ -1687,6 +2206,10 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
     );
     g.production(initializer_designator, [dot, id]);
     g.production(initializer_designator, [initializer_designator, dot, id]);
+    g.production(
+        initializer_designator,
+        [initializer_designator, lbracket, conditional, rbracket],
+    );
     let declarator_identifier_rule = g.production_id(declarator, [id]);
     g.production(
         structured_binding,
@@ -1703,6 +2226,7 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
     let pointer_declarator_rule = g.production_id(declarator, [pointers, id]);
     let rvalue_declarator_rule = g.production_id(declarator, [andand, id]);
     g.production(declarator, [declarator, lbracket, conditional, rbracket]);
+    g.production(declarator, [declarator, lbracket, star, rbracket]);
     g.production(declarator, [declarator, lbracket, rbracket]);
     let declarator_function_rule = g.production_id(declarator, [prototype]);
     let grouped_declarator_rule = g.production_id(declarator, [parenthesized_declarator]);
@@ -1715,8 +2239,10 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
     g.production(parenthesized_declarator, [lp, declarator, rp]);
     let pointer_star_rule = g.production_id(pointers, [star]);
     let pointer_amp_rule = g.production_id(pointers, [amp]);
-    let qualified_pointer_star_rule = g.production_id(pointers, [star, pointer_qualifier]);
+    g.production(pointers, [pointers, pointer_qualifier]);
     g.production(pointer_qualifier, [k_const]);
+    g.production(pointer_qualifier, [k_restrict]);
+    g.production(pointer_qualifier, [k_ms_ptr]);
     let recursive_pointer_star_rule = g.production_id(pointers, [pointers, star]);
     let recursive_pointer_amp_rule = g.production_id(pointers, [pointers, amp]);
     g.production(pointers, [member_pointer]);
@@ -1739,6 +2265,7 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
     g.production(parameter, [attribute, parameter]);
     for parameter_type in [type_spec, unresolved_parameter_type] {
         g.production(parameter, [parameter_type, variadic_declarator]);
+        g.production(parameter, [parameter_type, ellipsis]);
     }
     g.production(variadic_declarator, [ellipsis, id]);
     g.production(variadic_declarator, [pointers, ellipsis, id]);
@@ -1747,13 +2274,14 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
     let unnamed_parameter_rule = g.production_id(parameter, [type_spec]);
     let unnamed_pointer_parameter_rule = g.production_id(parameter, [type_spec, pointers]);
     g.production(parameter, [unresolved_parameter_type, pointers]);
+    g.production(parameter, [unresolved_parameter_type, andand]);
     g.production(parameter, [type_spec, andand]);
     let qualified_type_rule = g.production_id(qualified_type, [id, scope, id]);
     let nested_qualified_type_rule = g.production_id(qualified_type, [qualified_type, scope, id]);
     let bound_qualified_type_rule = g.production_id(qualified_type, [id, scope, type_id]);
     let nested_bound_qualified_type_rule =
         g.production_id(qualified_type, [qualified_type, scope, type_id]);
-    for rule in class_tag_rules {
+    for &rule in &class_tag_rules {
         g.allow_conflict(rule, qualified_type_rule, scope);
     }
     g.allow_conflict(enum_name_rules[0], qualified_type_rule, scope);
@@ -1775,20 +2303,73 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
         [lambda_capture_items, comma, lambda_capture],
     );
     g.production(lambda_capture, [id]);
+    g.production(lambda_capture, [id, ellipsis]);
+    g.production(lambda_capture, [id, eq, assign]);
+    g.production(lambda_capture, [ellipsis, id, eq, assign]);
     g.production(lambda_capture, [amp, id]);
+    g.production(lambda_capture, [amp, id, ellipsis]);
+    g.production(lambda_capture, [amp, id, eq, assign]);
+    g.production(lambda_capture, [amp, ellipsis, id, eq, assign]);
     g.production(lambda_capture, [k_this]);
+    g.production(lambda_capture, [star, k_this]);
+    let lambda_specs = g.nonterminal("lambda_specifiers", false);
+    g.production(lambda_specs, [k_mutable]);
+    g.production(lambda_specs, [trailing_return]);
+    g.production(lambda_specs, [k_mutable, trailing_return]);
+    g.production(lambda_specs, [requires_clause]);
+    g.production(lambda_specs, [k_mutable, requires_clause]);
     g.production(optional_lambda_parameters, []);
     g.production(optional_lambda_parameters, [parameters]);
-    g.production(
-        lambda,
-        [
-            lbracket,
-            lambda_captures,
-            rbracket,
-            optional_lambda_parameters,
-            body,
-        ],
-    );
+    let lambda_rules = [
+        g.production_id(
+            lambda,
+            [
+                lbracket,
+                lambda_captures,
+                rbracket,
+                optional_lambda_parameters,
+                body,
+            ],
+        ),
+        g.production_id(
+            lambda,
+            [
+                lbracket,
+                lambda_captures,
+                rbracket,
+                optional_lambda_parameters,
+                lambda_specs,
+                body,
+            ],
+        ),
+        g.production_id(
+            lambda,
+            [
+                lbracket,
+                lambda_captures,
+                rbracket,
+                lt,
+                template_parameters,
+                gt,
+                optional_lambda_parameters,
+                body,
+            ],
+        ),
+        g.production_id(
+            lambda,
+            [
+                lbracket,
+                lambda_captures,
+                rbracket,
+                lt,
+                template_parameters,
+                gt,
+                optional_lambda_parameters,
+                lambda_specs,
+                body,
+            ],
+        ),
+    ];
     let template_declarator_rule =
         g.production_id(template_declarator, [id, lt, template_type_arguments, gt]);
     let bound_template_declarator_rule = g.production_id(
@@ -1871,9 +2452,28 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
             std::iter::once(literal_operator_id).chain(tail),
         ));
     }
+    let throw_spec = g.nonterminal("throw_specifier", false);
+    let throw_type_list = g.nonterminal("throw_type_list", false);
+    g.production(throw_spec, [k_throw, lp, rp]);
+    g.production(throw_spec, [k_throw, lp, throw_type_list, rp]);
+    g.production(throw_type_list, [type_descriptor]);
+    g.production(throw_type_list, [throw_type_list, comma, type_descriptor]);
     g.production(function_qualifiers, [k_const]);
     g.production(function_qualifiers, [noexcept_specifier]);
+    g.production(function_qualifiers, [throw_spec]);
+    g.production(function_qualifiers, [requires_clause]);
     g.production(function_qualifiers, [k_const, noexcept_specifier]);
+    g.production(function_qualifiers, [k_const, throw_spec]);
+    g.production(function_qualifiers, [k_const, requires_clause]);
+    g.production(function_qualifiers, [gnu_attribute]);
+    g.production(function_qualifiers, [function_qualifiers, gnu_attribute]);
+    for asm_str in [string, concatenated_string] {
+        g.production(function_qualifiers, [k_asm_ext, lp, asm_str, rp]);
+        g.production(
+            function_qualifiers,
+            [function_qualifiers, k_asm_ext, lp, asm_str, rp],
+        );
+    }
     for reference in [amp, andand] {
         g.production(function_qualifiers, [reference]);
         g.production(function_qualifiers, [k_const, reference]);
@@ -1890,7 +2490,10 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
     );
     // Raw names keep override and final on their explicit qualifier paths.
     let plain_function_attribute_rule = g.production_id(function_attribute_macro, [raw_id]);
-    for lookahead in identifier_tokens.into_iter().chain([type_id, scope]) {
+    for lookahead in identifier_tokens
+        .into_iter()
+        .chain([type_id, scope, k_auto, k_decltype])
+    {
         g.allow_conflict(
             identifier_rules[0],
             plain_function_attribute_rule,
@@ -1947,6 +2550,7 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
     g.production(trailing_return, [arrow, type_descriptor]);
     let deleted_function_rule = g.production_id(special_function_body, [eq, k_delete, semi]);
     let defaulted_function_rule = g.production_id(special_function_body, [eq, k_default, semi]);
+    g.production(special_function_body, [eq, number, semi]);
     g.production(special_function_body, [macro_definition]);
     for function_body in [body, try_stmt, special_function_body] {
         g.production(function, [type_spec, prototype, function_body]);
@@ -2029,6 +2633,18 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
             constructor,
             [name, parameters, constructor_initializers, body],
         );
+        g.production(
+            constructor,
+            [
+                name,
+                parameters,
+                k_try,
+                constructor_initializers,
+                body,
+                catch_handlers,
+            ],
+        );
+        g.production(constructor, [name, parameters, try_stmt]);
         g.production(constructor, [name, parameters, noexcept_specifier, body]);
         g.production(
             constructor,
@@ -2054,7 +2670,12 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
             ]
         });
     g.production(constructor, [attribute, constructor]);
+    g.production(
+        constructor_declaration,
+        [attribute, constructor_declaration],
+    );
     g.production(constructor, [k_explicit, constructor]);
+    g.production(constructor, [k_explicit, lp, expr, rp, constructor]);
     g.production(constructor, [k_explicit, declaration_modifier, constructor]);
     g.production(constructor, [k_constexpr, constructor]);
     g.production(constructor, [k_inline, constructor]);
@@ -2064,6 +2685,10 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
     g.production(
         constructor_declaration,
         [k_explicit, constructor_declaration],
+    );
+    g.production(
+        constructor_declaration,
+        [k_explicit, lp, expr, rp, constructor_declaration],
     );
     g.production(
         constructor_declaration,
@@ -2102,11 +2727,26 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
     for name in [id, type_id, template_type, qualified_type] {
         g.production(member_initializer, [name, lp, rp]);
         g.production(member_initializer, [name, initializer]);
+        g.production(
+            member_initializer,
+            [name, parenthesized_initializer, ellipsis],
+        );
+        g.production(member_initializer, [name, initializer, ellipsis]);
     }
+    g.production(member_initializer, [dep_template_chain, scope, id, lp, rp]);
+    g.production(
+        member_initializer,
+        [dep_template_chain, scope, id, parenthesized_initializer],
+    );
+    g.production(
+        member_initializer,
+        [dep_template_chain, scope, id, initializer],
+    );
     for op in [
         plus, minus, star, slash, percent, eq, eqeq, neq, lt, gt, lte, gte, spaceship, shl, shr,
         amp, pipe, caret, bang, tilde, inc, dec, plus_eq, minus_eq, mul_eq, div_eq, andand, oror,
-        arrow, arrow_star, comma, k_co_await,
+        arrow, arrow_star, comma, k_co_await, k_and, k_or, k_not, k_not_eq, k_and_eq, k_or_eq,
+        k_xor, k_xor_eq, k_bitand, k_bitor, k_compl,
     ]
     .into_iter()
     .chain(replacement_operators[..6].iter().copied())
@@ -2123,13 +2763,30 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
         let array_rule = g.production_id(operator_name, [keyword, lbracket, rbracket]);
         g.allow_conflict(scalar_rule, array_rule, lbracket);
     }
+    let switch_statements = g.nonterminal("switch_statement_list", false);
+    let switch_statement_seq = g.nonterminal("switch_statement_sequence", false);
+    let switch_stmt_item = g.nonterminal("switch_statement_item", false);
+    let empty_switch_statements_rule = g.production_id(switch_statements, []);
+    let seq_switch_statements_rule = g.production_id(switch_statements, [switch_statement_seq]);
+    g.production(switch_statement_seq, [switch_stmt_item]);
+    g.production(
+        switch_statement_seq,
+        [switch_statement_seq, switch_stmt_item],
+    );
+    let case_stmt = g.nonterminal("case_labeled_statement", false);
+    g.production(case_stmt, [k_case, expr, colon, statement]);
+    g.production(case_stmt, [k_default, colon, statement]);
     let body_rule = g.production_id(body, [lb, statements, rb]);
     let empty_statements_rule = g.production_id(statements, []);
     g.production(statements, [statement_sequence]);
     g.production(statement_sequence, [statement]);
     g.production(statement_sequence, [statement_sequence, statement]);
+    g.production(statement_sequence, [case_stmt]);
+    g.production(statement_sequence, [statement_sequence, case_stmt]);
     g.production(statement, [matched_statement]);
     g.production(statement, [unmatched_statement]);
+    g.production(switch_stmt_item, [matched_statement]);
+    g.production(switch_stmt_item, [unmatched_statement]);
     g.production(matched_statement, [non_control_statement]);
     g.production(matched_statement, [if_stmt]);
     g.production(matched_statement, [while_stmt]);
@@ -2147,6 +2804,28 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
             [name, colon, unmatched_statement],
         );
         g.production(goto_stmt, [k_goto, name, semi]);
+    }
+    for target in [
+        if_stmt,
+        while_stmt,
+        for_stmt,
+        switch_stmt,
+        return_stmt,
+        goto_stmt,
+        expr_stmt,
+        do_stmt,
+        labeled_statement,
+        body,
+    ] {
+        g.production(matched_statement, [attribute, target]);
+    }
+    for target in [
+        unmatched_if,
+        unmatched_while,
+        unmatched_for,
+        unmatched_labeled_statement,
+    ] {
+        g.production(unmatched_statement, [attribute, target]);
     }
     let body_statement_rule = g.production_id(non_control_statement, [body]);
     g.production(non_control_statement, [macro_statement]);
@@ -2192,7 +2871,65 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
     g.production(non_control_statement, [k_break, semi]);
     g.production(non_control_statement, [k_continue, semi]);
     g.production(expr_stmt, [expr, semi]);
+    g.production(expr_stmt, [macro_string, semi]);
     g.production(expr_stmt, [semi]);
+    let paren_expr = g.nonterminal("parenthesized_expression", false);
+    g.production(paren_expr, [lp, expr, rp]);
+    let asm_operand = g.nonterminal("gnu_asm_operand", false);
+    let asm_operands = g.nonterminal("gnu_asm_operands", false);
+    let asm_opt_operands = g.nonterminal("gnu_asm_opt_operands", false);
+    let asm_clobbers = g.nonterminal("gnu_asm_clobbers", false);
+    let asm_str_lit = g.nonterminal("gnu_asm_string", false);
+    g.production(asm_str_lit, [string]);
+    g.production(asm_str_lit, [concatenated_string]);
+    g.production(asm_operand, [asm_str_lit, lp, expr, rp]);
+    g.production(asm_operand, [asm_str_lit, lp, paren_expr, id, rp]);
+    g.production(
+        asm_operand,
+        [lbracket, id, rbracket, asm_str_lit, lp, expr, rp],
+    );
+    g.production(
+        asm_operand,
+        [lbracket, id, rbracket, asm_str_lit, lp, paren_expr, id, rp],
+    );
+    g.production(asm_operands, [asm_operand]);
+    g.production(asm_operands, [asm_operands, comma, asm_operand]);
+    g.production(asm_opt_operands, []);
+    g.production(asm_opt_operands, [asm_operands]);
+    g.production(asm_clobbers, [asm_str_lit]);
+    g.production(asm_clobbers, [asm_clobbers, comma, asm_str_lit]);
+    for asm_head in [vec![id, id], vec![k_asm_ext], vec![k_asm_ext, id]] {
+        let mut s1 = asm_head.clone();
+        s1.extend([lp, asm_str_lit, colon, asm_opt_operands, rp, semi]);
+        g.production(asm_stmt, s1);
+        let mut s2 = asm_head.clone();
+        s2.extend([
+            lp,
+            asm_str_lit,
+            colon,
+            asm_opt_operands,
+            colon,
+            asm_opt_operands,
+            rp,
+            semi,
+        ]);
+        g.production(asm_stmt, s2);
+        let mut s3 = asm_head;
+        s3.extend([
+            lp,
+            asm_str_lit,
+            colon,
+            asm_opt_operands,
+            colon,
+            asm_opt_operands,
+            colon,
+            asm_clobbers,
+            rp,
+            semi,
+        ]);
+        g.production(asm_stmt, s3);
+    }
+    g.production(non_control_statement, [asm_stmt]);
     g.production(return_stmt, [k_return, semi]);
     g.production(return_stmt, [k_return, expr, semi]);
     g.production(return_stmt, [k_return, initializer, semi]);
@@ -2232,6 +2969,36 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
     g.production(
         preprocessor_else,
         [preprocessor_else_directive, preprocessor_else],
+    );
+    g.production(
+        if_stmt,
+        [
+            if_prefix,
+            lp,
+            for_initializer,
+            condition,
+            rp,
+            matched_statement,
+            k_else,
+            matched_statement,
+        ],
+    );
+    g.production(
+        unmatched_if,
+        [if_prefix, lp, for_initializer, condition, rp, statement],
+    );
+    g.production(
+        unmatched_if,
+        [
+            if_prefix,
+            lp,
+            for_initializer,
+            condition,
+            rp,
+            matched_statement,
+            k_else,
+            unmatched_statement,
+        ],
     );
     g.production(
         if_stmt,
@@ -2281,6 +3048,7 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
         ],
     );
     g.production(for_initializer, [declaration]);
+    g.production(for_initializer, [alias]);
     g.production(for_initializer, [bound_member_declaration]);
     g.production(for_initializer, [unresolved_pointer_declaration]);
     g.production(for_initializer, [opt_expr, semi]);
@@ -2300,38 +3068,127 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
     for binding in [declarator, structured_binding] {
         g.production(range_declaration, [type_spec, binding]);
     }
-    g.production(
-        for_stmt,
-        [
-            k_for,
-            lp,
-            range_declaration,
-            colon,
-            expr,
-            rp,
-            matched_statement,
-        ],
-    );
-    g.production(
-        unmatched_for,
-        [
-            k_for,
-            lp,
-            range_declaration,
-            colon,
-            expr,
-            rp,
-            unmatched_statement,
-        ],
-    );
+    g.production(range_declaration, [id, id]);
+    g.production(range_declaration, [id, pointers, id]);
+    let range_rvalue_rule = g.production_id(range_declaration, [id, andand, id]);
+    for range_expr in [expr, initializer] {
+        g.production(
+            for_stmt,
+            [
+                k_for,
+                lp,
+                range_declaration,
+                colon,
+                range_expr,
+                rp,
+                matched_statement,
+            ],
+        );
+        g.production(
+            unmatched_for,
+            [
+                k_for,
+                lp,
+                range_declaration,
+                colon,
+                range_expr,
+                rp,
+                unmatched_statement,
+            ],
+        );
+        g.production(
+            for_stmt,
+            [
+                k_for,
+                lp,
+                for_initializer,
+                range_declaration,
+                colon,
+                range_expr,
+                rp,
+                matched_statement,
+            ],
+        );
+        g.production(
+            unmatched_for,
+            [
+                k_for,
+                lp,
+                for_initializer,
+                range_declaration,
+                colon,
+                range_expr,
+                rp,
+                unmatched_statement,
+            ],
+        );
+    }
     g.production(
         switch_stmt,
         [k_switch, lp, condition, rp, lb, switch_sections, rb],
     );
-    g.production(switch_sections, []);
+    g.production(
+        switch_stmt,
+        [
+            k_switch,
+            lp,
+            condition,
+            rp,
+            lb,
+            switch_statement_seq,
+            switch_sections,
+            rb,
+        ],
+    );
+    let empty_switch_sections_rule = g.production_id(switch_sections, []);
     g.production(switch_sections, [switch_sections, switch_section]);
-    g.production(switch_section, [k_case, expr, colon, statements]);
-    g.production(switch_section, [k_default, colon, statements]);
+    g.production(switch_section, [k_case, expr, colon, switch_statements]);
+    let attr_case_rule = g.production_id(
+        switch_section,
+        [
+            lbracket,
+            lbracket,
+            args,
+            rbracket,
+            rbracket,
+            k_case,
+            expr,
+            colon,
+            switch_statements,
+        ],
+    );
+    g.production(switch_section, [k_default, colon, switch_statements]);
+    let attr_default_rule = g.production_id(
+        switch_section,
+        [
+            lbracket,
+            lbracket,
+            args,
+            rbracket,
+            rbracket,
+            k_default,
+            colon,
+            switch_statements,
+        ],
+    );
+    for switch_red in [
+        empty_switch_sections_rule,
+        empty_switch_statements_rule,
+        seq_switch_statements_rule,
+    ] {
+        for shift in cpp_attr_rules
+            .into_iter()
+            .chain(lambda_rules)
+            .chain([attr_case_rule, attr_default_rule])
+        {
+            g.allow_conflict(switch_red, shift, lbracket);
+        }
+    }
+    for attr_rule in [attr_case_rule, attr_default_rule] {
+        g.allow_conflict(cpp_attr_rules[0], attr_rule, rbracket);
+        g.allow_conflict(cpp_attr_rules[0], attr_rule, k_case);
+        g.allow_conflict(cpp_attr_rules[0], attr_rule, k_default);
+    }
     g.production(opt_expr, []);
     g.production(opt_expr, [expr]);
 
@@ -2347,9 +3204,11 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
     }
     g.production(co_yield_expr, [k_co_yield, assign]);
     g.production(co_yield_expr, [k_co_yield, initializer]);
-    for oper in [eq, plus_eq, minus_eq, mul_eq, div_eq]
-        .into_iter()
-        .chain(replacement_operators[..6].iter().copied())
+    for oper in [
+        eq, plus_eq, minus_eq, mul_eq, div_eq, k_and_eq, k_or_eq, k_xor_eq,
+    ]
+    .into_iter()
+    .chain(replacement_operators[..6].iter().copied())
     {
         g.production(assign, [unary, oper, initializer_clause]);
     }
@@ -2359,17 +3218,27 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
         [logical_or, question, expr, colon, conditional],
     );
     g.production(logical_or, [logical_and]);
-    g.production(logical_or, [logical_or, oror, logical_and]);
+    for oper in [oror, k_or] {
+        g.production(logical_or, [logical_or, oper, logical_and]);
+    }
     g.production(logical_and, [bitwise_or]);
-    g.production(logical_and, [logical_and, andand, bitwise_or]);
+    for oper in [andand, k_and] {
+        g.production(logical_and, [logical_and, oper, bitwise_or]);
+    }
     g.production(bitwise_or, [bitwise_xor]);
-    g.production(bitwise_or, [bitwise_or, pipe, bitwise_xor]);
+    for oper in [pipe, k_bitor] {
+        g.production(bitwise_or, [bitwise_or, oper, bitwise_xor]);
+    }
     g.production(bitwise_xor, [bitwise_and]);
-    g.production(bitwise_xor, [bitwise_xor, caret, bitwise_and]);
+    for oper in [caret, k_xor] {
+        g.production(bitwise_xor, [bitwise_xor, oper, bitwise_and]);
+    }
     g.production(bitwise_and, [equality]);
-    g.production(bitwise_and, [bitwise_and, amp, equality]);
+    for oper in [amp, k_bitand] {
+        g.production(bitwise_and, [bitwise_and, oper, equality]);
+    }
     g.production(equality, [relational]);
-    for oper in [eqeq, neq] {
+    for oper in [eqeq, neq, k_not_eq] {
         g.production(equality, [equality, oper, relational]);
     }
     g.production(relational, [comparison]);
@@ -2401,12 +3270,12 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
         ("template_shift_expression", vec![shl]),
         ("template_comparison_expression", vec![spaceship]),
         ("template_relational_expression", vec![lt, lte, gte]),
-        ("template_equality_expression", vec![eqeq, neq]),
-        ("template_bitwise_and_expression", vec![amp]),
-        ("template_bitwise_xor_expression", vec![caret]),
-        ("template_bitwise_or_expression", vec![pipe]),
-        ("template_logical_and_expression", vec![andand]),
-        ("template_logical_or_expression", vec![oror]),
+        ("template_equality_expression", vec![eqeq, neq, k_not_eq]),
+        ("template_bitwise_and_expression", vec![amp, k_bitand]),
+        ("template_bitwise_xor_expression", vec![caret, k_xor]),
+        ("template_bitwise_or_expression", vec![pipe, k_bitor]),
+        ("template_logical_and_expression", vec![andand, k_and]),
+        ("template_logical_or_expression", vec![oror, k_or]),
     ] {
         let level = g.nonterminal(name, true);
         g.production(level, [template_operand]);
@@ -2434,12 +3303,28 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
         g.production(reflection_expr, [reflection_operator, name]);
     }
     g.production(unary, [c_style_cast]);
+    let mut compound_lit_rules = Vec::new();
     let c_style_cast_rules = [primitive, type_id].map(|cast_type| {
         let rule = g.production_id(c_style_cast, [lp, cast_type, rp, unary]);
         g.production(c_style_cast, [lp, cast_type, pointers, rp, unary]);
-        g.production(construction, [lp, cast_type, rp, initializer]);
+        compound_lit_rules.push(g.production_id(construction, [lp, cast_type, rp, initializer]));
         rule
     });
+    let cast_pointers = g.nonterminal("cast_pointer_list", false);
+    let cast_ptr_star = g.production_id(cast_pointers, [star]);
+    let cast_ptr_amp = g.production_id(cast_pointers, [amp]);
+    g.production(cast_pointers, [cast_pointers, star]);
+    g.production(cast_pointers, [cast_pointers, amp]);
+    g.production(cast_pointers, [cast_pointers, pointer_qualifier]);
+    g.production(c_style_cast, [lp, k_const, id, cast_pointers, rp, unary]);
+    g.production(c_style_cast, [lp, id, cast_pointers, rp, unary]);
+    let elaborated_compound_lit_rule =
+        g.production_id(construction, [lp, elaborated_type, rp, initializer]);
+    g.production(
+        construction,
+        [lp, primitive, k_const, lbracket, rbracket, rp, initializer],
+    );
+    g.production(construction, [lp, expr, rp, initializer]);
     g.production(unary, [sizeof_expr]);
     g.production(unary, [new_expr]);
     g.production(unary, [delete_expr]);
@@ -2494,20 +3379,44 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
     g.production(defined_expr, [pp_defined, pp_id]);
     g.production(defined_expr, [pp_defined, lp, pp_id, rp]);
     g.production(sizeof_expr, [k_sizeof, lp, type_spec, rp]);
+    g.production(sizeof_expr, [k_sizeof, lp, type_spec, pointers, rp]);
+    g.production(sizeof_expr, [k_sizeof, lp, type_spec, andand, rp]);
+    g.production(sizeof_expr, [k_sizeof, lp, type_spec, lp, rp, rp]);
+    g.production(sizeof_expr, [k_sizeof, lp, type_spec, pointers, lp, rp, rp]);
+    g.production(
+        sizeof_expr,
+        [k_sizeof, lp, type_spec, pointers, lp, params, rp, rp],
+    );
     g.production(sizeof_expr, [k_sizeof, unary]);
+    g.production(sizeof_expr, [k_alignof, lp, type_spec, rp]);
+    g.production(sizeof_expr, [k_alignof, lp, type_spec, pointers, rp]);
+    g.production(sizeof_expr, [k_alignof, lp, expr, rp]);
     for name in [id, type_id] {
         g.production(sizeof_expr, [k_sizeof, ellipsis, lp, name, rp]);
     }
-    for oper in [plus, minus, bang, tilde, star, amp, inc, dec] {
+    for oper in [
+        plus,
+        minus,
+        bang,
+        tilde,
+        star,
+        amp,
+        inc,
+        dec,
+        k_not,
+        k_compl,
+        k_extension,
+    ] {
         g.production(unary, [oper, unary]);
     }
-    g.production(postfix, [primary]);
+    let postfix_primary_rule = g.production_id(postfix, [primary]);
     g.production(postfix, [call]);
     g.production(postfix, [construction]);
     g.production(postfix, [value_init]);
     g.production(postfix, [named_cast]);
     g.production(construction, [id, initializer]);
     g.production(construction, [type_spec, initializer]);
+    let template_id_construction_rule = g.production_id(construction, [template_id, initializer]);
     g.production(construction, [type_id, parenthesized_initializer]);
     g.production(
         construction,
@@ -2541,12 +3450,24 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
     let postfix_field_rule = g.production_id(postfix, [field]);
     g.production(postfix, [subscript]);
     g.production(postfix, [update]);
-    g.production(call, [postfix, lp, rp]);
-    g.production(call, [postfix, lp, args, rp]);
-    g.production(call, [postfix, lp, header_name, rp]);
+    for call_rule in [
+        g.production_id(call, [postfix, lp, rp]),
+        g.production_id(call, [postfix, lp, args, rp]),
+        g.production_id(call, [postfix, lp, header_name, rp]),
+        g.production_id(call, [postfix, lp, primitive, rp]),
+        g.production_id(call, [postfix, lp, primitive, pointers, rp]),
+    ] {
+        g.allow_conflict(constraint_atom_rule, call_rule, lp);
+    }
     g.production(template_type_argument, [type_spec]);
     g.production(template_type_argument, [type_spec, pointers]);
     g.production(template_type_argument, [type_spec, andand]);
+    g.production(template_type_argument, [type_spec, lp, rp]);
+    g.production(template_type_argument, [type_spec, lp, type_spec, rp]);
+    g.production(
+        template_type_argument,
+        [type_spec, lp, type_spec, pointers, rp],
+    );
     g.production(
         template_type_argument,
         [type_spec, lp, pointers, rp, parameters],
@@ -2605,7 +3526,7 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
     let qualified_template_rule =
         g.production_id(template_id, [field, lt, template_type_arguments, gt]);
     let empty_qualified_template_rule = g.production_id(template_id, [field, lt, gt]);
-    g.production(postfix, [template_id]);
+    let postfix_template_id_rule = g.production_id(postfix, [template_id]);
     g.production(pack_expansion, [assign, ellipsis]);
     for argument in [initializer_clause, pack_expansion] {
         g.production(args, [argument]);
@@ -2615,16 +3536,40 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
     g.production(args, [statement_argument]);
     g.production(args, [args, comma, statement_argument]);
     g.production(field, [postfix, dot, id]);
-    g.production(field, [postfix, arrow, id]);
+    let arrow_id_rule = g.production_id(field, [postfix, arrow, id]);
+    g.allow_conflict(constraint_atom_rule, arrow_id_rule, arrow);
     for access in [dot, arrow] {
-        g.production(field, [postfix, access, type_id]);
-        g.production(field, [postfix, access, k_template, id]);
-        g.production(field, [postfix, access, k_operator, operator_name]);
+        let r1 = g.production_id(field, [postfix, access, type_id]);
+        let r2 = g.production_id(field, [postfix, access, k_template, id]);
+        let r3 = g.production_id(field, [postfix, access, k_operator, operator_name]);
+        let r4 = g.production_id(
+            field,
+            [postfix, access, k_template, k_operator, operator_name],
+        );
+        let r5 = g.production_id(field, [postfix, access, tilde, id]);
+        let r6 = g.production_id(field, [postfix, access, tilde, type_id]);
+        if access == arrow {
+            for r in [r1, r2, r3, r4, r5, r6] {
+                g.allow_conflict(constraint_atom_rule, r, arrow);
+            }
+        }
     }
     let decltype_field_rule = g.production_id(field, [decltype_specifier, scope, id]);
     g.allow_conflict(decltype_type_spec_rule, decltype_field_rule, scope);
-    g.production(field, [postfix, scope, pp_id]);
-    g.production(subscript, [postfix, lbracket, expr, rbracket]);
+    for r in [
+        field_scope_rule,
+        g.production_id(field, [postfix, scope, pp_id]),
+        g.production_id(field, [postfix, scope, k_const]),
+        g.production_id(field, [postfix, scope, k_template, id]),
+    ] {
+        g.allow_conflict(constraint_atom_rule, r, scope);
+    }
+    for r in [
+        g.production_id(subscript, [postfix, lbracket, expr, rbracket]),
+        g.production_id(subscript, [postfix, lbracket, initializer, rbracket]),
+    ] {
+        g.allow_conflict(constraint_atom_rule, r, lbracket);
+    }
     g.production(update, [postfix, inc]);
     g.production(update, [postfix, dec]);
     let primary_identifier_rule = g.production_id(primary, [id]);
@@ -2645,15 +3590,26 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
     g.production(primary, [char_lit]);
     g.production(primary, [encoded_string]);
     g.production(primary, [encoded_char]);
+    g.production(primary, [raw_string]);
     g.production(primary, [user_defined_string]);
-    for first in [string, encoded_string] {
-        for second in [string, encoded_string] {
+    let generic_assocs = g.nonterminal("generic_association_list", false);
+    let generic_assoc = g.nonterminal("generic_association", true);
+    g.production(generic_assocs, [generic_assoc]);
+    g.production(generic_assocs, [generic_assocs, comma, generic_assoc]);
+    g.production(generic_assoc, [type_descriptor, colon, assign]);
+    g.production(generic_assoc, [k_default, colon, assign]);
+    g.production(primary, [k_generic, lp, assign, comma, generic_assocs, rp]);
+    g.production(primary, [k_offsetof, lp, type_descriptor, comma, expr, rp]);
+    let str_atoms = [string, encoded_string, raw_string, user_defined_string];
+    for first in str_atoms {
+        for second in str_atoms {
             g.production(concatenated_string, [first, second]);
         }
         g.production(concatenated_string, [concatenated_string, first]);
     }
     g.production(primary, [concatenated_string]);
     g.production(macro_string, [raw_id, string]);
+    g.production(macro_string, [macro_string, id]);
     for first in [string, encoded_string, concatenated_string] {
         for second in [string, encoded_string, concatenated_string] {
             g.production(macro_string, [first, id, second]);
@@ -2667,8 +3623,25 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
     g.production(primary, [null_pointer]);
     g.production(primary, [k_this]);
     g.production(primary, [lambda]);
+    g.production(primary, [requires_expr]);
+    let req_items = g.nonterminal("requirement_list", false);
+    let req_item = g.nonterminal("requirement", false);
+    g.production(requires_expr, [k_requires, lb, req_items, rb]);
+    g.production(requires_expr, [k_requires, parameters, lb, req_items, rb]);
+    g.production(req_items, [req_item]);
+    g.production(req_items, [req_items, req_item]);
+    g.production(req_item, [expr, semi]);
+    g.production(req_item, [k_typename, type_descriptor, semi]);
+    g.production(req_item, [k_requires, constraint_or, semi]);
+    g.production(req_item, [lb, expr, rb, semi]);
+    g.production(req_item, [lb, expr, rb, k_noexcept, semi]);
+    g.production(req_item, [lb, expr, rb, arrow, type_descriptor, semi]);
+    g.production(
+        req_item,
+        [lb, expr, rb, k_noexcept, arrow, type_descriptor, semi],
+    );
     g.production(primary, [fold]);
-    for operator in [plus, andand, oror] {
+    for operator in [plus, minus, star, andand, oror] {
         g.production(fold, [lp, ellipsis, operator, unary, rp]);
         let unary_right_fold_rule = g.production_id(fold, [lp, unary, operator, ellipsis, rp]);
         g.allow_conflict(
@@ -2678,7 +3651,10 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
         );
         g.production(fold, [lp, unary, operator, ellipsis, operator, unary, rp]);
     }
-    g.production(primary, [lp, expr, rp]);
+    g.production(fold, [lp, ellipsis, comma, primary, rp]);
+    let comma_right_fold_rule = g.production_id(fold, [lp, primary, comma, ellipsis, rp]);
+    g.allow_conflict(postfix_primary_rule, comma_right_fold_rule, comma);
+    let primary_paren_rule = g.production_id(primary, [lp, expr, rp]);
 
     for initializer_rule in initializer_rules {
         g.allow_conflict(macro_identifier_rule, initializer_rule, lb);
@@ -2698,6 +3674,8 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
             unresolved_return_rule,
             unresolved_pointer_return_rule,
             unresolved_member_type_rule,
+            unresolved_parameter_type_rule,
+            unresolved_const_type_rule,
             macro_identifier_rule,
             declaration_modifier_rule,
             known_type_rule,
@@ -2719,7 +3697,6 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
     }
     for rules in new_type_rules {
         g.commit_shift(rules[0], pointer_star_rule, star);
-        g.commit_shift(rules[0], qualified_pointer_star_rule, star);
         g.commit_shift(rules[0], pointer_amp_rule, amp);
         g.commit_shift(rules[1], recursive_pointer_star_rule, star);
         g.commit_shift(rules[1], recursive_pointer_amp_rule, amp);
@@ -2753,6 +3730,8 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
         unresolved_return_rule,
         unresolved_pointer_return_rule,
         unresolved_member_type_rule,
+        unresolved_parameter_type_rule,
+        unresolved_const_type_rule,
         macro_identifier_rule,
         declaration_modifier_rule,
         known_type_rule,
@@ -2803,9 +3782,26 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
         g.allow_conflict(expression_macro_arg_rule, recursive_comma_rule, lookahead);
     }
     g.allow_conflict(primary_identifier_rule, pointer_star_rule, star);
+    g.allow_conflict(primary_identifier_rule, cast_ptr_star, star);
     g.allow_conflict(unresolved_member_type_rule, pointer_star_rule, star);
+    g.allow_conflict(unresolved_parameter_type_rule, pointer_star_rule, star);
+    g.allow_conflict(unresolved_parameter_type_rule, cast_ptr_star, star);
+    g.allow_conflict(unresolved_const_type_rule, pointer_star_rule, star);
+    g.allow_conflict(unresolved_const_type_rule, cast_ptr_star, star);
     g.allow_conflict(unresolved_member_type_rule, pointer_amp_rule, amp);
+    g.allow_conflict(unresolved_parameter_type_rule, pointer_amp_rule, amp);
+    g.allow_conflict(unresolved_parameter_type_rule, cast_ptr_amp, amp);
+    g.allow_conflict(unresolved_const_type_rule, pointer_amp_rule, amp);
+    g.allow_conflict(unresolved_const_type_rule, cast_ptr_amp, amp);
     g.allow_conflict(primary_identifier_rule, pointer_amp_rule, amp);
+    g.allow_conflict(primary_identifier_rule, cast_ptr_amp, amp);
+    g.allow_conflict(primary_identifier_rule, range_rvalue_rule, andand);
+    g.allow_conflict(elaborated_type_spec_rule, elaborated_compound_lit_rule, rp);
+    g.allow_conflict(declarator_identifier_rule, attr_init_decl_rule, lbracket);
+    for rule in class_tag_rules {
+        g.allow_conflict(rule, bound_qualified_type_rule, scope);
+        g.allow_conflict(rule, dep_chain_id, scope);
+    }
     g.allow_conflict(known_type_rule, parenthesized_initializer_rule, lp);
     for type_rule in [
         known_type_rule,
@@ -2816,6 +3812,8 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
     }
     g.allow_conflict(known_type_rule, c_style_cast_rules[1], rp);
     g.allow_conflict(primitive_type_rule, c_style_cast_rules[0], rp);
+    g.allow_conflict(known_type_rule, compound_lit_rules[1], rp);
+    g.allow_conflict(primitive_type_rule, compound_lit_rules[0], rp);
     g.allow_conflict(primitive_type_rule, pointer_star_rule, star);
     g.allow_conflict(primitive_type_rule, pointer_amp_rule, amp);
     g.allow_conflict(known_type_rule, pointer_star_rule, star);
@@ -2828,6 +3826,7 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
     for shift in [nested_qualified_type_rule, qualified_data_rules[2]]
         .into_iter()
         .chain(qualified_special_function_rules[2])
+        .chain(qualified_conversion_rules[2])
     {
         g.allow_conflict(qualified_type_spec_rule, shift, scope);
     }
@@ -2852,6 +3851,7 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
     ]
     .into_iter()
     .chain(qualified_special_function_rules[0])
+    .chain(qualified_conversion_rules[0])
     {
         for reduction in scoped_name_reductions {
             g.allow_conflict(reduction, shift, scope);
@@ -2865,6 +3865,7 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
     ]
     .into_iter()
     .chain(qualified_special_function_rules[1])
+    .chain(qualified_conversion_rules[1])
     {
         g.allow_conflict(known_type_rule, shift, scope);
     }
@@ -2918,13 +3919,15 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
     g.allow_conflict(declarator_function_rule, deleted_function_rule, eq);
     g.allow_conflict(declarator_function_rule, defaulted_function_rule, eq);
     for lookahead in [
-        semi, comma, lp, rp, star, amp, andand, gt, eq, lbracket, ellipsis, scope,
+        semi, comma, lp, rp, star, amp, andand, gt, eq, lbracket, ellipsis, scope, lb, k_auto,
+        k_const,
     ] {
         g.allow_conflict(template_type_rule, template_id_rule, lookahead);
         g.allow_conflict(empty_template_type_rule, empty_template_id_rule, lookahead);
     }
     for lookahead in [
-        scope, lt, semi, comma, lp, rp, star, amp, andand, gt, eq, lbracket, ellipsis,
+        scope, lt, semi, comma, lp, rp, star, amp, andand, gt, eq, lbracket, ellipsis, lb, k_auto,
+        k_const,
     ] {
         g.allow_conflict(global_type_rule, global_field_rule, lookahead);
         g.allow_conflict(global_type_rule, bound_field_scope_rule, lookahead);
@@ -2935,6 +3938,20 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
             g.allow_conflict(global_type_rule, qualified_type_rule, lookahead);
         }
         g.allow_conflict(global_type_rule, nested_qualified_type_rule, lookahead);
+    }
+    g.allow_conflict(postfix_template_id_rule, template_id_construction_rule, lb);
+    for initializer_rule in initializer_rules {
+        g.allow_conflict(primary_identifier_rule, initializer_rule, lb);
+        g.allow_conflict(primary_paren_rule, initializer_rule, lb);
+        g.allow_conflict(postfix_template_id_rule, initializer_rule, lb);
+    }
+    g.allow_conflict(macro_identifier_rule, unresolved_return_rule, k_operator);
+    for sub in top_level_subscript_rules {
+        g.allow_conflict(macro_identifier_rule, sub, lbracket);
+    }
+    g.allow_conflict(class_name_rules[0], qualified_type_rule, scope);
+    for red in scoped_name_reductions {
+        g.allow_conflict(red, dep_chain_id, scope);
     }
     g.allow_conflict(nested_qualified_type_rule, primary_identifier_rule, scope);
     g.allow_conflict(template_id_rule, relational_lt_rule, lt);
@@ -2973,6 +3990,8 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
     g.pop_scope_on_reduce(constructor_template, 1);
     g.scope_on_shift(conversion_template, k_template, 0, 1);
     g.pop_scope_on_reduce(conversion_template, 1);
+    g.scope_on_shift(conversion_decl_template, k_template, 0, 1);
+    g.pop_scope_on_reduce(conversion_decl_template, 1);
     g.scope_on_shift(instantiation, k_template, 0, 1);
     g.pop_scope_on_reduce(instantiation, 1);
     for scoped in [
@@ -3000,11 +4019,65 @@ fn identifier() -> Regex {
         Regex::range(b'a', b'z'),
         Regex::range(b'A', b'Z'),
         Regex::byte(b'_'),
+        Regex::range(0x80, 0xFF),
     ]);
     Regex::sequence([
         head.clone(),
         Regex::choice([head, Regex::range(b'0', b'9')]).zero_or_more(),
     ])
+}
+
+fn raw_string_regex() -> Regex {
+    let prefix = Regex::choice([
+        Regex::literal("u8R"),
+        Regex::literal("uR"),
+        Regex::literal("UR"),
+        Regex::literal("LR"),
+        Regex::literal("R"),
+    ]);
+    let rp_plus = Regex::byte(b')').one_or_more();
+    let empty_delim = Regex::sequence([
+        Regex::literal("\"("),
+        Regex::choice([
+            not_bytes(b")"),
+            Regex::sequence([rp_plus.clone(), not_bytes(b")\"")]),
+        ])
+        .zero_or_more(),
+        Regex::literal(")\""),
+    ]);
+    let dchar = Regex::choice([
+        Regex::range(b'a', b'z'),
+        Regex::range(b'A', b'Z'),
+        Regex::range(b'0', b'9'),
+        Regex::byte(b'_'),
+    ]);
+    let not_dchar_or_quote_or_rp = Regex::Bytes(vec![
+        (0, b'"' - 1),
+        (b'"' + 1, b')' - 1),
+        (b')' + 1, b'0' - 1),
+        (b'9' + 1, b'A' - 1),
+        (b'Z' + 1, b'_' - 1),
+        (b'_' + 1, b'a' - 1),
+        (b'z' + 1, 255),
+    ]);
+    let named_delim = Regex::sequence([
+        Regex::byte(b'"'),
+        dchar.clone().one_or_more(),
+        Regex::byte(b'('),
+        Regex::choice([
+            not_bytes(b")"),
+            Regex::sequence([
+                rp_plus,
+                dchar.clone().zero_or_more(),
+                not_dchar_or_quote_or_rp,
+            ]),
+        ])
+        .zero_or_more(),
+        Regex::byte(b')'),
+        dchar.one_or_more(),
+        Regex::byte(b'"'),
+    ]);
+    Regex::sequence([prefix, Regex::choice([empty_delim, named_delim])])
 }
 
 fn number() -> Regex {
@@ -3019,6 +4092,17 @@ fn number() -> Regex {
         Regex::range(b'a', b'f'),
         Regex::range(b'A', b'F'),
     ]));
+    let udl_suffix = Regex::sequence([
+        Regex::byte(b'_'),
+        Regex::choice([
+            Regex::range(b'a', b'z'),
+            Regex::range(b'A', b'Z'),
+            Regex::range(b'0', b'9'),
+            Regex::byte(b'_'),
+            Regex::range(0x80, 0xFF),
+        ])
+        .zero_or_more(),
+    ]);
     let unsigned = Regex::bytes(b"uU");
     let width = Regex::choice(["l", "L", "ll", "LL", "z", "Z"].map(Regex::literal));
     let integer_suffix = Regex::choice([
@@ -3026,6 +4110,7 @@ fn number() -> Regex {
         width.clone(),
         Regex::sequence([unsigned.clone(), width.clone()]),
         Regex::sequence([width, unsigned]),
+        udl_suffix.clone(),
     ])
     .optional();
     let integer = Regex::sequence([
@@ -3054,7 +4139,17 @@ fn number() -> Regex {
             Regex::sequence([Regex::byte(b'.'), digits]),
         ])
     };
-    let float_suffix = Regex::bytes(b"fFlL").optional();
+    let float_suffix = Regex::choice([
+        Regex::choice(
+            [
+                "f", "F", "l", "L", "f16", "F16", "f32", "F32", "f64", "F64", "f128", "F128",
+                "bf16", "BF16",
+            ]
+            .map(Regex::literal),
+        ),
+        udl_suffix,
+    ])
+    .optional();
     let decimal_float = Regex::sequence([
         Regex::choice([
             Regex::sequence([significand(digits.clone()), exponent(b"eE").optional()]),

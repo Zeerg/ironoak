@@ -11,8 +11,4 @@
 /* ValidTS unsupported: keyword assertion parameter */ function unsupported(get: unknown): asserts get is Item {}
 /* ValidTS unsupported: contextual of assertion parameter */ function unsupported(of: unknown): asserts of {}
 /* ValidTS unsupported: contextual type assertion parameter */ function unsupported(type: unknown): asserts type is Item {}
-/* ValidTS unsupported: untyped single-name assertion arrow */ const unsupported = (value): asserts value is Item => {};
-/* ValidTS unsupported: assertion function type */ type Unsupported = (value: unknown) => asserts value is Item;
-/* ValidTS unsupported: assertion function type target */ const unsupported = handler as (value: unknown) => asserts value;
 /* ValidTS unsupported: assertion predicate in template substitution */ const unsupported = `${function check(value: unknown): asserts value is Item {}}`;
-/* ValidTS unsupported: ambient assertion function */ declare function unsupported(value: unknown): asserts value is Item;

@@ -13,6 +13,7 @@ pub fn grammar() -> &'static Grammar {
 
 fn build() -> OwnedGrammar {
     let mut g = GrammarBuilder::new();
+    g.merge_compatible_states(true);
     let token = |g: &mut GrammarBuilder, name: &str, regex: Regex| g.terminal(name, regex, false);
     g.skip("whitespace", Regex::bytes(b" \t\r\n").one_or_more());
     g.skip(
@@ -78,7 +79,25 @@ fn build() -> OwnedGrammar {
     let kimmediate = token(&mut g, "immediate", ci("immediate"));
     let kexclusive = token(&mut g, "exclusive", ci("exclusive"));
     let kdeferred = token(&mut g, "deferred", ci("deferred"));
-    let kautoincrement = token(&mut g, "autoincrement", ci("autoincrement"));
+    let kautoincrement = token(
+        &mut g,
+        "autoincrement",
+        Regex::choice([ci("autoincrement"), ci("auto_increment")]),
+    );
+    let kidentity = token(&mut g, "identity", ci("identity"));
+    let kgenerated = token(&mut g, "generated", ci("generated"));
+    let kalways = token(&mut g, "always", ci("always"));
+    let kclustered = token(&mut g, "clustered", ci("clustered"));
+    let knonclustered = token(&mut g, "nonclustered", ci("nonclustered"));
+    let kdatabase = token(&mut g, "database", ci("database"));
+    let kuse = token(&mut g, "use", ci("use"));
+    let koffline = token(&mut g, "offline", ci("offline"));
+    let konline = token(&mut g, "online", ci("online"));
+    let kgo = token(&mut g, "go", ci("go"));
+    let kgrant = token(&mut g, "grant", ci("grant"));
+    let kconnect = token(&mut g, "connect", ci("connect"));
+    let kexit = token(&mut g, "exit", ci("exit"));
+    let kpsql_connect = token(&mut g, "psql_connect", Regex::literal("\\c"));
     let ksavepoint = token(&mut g, "savepoint", ci("savepoint"));
     let krollback = token(&mut g, "rollback", ci("rollback"));
     let krelease = token(&mut g, "release", ci("release"));
@@ -124,7 +143,7 @@ fn build() -> OwnedGrammar {
     let ktext = token(
         &mut g,
         "text_type",
-        Regex::choice([ci("text"), ci("varchar")]),
+        Regex::choice([ci("text"), ci("varchar"), ci("varchar2")]),
     );
     let kbool_type = token(&mut g, "bool_type", ci("boolean"));
     let ktimestamp = token(&mut g, "timestamp_type", ci("timestamp"));
@@ -136,7 +155,7 @@ fn build() -> OwnedGrammar {
     let knumeric = token(
         &mut g,
         "numeric_type",
-        Regex::choice([ci("numeric"), ci("decimal"), ci("real")]),
+        Regex::choice([ci("numeric"), ci("decimal"), ci("real"), ci("number")]),
     );
 
     let ktrue = g.terminal("true", ci("true"), true);
@@ -161,6 +180,7 @@ fn build() -> OwnedGrammar {
     let percent = token(&mut g, "%", Regex::literal("%"));
     let comma = token(&mut g, ",", Regex::literal(","));
     let dot = token(&mut g, ".", Regex::literal("."));
+    let at_sign = token(&mut g, "@", Regex::literal("@"));
     let semi = token(&mut g, ";", Regex::literal(";"));
     let lp = token(&mut g, "(", Regex::literal("("));
     let rp = token(&mut g, ")", Regex::literal(")"));
@@ -172,7 +192,10 @@ fn build() -> OwnedGrammar {
     let script = g.nonterminal("source_file", true);
     let stmts = g.nonterminal("statements", false);
     let stmt = g.nonterminal("statement", false);
+    let block_stmts = g.nonterminal("block_statements", false);
+    let block_stmt = g.nonterminal("block_statement", false);
     let opt_semi = g.nonterminal("optional_semicolon", false);
+    let qualified_name = g.nonterminal("qualified_name", false);
 
     let select_stmt = g.nonterminal("select_statement", true);
     let with_clause = g.nonterminal("with_clause", true);
@@ -236,6 +259,18 @@ fn build() -> OwnedGrammar {
     let reference_action = g.nonterminal("reference_action", false);
     let index_columns = g.nonterminal("index_column_list", false);
     let drop_table_stmt = g.nonterminal("drop_table_statement", true);
+    let create_database_stmt = g.nonterminal("create_database_statement", true);
+    let drop_database_stmt = g.nonterminal("drop_database_statement", true);
+    let alter_database_stmt = g.nonterminal("alter_database_statement", true);
+    let use_stmt = g.nonterminal("use_statement", true);
+    let if_exists_block_stmt = g.nonterminal("if_exists_block_statement", true);
+    let go_stmt = g.nonterminal("go_statement", true);
+    let grant_stmt = g.nonterminal("grant_statement", true);
+    let grant_privilege = g.nonterminal("grant_privilege", false);
+    let connect_stmt = g.nonterminal("connect_statement", true);
+    let exit_stmt = g.nonterminal("exit_statement", true);
+    let psql_connect_stmt = g.nonterminal("psql_connect_statement", true);
+    let opt_clustered = g.nonterminal("optional_clustered", false);
     let opt_if_exists = g.nonterminal("optional_if_exists", false);
     let transaction_mode = g.nonterminal("transaction_mode", true);
     let check_constraint = g.nonterminal("check_constraint", true);
@@ -270,8 +305,14 @@ fn build() -> OwnedGrammar {
     g.production(script, [stmts]);
     g.production(stmts, []);
     g.production(stmts, [stmts, stmt, opt_semi]);
+    g.production(block_stmts, []);
+    g.production(block_stmts, [block_stmts, block_stmt, opt_semi]);
     g.production(opt_semi, []);
     g.production(opt_semi, [semi]);
+
+    g.production(qualified_name, [id]);
+    g.production(qualified_name, [id, dot, id]);
+    g.production(qualified_name, [id, dot, id, dot, id]);
 
     for s in [
         select_stmt,
@@ -280,19 +321,30 @@ fn build() -> OwnedGrammar {
         delete_stmt,
         create_table_stmt,
         drop_table_stmt,
+        create_database_stmt,
+        drop_database_stmt,
+        alter_database_stmt,
+        use_stmt,
+        if_exists_block_stmt,
+        go_stmt,
+        grant_stmt,
+        connect_stmt,
+        exit_stmt,
+        psql_connect_stmt,
         create_index_stmt,
         create_view_stmt,
         alter_table_stmt,
         pragma_stmt,
         begin_stmt,
         commit_stmt,
-        end_stmt,
         savepoint_stmt,
         rollback_stmt,
         release_stmt,
     ] {
         g.production(stmt, [s]);
+        g.production(block_stmt, [s]);
     }
+    g.production(stmt, [end_stmt]);
 
     g.production(select_stmt, [query_expr]);
     g.production(select_stmt, [with_clause, query_expr]);
@@ -334,12 +386,9 @@ fn build() -> OwnedGrammar {
     g.production(opt_from, []);
     g.production(opt_from, [from_clause]);
     g.production(from_clause, [kfrom, table_ref, join_clauses]);
-    g.production(table_ref, [id]);
-    g.production(table_ref, [id, id]);
-    g.production(table_ref, [id, kas, id]);
-    g.production(table_ref, [id, dot, id]);
-    g.production(table_ref, [id, dot, id, id]);
-    g.production(table_ref, [id, dot, id, kas, id]);
+    g.production(table_ref, [qualified_name]);
+    g.production(table_ref, [qualified_name, id]);
+    g.production(table_ref, [qualified_name, kas, id]);
 
     g.production(join_clauses, []);
     g.production(join_clauses, [join_clauses, join_clause]);
@@ -380,22 +429,35 @@ fn build() -> OwnedGrammar {
 
     g.production(
         insert_stmt,
-        [kinsert, kinto, id, opt_columns, kvalues, value_rows],
+        [
+            kinsert,
+            kinto,
+            qualified_name,
+            opt_columns,
+            kvalues,
+            value_rows,
+        ],
     );
     g.production(
         insert_stmt,
         [
             kinsert,
             kinto,
-            id,
+            qualified_name,
             opt_columns,
             kvalues,
             value_rows,
             upsert_clause,
         ],
     );
-    g.production(insert_stmt, [kinsert, kinto, id, kdefault, kvalues]);
-    g.production(insert_stmt, [kinsert, kinto, id, opt_columns, select_stmt]);
+    g.production(
+        insert_stmt,
+        [kinsert, kinto, qualified_name, kdefault, kvalues],
+    );
+    g.production(
+        insert_stmt,
+        [kinsert, kinto, qualified_name, opt_columns, select_stmt],
+    );
     g.production(opt_columns, []);
     g.production(opt_columns, [lp, id_list, rp]);
     g.production(id_list, [id]);
@@ -418,16 +480,27 @@ fn build() -> OwnedGrammar {
         ],
     );
 
-    g.production(update_stmt, [kupdate, id, kset, assign_list, opt_where]);
+    g.production(
+        update_stmt,
+        [kupdate, qualified_name, kset, assign_list, opt_where],
+    );
     g.production(assign_list, [assign_item]);
     g.production(assign_list, [assign_list, comma, assign_item]);
     g.production(assign_item, [id, eq, expr]);
 
-    g.production(delete_stmt, [kdelete, kfrom, id, opt_where]);
+    g.production(delete_stmt, [kdelete, kfrom, qualified_name, opt_where]);
 
     g.production(
         create_table_stmt,
-        [kcreate, ktable, opt_if_not_exists, id, lp, col_defs, rp],
+        [
+            kcreate,
+            ktable,
+            opt_if_not_exists,
+            qualified_name,
+            lp,
+            col_defs,
+            rp,
+        ],
     );
     g.production(opt_if_not_exists, []);
     g.production(opt_if_not_exists, [kif, knot, kexists]);
@@ -436,20 +509,32 @@ fn build() -> OwnedGrammar {
     g.production(col_defs, [col_defs, comma, table_constraint]);
     g.production(table_constraint, [check_constraint]);
     g.production(col_def, [id, data_type, col_constraints]);
+    g.production(opt_clustered, []);
+    g.production(opt_clustered, [kclustered]);
+    g.production(opt_clustered, [knonclustered]);
     g.production(
         table_constraint,
-        [opt_constraint_name, kprimary, kkey, lp, id_list, rp],
+        [
+            opt_constraint_name,
+            kprimary,
+            kkey,
+            opt_clustered,
+            lp,
+            id_list,
+            rp,
+        ],
     );
     g.production(
         table_constraint,
         [
+            opt_constraint_name,
             kforeign,
             kkey,
             lp,
             id_list,
             rp,
             kreferences,
-            id,
+            qualified_name,
             lp,
             id_list,
             rp,
@@ -477,7 +562,9 @@ fn build() -> OwnedGrammar {
         g.production(data_type, [t]);
     }
     g.production(data_type, [id]);
+    g.production(data_type, [kint, lp, number, rp]);
     g.production(data_type, [ktext, lp, number, rp]);
+    g.production(data_type, [knumeric, lp, number, rp]);
     g.production(data_type, [knumeric, lp, number, comma, number, rp]);
     g.production(data_type, [knvarchar, lp, number, rp]);
     g.production(data_type, [knchar]);
@@ -491,28 +578,81 @@ fn build() -> OwnedGrammar {
     g.production(col_constraint, [kprimary, kkey]);
     g.production(autoincrement_constraint, [kautoincrement]);
     g.production(col_constraint, [autoincrement_constraint]);
+    g.production(col_constraint, [kidentity]);
+    g.production(col_constraint, [kidentity, lp, number, comma, number, rp]);
+    g.production(col_constraint, [kgenerated, kalways, kas, kidentity]);
+    g.production(col_constraint, [kgenerated, kby, kdefault, kas, kidentity]);
     g.production(col_constraint, [knot, knull]);
     g.production(col_constraint, [kunique]);
     g.production(col_constraint, [kdefault, primary]);
     g.production(
         col_constraint,
-        [kreferences, id, lp, id, rp, reference_actions],
+        [kreferences, qualified_name, lp, id, rp, reference_actions],
     );
     g.production(check_constraint, [kcheck, lp, expr, rp]);
     g.production(col_constraint, [check_constraint]);
 
-    g.production(drop_table_stmt, [kdrop, ktable, opt_if_exists, id]);
+    g.production(
+        drop_table_stmt,
+        [kdrop, ktable, opt_if_exists, qualified_name],
+    );
+    g.production(create_database_stmt, [kcreate, kdatabase, id]);
+    g.production(drop_database_stmt, [kdrop, kdatabase, opt_if_exists, id]);
+    g.production(alter_database_stmt, [kalter, kdatabase, id, kset, konline]);
+    g.production(
+        alter_database_stmt,
+        [
+            kalter, kdatabase, id, kset, koffline, kwith, krollback, kimmediate,
+        ],
+    );
+    g.production(use_stmt, [kuse, id]);
+    g.production(
+        if_exists_block_stmt,
+        [kif, kexists, lp, select_stmt, rp, kbegin, block_stmts, kend],
+    );
+    g.production(go_stmt, [kgo]);
+    g.production(grant_stmt, [kgrant, grant_privilege, kto, id]);
+    g.production(grant_privilege, [kcreate, ktable]);
+    g.production(grant_privilege, [kcreate, kview]);
+    g.production(grant_privilege, [id]);
+    g.production(grant_privilege, [grant_privilege, id]);
+    g.production(connect_stmt, [kconnect, id, slash, id, at_sign, id]);
+    g.production(exit_stmt, [kexit]);
+    g.production(psql_connect_stmt, [kpsql_connect, id]);
     g.production(
         create_index_stmt,
-        [kcreate, kindex, id, kon, id, lp, index_columns, rp],
+        [
+            kcreate,
+            kindex,
+            id,
+            kon,
+            qualified_name,
+            lp,
+            index_columns,
+            rp,
+        ],
     );
     g.production(
         create_index_stmt,
-        [kcreate, kunique, kindex, id, kon, id, lp, index_columns, rp],
+        [
+            kcreate,
+            kunique,
+            kindex,
+            id,
+            kon,
+            qualified_name,
+            lp,
+            index_columns,
+            rp,
+        ],
     );
     g.production(
         alter_table_stmt,
-        [kalter, ktable, id, kadd, kcolumn, col_def],
+        [kalter, ktable, qualified_name, kadd, kcolumn, col_def],
+    );
+    g.production(
+        alter_table_stmt,
+        [kalter, ktable, qualified_name, kadd, table_constraint],
     );
     g.production(pragma_stmt, [kpragma, id, eq, expr]);
     g.production(pragma_stmt, [kpragma, id, lp, expr, rp]);
@@ -679,6 +819,7 @@ fn number_pattern() -> Regex {
 fn single_quoted_string() -> Regex {
     let escaped_quote = Regex::literal("''");
     Regex::sequence([
+        Regex::bytes(b"nN").optional(),
         Regex::byte(b'\''),
         Regex::choice([escaped_quote, not_bytes(b"'\r\n")]).zero_or_more(),
         Regex::byte(b'\''),
