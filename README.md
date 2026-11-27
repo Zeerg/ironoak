@@ -1,6 +1,6 @@
 # asast
 
-An AST engine with a hand-written AArch64 assembly runtime and Rust grammar extensions.
+An AST engine with hand-written AArch64 and x86_64 assembly runtimes and Rust grammar extensions.
 
 The runtime performs byte lexing, LR parsing, node construction, error recovery,
 token-cache invalidation, and indexed child lookup. It has no allocator, parser
@@ -12,10 +12,11 @@ the tree. It does not yet reuse subtrees or provide Tree-sitter query compatibil
 
 ## Build and Run
 
-Requirements: an AArch64 host, Rust 1.88 or later, Clang, and `ar`. Native macOS
-is tested. The assembly also builds for AArch64 Linux, but Linux execution is not
-verified. Other architectures fail the build; there is no portable fallback.
-The workspace has no third-party dependencies.
+Requirements: an AArch64 (macOS/Linux) or x86_64 (macOS/Linux/Windows) host,
+Rust 1.88 or later, Clang (`clang` or `clang-cl` on Windows), and `ar`/`lib.exe`/`llvm-lib`.
+Native AArch64 macOS and x86_64 macOS (Rosetta 2) are tested; Linux ELF and Windows
+COFF/Win64 builds are cross-checked. Other architectures fail the build; there is no
+portable fallback. The workspace has no third-party dependencies.
 
 ```sh
 cargo test --workspace

@@ -1,4 +1,4 @@
-//! An AArch64 assembly parser with Rust grammar extensions.
+//! An AArch64 and x86_64 assembly parser with Rust grammar extensions.
 //!
 //! Rust owns buffers, validates tables, and loads extensions. The assembly
 //! runtime performs lexing, LR parsing, recovery, and token-cache invalidation.
