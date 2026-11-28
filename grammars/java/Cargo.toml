@@ -3,9 +3,6 @@ name = "ironoak-java"
 version = "0.1.0"
 edition = "2024"
 
-[lib]
-crate-type = ["rlib", "cdylib"]
-
 [dependencies]
 ironoak-abi = { path = "../../crates/abi" }
 ironoak-grammar = { path = "../../crates/grammar" }

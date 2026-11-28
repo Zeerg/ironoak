@@ -31,8 +31,8 @@ assert!(!tree.root().has_error());
 ironoak examples/sample.json --stats
 
 # Dynamic extension (.dylib on macOS, .so on Linux, .dll on Windows)
-cargo build -p ironoak-json --release
-ironoak --grammar ./target/release/libironoak_json.dylib examples/sample.json
+cargo build -p ironoak-json-extension --release
+ironoak --grammar ./target/release/libironoak_json_extension.dylib examples/sample.json
 ```
 
 ## Supported Syntax

@@ -36,11 +36,14 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: release-${{ matrix.target }}
       - name: Install Clang on Linux
         if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y clang
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends clang
       - name: Build release binary
-        run: cargo build -p ironoak --release --target ${{ matrix.target }}
+        run: cargo build -p ironoak --bin ironoak --release --target ${{ matrix.target }}
       - name: Package release archive
         shell: bash
         run: |

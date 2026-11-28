@@ -23,7 +23,6 @@ pub fn tables() -> &'static OwnedGrammar {
 }
 
 /// Publishes the version 1 immutable grammar ABI for dynamic hosts.
-#[unsafe(no_mangle)]
 pub extern "C" fn ironoak_grammar_v1() -> *const Grammar {
     grammar()
 }

@@ -137,6 +137,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "ironoak-json-extension"
+version = "0.1.0"
+dependencies = [
+ "ironoak-abi",
+ "ironoak-json",
+]
+
+[[package]]
 name = "ironoak-php"
 version = "0.1.0"
 dependencies = [

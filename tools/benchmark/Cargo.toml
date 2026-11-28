@@ -23,6 +23,21 @@ tree-sitter-java = "=0.23.5"
 tree-sitter-cpp = "=0.23.4"
 tree-sitter-c-sharp = "=0.23.5"
 
+[profile.dev.build-override]
+opt-level = 3
+
+[profile.ci]
+inherits = "release"
+opt-level = 2
+lto = false
+codegen-units = 16
+
+[profile.ci.build-override]
+opt-level = 2
+
 [profile.release]
 lto = true
 codegen-units = 1
+
+[profile.release.build-override]
+opt-level = 3

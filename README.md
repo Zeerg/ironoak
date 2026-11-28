@@ -294,11 +294,11 @@ pub extern "C" fn ironoak_grammar_v1() -> *const Grammar {
 Load the JSON extension on macOS:
 
 ```sh
-cargo build -p ironoak-json --release
-cargo run -p ironoak -- --grammar ./target/release/libironoak_json.dylib examples/sample.json
+cargo build -p ironoak-json-extension --release
+cargo run -p ironoak -- --grammar ./target/release/libironoak_json_extension.dylib examples/sample.json
 ```
 
-On Linux, use `libironoak_json.so`. The Rust host provides `unsafe Extension::load`.
+On Linux, use `libironoak_json_extension.so`. The Rust host provides `unsafe Extension::load`.
 A language borrows its extension, so the library cannot unload while its trees
 or parsers remain in use. Extensions are trusted native code, not sandboxed data.
 
