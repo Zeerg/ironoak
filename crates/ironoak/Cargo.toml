@@ -1,0 +1,49 @@
+[package]
+name = "ironoak"
+description = "Hand-written AArch64 and x86_64 assembly AST engine with zero-allocation incremental parsing"
+readme = "../../README.md"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+keywords.workspace = true
+categories.workspace = true
+build = "build.rs"
+
+[dependencies]
+ironoak-abi.workspace = true
+ironoak-grammar.workspace = true
+
+[build-dependencies]
+ironoak-grammar.workspace = true
+ironoak-json.workspace = true
+ironoak-bash.workspace = true
+ironoak-python.workspace = true
+ironoak-rust.workspace = true
+ironoak-php.workspace = true
+ironoak-typescript.workspace = true
+ironoak-java.workspace = true
+ironoak-cpp.workspace = true
+ironoak-csharp.workspace = true
+ironoak-go.workspace = true
+ironoak-c.workspace = true
+ironoak-sql.workspace = true
+ironoak-html.workspace = true
+ironoak-toml.workspace = true
+
+[dev-dependencies]
+ironoak-json.workspace = true
+ironoak-bash.workspace = true
+ironoak-python.workspace = true
+ironoak-rust.workspace = true
+ironoak-php.workspace = true
+ironoak-typescript.workspace = true
+ironoak-java.workspace = true
+ironoak-cpp.workspace = true
+ironoak-csharp.workspace = true
+ironoak-go.workspace = true
+ironoak-c.workspace = true
+ironoak-sql.workspace = true
+ironoak-html.workspace = true
+ironoak-toml.workspace = true

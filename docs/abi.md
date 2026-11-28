@@ -6,11 +6,11 @@ pointers. Integers use the host byte order. Only AArch64 is supported.
 ## Entry Points
 
 ```c
-uint32_t asast_parse(Context *context);
-uint32_t asast_parse_modes(Context *context);
-uint32_t asast_parse_context(Context *context, NameState *names);
-uint32_t asast_invalidate(Context *context, const Edit *edit);
-uint32_t asast_node_child(const Node *nodes, uint32_t node_count,
+uint32_t ironoak_parse(Context *context);
+uint32_t ironoak_parse_modes(Context *context);
+uint32_t ironoak_parse_context(Context *context, NameState *names);
+uint32_t ironoak_invalidate(Context *context, const Edit *edit);
+uint32_t ironoak_node_child(const Node *nodes, uint32_t node_count,
                           uint32_t node, uint32_t index);
 ```
 
@@ -21,7 +21,7 @@ On Apple targets, the object symbols have the usual leading underscore.
 The extension entry point has this signature:
 
 ```c
-const Grammar *asast_grammar_v1(void);
+const Grammar *ironoak_grammar_v1(void);
 ```
 
 The descriptor, tables, and symbol names must remain immutable and valid while
@@ -95,8 +95,8 @@ Name records contain a byte pointer and
 
 ## Lexer Modes
 
-ABI1 remains unchanged. `asast_parse` requires an 88-byte ABI1 `Grammar`.
-ABI2 uses `asast_parse_modes` and a 112-byte `ModeGrammar`.
+ABI1 remains unchanged. `ironoak_parse` requires an 88-byte ABI1 `Grammar`.
+ABI2 uses `ironoak_parse_modes` and a 112-byte `ModeGrammar`.
 The first 88 bytes contain a `Grammar` with `abi_version = 2`.
 
 | Offset | Field | Type or count |
@@ -162,13 +162,13 @@ Each parse replays the retained token prefix from mode zero.
 This restores lexical state without changing the token or context record.
 Prefix replay takes time proportional to the retained token count.
 
-Mode extensions export `const ModeGrammar *asast_grammar_v2(void)`.
+Mode extensions export `const ModeGrammar *ironoak_grammar_v2(void)`.
 The loader checks ABI3, ABI2, then ABI1 exports. An invalid present export fails loading.
 `Language::from_mode_raw` validates ABI2 mode tables under the caller's allocation and lifetime guarantees.
 
 ## Scoped Names
 
-ABI3 uses `asast_parse_context` with a 144-byte `ContextGrammar` and separate caller-owned `NameState`.
+ABI3 uses `ironoak_parse_context` with a 144-byte `ContextGrammar` and separate caller-owned `NameState`.
 Its first 112 bytes contain a `ModeGrammar` with `common.abi_version = 3`.
 A zero `mode_count` selects ordinary lexing. Otherwise, the ABI2 mode rules apply.
 ABI1 and ABI2 descriptors and entry points remain unchanged.
@@ -228,9 +228,9 @@ Shifted nodes use the effective terminal. Lexer mode actions still use the raw t
 The compiler fills empty name-token cells when all defined actions select one reduction, with no shift or accept action.
 These pure reductions can cross unannotated productions before binding or scope restoration reclassifies the held token.
 
-Context extensions export `const ContextGrammar *asast_grammar_v3(void)`.
+Context extensions export `const ContextGrammar *ironoak_grammar_v3(void)`.
 `Language::from_context_raw` validates the immutable descriptor under the same allocation and lifetime guarantees as older constructors.
-ABI3 `ASASTG01` images append classifier count and IDs, reduction actions, and scope events after optional mode tables.
+ABI3 `IRONOAK1` images append classifier count and IDs, reduction actions, and scope events after optional mode tables.
 Legacy ABI1 and ABI2 image bytes remain unchanged.
 
 ## Runtime Storage
@@ -270,12 +270,12 @@ Source and tables must not overlap mutable arenas. Keep every pointer valid for
 the call. Set `token_count` to zero for a fresh parse. The source can be null
 only when its length is zero. Arena pointers must be nonnull, even at capacity zero.
 
-`asast_parse` resets the node arena, stack, root, status, and statistics. It can
+`ironoak_parse` resets the node arena, stack, root, status, and statistics. It can
 reuse the supplied token prefix. A successful call returns one connected tree.
 Syntax errors are successful parses with diagnostics. A resource or table error
 returns no usable tree. Discard partial arenas and clear the cache after failure.
 
-`asast_invalidate` reads the old source length and truncates `token_count`.
+`ironoak_invalidate` reads the old source length and truncates `token_count`.
 It does not read source bytes or change `source_len`. After invalidation, set
 the new source pointer and length before parsing. The caller must verify that
 the edit describes the actual source change. Unchanged prefix tokens must come

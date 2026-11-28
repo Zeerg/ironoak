@@ -1,4 +1,4 @@
-use asast::{Language, Limits, Parser, PrecompiledGrammar, Query};
+use ironoak::{Language, Limits, Parser, PrecompiledGrammar, Query};
 use std::{hint::black_box, time::Instant};
 
 struct LangBench {

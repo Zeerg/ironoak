@@ -379,21 +379,21 @@ pub struct Context {
 }
 
 unsafe extern "C" {
-    pub fn asast_python_index(context: *mut PythonIndexContext) -> u32;
-    pub fn asast_parse(context: *mut Context) -> u32;
-    pub fn asast_parse_modes(context: *mut Context) -> u32;
+    pub fn ironoak_python_index(context: *mut PythonIndexContext) -> u32;
+    pub fn ironoak_parse(context: *mut Context) -> u32;
+    pub fn ironoak_parse_modes(context: *mut Context) -> u32;
     /// Parse with ABI3 grammar metadata and caller-owned name/scope storage.
     /// The context grammar must be valid and its immutable tables must remain
     /// alive for the call. The name buffers must not overlap other parse buffers.
-    pub fn asast_parse_context(context: *mut Context, names: *mut NameState) -> u32;
+    pub fn ironoak_parse_context(context: *mut Context, names: *mut NameState) -> u32;
     /// Parse an ABI4 or ABI5 grammar with bounded native ambiguity replay.
-    pub fn asast_parse_ambiguous(
+    pub fn ironoak_parse_ambiguous(
         context: *mut Context,
         names: *mut NameState,
         state: *mut AmbiguityState,
     ) -> u32;
-    pub fn asast_invalidate(context: *mut Context, edit: *const Edit) -> u32;
-    pub fn asast_node_child(nodes: *const Node, node_count: u32, node: u32, index: u32) -> u32;
+    pub fn ironoak_invalidate(context: *mut Context, edit: *const Edit) -> u32;
+    pub fn ironoak_node_child(nodes: *const Node, node_count: u32, node: u32, index: u32) -> u32;
 }
 
 const _: () = {

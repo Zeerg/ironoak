@@ -6,19 +6,19 @@ It parses a useful Bash syntax subset. It does not run commands or expand words.
 ## Usage
 
 ```sh
-cargo run -p asast -- --language bash examples/sample.bash --stats
-cargo test -p asast --test bash --test bash_dataset
+cargo run -p ironoak -- --language bash examples/sample.bash --stats
+cargo test -p ironoak --test bash --test bash_dataset
 ```
 
-In Rust, use `asast::Language::bash()`. The grammar table accessor is
-`asast_bash::grammar() -> &'static asast_abi::Grammar`.
-`asast_bash::mode_grammar()` returns the complete ABI2 descriptor.
-The separate `asast-bash-extension` crate publishes `asast_grammar_v2` for dynamic loading.
+In Rust, use `ironoak::Language::bash()`. The grammar table accessor is
+`ironoak_bash::grammar() -> &'static ironoak_abi::Grammar`.
+`ironoak_bash::mode_grammar()` returns the complete ABI2 descriptor.
+The separate `ironoak-bash-extension` crate publishes `ironoak_grammar_v2` for dynamic loading.
 It avoids duplicate entry points when the host links both Bash and JSON.
 
 ```sh
-cargo build -p asast-bash-extension --release
-target/release/asast --grammar ./target/release/libasast_bash_extension.dylib examples/sample.bash
+cargo build -p ironoak-bash-extension --release
+target/release/ironoak --grammar ./target/release/libironoak_bash_extension.dylib examples/sample.bash
 ```
 
 On Linux, use the `.so` extension instead of `.dylib`.
@@ -124,8 +124,8 @@ No generated command is executed. Do not source or run the corpus.
 The dataset scan includes all 590 Bash files and 1,665,571 bytes, with no syntax or runtime errors.
 
 ```sh
-cargo run -p asast-bash --example generate_corpus
-cargo run -p asast-bash --example generate_corpus -- --check
+cargo run -p ironoak-bash --example generate_corpus
+cargo run -p ironoak-bash --example generate_corpus -- --check
 ```
 
 See `corpus/README.md` for the family list and generator contract.

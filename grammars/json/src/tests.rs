@@ -32,19 +32,19 @@ fn accepts(source: &[u8]) -> bool {
         let mut accepted = None;
         while cursor < source.len() {
             let next = transitions[state * 256 + source[cursor] as usize];
-            if next == asast_abi::NONE {
+            if next == ironoak_abi::NONE {
                 break;
             }
             state = next as usize;
             cursor += 1;
-            if lex_accepts[state] != asast_abi::NONE {
+            if lex_accepts[state] != ironoak_abi::NONE {
                 accepted = Some((lex_accepts[state], cursor));
             }
         }
         let Some((symbol, end)) = accepted else {
             return false;
         };
-        if flags[symbol as usize] & asast_abi::SYMBOL_SKIP == 0 {
+        if flags[symbol as usize] & ironoak_abi::SYMBOL_SKIP == 0 {
             tokens.push(symbol);
         }
         position = end;
@@ -52,10 +52,10 @@ fn accepts(source: &[u8]) -> bool {
     let mut stack = vec![0usize];
     let mut position = 0;
     for _ in 0..100_000 {
-        let token = tokens.get(position).copied().unwrap_or(asast_abi::EOF);
+        let token = tokens.get(position).copied().unwrap_or(ironoak_abi::EOF);
         let action =
             actions[*stack.last().unwrap() * grammar.terminal_count as usize + token as usize];
-        if action == asast_abi::ACCEPT {
+        if action == ironoak_abi::ACCEPT {
             return position == tokens.len();
         }
         if action > 0 {
@@ -72,7 +72,7 @@ fn accepts(source: &[u8]) -> bool {
             stack.truncate(stack.len() - production.rhs_len as usize);
             let next = gotos[*stack.last().unwrap() * grammar.nonterminal_count as usize
                 + (production.lhs - grammar.terminal_count) as usize];
-            if next == asast_abi::NONE {
+            if next == ironoak_abi::NONE {
                 return false;
             }
             stack.push(next as usize);
@@ -87,8 +87,8 @@ fn accepts(source: &[u8]) -> bool {
 fn grammar_is_static_and_has_named_document_root() {
     let table = grammar();
     assert!(std::ptr::eq(table, grammar()));
-    assert_eq!(asast_grammar_v1(), table as *const Grammar);
-    assert_eq!(table.abi_version, asast_abi::ABI_VERSION);
+    assert_eq!(ironoak_grammar_v1(), table as *const Grammar);
+    assert_eq!(table.abi_version, ironoak_abi::ABI_VERSION);
     assert!(table.start_symbol >= table.terminal_count);
     assert_eq!(
         table.symbol_count,
@@ -112,7 +112,7 @@ fn grammar_is_static_and_has_named_document_root() {
         "true", "false", "null",
     ] {
         let id = names.iter().position(|name| *name == required).unwrap();
-        assert_ne!(flags[id] & asast_abi::SYMBOL_NAMED, 0, "{required}");
+        assert_ne!(flags[id] & ironoak_abi::SYMBOL_NAMED, 0, "{required}");
     }
 }
 

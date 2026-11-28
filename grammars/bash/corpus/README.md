@@ -8,8 +8,8 @@ Use these cases for syntax-only tests. Never source or execute `commands.bash`.
 Run these commands from the workspace root:
 
 ```text
-cargo run -p asast-bash --example generate_corpus
-cargo run -p asast-bash --example generate_corpus -- --check
+cargo run -p ironoak-bash --example generate_corpus
+cargo run -p ironoak-bash --example generate_corpus -- --check
 bash -n grammars/bash/corpus/commands.bash
 ```
 

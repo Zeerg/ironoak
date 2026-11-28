@@ -1,6 +1,6 @@
 # C++ grammar subset
 
-This crate provides an Asast grammar for a limited set of C++ syntax. It is not at Tree-sitter C++ parity.
+This crate provides an Ironoak grammar for a limited set of C++ syntax. It is not at Tree-sitter C++ parity.
 
 It builds structured trees for namespaces, using declarations, class and struct definitions, base clauses, access labels, primitive-type declarations, pointers, arrays, function declarations and definitions, and template declarations with type parameters. It classifies class names and template type parameters for type uses.
 

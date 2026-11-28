@@ -2,8 +2,8 @@
 
 use std::sync::OnceLock;
 
-use asast_abi::Grammar;
-use asast_grammar::{GrammarBuilder, OwnedGrammar, Regex};
+use ironoak_abi::Grammar;
+use ironoak_grammar::{GrammarBuilder, OwnedGrammar, Regex};
 
 /// Returns the common ABI inspection prefix of the process-lifetime tables.
 pub fn grammar() -> &'static Grammar {
@@ -20,13 +20,13 @@ pub fn owned_grammar() -> &'static OwnedGrammar {
 fn build() -> OwnedGrammar {
     let mut b = GrammarBuilder::new();
     b.merge_compatible_states(true);
-    b.limits(asast_grammar::Limits {
+    b.limits(ironoak_grammar::Limits {
         max_nfa_states: 131_072,
         max_dfa_states: 32_768,
         max_lr_states: 32_768,
         max_lr_items: 32_000_000,
         max_table_entries: 67_108_864,
-        ..asast_grammar::Limits::default()
+        ..ironoak_grammar::Limits::default()
     });
 
     let ws =

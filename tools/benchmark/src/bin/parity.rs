@@ -1,4 +1,4 @@
-use asast::{Language, Limits, Parser};
+use ironoak::{Language, Limits, Parser};
 use std::{
     collections::HashSet,
     env, fs,
@@ -155,7 +155,7 @@ fn ts_counts(root: TsNode<'_>) -> (u32, u32, usize, Option<usize>) {
     (errors, missing, nodes, first)
 }
 
-fn check_asast_tree(tree: &asast::Tree<'_>) -> Result<(), String> {
+fn check_asast_tree(tree: &ironoak::Tree<'_>) -> Result<(), String> {
     let root = tree.root();
     if root.byte_range() != (0..tree.source().len()) || root.parent().is_some() {
         return Err("invalid root span or parent".into());

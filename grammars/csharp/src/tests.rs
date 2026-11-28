@@ -1,4 +1,4 @@
-use asast::{Language, Parser};
+use ironoak::{Language, Parser};
 
 use crate::owned_grammar;
 
@@ -170,7 +170,7 @@ fn reparse_after_literal_edit_preserves_source_image() {
     let tree = parser
         .reparse(
             after,
-            asast::Edit {
+            ironoak::Edit {
                 start_byte: start,
                 old_end_byte: start + 1,
                 new_end_byte: start + 2,
@@ -188,7 +188,7 @@ fn feature_support_nullable_types_and_conditional_access_keep_full_source() {
     assert_eq!(source.len(), 1269);
     let language = Language::from_grammar(owned_grammar()).expect("valid grammar");
     let image = language.to_bytes();
-    let loaded = asast::PrecompiledGrammar::from_bytes(&image).expect("grammar image");
+    let loaded = ironoak::PrecompiledGrammar::from_bytes(&image).expect("grammar image");
     let mut parser = Parser::new(loaded.language());
     let tree = parser.parse(source).expect("parse complete Dapper source");
     assert!(!tree.root().has_error(), "{}", tree.sexp());
@@ -284,7 +284,7 @@ fn feature_support_nullable_types_and_conditional_access_keep_full_source() {
     let reparsed = parser
         .reparse(
             &changed,
-            asast::Edit {
+            ironoak::Edit {
                 start_byte: end,
                 old_end_byte: end,
                 new_end_byte: end + 1,
@@ -320,7 +320,7 @@ fn dapper_explicit_constructor_attribute_keeps_bitwise_or_structure() {
     assert_eq!(source.len(), 502);
     let language = Language::from_grammar(owned_grammar()).expect("valid grammar");
     let image = language.to_bytes();
-    let loaded = asast::PrecompiledGrammar::from_bytes(&image).expect("grammar image");
+    let loaded = ironoak::PrecompiledGrammar::from_bytes(&image).expect("grammar image");
     let mut parser = Parser::new(loaded.language());
     let tree = parser.parse(source).expect("parse full Dapper source");
     assert!(!tree.root().has_error(), "{}", tree.sexp());
@@ -374,7 +374,7 @@ fn dapper_explicit_constructor_attribute_keeps_bitwise_or_structure() {
     let reparsed = parser
         .reparse(
             &changed,
-            asast::Edit {
+            ironoak::Edit {
                 start_byte: end,
                 old_end_byte: end,
                 new_end_byte: end + 1,

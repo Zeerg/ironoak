@@ -3,7 +3,7 @@
 members = [
     "crates/abi",
     "crates/grammar",
-    "crates/asast",
+    "crates/ironoak",
 ]
 resolver = "2"
 
@@ -13,12 +13,12 @@ edition = "2024"
 published_at = 2026-10-28T19:30:00Z
 
 [workspace.dependencies]
-asast-abi = { path = "crates/abi", version = "0.1.0" }
-asast-grammar = { path = "crates/grammar", default-features = false }
+ironoak-abi = { path = "crates/abi", version = "0.1.0" }
+ironoak-grammar = { path = "crates/grammar", default-features = false }
 
 [[bin]]
-name = "asast"
-path = "crates/asast/src/main.rs"
+name = "ironoak"
+path = "crates/ironoak/src/main.rs"
 bench = false
 
 [profile.release]

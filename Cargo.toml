@@ -2,7 +2,7 @@
 members = [
     "crates/abi",
     "crates/grammar",
-    "crates/asast",
+    "crates/ironoak",
     "grammars/json",
     "grammars/bash",
     "grammars/bash/extension",
@@ -34,24 +34,31 @@ resolver = "2"
 version = "0.1.0"
 edition = "2024"
 license = "MIT OR Apache-2.0"
+repository = "https://github.com/Zeerg/ironoak"
+homepage = "https://github.com/Zeerg/ironoak"
+keywords = ["parser", "ast", "assembly", "lr1", "incremental"]
+categories = ["parsing", "compilers", "development-tools"]
 
 [workspace.dependencies]
-asast-abi = { path = "crates/abi" }
-asast-grammar = { path = "crates/grammar" }
-asast-json = { path = "grammars/json" }
-asast-bash = { path = "grammars/bash" }
-asast-python = { path = "grammars/python" }
-asast-rust = { path = "grammars/rust" }
-asast-php = { path = "grammars/php" }
-asast-typescript = { path = "grammars/typescript" }
-asast-java = { path = "grammars/java" }
-asast-cpp = { path = "grammars/cpp" }
-asast-csharp = { path = "grammars/csharp" }
-asast-go = { path = "grammars/go" }
-asast-c = { path = "grammars/c" }
-asast-sql = { path = "grammars/sql" }
-asast-html = { path = "grammars/html" }
-asast-toml = { path = "grammars/toml" }
+ironoak-abi = { version = "0.1.0", path = "crates/abi" }
+ironoak-grammar = { version = "0.1.0", path = "crates/grammar" }
+ironoak-json = { version = "0.1.0", path = "grammars/json" }
+ironoak-bash = { version = "0.1.0", path = "grammars/bash" }
+ironoak-python = { version = "0.1.0", path = "grammars/python" }
+ironoak-rust = { version = "0.1.0", path = "grammars/rust" }
+ironoak-php = { version = "0.1.0", path = "grammars/php" }
+ironoak-typescript = { version = "0.1.0", path = "grammars/typescript" }
+ironoak-java = { version = "0.1.0", path = "grammars/java" }
+ironoak-cpp = { version = "0.1.0", path = "grammars/cpp" }
+ironoak-csharp = { version = "0.1.0", path = "grammars/csharp" }
+ironoak-go = { version = "0.1.0", path = "grammars/go" }
+ironoak-c = { version = "0.1.0", path = "grammars/c" }
+ironoak-sql = { version = "0.1.0", path = "grammars/sql" }
+ironoak-html = { version = "0.1.0", path = "grammars/html" }
+ironoak-toml = { version = "0.1.0", path = "grammars/toml" }
+
+[profile.dev.build-override]
+opt-level = 3
 
 [profile.release]
 lto = true

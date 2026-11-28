@@ -12,18 +12,21 @@
 
 use std::sync::OnceLock;
 
-use asast_abi::Grammar;
-use asast_grammar::{GrammarBuilder, Limits, OwnedGrammar, Regex};
+use ironoak_abi::Grammar;
+use ironoak_grammar::{GrammarBuilder, Limits, OwnedGrammar, Regex};
 
 /// Returns immutable tables that remain valid for the life of the process.
 pub fn grammar() -> &'static Grammar {
-    static TABLES: OnceLock<OwnedGrammar> = OnceLock::new();
-    TABLES
-        .get_or_init(|| build().expect("valid built-in Rust grammar"))
-        .as_abi()
+    tables().as_abi()
 }
 
-fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
+/// Returns owned compiled Rust grammar tables.
+pub fn tables() -> &'static OwnedGrammar {
+    static TABLES: OnceLock<OwnedGrammar> = OnceLock::new();
+    TABLES.get_or_init(|| build().expect("valid built-in Rust grammar"))
+}
+
+fn build() -> Result<OwnedGrammar, ironoak_grammar::CompileError> {
     let mut g = GrammarBuilder::new();
     g.merge_compatible_states(true);
     g.limits(Limits {
@@ -3094,11 +3097,11 @@ mod tests {
         let mut accepted = None;
         for (index, &byte) in source.iter().enumerate() {
             let next = transitions[state * 256 + usize::from(byte)];
-            if next == asast_abi::NONE {
+            if next == ironoak_abi::NONE {
                 break;
             }
             state = next as usize;
-            if accepts[state] != asast_abi::NONE {
+            if accepts[state] != ironoak_abi::NONE {
                 accepted = Some((accepts[state] as usize, index + 1));
             }
         }
@@ -3123,7 +3126,7 @@ mod tests {
     fn grammar_is_static() {
         let tables = grammar();
         assert!(std::ptr::eq(tables, grammar()));
-        assert_eq!(tables.abi_version, asast_abi::ABI_VERSION);
+        assert_eq!(tables.abi_version, ironoak_abi::ABI_VERSION);
         assert!(tables.state_count > 0);
     }
 
@@ -3574,7 +3577,7 @@ mod tests {
                 || expected.contains("bitwise_")
                 || expected.ends_with("_trailing_cast")
             {
-                assert_ne!(flags[symbol] & asast_abi::SYMBOL_NAMED, 0, "{expected}");
+                assert_ne!(flags[symbol] & ironoak_abi::SYMBOL_NAMED, 0, "{expected}");
             }
         }
         assert!(tables.as_abi().production_count > 100);

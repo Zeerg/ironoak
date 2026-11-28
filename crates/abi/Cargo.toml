@@ -1,5 +1,10 @@
 [package]
-name = "asast-abi"
+name = "ironoak-abi"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+description = "Versioned zero-allocation C ABI structs and constants for the Ironoak assembly AST runtime"
+repository.workspace = true
+homepage.workspace = true
+keywords.workspace = true
+categories.workspace = true

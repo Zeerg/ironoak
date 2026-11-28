@@ -1,10 +1,15 @@
 [package]
-name = "asast-c"
+name = "ironoak-c"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+description = "C11 grammar tables for the Ironoak assembly AST engine"
+repository.workspace = true
+homepage.workspace = true
+keywords.workspace = true
+categories.workspace = true
 
 [dependencies]
-asast-abi.workspace = true
-asast-grammar.workspace = true
+ironoak-abi.workspace = true
+ironoak-grammar.workspace = true
 regex-syntax = { version = "0.8.11", default-features = false, features = ["std", "unicode-bool"] }

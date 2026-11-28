@@ -2,13 +2,18 @@
 
 use std::sync::OnceLock;
 
-use asast_abi::Grammar;
-use asast_grammar::{GrammarBuilder, OwnedGrammar, Regex};
+use ironoak_abi::Grammar;
+use ironoak_grammar::{GrammarBuilder, OwnedGrammar, Regex};
 
 /// Returns immutable tables that remain valid for the life of the process.
 pub fn grammar() -> &'static Grammar {
+    tables().as_abi()
+}
+
+/// Returns owned compiled SQL grammar tables.
+pub fn tables() -> &'static OwnedGrammar {
     static TABLES: OnceLock<OwnedGrammar> = OnceLock::new();
-    TABLES.get_or_init(build).as_abi()
+    TABLES.get_or_init(build)
 }
 
 fn build() -> OwnedGrammar {
@@ -897,7 +902,7 @@ mod tests {
         ] {
             let index = names.iter().position(|value| *value == name).unwrap();
             assert_ne!(
-                unsafe { *g.symbol_flags.add(index) } & asast_abi::SYMBOL_NAMED,
+                unsafe { *g.symbol_flags.add(index) } & ironoak_abi::SYMBOL_NAMED,
                 0,
                 "unnamed {name}",
             );

@@ -10,7 +10,7 @@ unpaired surrogate escape forms remain syntactically valid JSON text. Source
 bytes must be valid UTF-8 in the assembly parser API.
 
 `src/tests.rs` checks the exported grammar tables. The assembly integration
-tests in `crates/asast/tests/coverage_json.rs` cover fixed syntax boundaries,
+tests in `crates/ironoak/tests/coverage_json.rs` cover fixed syntax boundaries,
 generated inputs compared with Python's `json` parser, tree ranges, and
 incremental reparses. An official JSONTestSuite scan at source commit
 `1ef36fa01286573e846ac449e8683f8833c5b26a` accepted all 95 required-valid

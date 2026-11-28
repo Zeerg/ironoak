@@ -11,8 +11,8 @@
 
 use std::sync::OnceLock;
 
-use asast_abi::{Grammar, ModeAction, ModeGrammar};
-use asast_grammar::{GrammarBuilder, LexerMode, Limits, OwnedGrammar, Regex};
+use ironoak_abi::{Grammar, ModeAction, ModeGrammar};
+use ironoak_grammar::{GrammarBuilder, LexerMode, Limits, OwnedGrammar, Regex};
 
 /// Return immutable parser tables that remain valid for the process lifetime.
 pub fn grammar() -> &'static Grammar {
@@ -29,6 +29,16 @@ pub fn php_only_mode_grammar() -> &'static ModeGrammar {
     tables(true).as_mode_abi().expect("PHP lexer modes")
 }
 
+/// Return owned compiled tables for mixed PHP/HTML source.
+pub fn mixed_tables() -> &'static OwnedGrammar {
+    tables(false)
+}
+
+/// Return owned compiled tables for PHP-only source.
+pub fn php_only_tables() -> &'static OwnedGrammar {
+    tables(true)
+}
+
 fn tables(php_only: bool) -> &'static OwnedGrammar {
     static MIXED_TABLES: OnceLock<OwnedGrammar> = OnceLock::new();
     static PHP_ONLY_TABLES: OnceLock<OwnedGrammar> = OnceLock::new();
@@ -40,7 +50,7 @@ fn tables(php_only: bool) -> &'static OwnedGrammar {
     tables.get_or_init(|| build(php_only).expect("valid built-in PHP grammar"))
 }
 
-fn build(php_only: bool) -> Result<OwnedGrammar, asast_grammar::CompileError> {
+fn build(php_only: bool) -> Result<OwnedGrammar, ironoak_grammar::CompileError> {
     let mut g = GrammarBuilder::new();
     g.limits(Limits {
         max_lr_states: 40_960,
@@ -459,7 +469,7 @@ fn build(php_only: bool) -> Result<OwnedGrammar, asast_grammar::CompileError> {
         php_mode,
         nowdoc_open,
         ModeAction {
-            operation: asast_abi::MODE_ENTER,
+            operation: ironoak_abi::MODE_ENTER,
             target: header_mode.id() << 16 | capture_mode.id(),
         },
     );
@@ -468,15 +478,15 @@ fn build(php_only: bool) -> Result<OwnedGrammar, asast_grammar::CompileError> {
         nowdoc_delimiter,
         body_mode,
         nowdoc_close,
-        asast_abi::CAPTURE_TRIM_PAIR
-            | asast_abi::CAPTURE_IDENTIFIER_BOUNDARY
-            | asast_abi::CAPTURE_VALIDATE_INDENT,
+        ironoak_abi::CAPTURE_TRIM_PAIR
+            | ironoak_abi::CAPTURE_IDENTIFIER_BOUNDARY
+            | ironoak_abi::CAPTURE_VALIDATE_INDENT,
     );
     g.mode_action(
         header_mode,
         header_newline,
         ModeAction {
-            operation: asast_abi::MODE_BEGIN,
+            operation: ironoak_abi::MODE_BEGIN,
             target: php_mode.id() + 1,
         },
     );
@@ -484,7 +494,7 @@ fn build(php_only: bool) -> Result<OwnedGrammar, asast_grammar::CompileError> {
         header_mode,
         header_inline_space,
         ModeAction {
-            operation: asast_abi::MODE_BEGIN,
+            operation: ironoak_abi::MODE_BEGIN,
             target: php_mode.id() + 1,
         },
     );
@@ -492,7 +502,7 @@ fn build(php_only: bool) -> Result<OwnedGrammar, asast_grammar::CompileError> {
         body_mode,
         nowdoc_close,
         ModeAction {
-            operation: asast_abi::MODE_POP,
+            operation: ironoak_abi::MODE_POP,
             target: 0,
         },
     );
@@ -653,21 +663,21 @@ fn build(php_only: bool) -> Result<OwnedGrammar, asast_grammar::CompileError> {
     g.set_token_modes(nowdoc_open, &[LexerMode::DEFAULT]);
     for (token, trim) in [
         (heredoc_delimiter, 0),
-        (quoted_heredoc_delimiter, asast_abi::CAPTURE_TRIM_PAIR),
+        (quoted_heredoc_delimiter, ironoak_abi::CAPTURE_TRIM_PAIR),
     ] {
         g.capture_delimiter(
             capture_mode,
             token,
             heredoc_mode,
             heredoc_close,
-            trim | asast_abi::CAPTURE_IDENTIFIER_BOUNDARY | asast_abi::CAPTURE_VALIDATE_INDENT,
+            trim | ironoak_abi::CAPTURE_IDENTIFIER_BOUNDARY | ironoak_abi::CAPTURE_VALIDATE_INDENT,
         );
     }
     g.mode_action(
         heredoc_mode,
         heredoc_close,
         ModeAction {
-            operation: asast_abi::MODE_POP,
+            operation: ironoak_abi::MODE_POP,
             target: 0,
         },
     );
@@ -676,7 +686,7 @@ fn build(php_only: bool) -> Result<OwnedGrammar, asast_grammar::CompileError> {
             heredoc_mode,
             start_tok,
             ModeAction {
-                operation: asast_abi::MODE_PUSH,
+                operation: ironoak_abi::MODE_PUSH,
                 target: interpolation_mode.id(),
             },
         );
@@ -685,7 +695,7 @@ fn build(php_only: bool) -> Result<OwnedGrammar, asast_grammar::CompileError> {
         dq_mode,
         dq_close,
         ModeAction {
-            operation: asast_abi::MODE_POP,
+            operation: ironoak_abi::MODE_POP,
             target: 0,
         },
     );
@@ -694,7 +704,7 @@ fn build(php_only: bool) -> Result<OwnedGrammar, asast_grammar::CompileError> {
             dq_mode,
             start_tok,
             ModeAction {
-                operation: asast_abi::MODE_PUSH,
+                operation: ironoak_abi::MODE_PUSH,
                 target: interpolation_mode.id(),
             },
         );
@@ -703,11 +713,11 @@ fn build(php_only: bool) -> Result<OwnedGrammar, asast_grammar::CompileError> {
         interpolation_mode,
         dq_open,
         ModeAction {
-            operation: asast_abi::MODE_PUSH,
+            operation: ironoak_abi::MODE_PUSH,
             target: dq_mode.id(),
         },
     );
-    for (token, operation) in [(lb, asast_abi::MODE_OPEN), (rb, asast_abi::MODE_CLOSE)] {
+    for (token, operation) in [(lb, ironoak_abi::MODE_OPEN), (rb, ironoak_abi::MODE_CLOSE)] {
         g.mode_action(
             interpolation_mode,
             token,
@@ -777,7 +787,7 @@ fn build(php_only: bool) -> Result<OwnedGrammar, asast_grammar::CompileError> {
         php_mode,
         dq_open,
         ModeAction {
-            operation: asast_abi::MODE_PUSH,
+            operation: ironoak_abi::MODE_PUSH,
             target: dq_mode.id(),
         },
     );
@@ -848,7 +858,7 @@ fn build(php_only: bool) -> Result<OwnedGrammar, asast_grammar::CompileError> {
             mode,
             token,
             ModeAction {
-                operation: asast_abi::MODE_SWITCH,
+                operation: ironoak_abi::MODE_SWITCH,
                 target: target.id(),
             },
         );
@@ -2510,7 +2520,7 @@ mod tests {
     fn builds_immutable_tables_with_named_nodes() {
         let tables = grammar();
         assert!(std::ptr::eq(tables, grammar()));
-        assert_eq!(tables.abi_version, asast_abi::MODE_ABI_VERSION);
+        assert_eq!(tables.abi_version, ironoak_abi::MODE_ABI_VERSION);
         assert!(tables.state_count > 0);
         eprintln!("PHP LR states: {}", tables.state_count);
         let names = unsafe {

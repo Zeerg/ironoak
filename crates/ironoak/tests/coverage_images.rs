@@ -1,0 +1,78 @@
+use ironoak::{Edit, Language, Parser, PrecompiledGrammar};
+
+mod common;
+use common::assert_tree;
+
+#[test]
+fn expanded_grammars_keep_complete_trees_after_image_round_trips() {
+    for (name, valid, malformed) in [
+        ("json", "{\"values\":[1,true,null]}", "[1,,2]"),
+        (
+            "python",
+            "@decorator\ndef f(value: int) -> str:\n    return f\"result {value + 1!r}\"\n",
+            "def f(:\n",
+        ),
+        (
+            "go",
+            "package p\nfunc f(x int) int { return x + 1 }\n",
+            "package p\nfunc f( {\n",
+        ),
+        (
+            "c",
+            "#pragma once\ntypedef int Count;\nCount value;\nint f(Count x) { return x + 1; }\n",
+            "int x = ;",
+        ),
+        ("sql", "SELECT 1 + 2 * 3;", "SELECT FROM;"),
+        (
+            "html",
+            "<script>if (a < b) value++;</script><p id=one>hello</p>",
+            "<div>",
+        ),
+        (
+            "toml",
+            "[config]\nvalue = { enabled = true, list = [1, 2] }\n",
+            "value = { list = [1,,2] }\n",
+        ),
+    ] {
+        let builtin = Language::by_name(name).unwrap();
+        let image = builtin.to_bytes();
+        let loaded = PrecompiledGrammar::from_bytes(&image).unwrap();
+        let language = loaded.language();
+        for (source, expected_error) in [(valid, false), (malformed, true)] {
+            let original = Parser::new(builtin).parse(source).unwrap();
+            let restored = Parser::new(language).parse(source).unwrap();
+            assert_eq!(
+                original.root().has_error(),
+                expected_error,
+                "{name}: {source}"
+            );
+            assert_eq!(original.nodes(), restored.nodes(), "{name}: {source}");
+            assert_eq!(
+                original.statistics(),
+                restored.statistics(),
+                "{name}: {source}"
+            );
+            assert_tree(&original);
+            assert_tree(&restored);
+        }
+
+        let mut parser = Parser::new(language);
+        parser.parse(valid).unwrap();
+        let changed = format!("{valid}\n");
+        let end = valid.len() as u32;
+        let incremental = parser
+            .reparse(
+                &changed,
+                Edit {
+                    start_byte: end,
+                    old_end_byte: end,
+                    new_end_byte: end + 1,
+                },
+            )
+            .unwrap();
+        let fresh = Parser::new(builtin).parse(&changed).unwrap();
+        assert!(!incremental.root().has_error(), "{name}: {changed}");
+        assert_eq!(incremental.nodes(), fresh.nodes(), "{name}: {changed}");
+        assert_tree(&incremental);
+    }
+}

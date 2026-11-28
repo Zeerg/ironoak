@@ -1,12 +1,17 @@
 [package]
-name = "asast-json"
+name = "ironoak-json"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+description = "JSON grammar tables for the Ironoak assembly AST engine"
+repository.workspace = true
+homepage.workspace = true
+keywords.workspace = true
+categories.workspace = true
 
 [lib]
 crate-type = ["rlib", "cdylib"]
 
 [dependencies]
-asast-abi.workspace = true
-asast-grammar.workspace = true
+ironoak-abi.workspace = true
+ironoak-grammar.workspace = true

@@ -8,11 +8,11 @@
 //! # Extension example
 //!
 //! ```
-//! use asast_grammar::{GrammarBuilder, Regex};
+//! use ironoak_grammar::{GrammarBuilder, Regex};
 //! use std::sync::OnceLock;
 //!
-//! fn grammar() -> &'static asast_abi::Grammar {
-//!     static TABLES: OnceLock<asast_grammar::OwnedGrammar> = OnceLock::new();
+//! fn grammar() -> &'static ironoak_abi::Grammar {
+//!     static TABLES: OnceLock<ironoak_grammar::OwnedGrammar> = OnceLock::new();
 //!     TABLES.get_or_init(|| {
 //!         let mut builder = GrammarBuilder::new();
 //!         let word = builder.terminal("word", Regex::range(b'a', b'z').one_or_more(), true);
@@ -25,7 +25,7 @@
 //! }
 //!
 //! #[unsafe(no_mangle)]
-//! pub extern "C" fn asast_grammar_v1() -> *const asast_abi::Grammar {
+//! pub extern "C" fn ironoak_grammar_v1() -> *const ironoak_abi::Grammar {
 //!     grammar()
 //! }
 //! ```
@@ -37,7 +37,7 @@
 use std::collections::BTreeSet;
 use std::fmt;
 
-use asast_abi::{
+use ironoak_abi::{
     AmbiguityGrammar, ContextGrammar, Grammar, ModeGrammar, PrefixAlternative, PrefixGrammar,
     Production, ReductionAction, SymbolName,
 };
@@ -46,7 +46,7 @@ mod lexer;
 mod parser;
 mod regex;
 
-pub use asast_abi::ModeAction;
+pub use ironoak_abi::ModeAction;
 pub use regex::Regex;
 
 /// A declaration handle, not a compiled ABI symbol ID.
@@ -160,7 +160,7 @@ impl std::error::Error for CompileError {}
 
 fn action_name(action: i32) -> String {
     match action {
-        asast_abi::ACCEPT => "accept".into(),
+        ironoak_abi::ACCEPT => "accept".into(),
         1.. => format!("shift to state {}", action - 1),
         0 => "error".into(),
         _ => format!("reduce production {}", -(i64::from(action)) - 1),
@@ -227,7 +227,7 @@ impl GrammarBuilder {
                 },
                 Declaration {
                     name: "ERROR".into(),
-                    flags: asast_abi::SYMBOL_NAMED,
+                    flags: ironoak_abi::SYMBOL_NAMED,
                     kind: Kind::Reserved,
                 },
             ],
@@ -268,20 +268,24 @@ impl GrammarBuilder {
     pub fn terminal(&mut self, name: impl Into<String>, pattern: Regex, named: bool) -> Symbol {
         self.declare(
             name.into(),
-            if named { asast_abi::SYMBOL_NAMED } else { 0 },
+            if named { ironoak_abi::SYMBOL_NAMED } else { 0 },
             Kind::Terminal(pattern),
         )
     }
 
     /// Skip terminals have IDs but cannot appear in productions.
     pub fn skip(&mut self, name: impl Into<String>, pattern: Regex) -> Symbol {
-        self.declare(name.into(), asast_abi::SYMBOL_SKIP, Kind::Terminal(pattern))
+        self.declare(
+            name.into(),
+            ironoak_abi::SYMBOL_SKIP,
+            Kind::Terminal(pattern),
+        )
     }
 
     pub fn nonterminal(&mut self, name: impl Into<String>, named: bool) -> Symbol {
         self.declare(
             name.into(),
-            if named { asast_abi::SYMBOL_NAMED } else { 0 },
+            if named { ironoak_abi::SYMBOL_NAMED } else { 0 },
             Kind::Nonterminal,
         )
     }
@@ -485,7 +489,7 @@ impl GrammarBuilder {
             self.limits.max_productions.min(i32::MAX as usize - 1),
             "productions",
         )?;
-        if self.modes.len() > asast_abi::MAX_LEXER_MODES as usize {
+        if self.modes.len() > ironoak_abi::MAX_LEXER_MODES as usize {
             return Err(invalid("too many lexer modes".into()));
         }
         let mode_names: BTreeSet<_> = self.modes.iter().map(|mode| &mode.name).collect();
@@ -518,10 +522,10 @@ impl GrammarBuilder {
         let mut layout = [0; 3];
         for (index, declaration) in self.declarations.iter().enumerate() {
             let flags = declaration.flags;
-            let special = flags & !(asast_abi::SYMBOL_NAMED | asast_abi::SYMBOL_SKIP);
-            if flags & !asast_abi::SYMBOL_FLAGS != 0
+            let special = flags & !(ironoak_abi::SYMBOL_NAMED | ironoak_abi::SYMBOL_SKIP);
+            if flags & !ironoak_abi::SYMBOL_FLAGS != 0
                 || (special != 0 && (index < 2 || !matches!(declaration.kind, Kind::Terminal(_))))
-                || (special != 0 && flags & asast_abi::SYMBOL_SKIP != 0)
+                || (special != 0 && flags & ironoak_abi::SYMBOL_SKIP != 0)
                 || special.count_ones() > 1
             {
                 return Err(invalid(format!(
@@ -530,9 +534,9 @@ impl GrammarBuilder {
                 )));
             }
             for (slot, flag) in layout.iter_mut().zip([
-                asast_abi::SYMBOL_NEWLINE,
-                asast_abi::SYMBOL_INDENT,
-                asast_abi::SYMBOL_DEDENT,
+                ironoak_abi::SYMBOL_NEWLINE,
+                ironoak_abi::SYMBOL_INDENT,
+                ironoak_abi::SYMBOL_DEDENT,
             ]) {
                 *slot += usize::from(flags & flag != 0);
             }
@@ -567,7 +571,7 @@ impl GrammarBuilder {
                 let declaration = self.declarations.get(symbol.0).ok_or_else(|| {
                     invalid(format!("production {index} uses an undeclared symbol"))
                 })?;
-                if symbol == Symbol::EOF || declaration.flags & asast_abi::SYMBOL_SKIP != 0 {
+                if symbol == Symbol::EOF || declaration.flags & ironoak_abi::SYMBOL_SKIP != 0 {
                     return Err(invalid(format!(
                         "production {index} uses EOF or skip token {:?}",
                         declaration.name
@@ -622,13 +626,13 @@ impl GrammarBuilder {
                 || !matches!(&token_decl.kind, Kind::Terminal(_))
                 || end_token.0 < 2
                 || !matches!(&end_decl.kind, Kind::Terminal(_))
-                || end_decl.flags & asast_abi::SYMBOL_SKIP != 0
+                || end_decl.flags & ironoak_abi::SYMBOL_SKIP != 0
                 || symbol_ids[end_token.0] > u16::MAX as u32
                 || flags
-                    & !(asast_abi::CAPTURE_TRIM_PAIR
-                        | asast_abi::CAPTURE_STRIP_TABS
-                        | asast_abi::CAPTURE_IDENTIFIER_BOUNDARY
-                        | asast_abi::CAPTURE_VALIDATE_INDENT)
+                    & !(ironoak_abi::CAPTURE_TRIM_PAIR
+                        | ironoak_abi::CAPTURE_STRIP_TABS
+                        | ironoak_abi::CAPTURE_IDENTIFIER_BOUNDARY
+                        | ironoak_abi::CAPTURE_VALIDATE_INDENT)
                     != 0
             {
                 return Err(invalid("invalid delimiter capture configuration".into()));
@@ -637,7 +641,7 @@ impl GrammarBuilder {
                 mode,
                 token,
                 ModeAction {
-                    operation: asast_abi::MODE_CAPTURE,
+                    operation: ironoak_abi::MODE_CAPTURE,
                     target: body_mode.0 as u32 | (symbol_ids[end_token.0] << 8) | flags,
                 },
             ));
@@ -649,34 +653,34 @@ impl GrammarBuilder {
             let Kind::Terminal(pattern) = &declaration.kind else {
                 return Err(invalid("mode action requires a terminal".into()));
             };
-            let operation = action.operation & asast_abi::MODE_OPERATION_MASK;
-            let prefix = (action.operation >> asast_abi::MODE_PREFIX_SHIFT) as usize;
+            let operation = action.operation & ironoak_abi::MODE_OPERATION_MASK;
+            let prefix = (action.operation >> ironoak_abi::MODE_PREFIX_SHIFT) as usize;
             if mode.0 >= self.modes.len()
                 || symbol.0 < 2
                 || prefix > pattern.minimum_len().unwrap_or(usize::MAX)
-                || operation > asast_abi::MODE_BEGIN
-                || (matches!(operation, asast_abi::MODE_PUSH | asast_abi::MODE_SWITCH)
+                || operation > ironoak_abi::MODE_BEGIN
+                || (matches!(operation, ironoak_abi::MODE_PUSH | ironoak_abi::MODE_SWITCH)
                     && action.target >= self.modes.len() as u32)
-                || (operation == asast_abi::MODE_ENTER
+                || (operation == ironoak_abi::MODE_ENTER
                     && ((action.target & 0xffff) >= self.modes.len() as u32
                         || (action.target >> 16) >= self.modes.len() as u32))
-                || (operation == asast_abi::MODE_BEGIN && action.target > self.modes.len() as u32)
-                || (operation == asast_abi::MODE_CAPTURE
+                || (operation == ironoak_abi::MODE_BEGIN && action.target > self.modes.len() as u32)
+                || (operation == ironoak_abi::MODE_CAPTURE
                     && ((action.target & 0xf000_0000) != 0
                         || (action.target & 0xff) >= self.modes.len() as u32
                         || ((action.target >> 8) & 0xffff) < 2
                         || ((action.target >> 8) & 0xffff) as usize >= terminal_count
                         || self.declarations[order[((action.target >> 8) & 0xffff) as usize]]
                             .flags
-                            & asast_abi::SYMBOL_SKIP
+                            & ironoak_abi::SYMBOL_SKIP
                             != 0))
                 || (!matches!(
                     operation,
-                    asast_abi::MODE_PUSH
-                        | asast_abi::MODE_SWITCH
-                        | asast_abi::MODE_ENTER
-                        | asast_abi::MODE_CAPTURE
-                        | asast_abi::MODE_BEGIN
+                    ironoak_abi::MODE_PUSH
+                        | ironoak_abi::MODE_SWITCH
+                        | ironoak_abi::MODE_ENTER
+                        | ironoak_abi::MODE_CAPTURE
+                        | ironoak_abi::MODE_BEGIN
                 ) && action.target != 0)
             {
                 return Err(invalid("invalid lexer mode action".into()));
@@ -724,7 +728,7 @@ impl GrammarBuilder {
             };
             if raw.0 < 2
                 || !matches!(&decl.kind, Kind::Terminal(_))
-                || decl.flags & asast_abi::SYMBOL_SKIP != 0
+                || decl.flags & ironoak_abi::SYMBOL_SKIP != 0
             {
                 return Err(invalid(
                     "name classifier must be a non-skip terminal".into(),
@@ -753,7 +757,7 @@ impl GrammarBuilder {
             if first == second
                 || (lookahead != Symbol::EOF
                     && (!matches!(&token.kind, Kind::Terminal(_))
-                        || token.flags & asast_abi::SYMBOL_SKIP != 0))
+                        || token.flags & ironoak_abi::SYMBOL_SKIP != 0))
                 || !ambiguity_seen.insert((first.0, second.0, lookahead.0))
             {
                 return Err(invalid("invalid or duplicate ambiguity annotation".into()));
@@ -774,7 +778,7 @@ impl GrammarBuilder {
             };
             if self.rules.get(reduction.0).is_none()
                 || !matches!(&token.kind, Kind::Terminal(_))
-                || token.flags & asast_abi::SYMBOL_SKIP != 0
+                || token.flags & ironoak_abi::SYMBOL_SKIP != 0
                 || !shift_rule.rhs.contains(&lookahead)
                 || !commitment_seen.insert((reduction.0, shift.0, lookahead.0))
             {
@@ -793,7 +797,7 @@ impl GrammarBuilder {
             };
             if target.0 < 2
                 || !matches!(&decl.kind, Kind::Terminal(_))
-                || decl.flags & asast_abi::SYMBOL_SKIP != 0
+                || decl.flags & ironoak_abi::SYMBOL_SKIP != 0
             {
                 return Err(invalid(
                     "name binding target must be a non-skip terminal".into(),
@@ -808,7 +812,7 @@ impl GrammarBuilder {
                     )));
                 }
                 reductions[index] = ReductionAction {
-                    operation: asast_abi::REDUCE_BIND,
+                    operation: ironoak_abi::REDUCE_BIND,
                     child_index: child_index as u32,
                     symbol: symbol_ids[target.0],
                     count: 0,
@@ -826,13 +830,13 @@ impl GrammarBuilder {
             let mut found = false;
             for (index, _) in self.rules.iter().enumerate().filter(|(_, r)| r.lhs == lhs) {
                 found = true;
-                if reductions[index].operation != asast_abi::REDUCE_NONE {
+                if reductions[index].operation != ironoak_abi::REDUCE_NONE {
                     return Err(invalid(
                         "production has incompatible reduction annotations".into(),
                     ));
                 }
                 reductions[index] = ReductionAction {
-                    operation: asast_abi::REDUCE_POP,
+                    operation: ironoak_abi::REDUCE_POP,
                     child_index: 0,
                     symbol: 0,
                     count: count as u32,
@@ -851,7 +855,7 @@ impl GrammarBuilder {
             };
             if !is_nonterminal(lhs)
                 || !matches!(&decl.kind, Kind::Terminal(_))
-                || decl.flags & asast_abi::SYMBOL_SKIP != 0
+                || decl.flags & ironoak_abi::SYMBOL_SKIP != 0
                 || !seen_scope.insert((lhs.0, terminal.0))
                 || !self
                     .rules
@@ -870,7 +874,7 @@ impl GrammarBuilder {
             .collect();
         let mut name_terminals = classifiers.clone();
         name_terminals.extend(reductions.iter().filter_map(|action| {
-            (action.operation == asast_abi::REDUCE_BIND).then_some(action.symbol)
+            (action.operation == ironoak_abi::REDUCE_BIND).then_some(action.symbol)
         }));
         name_terminals.sort_unstable();
         name_terminals.dedup();
@@ -969,15 +973,15 @@ impl GrammarBuilder {
             .collect();
         let abi = Box::new(Grammar {
             abi_version: if prefix_enabled {
-                asast_abi::PREFIX_ABI_VERSION
+                ironoak_abi::PREFIX_ABI_VERSION
             } else if !ambiguity_annotations.is_empty() {
-                asast_abi::AMBIGUITY_ABI_VERSION
+                ironoak_abi::AMBIGUITY_ABI_VERSION
             } else if context_enabled {
-                asast_abi::CONTEXT_ABI_VERSION
+                ironoak_abi::CONTEXT_ABI_VERSION
             } else if self.modes.len() == 1 {
-                asast_abi::ABI_VERSION
+                ironoak_abi::ABI_VERSION
             } else {
-                asast_abi::MODE_ABI_VERSION
+                ironoak_abi::MODE_ABI_VERSION
             },
             symbol_count: order.len() as u32,
             terminal_count: terminal_count as u32,
@@ -1088,7 +1092,7 @@ pub struct OwnedGrammar {
     _reduction_actions: Box<[ReductionAction]>,
     _scope_actions: Box<[u32]>,
     _conflict_lookup: Box<[u32]>,
-    _conflicts: Box<[asast_abi::ConflictCell]>,
+    _conflicts: Box<[ironoak_abi::ConflictCell]>,
     _choices: Box<[i32]>,
     _mode_starts: Option<Box<[u32]>>,
     _mode_actions: Option<Box<[ModeAction]>>,
@@ -1148,7 +1152,7 @@ impl OwnedGrammar {
     }
 
     /// Serializes compiled lexer, parser, symbol, and optional mode tables into a
-    /// compact little-endian binary image (`ASASTG01`) for zero-compilation loading.
+    /// compact little-endian binary image (`IRONOAK1`) for zero-compilation loading.
     pub fn to_bytes(&self) -> Vec<u8> {
         let abi = self.as_abi();
         let mode_count = self.context_abi.as_ref().map_or_else(
@@ -1156,7 +1160,7 @@ impl OwnedGrammar {
             |context| context.modes.mode_count,
         );
         let mut out = Vec::new();
-        out.extend_from_slice(b"ASASTG01");
+        out.extend_from_slice(b"IRONOAK1");
         for field in [
             abi.abi_version,
             abi.symbol_count,
@@ -1254,11 +1258,108 @@ impl OwnedGrammar {
         out
     }
 
+    /// Serializes compiled tables into a compact word-RLE compressed binary image
+    /// (`IRONOAK2`) that [`OwnedGrammar::from_bytes`] decodes transparently.
+    pub fn to_compressed_bytes(&self) -> Vec<u8> {
+        let raw = self.to_bytes();
+        let word_count = raw.len() / 4;
+        let tail = &raw[word_count * 4..];
+        let mut out = Vec::with_capacity(raw.len() / 8 + 32);
+        out.extend_from_slice(b"IRONOAK2");
+        out.extend_from_slice(&(raw.len() as u32).to_le_bytes());
+        let word_at = |idx: usize| -> u32 {
+            let b = &raw[idx * 4..idx * 4 + 4];
+            u32::from_le_bytes([b[0], b[1], b[2], b[3]])
+        };
+        let mut i = 0usize;
+        while i < word_count {
+            let val = word_at(i);
+            let mut run = 1usize;
+            while i + run < word_count && run < 0x7fff_ffff && word_at(i + run) == val {
+                run += 1;
+            }
+            if run >= 3 {
+                out.extend_from_slice(&(0x8000_0000u32 | (run as u32)).to_le_bytes());
+                out.extend_from_slice(&val.to_le_bytes());
+                i += run;
+            } else {
+                let lit_start = i;
+                i += run;
+                while i < word_count && (i - lit_start) < 0x7fff_ffff {
+                    let v = word_at(i);
+                    if i + 2 < word_count && word_at(i + 1) == v && word_at(i + 2) == v {
+                        break;
+                    }
+                    i += 1;
+                }
+                let lit_len = (i - lit_start) as u32;
+                out.extend_from_slice(&lit_len.to_le_bytes());
+                out.extend_from_slice(&raw[lit_start * 4..i * 4]);
+            }
+        }
+        out.extend_from_slice(tail);
+        out
+    }
+
     /// Deserializes a compiled grammar image produced by [`OwnedGrammar::to_bytes`]
-    /// without running NFA/DFA subset construction or canonical LR(1) closure.
+    /// or [`OwnedGrammar::to_compressed_bytes`] without running NFA/DFA subset
+    /// construction or canonical LR(1) closure.
     pub fn from_bytes(bytes: &[u8]) -> Result<Self, CompileError> {
         let invalid = |msg: &str| CompileError::InvalidGrammar(msg.into());
-        if bytes.len() < 48 || &bytes[..8] != b"ASASTG01" {
+        if bytes.len() >= 12 && &bytes[..8] == b"IRONOAK2" {
+            let raw_len = u32::from_le_bytes([bytes[8], bytes[9], bytes[10], bytes[11]]) as usize;
+            if raw_len > 256 * 1024 * 1024 {
+                return Err(invalid("compressed grammar image exceeds size limit"));
+            }
+            let word_target = raw_len / 4;
+            let tail_len = raw_len % 4;
+            let mut raw = Vec::with_capacity(raw_len);
+            let mut pos = 12usize;
+            let mut words_decoded = 0usize;
+            while words_decoded < word_target {
+                let tag_bytes = bytes
+                    .get(pos..pos + 4)
+                    .ok_or_else(|| invalid("truncated compressed grammar tag"))?;
+                pos += 4;
+                let tag =
+                    u32::from_le_bytes([tag_bytes[0], tag_bytes[1], tag_bytes[2], tag_bytes[3]]);
+                let count = (tag & 0x7fff_ffff) as usize;
+                if count == 0 || words_decoded + count > word_target {
+                    return Err(invalid("invalid compressed grammar run length"));
+                }
+                if tag & 0x8000_0000 != 0 {
+                    let val_bytes = bytes
+                        .get(pos..pos + 4)
+                        .ok_or_else(|| invalid("truncated compressed grammar repeat value"))?;
+                    pos += 4;
+                    if val_bytes == [0, 0, 0, 0] {
+                        raw.resize(raw.len() + count * 4, 0);
+                    } else if val_bytes == [0xff, 0xff, 0xff, 0xff] {
+                        raw.resize(raw.len() + count * 4, 0xff);
+                    } else {
+                        for _ in 0..count {
+                            raw.extend_from_slice(val_bytes);
+                        }
+                    }
+                } else {
+                    let byte_len = count
+                        .checked_mul(4)
+                        .ok_or_else(|| invalid("compressed literal overflow"))?;
+                    let slice = bytes
+                        .get(pos..pos + byte_len)
+                        .ok_or_else(|| invalid("truncated compressed grammar literal"))?;
+                    pos += byte_len;
+                    raw.extend_from_slice(slice);
+                }
+                words_decoded += count;
+            }
+            if pos + tail_len != bytes.len() {
+                return Err(invalid("trailing bytes in compressed grammar image"));
+            }
+            raw.extend_from_slice(&bytes[pos..]);
+            return Self::from_bytes(&raw);
+        }
+        if bytes.len() < 48 || (&bytes[..8] != b"IRONOAK1" && &bytes[..8] != b"ASASTG01") {
             return Err(invalid("invalid or truncated precompiled grammar header"));
         }
         let mut cursor = 8usize;
@@ -1284,11 +1385,11 @@ impl OwnedGrammar {
         let symbol_ids_len = read_u32(bytes, &mut cursor)?;
 
         let expected_abi = match abi_version {
-            asast_abi::ABI_VERSION if mode_count == 0 => asast_abi::ABI_VERSION,
-            asast_abi::MODE_ABI_VERSION if mode_count != 0 => asast_abi::MODE_ABI_VERSION,
-            asast_abi::CONTEXT_ABI_VERSION => asast_abi::CONTEXT_ABI_VERSION,
-            asast_abi::AMBIGUITY_ABI_VERSION => asast_abi::AMBIGUITY_ABI_VERSION,
-            asast_abi::PREFIX_ABI_VERSION => asast_abi::PREFIX_ABI_VERSION,
+            ironoak_abi::ABI_VERSION if mode_count == 0 => ironoak_abi::ABI_VERSION,
+            ironoak_abi::MODE_ABI_VERSION if mode_count != 0 => ironoak_abi::MODE_ABI_VERSION,
+            ironoak_abi::CONTEXT_ABI_VERSION => ironoak_abi::CONTEXT_ABI_VERSION,
+            ironoak_abi::AMBIGUITY_ABI_VERSION => ironoak_abi::AMBIGUITY_ABI_VERSION,
+            ironoak_abi::PREFIX_ABI_VERSION => ironoak_abi::PREFIX_ABI_VERSION,
             _ => 0,
         };
         if abi_version != expected_abi
@@ -1298,8 +1399,8 @@ impl OwnedGrammar {
             || start_symbol >= symbol_count
             || (matches!(
                 abi_version,
-                asast_abi::AMBIGUITY_ABI_VERSION | asast_abi::PREFIX_ABI_VERSION
-            ) && mode_count > asast_abi::MAX_LEXER_MODES)
+                ironoak_abi::AMBIGUITY_ABI_VERSION | ironoak_abi::PREFIX_ABI_VERSION
+            ) && mode_count > ironoak_abi::MAX_LEXER_MODES)
         {
             return Err(invalid(
                 "precompiled grammar header metadata is inconsistent",
@@ -1405,9 +1506,9 @@ impl OwnedGrammar {
         };
         let (classifiers, reductions, scope_actions) = if matches!(
             abi_version,
-            asast_abi::CONTEXT_ABI_VERSION
-                | asast_abi::AMBIGUITY_ABI_VERSION
-                | asast_abi::PREFIX_ABI_VERSION
+            ironoak_abi::CONTEXT_ABI_VERSION
+                | ironoak_abi::AMBIGUITY_ABI_VERSION
+                | ironoak_abi::PREFIX_ABI_VERSION
         ) {
             let classifier_count = read_u32(bytes, &mut cursor)? as usize;
             let scope_count = (state_count as usize)
@@ -1452,7 +1553,7 @@ impl OwnedGrammar {
         };
         let (conflict_lookup, conflicts, choices) = if matches!(
             abi_version,
-            asast_abi::AMBIGUITY_ABI_VERSION | asast_abi::PREFIX_ABI_VERSION
+            ironoak_abi::AMBIGUITY_ABI_VERSION | ironoak_abi::PREFIX_ABI_VERSION
         ) {
             let conflict_count = read_u32(bytes, &mut cursor)? as usize;
             let choice_count = read_u32(bytes, &mut cursor)? as usize;
@@ -1477,7 +1578,7 @@ impl OwnedGrammar {
             }
             let mut conflicts = Vec::with_capacity(conflict_count);
             for _ in 0..conflict_count {
-                conflicts.push(asast_abi::ConflictCell {
+                conflicts.push(ironoak_abi::ConflictCell {
                     state: read_u32(bytes, &mut cursor)?,
                     terminal: read_u32(bytes, &mut cursor)?,
                     first_choice: read_u32(bytes, &mut cursor)?,
@@ -1496,7 +1597,7 @@ impl OwnedGrammar {
         } else {
             (None, None, None)
         };
-        let prefix_alternatives = if abi_version == asast_abi::PREFIX_ABI_VERSION {
+        let prefix_alternatives = if abi_version == ironoak_abi::PREFIX_ABI_VERSION {
             let needed = (terminal_count as usize)
                 .checked_mul(8)
                 .ok_or_else(|| invalid("prefix map size overflow"))?;
@@ -1523,22 +1624,22 @@ impl OwnedGrammar {
                 || classifiers.iter().any(|&id| {
                     id < 2
                         || id >= terminal_count
-                        || symbol_flags[id as usize] & asast_abi::SYMBOL_SKIP != 0
+                        || symbol_flags[id as usize] & ironoak_abi::SYMBOL_SKIP != 0
                 })
                 || reductions.iter().zip(productions.iter()).any(
                     |(action, production)| match action.operation {
-                        asast_abi::REDUCE_NONE => {
+                        ironoak_abi::REDUCE_NONE => {
                             action.child_index != 0 || action.symbol != 0 || action.count != 0
                         }
-                        asast_abi::REDUCE_BIND => {
+                        ironoak_abi::REDUCE_BIND => {
                             action.child_index >= production.rhs_len
                                 || action.symbol < 2
                                 || action.symbol >= terminal_count
-                                || symbol_flags[action.symbol as usize] & asast_abi::SYMBOL_SKIP
+                                || symbol_flags[action.symbol as usize] & ironoak_abi::SYMBOL_SKIP
                                     != 0
                                 || action.count != 0
                         }
-                        asast_abi::REDUCE_POP => {
+                        ironoak_abi::REDUCE_POP => {
                             action.count == 0
                                 || action.count > u16::MAX as u32
                                 || action.child_index != 0
@@ -1554,14 +1655,16 @@ impl OwnedGrammar {
             if scope_actions
                 .iter()
                 .zip(parse_actions.iter())
-                .any(|(&event, &action)| event != 0 && (action <= 0 || action == asast_abi::ACCEPT))
+                .any(|(&event, &action)| {
+                    event != 0 && (action <= 0 || action == ironoak_abi::ACCEPT)
+                })
             {
                 return Err(invalid("scope action is not attached to a shift"));
             }
         }
         if matches!(
             abi_version,
-            asast_abi::AMBIGUITY_ABI_VERSION | asast_abi::PREFIX_ABI_VERSION
+            ironoak_abi::AMBIGUITY_ABI_VERSION | ironoak_abi::PREFIX_ABI_VERSION
         ) {
             let (Some(_), Some(_), Some(_), Some(lookup), Some(conflicts), Some(choices)) = (
                 &classifiers,
@@ -1575,7 +1678,7 @@ impl OwnedGrammar {
             };
             let mut expected_lookup = vec![0u32; actions_len];
             let mut valid = !conflicts.is_empty()
-                || (abi_version == asast_abi::PREFIX_ABI_VERSION && choices.is_empty());
+                || (abi_version == ironoak_abi::PREFIX_ABI_VERSION && choices.is_empty());
             for (index, cell) in conflicts.iter().enumerate() {
                 let slot = (cell.state as usize)
                     .checked_mul(terminal_count as usize)
@@ -1604,10 +1707,10 @@ impl OwnedGrammar {
                         .any(|(choice_index, &action)| {
                             alternatives[..choice_index].contains(&action)
                                 || action == 0
-                                || action == asast_abi::ACCEPT
+                                || action == ironoak_abi::ACCEPT
                                 || (action > 0
                                     && (action as u32 > state_count
-                                        || cell.terminal == asast_abi::EOF))
+                                        || cell.terminal == ironoak_abi::EOF))
                                 || (action < 0
                                     && (-i64::from(action) - 1) >= production_count as i64)
                         })
@@ -1680,9 +1783,9 @@ impl OwnedGrammar {
         let scope_actions = scope_actions.unwrap_or_default();
         let context_abi = matches!(
             abi_version,
-            asast_abi::CONTEXT_ABI_VERSION
-                | asast_abi::AMBIGUITY_ABI_VERSION
-                | asast_abi::PREFIX_ABI_VERSION
+            ironoak_abi::CONTEXT_ABI_VERSION
+                | ironoak_abi::AMBIGUITY_ABI_VERSION
+                | ironoak_abi::PREFIX_ABI_VERSION
         )
         .then(|| {
             let modes = ModeGrammar {
@@ -1710,7 +1813,7 @@ impl OwnedGrammar {
         let choices = choices.unwrap_or_default();
         let ambiguity_abi = matches!(
             abi_version,
-            asast_abi::AMBIGUITY_ABI_VERSION | asast_abi::PREFIX_ABI_VERSION
+            ironoak_abi::AMBIGUITY_ABI_VERSION | ironoak_abi::PREFIX_ABI_VERSION
         )
         .then(|| {
             Box::new(AmbiguityGrammar {
@@ -1769,7 +1872,9 @@ fn validate_prefix_alternatives(
         || symbol_flags.len() < terminal_count
         || symbol_flags.iter().any(|&flags| {
             flags
-                & (asast_abi::SYMBOL_NEWLINE | asast_abi::SYMBOL_INDENT | asast_abi::SYMBOL_DEDENT)
+                & (ironoak_abi::SYMBOL_NEWLINE
+                    | ironoak_abi::SYMBOL_INDENT
+                    | ironoak_abi::SYMBOL_DEDENT)
                 != 0
         })
     {
@@ -1779,12 +1884,12 @@ fn validate_prefix_alternatives(
     }
     let mut name_terminals: BTreeSet<_> = classifiers.iter().copied().collect();
     name_terminals.extend(reductions.iter().filter_map(|action| {
-        (action.operation == asast_abi::REDUCE_BIND).then_some(action.symbol)
+        (action.operation == ironoak_abi::REDUCE_BIND).then_some(action.symbol)
     }));
     let supported = |id: usize| {
         id >= 2
             && id < terminal_count
-            && symbol_flags[id] & !asast_abi::SYMBOL_NAMED == 0
+            && symbol_flags[id] & !ironoak_abi::SYMBOL_NAMED == 0
             && !name_terminals.contains(&(id as u32))
     };
     let mut enabled = false;
@@ -1901,7 +2006,7 @@ fn compile_mode_lexers(
         })?;
         starts.push(offset);
         for transition in tables.transitions {
-            transitions.push(if transition == asast_abi::NONE {
+            transitions.push(if transition == ironoak_abi::NONE {
                 transition
             } else {
                 transition

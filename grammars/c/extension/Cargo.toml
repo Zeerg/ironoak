@@ -1,12 +1,13 @@
 [package]
-name = "asast-c-extension"
+name = "ironoak-c-extension"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+publish = false
 
 [lib]
 crate-type = ["cdylib"]
 
 [dependencies]
-asast-abi.workspace = true
-asast-c.workspace = true
+ironoak-abi.workspace = true
+ironoak-c.workspace = true

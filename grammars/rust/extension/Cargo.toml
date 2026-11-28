@@ -1,12 +1,13 @@
 [package]
-name = "asast-rust-extension"
+name = "ironoak-rust-extension"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+publish = false
 
 [lib]
 crate-type = ["cdylib"]
 
 [dependencies]
-asast-abi.workspace = true
-asast-rust.workspace = true
+ironoak-abi.workspace = true
+ironoak-rust.workspace = true

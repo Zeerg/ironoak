@@ -3,11 +3,11 @@
 //! Keywords remain reserved at word starts. Here-documents use captured literal
 //! delimiters. Command substitutions retain structured command trees.
 
-use asast_abi::{
+use ironoak_abi::{
     Grammar, MODE_BEGIN, MODE_CLOSE, MODE_ENTER, MODE_OPEN, MODE_POP, MODE_PUSH, MODE_SWITCH,
     ModeAction, ModeGrammar,
 };
-use asast_grammar::{GrammarBuilder, LexerMode, Limits, OwnedGrammar, Regex};
+use ironoak_grammar::{GrammarBuilder, LexerMode, Limits, OwnedGrammar, Regex};
 use std::sync::OnceLock;
 
 pub fn grammar() -> &'static Grammar {
@@ -18,12 +18,12 @@ pub fn mode_grammar() -> &'static ModeGrammar {
     tables().as_mode_abi().expect("Bash lexer modes")
 }
 
-fn tables() -> &'static OwnedGrammar {
+pub fn tables() -> &'static OwnedGrammar {
     static TABLES: OnceLock<OwnedGrammar> = OnceLock::new();
     TABLES.get_or_init(|| build().expect("valid built-in Bash grammar"))
 }
 
-fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
+fn build() -> Result<OwnedGrammar, ironoak_grammar::CompileError> {
     let mut g = GrammarBuilder::new();
     g.merge_compatible_states(true);
     g.limits(Limits {
@@ -1310,7 +1310,7 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
             );
         }
         let strip_flag = if strip {
-            asast_abi::CAPTURE_STRIP_TABS
+            ironoak_abi::CAPTURE_STRIP_TABS
         } else {
             0
         };
@@ -1319,7 +1319,7 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
             (
                 cmd_capture,
                 cmd_escaped,
-                asast_abi::CAPTURE_IDENTIFIER_BOUNDARY,
+                ironoak_abi::CAPTURE_IDENTIFIER_BOUNDARY,
             ),
         ] {
             g.mode_action(
@@ -1342,7 +1342,7 @@ fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
                 heredoc_quoted_delimiter,
                 heredoc_literal_mode,
                 heredoc_close,
-                asast_abi::CAPTURE_TRIM_PAIR | strip_flag | extra_flags,
+                ironoak_abi::CAPTURE_TRIM_PAIR | strip_flag | extra_flags,
             );
             g.capture_delimiter(
                 escaped,
@@ -2391,7 +2391,7 @@ mod tests {
         let first = grammar();
         assert!(std::ptr::eq(first, grammar()));
         assert!(std::ptr::eq(first, &mode_grammar().common));
-        assert_eq!(first.abi_version, asast_abi::MODE_ABI_VERSION);
+        assert_eq!(first.abi_version, ironoak_abi::MODE_ABI_VERSION);
         assert_eq!(mode_grammar().mode_count, 28);
         assert!(first.state_count > 0);
         assert!(first.lexer_state_count > 0);

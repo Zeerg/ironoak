@@ -2,8 +2,8 @@
 
 use std::{collections::BTreeMap, sync::OnceLock};
 
-use asast_abi::{Grammar, MODE_SWITCH, ModeAction, ModeGrammar};
-use asast_grammar::{GrammarBuilder, Limits, OwnedGrammar, Regex};
+use ironoak_abi::{Grammar, MODE_SWITCH, ModeAction, ModeGrammar};
+use ironoak_grammar::{GrammarBuilder, Limits, OwnedGrammar, Regex};
 use regex_syntax::{
     hir::{Class, HirKind},
     utf8::Utf8Sequences,
@@ -159,9 +159,9 @@ fn build() -> OwnedGrammar {
         Regex::choice([Regex::byte(b'\n'), multiline_comment]),
     );
     let after_end = g.lexer_mode("after_statement_ending_token");
-    g.copy_lexer_mode(asast_grammar::LexerMode::DEFAULT, after_end);
-    g.set_token_modes(newline_skip, &[asast_grammar::LexerMode::DEFAULT]);
-    g.set_token_modes(multiline_skip, &[asast_grammar::LexerMode::DEFAULT]);
+    g.copy_lexer_mode(ironoak_grammar::LexerMode::DEFAULT, after_end);
+    g.set_token_modes(newline_skip, &[ironoak_grammar::LexerMode::DEFAULT]);
+    g.set_token_modes(multiline_skip, &[ironoak_grammar::LexerMode::DEFAULT]);
     g.set_token_modes(newline_semi, &[after_end]);
 
     let ending_tokens = [
@@ -259,7 +259,7 @@ fn build() -> OwnedGrammar {
         rune,
     ];
     for terminal in tokens {
-        g.set_token_modes(terminal, &[asast_grammar::LexerMode::DEFAULT, after_end]);
+        g.set_token_modes(terminal, &[ironoak_grammar::LexerMode::DEFAULT, after_end]);
         g.mode_action(
             after_end,
             terminal,
@@ -275,7 +275,7 @@ fn build() -> OwnedGrammar {
     }
     for terminal in ending_tokens {
         g.mode_action(
-            asast_grammar::LexerMode::DEFAULT,
+            ironoak_grammar::LexerMode::DEFAULT,
             terminal,
             ModeAction {
                 operation: MODE_SWITCH,
@@ -1642,7 +1642,7 @@ mod tests {
         ] {
             let index = names.iter().position(|value| *value == name).unwrap();
             assert_ne!(
-                unsafe { *g.symbol_flags.add(index) } & asast_abi::SYMBOL_NAMED,
+                unsafe { *g.symbol_flags.add(index) } & ironoak_abi::SYMBOL_NAMED,
                 0,
                 "unnamed {name}",
             );

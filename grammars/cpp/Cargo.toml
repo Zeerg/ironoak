@@ -1,13 +1,13 @@
 [package]
-name = "asast-cpp"
+name = "ironoak-cpp"
 version = "0.1.0"
 edition = "2024"
 license = "MIT"
 
 [dependencies]
-asast-abi = { path = "../../crates/abi" }
-asast-grammar = { path = "../../crates/grammar" }
+ironoak-abi = { path = "../../crates/abi" }
+ironoak-grammar = { path = "../../crates/grammar" }
 
 [dev-dependencies]
-asast = { path = "../../crates/asast" }
+ironoak = { path = "../../crates/ironoak" }
 

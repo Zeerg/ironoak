@@ -5,10 +5,10 @@
 
 use std::sync::OnceLock;
 
-use asast_abi::{
+use ironoak_abi::{
     Grammar, MODE_CLOSE, MODE_OPEN, MODE_POP, MODE_PUSH, MODE_SWITCH, ModeAction, ModeGrammar,
 };
-use asast_grammar::{GrammarBuilder, LexerMode, Limits, OwnedGrammar, Regex};
+use ironoak_grammar::{GrammarBuilder, LexerMode, Limits, OwnedGrammar, Regex};
 
 /// Returns immutable tables that remain valid for the life of the process.
 pub fn grammar() -> &'static Grammar {
@@ -17,11 +17,15 @@ pub fn grammar() -> &'static Grammar {
 
 /// Returns Python's immutable lexer-mode and layout grammar tables.
 pub fn mode_grammar() -> &'static ModeGrammar {
-    static TABLES: OnceLock<OwnedGrammar> = OnceLock::new();
-    TABLES
-        .get_or_init(build)
+    tables()
         .as_mode_abi()
         .expect("Python f-strings use lexer modes")
+}
+
+/// Returns owned compiled Python grammar tables.
+pub fn tables() -> &'static OwnedGrammar {
+    static TABLES: OnceLock<OwnedGrammar> = OnceLock::new();
+    TABLES.get_or_init(build)
 }
 
 fn build() -> OwnedGrammar {

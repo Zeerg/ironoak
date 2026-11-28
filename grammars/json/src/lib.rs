@@ -8,18 +8,23 @@
 
 use std::sync::OnceLock;
 
-use asast_abi::Grammar;
-use asast_grammar::{GrammarBuilder, OwnedGrammar, Regex};
+use ironoak_abi::Grammar;
+use ironoak_grammar::{GrammarBuilder, OwnedGrammar, Regex};
 
 /// Returns tables that remain valid for the life of the process.
 pub fn grammar() -> &'static Grammar {
+    tables().as_abi()
+}
+
+/// Returns owned compiled JSON grammar tables.
+pub fn tables() -> &'static OwnedGrammar {
     static TABLES: OnceLock<OwnedGrammar> = OnceLock::new();
-    TABLES.get_or_init(build).as_abi()
+    TABLES.get_or_init(build)
 }
 
 /// Publishes the version 1 immutable grammar ABI for dynamic hosts.
 #[unsafe(no_mangle)]
-pub extern "C" fn asast_grammar_v1() -> *const Grammar {
+pub extern "C" fn ironoak_grammar_v1() -> *const Grammar {
     grammar()
 }
 

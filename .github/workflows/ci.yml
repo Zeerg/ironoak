@@ -1,17 +1,48 @@
 name: checks
 
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
 
 jobs:
-  native:
+  test:
+    name: test (${{ matrix.name }})
     strategy:
+      fail-fast: false
       matrix:
-        os: [macos-15, ubuntu-24.04-arm]
+        include:
+          - name: macOS arm64
+            os: macos-15
+            target: aarch64-apple-darwin
+            ext: dylib
+            lib_prefix: lib
+          - name: macOS x86_64 (Rosetta)
+            os: macos-15
+            target: x86_64-apple-darwin
+            ext: dylib
+            lib_prefix: lib
+          - name: Linux x86_64
+            os: ubuntu-24.04
+            target: x86_64-unknown-linux-gnu
+            ext: so
+            lib_prefix: lib
+          - name: Linux arm64
+            os: ubuntu-24.04-arm
+            target: aarch64-unknown-linux-gnu
+            ext: so
+            lib_prefix: lib
+          - name: Windows x86_64
+            os: windows-2025
+            target: x86_64-pc-windows-msvc
+            ext: dll
+            lib_prefix: ""
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
         with:
+          targets: ${{ matrix.target }}
           components: rustfmt, clippy
       - uses: actions/setup-python@v5
         with:
@@ -20,6 +51,68 @@ jobs:
         with:
           go-version: stable
           cache: false
+      - name: Install Clang on Linux
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y clang
+      - name: Verify assembler toolchain
+        run: clang --version
+      - name: Format & Clippy
+        if: matrix.name == 'macOS arm64' || matrix.name == 'Linux x86_64'
+        run: |
+          cargo fmt --all --check
+          cargo clippy --workspace --all-targets -- -D warnings
+      - name: Check Bash corpus manifest
+        if: runner.os != 'Windows'
+        run: cargo run -p ironoak-bash --example generate_corpus -- --check
+      - name: Test workspace (Unix)
+        if: runner.os != 'Windows'
+        run: cargo test --workspace --release --target ${{ matrix.target }}
+      - name: Test workspace & assembly runtime (Windows)
+        if: runner.os == 'Windows'
+        run: |
+          cargo test --release --target ${{ matrix.target }} -p ironoak-abi -p ironoak-grammar -p ironoak-json -p ironoak-bash -p ironoak-python -p ironoak-rust -p ironoak-php -p ironoak-typescript -p ironoak-java -p ironoak-cpp -p ironoak-csharp -p ironoak-go -p ironoak-c -p ironoak-sql -p ironoak-html -p ironoak-toml
+          cargo test --release --target ${{ matrix.target }} -p ironoak --lib --test runtime --test ambiguity --test layout --test layout_modes --test modes --test names --test python_index --test cli --test coverage_cpp --test coverage_images --test parity_language_api --test parity_php --test parity_rust --test parity_typescript --test bash_dataset
+      - name: Test CLI & dynamic extensions
+        shell: bash
+        run: |
+          cargo build --workspace --release --target ${{ matrix.target }}
+          BIN="./target/${{ matrix.target }}/release/ironoak"
+          if [ "${{ runner.os }}" = "Windows" ]; then BIN="${BIN}.exe"; fi
+          "$BIN" examples/sample.json --stats
+          "$BIN" --language bash examples/sample.bash --stats
+          "$BIN" --language python grammars/python/corpus/valid.py --stats
+          "$BIN" --language rust grammars/rust/corpus/valid.rs --stats
+          EXT_DIR="./target/${{ matrix.target }}/release"
+          "$BIN" --grammar "${EXT_DIR}/${{ matrix.lib_prefix }}ironoak_json.${{ matrix.ext }}" examples/sample.json
+          "$BIN" --grammar "${EXT_DIR}/${{ matrix.lib_prefix }}ironoak_bash_extension.${{ matrix.ext }}" examples/sample.bash
+          "$BIN" --grammar "${EXT_DIR}/${{ matrix.lib_prefix }}ironoak_python_extension.${{ matrix.ext }}" grammars/python/corpus/valid.py
+          "$BIN" --grammar "${EXT_DIR}/${{ matrix.lib_prefix }}ironoak_rust_extension.${{ matrix.ext }}" grammars/rust/corpus/valid.rs
+          "$BIN" --grammar "${EXT_DIR}/${{ matrix.lib_prefix }}ironoak_go_extension.${{ matrix.ext }}" grammars/go/corpus/valid.go
+          "$BIN" --grammar "${EXT_DIR}/${{ matrix.lib_prefix }}ironoak_toml_extension.${{ matrix.ext }}" grammars/toml/corpus/valid.toml
+          "$BIN" --grammar "${EXT_DIR}/${{ matrix.lib_prefix }}ironoak_c_extension.${{ matrix.ext }}" grammars/c/corpus/valid.c
+      - name: Run incremental example
+        run: cargo run -p ironoak --release --target ${{ matrix.target }} --example incremental
+
+  corpus-and-parity:
+    name: corpus & parity (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+          cache: false
+      - name: Install Clang on Linux
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y clang
       - uses: actions/checkout@v4
         with:
           repository: nst/JSONTestSuite
@@ -45,22 +138,14 @@ jobs:
           repository: c-testsuite/c-testsuite
           ref: 5c7275656d751de0e68b2d340a95b5681858ed07
           path: artifacts/coverage-c-testsuite
-      - run: cargo fmt --all --check
-      - run: cargo clippy --workspace --all-targets -- -D warnings
-      - run: cargo run -p asast-bash --example generate_corpus -- --check
-      - run: cargo test --workspace
-      - run: cargo test -p asast --example grammar_coverage
       - run: python3 -m unittest discover -s tools -p 'test_*.py' -v
       - run: python3 -m unittest discover -s tools/parity -p 'test_*.py' -v
       - run: cargo test --manifest-path tools/benchmark/Cargo.toml --bin parity
-      - run: python3 tools/dataset.py fetch
       - run: python3 tools/dataset.py verify
       - run: python3 tools/dataset.py check json toml sql html
-      - run: cargo test --workspace --release
-      - run: cargo build --workspace --release
       - name: Scan Complete Pinned Corpora
         run: |
-          cargo build -p asast --release --example grammar_coverage
+          cargo build -p ironoak --release --example grammar_coverage
           python3 tools/dataset.py scan --baseline-dir dataset/coverage --report-dir artifacts/coverage-dataset
       - name: Compare Complete Tree-sitter Inputs
         run: |
@@ -79,49 +164,18 @@ jobs:
         with:
           name: corpus-coverage-${{ matrix.os }}
           path: artifacts/coverage-dataset
-      - run: cargo run -p asast --release --example grammar_coverage -- json artifacts/json-testsuite/test_parsing
+      - run: cargo run -p ironoak --release --example grammar_coverage -- json artifacts/json-testsuite/test_parsing
       - run: |
           awk '/^valid\// { print }' artifacts/toml-test/tests/files-toml-1.0.0 > artifacts/toml-valid-1.0.0.txt
-          cargo run -p asast --release --example grammar_coverage -- toml artifacts/toml-test/tests artifacts/toml-valid-1.0.0.txt
+          cargo run -p ironoak --release --example grammar_coverage -- toml artifacts/toml-test/tests artifacts/toml-valid-1.0.0.txt
       - run: |
-          cargo run -p asast --release --example grammar_coverage -- python artifacts/coverage-python-itsdangerous > artifacts/coverage-python-ci.tsv
+          cargo run -p ironoak --release --example grammar_coverage -- python artifacts/coverage-python-itsdangerous > artifacts/coverage-python-ci.tsv
           awk -F '\t' '$1 == "summary" && $2 == "unspecified" { ok = ($3 == 15 && $4 == 59563 && $3 == $5 && $4 == $6) } END { exit !ok }' artifacts/coverage-python-ci.tsv
       - run: |
-          cargo run -p asast --release --example grammar_coverage -- go artifacts/coverage-go-example > artifacts/coverage-go-ci.tsv
+          cargo run -p ironoak --release --example grammar_coverage -- go artifacts/coverage-go-example > artifacts/coverage-go-ci.tsv
           awk -F '\t' '$1 == "summary" && $2 == "unspecified" { ok = ($3 == 37 && $4 == 85068 && $3 == $5 && $4 == $6) } END { exit !ok }' artifacts/coverage-go-ci.tsv
       - run: |
-          cargo run -p asast --release --example grammar_coverage -- c artifacts/coverage-c-testsuite > artifacts/coverage-c-ci.tsv
+          cargo run -p ironoak --release --example grammar_coverage -- c artifacts/coverage-c-testsuite > artifacts/coverage-c-ci.tsv
           awk -F '\t' '$1 == "summary" && $2 == "unspecified" { ok = ($3 == 220 && $4 == 99776 && $5 >= 189 && $6 >= 74523 && $8 == 0 && $9 == 0) } END { exit !ok }' artifacts/coverage-c-ci.tsv
           python3 tools/dataset.py compare dataset/coverage/c-testsuite.tsv artifacts/coverage-c-ci.tsv
-      - run: cargo run -p asast --release -- examples/sample.json --stats
-      - run: cargo run -p asast --release -- --language bash examples/sample.bash --stats
-      - run: cargo run -p asast --release -- --language python grammars/python/corpus/valid.py --stats
-      - run: cargo run -p asast --release -- --language rust grammars/rust/corpus/valid.rs --stats
       - run: rustfmt --check --edition 2024 grammars/rust/corpus/valid.rs
-      - run: cargo run -p asast --release --example incremental
-      - if: runner.os == 'macOS'
-        run: cargo run -p asast --release -- --grammar ./target/release/libasast_json.dylib examples/sample.json
-      - if: runner.os == 'Linux'
-        run: cargo run -p asast --release -- --grammar ./target/release/libasast_json.so examples/sample.json
-      - if: runner.os == 'macOS'
-        run: cargo run -p asast --release -- --grammar ./target/release/libasast_bash_extension.dylib examples/sample.bash
-      - if: runner.os == 'Linux'
-        run: cargo run -p asast --release -- --grammar ./target/release/libasast_bash_extension.so examples/sample.bash
-      - if: runner.os == 'macOS'
-        run: cargo run -p asast --release -- --grammar ./target/release/libasast_python_extension.dylib grammars/python/corpus/valid.py
-      - if: runner.os == 'macOS'
-        run: cargo run -p asast --release -- --grammar ./target/release/libasast_rust_extension.dylib grammars/rust/corpus/valid.rs
-      - if: runner.os == 'Linux'
-        run: cargo run -p asast --release -- --grammar ./target/release/libasast_python_extension.so grammars/python/corpus/valid.py
-      - if: runner.os == 'Linux'
-        run: cargo run -p asast --release -- --grammar ./target/release/libasast_rust_extension.so grammars/rust/corpus/valid.rs
-      - if: runner.os == 'macOS'
-        run: |
-          cargo run -p asast --release -- --grammar ./target/release/libasast_go_extension.dylib grammars/go/corpus/valid.go
-          cargo run -p asast --release -- --grammar ./target/release/libasast_toml_extension.dylib grammars/toml/corpus/valid.toml
-          cargo run -p asast --release -- --grammar ./target/release/libasast_c_extension.dylib grammars/c/corpus/valid.c
-      - if: runner.os == 'Linux'
-        run: |
-          cargo run -p asast --release -- --grammar ./target/release/libasast_go_extension.so grammars/go/corpus/valid.go
-          cargo run -p asast --release -- --grammar ./target/release/libasast_toml_extension.so grammars/toml/corpus/valid.toml
-          cargo run -p asast --release -- --grammar ./target/release/libasast_c_extension.so grammars/c/corpus/valid.c

@@ -12,7 +12,7 @@ pub(crate) struct Tables {
     pub gotos: Vec<u32>,
     pub scope_actions: Vec<u32>,
     pub conflict_lookup: Vec<u32>,
-    pub conflicts: Vec<asast_abi::ConflictCell>,
+    pub conflicts: Vec<ironoak_abi::ConflictCell>,
     pub choices: Vec<i32>,
     pub state_count: u32,
     pub had_conflicts: bool,
@@ -396,7 +396,7 @@ pub(crate) fn compile(
     let initial = context.closure(&[Item {
         rule: augmented,
         dot: 0,
-        lookahead: asast_abi::EOF,
+        lookahead: ironoak_abi::EOF,
     }])?;
     check_limit(1, limits.max_lr_states, "LR states")?;
     check_table(1, symbol_count, limits)?;
@@ -494,7 +494,7 @@ pub(crate) fn compile(
         transitions[index] = row;
     }
     let mut actions = vec![0; check_table(states.len(), terminal_count, limits)?];
-    let mut gotos = vec![asast_abi::NONE; check_table(states.len(), nonterminal_count, limits)?];
+    let mut gotos = vec![ironoak_abi::NONE; check_table(states.len(), nonterminal_count, limits)?];
     let mut scope_actions = if scope_events.is_empty() {
         Vec::new()
     } else {
@@ -548,7 +548,7 @@ pub(crate) fn compile(
         for item in items {
             if item.dot == rules[item.rule].rhs.len() {
                 let action = if item.rule == augmented {
-                    asast_abi::ACCEPT
+                    ironoak_abi::ACCEPT
                 } else {
                     -(item.rule as i32 + 1)
                 };
@@ -575,7 +575,7 @@ pub(crate) fn compile(
             let Some(shift) = alternatives
                 .iter()
                 .copied()
-                .find(|&action| action > 0 && action != asast_abi::ACCEPT)
+                .find(|&action| action > 0 && action != ironoak_abi::ACCEPT)
             else {
                 continue;
             };
@@ -651,7 +651,7 @@ pub(crate) fn compile(
                 limit: u32::MAX as usize,
             })?;
         choices.extend(actions);
-        conflicts.push(asast_abi::ConflictCell {
+        conflicts.push(ironoak_abi::ConflictCell {
             state: state as u32,
             terminal,
             first_choice,
@@ -693,9 +693,9 @@ fn set_action(
             .or_insert_with(|| vec![*slot]);
         let every_pair_allowed = choices.iter().all(|&existing| {
             let existing_origins = action_origins(existing, symbol, items, rules);
-            let pair = if action < 0 && existing > 0 && existing != asast_abi::ACCEPT {
+            let pair = if action < 0 && existing > 0 && existing != ironoak_abi::ACCEPT {
                 Some((&incoming_origins, &existing_origins))
-            } else if existing < 0 && action > 0 && action != asast_abi::ACCEPT {
+            } else if existing < 0 && action > 0 && action != ironoak_abi::ACCEPT {
                 Some((&existing_origins, &incoming_origins))
             } else {
                 None
@@ -741,7 +741,7 @@ fn action_origins(action: i32, symbol: u32, items: &[Item], rules: &[Rule]) -> V
     if action < 0 {
         return vec![(-i64::from(action) - 1) as usize];
     }
-    if action == asast_abi::ACCEPT || action == 0 {
+    if action == ironoak_abi::ACCEPT || action == 0 {
         return Vec::new();
     }
     let mut origins: Vec<_> = items

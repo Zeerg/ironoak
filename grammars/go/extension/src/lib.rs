@@ -1,4 +1,4 @@
 #[unsafe(no_mangle)]
-pub extern "C" fn asast_grammar_v2() -> *const asast_abi::ModeGrammar {
-    asast_go::mode_grammar()
+pub extern "C" fn ironoak_grammar_v2() -> *const ironoak_abi::ModeGrammar {
+    ironoak_go::mode_grammar()
 }

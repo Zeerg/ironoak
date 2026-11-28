@@ -12,173 +12,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "asast"
-version = "0.1.0"
-dependencies = [
- "asast-abi",
- "asast-bash",
- "asast-c",
- "asast-cpp",
- "asast-csharp",
- "asast-go",
- "asast-grammar",
- "asast-html",
- "asast-java",
- "asast-json",
- "asast-php",
- "asast-python",
- "asast-rust",
- "asast-sql",
- "asast-toml",
- "asast-typescript",
-]
-
-[[package]]
-name = "asast-abi"
-version = "0.1.0"
-
-[[package]]
-name = "asast-bash"
-version = "0.1.0"
-dependencies = [
- "asast-abi",
- "asast-grammar",
-]
-
-[[package]]
-name = "asast-benchmark"
-version = "0.1.0"
-dependencies = [
- "asast",
- "tree-sitter",
- "tree-sitter-bash",
- "tree-sitter-c",
- "tree-sitter-c-sharp",
- "tree-sitter-cpp",
- "tree-sitter-go",
- "tree-sitter-html",
- "tree-sitter-java",
- "tree-sitter-javascript",
- "tree-sitter-php",
- "tree-sitter-python",
- "tree-sitter-rust",
- "tree-sitter-typescript",
-]
-
-[[package]]
-name = "asast-c"
-version = "0.1.0"
-dependencies = [
- "asast-abi",
- "asast-grammar",
- "regex-syntax",
-]
-
-[[package]]
-name = "asast-cpp"
-version = "0.1.0"
-dependencies = [
- "asast-abi",
- "asast-grammar",
-]
-
-[[package]]
-name = "asast-csharp"
-version = "0.1.0"
-dependencies = [
- "asast-abi",
- "asast-grammar",
-]
-
-[[package]]
-name = "asast-go"
-version = "0.1.0"
-dependencies = [
- "asast-abi",
- "asast-grammar",
- "regex-syntax",
-]
-
-[[package]]
-name = "asast-grammar"
-version = "0.1.0"
-dependencies = [
- "asast-abi",
-]
-
-[[package]]
-name = "asast-html"
-version = "0.1.0"
-dependencies = [
- "asast-abi",
- "asast-grammar",
-]
-
-[[package]]
-name = "asast-java"
-version = "0.1.0"
-dependencies = [
- "asast-abi",
- "asast-grammar",
-]
-
-[[package]]
-name = "asast-json"
-version = "0.1.0"
-dependencies = [
- "asast-abi",
- "asast-grammar",
-]
-
-[[package]]
-name = "asast-php"
-version = "0.1.0"
-dependencies = [
- "asast-abi",
- "asast-grammar",
-]
-
-[[package]]
-name = "asast-python"
-version = "0.1.0"
-dependencies = [
- "asast-abi",
- "asast-grammar",
-]
-
-[[package]]
-name = "asast-rust"
-version = "0.1.0"
-dependencies = [
- "asast-abi",
- "asast-grammar",
-]
-
-[[package]]
-name = "asast-sql"
-version = "0.1.0"
-dependencies = [
- "asast-abi",
- "asast-grammar",
-]
-
-[[package]]
-name = "asast-toml"
-version = "0.1.0"
-dependencies = [
- "asast-abi",
- "asast-grammar",
-]
-
-[[package]]
-name = "asast-typescript"
-version = "0.1.0"
-dependencies = [
- "asast-abi",
- "asast-grammar",
-]
-
-[[package]]
 name = "cc"
 version = "1.9.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -220,6 +53,173 @@ checksum = "cc4e190f5d26ca7051642629da2c52fc03bde85a03197c99408dcd291734c855"
 dependencies = [
  "equivalent",
  "hashbrown",
+]
+
+[[package]]
+name = "ironoak"
+version = "0.1.0"
+dependencies = [
+ "ironoak-abi",
+ "ironoak-bash",
+ "ironoak-c",
+ "ironoak-cpp",
+ "ironoak-csharp",
+ "ironoak-go",
+ "ironoak-grammar",
+ "ironoak-html",
+ "ironoak-java",
+ "ironoak-json",
+ "ironoak-php",
+ "ironoak-python",
+ "ironoak-rust",
+ "ironoak-sql",
+ "ironoak-toml",
+ "ironoak-typescript",
+]
+
+[[package]]
+name = "ironoak-abi"
+version = "0.1.0"
+
+[[package]]
+name = "ironoak-bash"
+version = "0.1.0"
+dependencies = [
+ "ironoak-abi",
+ "ironoak-grammar",
+]
+
+[[package]]
+name = "ironoak-benchmark"
+version = "0.1.0"
+dependencies = [
+ "ironoak",
+ "tree-sitter",
+ "tree-sitter-bash",
+ "tree-sitter-c",
+ "tree-sitter-c-sharp",
+ "tree-sitter-cpp",
+ "tree-sitter-go",
+ "tree-sitter-html",
+ "tree-sitter-java",
+ "tree-sitter-javascript",
+ "tree-sitter-php",
+ "tree-sitter-python",
+ "tree-sitter-rust",
+ "tree-sitter-typescript",
+]
+
+[[package]]
+name = "ironoak-c"
+version = "0.1.0"
+dependencies = [
+ "ironoak-abi",
+ "ironoak-grammar",
+ "regex-syntax",
+]
+
+[[package]]
+name = "ironoak-cpp"
+version = "0.1.0"
+dependencies = [
+ "ironoak-abi",
+ "ironoak-grammar",
+]
+
+[[package]]
+name = "ironoak-csharp"
+version = "0.1.0"
+dependencies = [
+ "ironoak-abi",
+ "ironoak-grammar",
+]
+
+[[package]]
+name = "ironoak-go"
+version = "0.1.0"
+dependencies = [
+ "ironoak-abi",
+ "ironoak-grammar",
+ "regex-syntax",
+]
+
+[[package]]
+name = "ironoak-grammar"
+version = "0.1.0"
+dependencies = [
+ "ironoak-abi",
+]
+
+[[package]]
+name = "ironoak-html"
+version = "0.1.0"
+dependencies = [
+ "ironoak-abi",
+ "ironoak-grammar",
+]
+
+[[package]]
+name = "ironoak-java"
+version = "0.1.0"
+dependencies = [
+ "ironoak-abi",
+ "ironoak-grammar",
+]
+
+[[package]]
+name = "ironoak-json"
+version = "0.1.0"
+dependencies = [
+ "ironoak-abi",
+ "ironoak-grammar",
+]
+
+[[package]]
+name = "ironoak-php"
+version = "0.1.0"
+dependencies = [
+ "ironoak-abi",
+ "ironoak-grammar",
+]
+
+[[package]]
+name = "ironoak-python"
+version = "0.1.0"
+dependencies = [
+ "ironoak-abi",
+ "ironoak-grammar",
+]
+
+[[package]]
+name = "ironoak-rust"
+version = "0.1.0"
+dependencies = [
+ "ironoak-abi",
+ "ironoak-grammar",
+]
+
+[[package]]
+name = "ironoak-sql"
+version = "0.1.0"
+dependencies = [
+ "ironoak-abi",
+ "ironoak-grammar",
+]
+
+[[package]]
+name = "ironoak-toml"
+version = "0.1.0"
+dependencies = [
+ "ironoak-abi",
+ "ironoak-grammar",
+]
+
+[[package]]
+name = "ironoak-typescript"
+version = "0.1.0"
+dependencies = [
+ "ironoak-abi",
+ "ironoak-grammar",
 ]
 
 [[package]]

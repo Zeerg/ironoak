@@ -2,8 +2,10 @@
 
 use std::sync::OnceLock;
 
-use asast_abi::{ContextGrammar, Grammar, MODE_POP, MODE_PUSH, ModeAction, ModeGrammar};
-use asast_grammar::{GrammarBuilder, LexerMode, Limits, OwnedGrammar, ProductionId, Regex, Symbol};
+use ironoak_abi::{ContextGrammar, Grammar, MODE_POP, MODE_PUSH, ModeAction, ModeGrammar};
+use ironoak_grammar::{
+    GrammarBuilder, LexerMode, Limits, OwnedGrammar, ProductionId, Regex, Symbol,
+};
 use regex_syntax::{
     hir::{Class, HirKind},
     utf8::Utf8Sequences,
@@ -2584,7 +2586,7 @@ mod tests {
         let context = context_grammar();
         assert_eq!(
             context.modes.common.abi_version,
-            asast_abi::AMBIGUITY_ABI_VERSION
+            ironoak_abi::AMBIGUITY_ABI_VERSION
         );
         assert!(tables().as_ambiguity_abi().is_some());
         assert_eq!(context.classifier_count, 1);
@@ -2624,7 +2626,7 @@ mod tests {
         ] {
             let index = names.iter().position(|value| *value == name).unwrap();
             assert_ne!(
-                unsafe { *g.symbol_flags.add(index) } & asast_abi::SYMBOL_NAMED,
+                unsafe { *g.symbol_flags.add(index) } & ironoak_abi::SYMBOL_NAMED,
                 0,
                 "unnamed {name}",
             );

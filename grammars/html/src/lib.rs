@@ -2,8 +2,8 @@
 
 use std::sync::OnceLock;
 
-use asast_abi::{Grammar, MODE_POP, MODE_PUSH, MODE_SWITCH, ModeAction, ModeGrammar};
-use asast_grammar::{GrammarBuilder, LexerMode, OwnedGrammar, Regex};
+use ironoak_abi::{Grammar, MODE_POP, MODE_PUSH, MODE_SWITCH, ModeAction, ModeGrammar};
+use ironoak_grammar::{GrammarBuilder, LexerMode, OwnedGrammar, Regex};
 
 /// Returns immutable common tables that remain valid for the life of the process.
 pub fn grammar() -> &'static Grammar {
@@ -12,11 +12,15 @@ pub fn grammar() -> &'static Grammar {
 
 /// Returns immutable mode tables that remain valid for the life of the process.
 pub fn mode_grammar() -> &'static ModeGrammar {
-    static TABLES: OnceLock<OwnedGrammar> = OnceLock::new();
-    TABLES
-        .get_or_init(build)
+    tables()
         .as_mode_abi()
         .expect("HTML grammar uses lexer modes")
+}
+
+/// Returns owned compiled HTML grammar tables.
+pub fn tables() -> &'static OwnedGrammar {
+    static TABLES: OnceLock<OwnedGrammar> = OnceLock::new();
+    TABLES.get_or_init(build)
 }
 
 fn build() -> OwnedGrammar {
@@ -457,7 +461,7 @@ mod tests {
         ] {
             let index = names.iter().position(|value| *value == name).unwrap();
             assert_ne!(
-                unsafe { *g.symbol_flags.add(index) } & asast_abi::SYMBOL_NAMED,
+                unsafe { *g.symbol_flags.add(index) } & ironoak_abi::SYMBOL_NAMED,
                 0,
                 "unnamed {name}",
             );

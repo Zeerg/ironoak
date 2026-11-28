@@ -1,4 +1,4 @@
-# asast
+# ironoak
 
 An AST engine with hand-written AArch64 and x86_64 assembly runtimes and Rust grammar extensions.
 
@@ -21,13 +21,13 @@ portable fallback. The workspace has no third-party dependencies.
 ```sh
 cargo test --workspace
 cargo build --workspace --release
-cargo run -p asast -- examples/sample.json --stats
-cargo run -p asast -- --language bash examples/sample.bash --stats
-cargo run -p asast -- --language python grammars/python/corpus/valid.py --stats
-cargo run -p asast -- --language rust grammars/rust/corpus/valid.rs --stats
-cargo run -p asast -- --language php grammars/php/corpus/valid.php --stats
-cargo run -p asast -- --language typescript grammars/typescript/corpus/valid.ts --stats
-cargo run -p asast --example incremental
+cargo run -p ironoak -- examples/sample.json --stats
+cargo run -p ironoak -- --language bash examples/sample.bash --stats
+cargo run -p ironoak -- --language python grammars/python/corpus/valid.py --stats
+cargo run -p ironoak -- --language rust grammars/rust/corpus/valid.rs --stats
+cargo run -p ironoak -- --language php grammars/php/corpus/valid.php --stats
+cargo run -p ironoak -- --language typescript grammars/typescript/corpus/valid.ts --stats
+cargo run -p ironoak --example incremental
 ```
 
 The CLI prints an S-expression with named nodes and anonymous punctuation.
@@ -37,7 +37,7 @@ It reads UTF-8 from a file or standard input. Exit codes are `0` for valid synta
 ## Rust API
 
 ```rust
-use asast::{Edit, Language, Parser};
+use ironoak::{Edit, Language, Parser};
 
 let mut parser = Parser::new(Language::json());
 let old = parser.parse("[1,2,3,4,5]")?;
@@ -49,7 +49,7 @@ let new = parser.reparse("[1,2,3,40,5]", Edit {
 assert!(!new.root().has_error());
 assert!(new.statistics().reused_tokens > 0);
 assert_eq!(old.source(), "[1,2,3,4,5]");
-# Ok::<(), asast::Error>(())
+# Ok::<(), ironoak::Error>(())
 ```
 
 `Tree` owns its source and nodes. Earlier trees stay valid after a reparse.
@@ -79,9 +79,9 @@ Tests also parse the whole corpus as one script and check tree structure.
 Bash must be installed for these tests.
 
 ```sh
-cargo run -p asast-bash --example generate_corpus
-cargo run -p asast-bash --example generate_corpus -- --check
-cargo test -p asast --test bash
+cargo run -p ironoak-bash --example generate_corpus
+cargo run -p ironoak-bash --example generate_corpus -- --check
+cargo test -p ironoak --test bash
 ```
 
 Files: `grammars/bash/corpus/commands.bash` and `grammars/bash/corpus/manifest.tsv`.
@@ -91,11 +91,11 @@ The loadable extension has a separate crate to prevent entry-point collisions
 when the host links several built-in grammars:
 
 ```sh
-cargo build -p asast-bash-extension --release
-target/release/asast --grammar ./target/release/libasast_bash_extension.dylib examples/sample.bash
+cargo build -p ironoak-bash-extension --release
+target/release/ironoak --grammar ./target/release/libironoak_bash_extension.dylib examples/sample.bash
 ```
 
-On Linux, use `libasast_bash_extension.so`.
+On Linux, use `libironoak_bash_extension.so`.
 
 ## Python and Rust
 
@@ -115,10 +115,10 @@ representative valid corpora. They are syntax subsets, not compiler replacements
 See `grammars/python/README.md` and `grammars/rust/README.md` for exact limits.
 
 ```sh
-cargo test -p asast --test languages --test layout
-cargo build -p asast-python-extension -p asast-rust-extension --release
-target/release/asast --grammar ./target/release/libasast_python_extension.dylib grammars/python/corpus/valid.py
-target/release/asast --grammar ./target/release/libasast_rust_extension.dylib grammars/rust/corpus/valid.rs
+cargo test -p ironoak --test languages --test layout
+cargo build -p ironoak-python-extension -p ironoak-rust-extension --release
+target/release/ironoak --grammar ./target/release/libironoak_python_extension.dylib grammars/python/corpus/valid.py
+target/release/ironoak --grammar ./target/release/libironoak_rust_extension.dylib grammars/rust/corpus/valid.rs
 ```
 
 On Linux, use `.so` instead of `.dylib`. Python corpus tests use `python3` to parse
@@ -145,10 +145,10 @@ See `grammars/php/README.md` and `grammars/typescript/README.md` for exact limit
 PHP corpus tests require `php` and check syntax without execution.
 
 ```sh
-cargo test -p asast --test web_languages
-cargo build -p asast-php-extension -p asast-typescript-extension --release
-target/release/asast --grammar ./target/release/libasast_php_extension.dylib grammars/php/corpus/valid.php
-target/release/asast --grammar ./target/release/libasast_typescript_extension.dylib grammars/typescript/corpus/valid.ts
+cargo test -p ironoak --test web_languages
+cargo build -p ironoak-php-extension -p ironoak-typescript-extension --release
+target/release/ironoak --grammar ./target/release/libironoak_php_extension.dylib grammars/php/corpus/valid.php
+target/release/ironoak --grammar ./target/release/libironoak_typescript_extension.dylib grammars/typescript/corpus/valid.ts
 ```
 
 On Linux, use `.so` instead of `.dylib`.
@@ -162,7 +162,7 @@ Other reductions combine child linking and error-flag propagation.
 Valid parses skip recovery-only orphan passes. The node count stays in a register.
 These changes do not select keywords, rewrite input, or remove production nodes.
 
-`crates/asast/examples/core_bench.rs` compares the current runtime with a frozen
+`crates/ironoak/examples/core_bench.rs` compares the current runtime with a frozen
 pre-optimization library on Rust, Bash, PHP, and TypeScript.
 It checks complete node arrays, token arrays, and parser metadata before timing.
 The second pass caches LR tables and dimensions, initializes hot-path nodes directly,
@@ -217,14 +217,14 @@ The scanner skips comments and quoted strings and follows logical lines and inde
 It reuses fixed-capacity arenas and returns a borrowed record slice.
 
 ```rust
-use asast::PythonIndexer;
+use ironoak::PythonIndexer;
 
 let source = "class Example:\n    def method(self): pass\n";
 let mut indexer = PythonIndexer::new();
 let records = indexer.index(source)?;
 assert_eq!(records.len(), 2);
 assert_eq!(records[1].parent, 0);
-# Ok::<(), asast::Error>(())
+# Ok::<(), ironoak::Error>(())
 ```
 
 This API is a structural index, not a Python syntax validator or full AST parser.
@@ -237,7 +237,7 @@ The existing `Parser::parse` API and its grammar limits are unchanged.
 The CLI provides the same scanner without constructing a grammar:
 
 ```sh
-cargo run -p asast --release -- --index-python --stats artifacts/django-6.1.2/source/django/db/models/query.py
+cargo run -p ironoak --release -- --index-python --stats artifacts/django-6.1.2/source/django/db/models/query.py
 ```
 
 It prints declaration TSV. A zero exit status is not a Python syntax-validation result.
@@ -247,13 +247,13 @@ before timing. See `tools/BENCHMARK_DJANGO.md` for scope and repeatable measurem
 
 ## Grammar Extensions
 
-Use `asast-grammar` to declare byte patterns and context-free productions.
+Use `ironoak-grammar` to declare byte patterns and context-free productions.
 The compiler builds a DFA lexer and canonical LR(1) tables. It rejects nullable
 tokens, invalid symbols, ambiguous parse actions, and compiler-limit violations.
 The lexer uses maximal munch. Earlier declarations win equal-length matches.
 Skip tokens participate in this priority and cannot appear in productions.
 
-The `asast-json` crate is a complete extension example. Its JSON grammar supports
+The `ironoak-json` crate is a complete extension example. Its JSON grammar supports
 objects, arrays, numbers, keywords, UTF-8 string bytes, and JSON escape syntax.
 It does not decode strings, validate surrogate pairs, or create semantic values.
 
@@ -261,12 +261,12 @@ Create an extension crate with `crate-type = ["cdylib"]`. Keep its tables alive
 and export the versioned entry point:
 
 ```rust
-use asast_abi::Grammar;
-use asast_grammar::{GrammarBuilder, OwnedGrammar, Regex};
+use ironoak_abi::Grammar;
+use ironoak_grammar::{GrammarBuilder, OwnedGrammar, Regex};
 use std::sync::OnceLock;
 
 #[unsafe(no_mangle)]
-pub extern "C" fn asast_grammar_v1() -> *const Grammar {
+pub extern "C" fn ironoak_grammar_v1() -> *const Grammar {
     static TABLES: OnceLock<OwnedGrammar> = OnceLock::new();
     TABLES.get_or_init(|| {
         let mut grammar = GrammarBuilder::new();
@@ -283,16 +283,16 @@ pub extern "C" fn asast_grammar_v1() -> *const Grammar {
 Load the JSON extension on macOS:
 
 ```sh
-cargo build -p asast-json --release
-cargo run -p asast -- --grammar ./target/release/libasast_json.dylib examples/sample.json
+cargo build -p ironoak-json --release
+cargo run -p ironoak -- --grammar ./target/release/libironoak_json.dylib examples/sample.json
 ```
 
-On Linux, use `libasast_json.so`. The Rust host provides `unsafe Extension::load`.
+On Linux, use `libironoak_json.so`. The Rust host provides `unsafe Extension::load`.
 A language borrows its extension, so the library cannot unload while its trees
 or parsers remain in use. Extensions are trusted native code, not sandboxed data.
 
 For an in-process grammar, use `Language::from_grammar(&owned_grammar)`. See
-`cargo doc -p asast-grammar --open` for the builder API.
+`cargo doc -p ironoak-grammar --open` for the builder API.
 
 ## Recovery and Incrementality
 
@@ -312,7 +312,7 @@ Lexing resumes after the retained prefix. LR parsing always starts at state zero
 
 | Path | Responsibility |
 | --- | --- |
-| `crates/asast/asm/aarch64.S` | Entire parsing runtime |
+| `crates/ironoak/asm/aarch64.S` | Entire parsing runtime |
 | `crates/abi` | Versioned C-layout descriptors and records |
 | `crates/grammar` | Rust byte-regex and LR(1) table compiler |
 | `grammars/json` | Built-in and loadable JSON grammar |
@@ -321,8 +321,8 @@ Lexing resumes after the retained prefix. LR parsing always starts at state zero
 | `grammars/rust` | Rust grammar and source examples |
 | `grammars/php` | PHP subset grammar and source examples |
 | `grammars/typescript` | TypeScript subset grammar and source examples |
-| `crates/asast/src` | Safe memory host, loader, tree API, and CLI |
-| `crates/asast/tests` | Runtime, recovery, edit, and capacity checks |
+| `crates/ironoak/src` | Safe memory host, loader, tree API, and CLI |
+| `crates/ironoak/tests` | Runtime, recovery, edit, and capacity checks |
 | `docs/abi.md` | Assembly ABI and caller obligations |
 
 ## Current Limits

@@ -162,7 +162,7 @@ fn compatible_states_retain_explicit_conflict_checks() {
 fn layout_flags_require_complete_distinct_terminal_roles() {
     let mut grammar = GrammarBuilder::new();
     let newline = grammar.terminal("NEWLINE", Regex::byte(b'\n'), false);
-    grammar.set_symbol_flags(newline, asast_abi::SYMBOL_NEWLINE);
+    grammar.set_symbol_flags(newline, ironoak_abi::SYMBOL_NEWLINE);
     let document = grammar.nonterminal("document", true);
     grammar.production(document, [newline]);
     grammar.start(document);
@@ -173,7 +173,7 @@ fn layout_flags_require_complete_distinct_terminal_roles() {
 
     let mut grammar = GrammarBuilder::new();
     let word = grammar.terminal("word", Regex::byte(b'a'), true);
-    grammar.set_symbol_flags(word, asast_abi::SYMBOL_OPEN | asast_abi::SYMBOL_CLOSE);
+    grammar.set_symbol_flags(word, ironoak_abi::SYMBOL_OPEN | ironoak_abi::SYMBOL_CLOSE);
     let document = grammar.nonterminal("document", true);
     grammar.production(document, [word]);
     grammar.start(document);
@@ -202,18 +202,18 @@ fn lex(grammar: &OwnedGrammar, source: &[u8]) -> Option<Vec<u32>> {
         let mut accepted = None;
         while cursor < source.len() {
             let next = grammar._lex_transitions[state * 256 + source[cursor] as usize];
-            if next == asast_abi::NONE {
+            if next == ironoak_abi::NONE {
                 break;
             }
             state = next as usize;
             cursor += 1;
             let token = grammar._lex_accepts[state];
-            if token != asast_abi::NONE {
+            if token != ironoak_abi::NONE {
                 accepted = Some((token, cursor));
             }
         }
         let (token, end) = accepted?;
-        if grammar._symbol_flags[token as usize] & asast_abi::SYMBOL_SKIP == 0 {
+        if grammar._symbol_flags[token as usize] & ironoak_abi::SYMBOL_SKIP == 0 {
             tokens.push(token);
         }
         position = end;
@@ -228,9 +228,9 @@ fn accepts(grammar: &OwnedGrammar, tokens: &[u32]) -> bool {
     let mut position = 0;
     for _ in 0..10_000 {
         let state = *stack.last().unwrap();
-        let token = tokens.get(position).copied().unwrap_or(asast_abi::EOF);
+        let token = tokens.get(position).copied().unwrap_or(ironoak_abi::EOF);
         let action = grammar._parse_actions[state * abi.terminal_count as usize + token as usize];
-        if action == asast_abi::ACCEPT {
+        if action == ironoak_abi::ACCEPT {
             return position == tokens.len();
         }
         if action > 0 {
@@ -248,7 +248,7 @@ fn accepts(grammar: &OwnedGrammar, tokens: &[u32]) -> bool {
             let next = grammar._parse_gotos[*stack.last().unwrap()
                 * abi.nonterminal_count as usize
                 + (production.lhs - abi.terminal_count) as usize];
-            if next == asast_abi::NONE {
+            if next == ironoak_abi::NONE {
                 return false;
             }
             stack.push(next as usize);
@@ -367,9 +367,9 @@ fn committed_shifts_remove_retries_and_preserve_other_ambiguities() {
         assert_eq!(
             grammar.as_abi().abi_version,
             if unrelated {
-                asast_abi::AMBIGUITY_ABI_VERSION
+                ironoak_abi::AMBIGUITY_ABI_VERSION
             } else {
-                asast_abi::ABI_VERSION
+                ironoak_abi::ABI_VERSION
             }
         );
         assert!(grammar.as_prefix_abi().is_none());
@@ -614,7 +614,7 @@ fn mode_dfas_switch_tokens_and_publish_abi2() {
         LexerMode::DEFAULT,
         backtick,
         ModeAction {
-            operation: asast_abi::MODE_PUSH,
+            operation: ironoak_abi::MODE_PUSH,
             target: template.0 as u32,
         },
     );
@@ -622,7 +622,7 @@ fn mode_dfas_switch_tokens_and_publish_abi2() {
         template,
         marker,
         ModeAction {
-            operation: asast_abi::MODE_PUSH,
+            operation: ironoak_abi::MODE_PUSH,
             target: expression.0 as u32,
         },
     );
@@ -630,7 +630,7 @@ fn mode_dfas_switch_tokens_and_publish_abi2() {
         expression,
         close,
         ModeAction {
-            operation: asast_abi::MODE_POP,
+            operation: ironoak_abi::MODE_POP,
             target: 0,
         },
     );
@@ -638,13 +638,13 @@ fn mode_dfas_switch_tokens_and_publish_abi2() {
         template,
         backtick,
         ModeAction {
-            operation: asast_abi::MODE_POP,
+            operation: ironoak_abi::MODE_POP,
             target: 0,
         },
     );
     let grammar = builder.compile().unwrap();
     let mode_abi = grammar.as_mode_abi().unwrap();
-    assert_eq!(grammar.as_abi().abi_version, asast_abi::MODE_ABI_VERSION);
+    assert_eq!(grammar.as_abi().abi_version, ironoak_abi::MODE_ABI_VERSION);
     assert_eq!(mode_abi.mode_count, 3);
     let starts = unsafe {
         std::slice::from_raw_parts(mode_abi.mode_start_states, mode_abi.mode_count as usize)
@@ -666,12 +666,12 @@ fn mode_dfas_switch_tokens_and_publish_abi2() {
         let mut accepted = None;
         while cursor < source.len() {
             let next = grammar._lex_transitions[state * 256 + source[cursor] as usize];
-            if next == asast_abi::NONE {
+            if next == ironoak_abi::NONE {
                 break;
             }
             state = next as usize;
             cursor += 1;
-            if grammar._lex_accepts[state] != asast_abi::NONE {
+            if grammar._lex_accepts[state] != ironoak_abi::NONE {
                 accepted = Some((grammar._lex_accepts[state], cursor));
             }
         }
@@ -679,9 +679,9 @@ fn mode_dfas_switch_tokens_and_publish_abi2() {
         output.push(symbol);
         let action = actions[mode * grammar.as_abi().terminal_count as usize + symbol as usize];
         match action.operation {
-            asast_abi::MODE_STAY => {}
-            asast_abi::MODE_PUSH => stack.push(action.target as usize),
-            asast_abi::MODE_POP => {
+            ironoak_abi::MODE_STAY => {}
+            ironoak_abi::MODE_PUSH => stack.push(action.target as usize),
+            ironoak_abi::MODE_POP => {
                 stack.pop();
             }
             _ => panic!("unexpected action"),
@@ -707,7 +707,7 @@ fn rejects_invalid_mode_actions_and_incomplete_layout() {
         LexerMode::DEFAULT,
         Symbol::EOF,
         ModeAction {
-            operation: asast_abi::MODE_POP,
+            operation: ironoak_abi::MODE_POP,
             target: 0,
         },
     );
@@ -718,7 +718,7 @@ fn rejects_invalid_mode_actions_and_incomplete_layout() {
 
     let mut builder = GrammarBuilder::new();
     let newline = builder.terminal("newline", Regex::byte(b'\n'), false);
-    builder.set_symbol_flags(newline, asast_abi::SYMBOL_NEWLINE);
+    builder.set_symbol_flags(newline, ironoak_abi::SYMBOL_NEWLINE);
     let document = builder.nonterminal("document", true);
     builder.production(document, [newline]);
     builder.start(document);
@@ -791,23 +791,23 @@ fn rejects_mode_configuration_without_an_extra_mode() {
     ));
 
     let grammar = single_token(Regex::byte(b'a')).unwrap();
-    assert_eq!(grammar.as_abi().abi_version, asast_abi::ABI_VERSION);
+    assert_eq!(grammar.as_abi().abi_version, ironoak_abi::ABI_VERSION);
     assert!(grammar.as_mode_abi().is_none());
 }
 
 #[test]
 fn switch_and_enter_actions_check_each_target_mode() {
     for (operation, target, valid) in [
-        (asast_abi::MODE_SWITCH, 1, true),
-        (asast_abi::MODE_SWITCH, 2, false),
-        (asast_abi::MODE_ENTER, 1 << 16, true),
-        (asast_abi::MODE_ENTER, 1, true),
-        (asast_abi::MODE_ENTER, 2, false),
-        (asast_abi::MODE_ENTER, 2 << 16, false),
-        (asast_abi::MODE_BEGIN, 0, true),
-        (asast_abi::MODE_BEGIN, 1, true),
-        (asast_abi::MODE_BEGIN, 2, true),
-        (asast_abi::MODE_BEGIN, 3, false),
+        (ironoak_abi::MODE_SWITCH, 1, true),
+        (ironoak_abi::MODE_SWITCH, 2, false),
+        (ironoak_abi::MODE_ENTER, 1 << 16, true),
+        (ironoak_abi::MODE_ENTER, 1, true),
+        (ironoak_abi::MODE_ENTER, 2, false),
+        (ironoak_abi::MODE_ENTER, 2 << 16, false),
+        (ironoak_abi::MODE_BEGIN, 0, true),
+        (ironoak_abi::MODE_BEGIN, 1, true),
+        (ironoak_abi::MODE_BEGIN, 2, true),
+        (ironoak_abi::MODE_BEGIN, 3, false),
     ] {
         let mut builder = GrammarBuilder::new();
         let token = builder.terminal("token", Regex::byte(b'a'), true);
@@ -834,10 +834,10 @@ fn capture_delimiter_resolves_symbolic_close() {
         token,
         body,
         close,
-        asast_abi::CAPTURE_TRIM_PAIR
-            | asast_abi::CAPTURE_STRIP_TABS
-            | asast_abi::CAPTURE_IDENTIFIER_BOUNDARY
-            | asast_abi::CAPTURE_VALIDATE_INDENT,
+        ironoak_abi::CAPTURE_TRIM_PAIR
+            | ironoak_abi::CAPTURE_STRIP_TABS
+            | ironoak_abi::CAPTURE_IDENTIFIER_BOUNDARY
+            | ironoak_abi::CAPTURE_VALIDATE_INDENT,
     );
     let grammar = builder.compile().unwrap();
     let abi = grammar.as_mode_abi().unwrap();
@@ -845,7 +845,7 @@ fn capture_delimiter_resolves_symbolic_close() {
     let actions =
         unsafe { std::slice::from_raw_parts(abi.mode_actions, abi.mode_count as usize * count) };
     let action = actions[grammar.symbol_id(token).unwrap() as usize];
-    assert_eq!(action.operation, asast_abi::MODE_CAPTURE);
+    assert_eq!(action.operation, ironoak_abi::MODE_CAPTURE);
     assert_eq!(action.target & 0xff, body.id());
     assert_eq!(
         (action.target >> 8) & 0xffff,
@@ -915,7 +915,7 @@ fn raw_capture_action_checks_packed_fields() {
             LexerMode::DEFAULT,
             token,
             ModeAction {
-                operation: asast_abi::MODE_CAPTURE,
+                operation: ironoak_abi::MODE_CAPTURE,
                 target,
             },
         );
@@ -937,7 +937,7 @@ fn precompiled_binary_image_round_trips_standard_and_mode_grammars() {
     let grammar = builder.compile().unwrap();
     let bytes = grammar.to_bytes();
     let restored = OwnedGrammar::from_bytes(&bytes).unwrap();
-    assert_eq!(grammar.as_abi().abi_version, asast_abi::ABI_VERSION);
+    assert_eq!(grammar.as_abi().abi_version, ironoak_abi::ABI_VERSION);
     assert!(grammar.as_prefix_abi().is_none());
     assert!(restored.as_prefix_abi().is_none());
     assert_eq!(restored.to_bytes(), bytes);
@@ -953,7 +953,7 @@ fn precompiled_binary_image_round_trips_standard_and_mode_grammars() {
         LexerMode::DEFAULT,
         open,
         ModeAction {
-            operation: asast_abi::MODE_PUSH,
+            operation: ironoak_abi::MODE_PUSH,
             target: inner.id(),
         },
     );
@@ -961,7 +961,7 @@ fn precompiled_binary_image_round_trips_standard_and_mode_grammars() {
         inner,
         close,
         ModeAction {
-            operation: asast_abi::MODE_POP,
+            operation: ironoak_abi::MODE_POP,
             target: 0,
         },
     );
@@ -971,7 +971,7 @@ fn precompiled_binary_image_round_trips_standard_and_mode_grammars() {
     let mode_grammar = mode_builder.compile().unwrap();
     assert_eq!(
         mode_grammar.as_abi().abi_version,
-        asast_abi::MODE_ABI_VERSION
+        ironoak_abi::MODE_ABI_VERSION
     );
     assert!(mode_grammar.as_prefix_abi().is_none());
     let mode_bytes = mode_grammar.to_bytes();
@@ -1010,7 +1010,7 @@ fn context_metadata_round_trips_and_keeps_class_terminal_unlexed() {
         .start(root);
     let g = b.compile().unwrap();
     let c = g.as_context_abi().unwrap();
-    assert_eq!(c.modes.common.abi_version, asast_abi::CONTEXT_ABI_VERSION);
+    assert_eq!(c.modes.common.abi_version, ironoak_abi::CONTEXT_ABI_VERSION);
     assert_eq!(c.classifier_count, 1);
     assert_eq!(unsafe { *c.classifiers }, g.symbol_id(id).unwrap());
     let reductions = unsafe {
@@ -1022,14 +1022,14 @@ fn context_metadata_round_trips_and_keeps_class_terminal_unlexed() {
     assert!(
         reductions
             .iter()
-            .any(|a| a.operation == asast_abi::REDUCE_BIND
+            .any(|a| a.operation == ironoak_abi::REDUCE_BIND
                 && a.child_index == 1
                 && a.symbol == g.symbol_id(class).unwrap())
     );
     assert!(
         reductions
             .iter()
-            .any(|a| a.operation == asast_abi::REDUCE_POP && a.count == 1)
+            .any(|a| a.operation == ironoak_abi::REDUCE_POP && a.count == 1)
     );
     let scope = unsafe {
         std::slice::from_raw_parts(
@@ -1166,10 +1166,10 @@ fn prefix_alternatives_reject_bad_symbols_roles_duplicates_and_chains() {
                 builder.prefix_alternative(raw, replacement, 1);
             }
             12 => {
-                builder.set_symbol_flags(raw, asast_abi::SYMBOL_OPEN);
+                builder.set_symbol_flags(raw, ironoak_abi::SYMBOL_OPEN);
             }
             13 => {
-                builder.set_symbol_flags(replacement, asast_abi::SYMBOL_CLOSE);
+                builder.set_symbol_flags(replacement, ironoak_abi::SYMBOL_CLOSE);
             }
             14 => {
                 builder.prefix_alternative(other, raw, 1);
@@ -1197,7 +1197,7 @@ fn prefix_alternatives_require_default_actions_in_every_mode() {
                 ModeAction::default(),
                 ModeAction::default().with_prefix(1),
                 ModeAction {
-                    operation: asast_abi::MODE_POP,
+                    operation: ironoak_abi::MODE_POP,
                     target: 0,
                 },
             ] {
@@ -1248,9 +1248,9 @@ fn prefix_alternatives_exclude_names_regardless_of_configuration_order() {
 fn prefix_alternatives_reject_layout_even_on_unmapped_terminals() {
     let (mut builder, raw, replacement, _) = prefix_builder(Regex::literal(">>"));
     for (name, byte, flag) in [
-        ("newline", b'\n', asast_abi::SYMBOL_NEWLINE),
-        ("indent", b'\t', asast_abi::SYMBOL_INDENT),
-        ("dedent", b'\r', asast_abi::SYMBOL_DEDENT),
+        ("newline", b'\n', ironoak_abi::SYMBOL_NEWLINE),
+        ("indent", b'\t', ironoak_abi::SYMBOL_INDENT),
+        ("dedent", b'\r', ironoak_abi::SYMBOL_DEDENT),
     ] {
         let token = builder.terminal(name, Regex::byte(byte), false);
         builder.set_symbol_flags(token, flag);
@@ -1284,7 +1284,10 @@ fn prefix_metadata_round_trips_with_and_without_modes_and_conflicts() {
             let grammar = builder.compile().unwrap();
             let header = grammar.as_abi() as *const Grammar;
             let grammar = Box::new(grammar);
-            assert_eq!(grammar.as_abi().abi_version, asast_abi::PREFIX_ABI_VERSION);
+            assert_eq!(
+                grammar.as_abi().abi_version,
+                ironoak_abi::PREFIX_ABI_VERSION
+            );
             assert_eq!(grammar.as_abi() as *const Grammar, header);
             let prefix = grammar.as_prefix_abi().unwrap();
             assert_eq!(
@@ -1361,11 +1364,11 @@ fn prefix_images_reject_malformed_missing_and_chained_maps() {
         (raw, 0, 1),
         (raw, 1, 1),
         (raw, grammar.symbol_id(root).unwrap(), 1),
-        (raw, asast_abi::NONE, 1),
+        (raw, ironoak_abi::NONE, 1),
         (raw, replacement, 0),
         (raw, raw, 1),
         (raw, replacement, u32::MAX),
-        (raw, asast_abi::NONE, 0),
+        (raw, ironoak_abi::NONE, 0),
         (replacement, raw, 1),
         (other, raw, 1),
     ] {
@@ -1407,10 +1410,10 @@ fn prefix_images_reject_roles_modes_classifiers_and_binding_targets() {
             let identifier_id = grammar.symbol_id(identifier).unwrap() as usize;
             let count = grammar.as_abi().terminal_count as usize;
             match case {
-                0 => grammar._symbol_flags[id] |= asast_abi::SYMBOL_SKIP,
-                1 => grammar._symbol_flags[id] |= asast_abi::SYMBOL_OPEN,
-                2 => grammar._symbol_flags[id] |= asast_abi::SYMBOL_CLOSE,
-                3 => grammar._symbol_flags[identifier_id] |= asast_abi::SYMBOL_NEWLINE,
+                0 => grammar._symbol_flags[id] |= ironoak_abi::SYMBOL_SKIP,
+                1 => grammar._symbol_flags[id] |= ironoak_abi::SYMBOL_OPEN,
+                2 => grammar._symbol_flags[id] |= ironoak_abi::SYMBOL_CLOSE,
+                3 => grammar._symbol_flags[identifier_id] |= ironoak_abi::SYMBOL_NEWLINE,
                 4 => grammar._classifiers[0] = id as u32,
                 5 => grammar._reduction_actions[0].symbol = id as u32,
                 6 | 7 => {
@@ -1419,7 +1422,7 @@ fn prefix_images_reject_roles_modes_classifiers_and_binding_targets() {
                 }
                 _ => {
                     grammar._mode_actions.as_mut().unwrap()[(case - 8) * count + id] = ModeAction {
-                        operation: asast_abi::MODE_POP,
+                        operation: ironoak_abi::MODE_POP,
                         target: 0,
                     }
                 }
@@ -1447,20 +1450,23 @@ fn prefix_images_preserve_legacy_context_bytes_and_zero_conflict_rules() {
     };
     let legacy = build(false);
     let prefix = build(true);
-    assert_eq!(legacy.as_abi().abi_version, asast_abi::CONTEXT_ABI_VERSION);
+    assert_eq!(
+        legacy.as_abi().abi_version,
+        ironoak_abi::CONTEXT_ABI_VERSION
+    );
     assert!(legacy.as_prefix_abi().is_none());
     let bytes = prefix.to_bytes();
     let map_len = prefix.as_abi().terminal_count as usize * 8;
     let ambiguity_len = 8 + prefix._conflict_lookup.len() * 4;
     let mut legacy_bytes = bytes[..bytes.len() - map_len - ambiguity_len].to_vec();
-    legacy_bytes[8..12].copy_from_slice(&asast_abi::CONTEXT_ABI_VERSION.to_le_bytes());
+    legacy_bytes[8..12].copy_from_slice(&ironoak_abi::CONTEXT_ABI_VERSION.to_le_bytes());
     assert_eq!(legacy_bytes, legacy.to_bytes());
     assert_eq!(
         OwnedGrammar::from_bytes(&legacy_bytes).unwrap().to_bytes(),
         legacy_bytes
     );
     let mut empty_abi4 = bytes[..bytes.len() - map_len].to_vec();
-    empty_abi4[8..12].copy_from_slice(&asast_abi::AMBIGUITY_ABI_VERSION.to_le_bytes());
+    empty_abi4[8..12].copy_from_slice(&ironoak_abi::AMBIGUITY_ABI_VERSION.to_le_bytes());
     assert!(OwnedGrammar::from_bytes(&empty_abi4).is_err());
     let mut unused_choice = bytes.clone();
     let ambiguity_offset = bytes.len() - map_len - ambiguity_len;

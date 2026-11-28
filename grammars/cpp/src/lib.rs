@@ -1,9 +1,9 @@
-//! A structured C++ grammar for the table-driven Asast parser.
+//! A structured C++ grammar for the table-driven Ironoak parser.
 
 use std::sync::OnceLock;
 
-use asast_abi::{ContextGrammar, Grammar, MODE_POP, MODE_PUSH, ModeAction};
-use asast_grammar::{GrammarBuilder, LexerMode, Limits, OwnedGrammar, Regex};
+use ironoak_abi::{ContextGrammar, Grammar, MODE_POP, MODE_PUSH, ModeAction};
+use ironoak_grammar::{GrammarBuilder, LexerMode, Limits, OwnedGrammar, Regex};
 
 /// Returns immutable grammar tables that remain valid for the life of the process.
 pub fn grammar() -> &'static Grammar {
@@ -23,7 +23,7 @@ pub fn tables() -> &'static OwnedGrammar {
     TABLES.get_or_init(|| build().expect("valid C++ grammar tables"))
 }
 
-fn build() -> Result<OwnedGrammar, asast_grammar::CompileError> {
+fn build() -> Result<OwnedGrammar, ironoak_grammar::CompileError> {
     let mut g = GrammarBuilder::new();
     g.merge_compatible_states(true);
     g.limits(Limits {
@@ -4216,19 +4216,19 @@ fn not_bytes(bytes: &[u8]) -> Regex {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use asast::{Language, Parser};
+    use ironoak::{Language, Parser};
 
     fn language() -> Language<'static> {
         Language::from_grammar(tables()).expect("valid C++ grammar tables")
     }
 
-    fn parse(source: &str) -> asast::Tree<'static> {
+    fn parse(source: &str) -> ironoak::Tree<'static> {
         Parser::new(language())
             .parse(source)
             .expect("parse completes")
     }
 
-    fn collect_kinds(node: asast::NodeRef<'_, '_>, output: &mut Vec<String>) {
+    fn collect_kinds(node: ironoak::NodeRef<'_, '_>, output: &mut Vec<String>) {
         output.push(node.kind().to_owned());
         for child in node.children() {
             collect_kinds(child, output);
@@ -4283,7 +4283,7 @@ mod tests {
         g.start(document);
         let tables = g.compile().unwrap();
         let language = Language::from_grammar(&tables).unwrap();
-        let image = asast::PrecompiledGrammar::from_bytes(&language.to_bytes()).unwrap();
+        let image = ironoak::PrecompiledGrammar::from_bytes(&language.to_bytes()).unwrap();
         let type_symbol = language.symbol_for_name("type_identifier").unwrap();
         for (source, typed) in [
             (
@@ -4323,7 +4323,7 @@ mod tests {
             let reparsed = parser
                 .reparse(
                     &changed,
-                    asast::Edit {
+                    ironoak::Edit {
                         start_byte: source.len() as u32,
                         old_end_byte: source.len() as u32,
                         new_end_byte: changed.len() as u32,
@@ -4359,7 +4359,7 @@ mod tests {
         g.start(document);
         let tables = g.compile().unwrap();
         let language = Language::from_grammar(&tables).unwrap();
-        let image = asast::PrecompiledGrammar::from_bytes(&language.to_bytes()).unwrap();
+        let image = ironoak::PrecompiledGrammar::from_bytes(&language.to_bytes()).unwrap();
         let mut parser = Parser::new(language);
         let tree = parser.parse("a;b").unwrap();
         let loaded = Parser::new(image.language()).parse("a;b").unwrap();
@@ -4368,7 +4368,7 @@ mod tests {
         let reparsed = parser
             .reparse(
                 "a;c",
-                asast::Edit {
+                ironoak::Edit {
                     start_byte: 2,
                     old_end_byte: 3,
                     new_end_byte: 3,
@@ -4427,7 +4427,7 @@ mod tests {
             if shared && !annotate_comparison {
                 assert!(matches!(
                     g.compile(),
-                    Err(asast_grammar::CompileError::InvalidGrammar(message))
+                    Err(ironoak_grammar::CompileError::InvalidGrammar(message))
                         if message.contains("conflicting scope events for shift")
                             && message.contains("\"<\"")
                 ));
@@ -4446,13 +4446,13 @@ mod tests {
             let events = (0..common.state_count as usize)
                 .filter_map(|state| {
                     let cell = state * common.terminal_count as usize + terminal;
-                    (actions[cell] > 0 && actions[cell] != asast_abi::ACCEPT)
+                    (actions[cell] > 0 && actions[cell] != ironoak_abi::ACCEPT)
                         .then_some(scopes[cell])
                 })
                 .collect::<Vec<_>>();
             assert!(events.contains(&(1 << 16)));
             assert_eq!(events.contains(&0), !annotate_comparison);
-            let image = asast::PrecompiledGrammar::from_bytes(&language.to_bytes()).unwrap();
+            let image = ironoak::PrecompiledGrammar::from_bytes(&language.to_bytes()).unwrap();
             let comparison_source = if shared { "a < b;" } else { "return a < b;" };
             for (source, clean) in [
                 (comparison_source, true),
@@ -4476,7 +4476,7 @@ mod tests {
             let reparsed = parser
                 .reparse(
                     changed,
-                    asast::Edit {
+                    ironoak::Edit {
                         start_byte: start,
                         old_end_byte: start + 5,
                         new_end_byte: start + 5,
@@ -4512,20 +4512,20 @@ mod tests {
             let semi = g.terminal(";", Regex::literal(";"), false);
             if modes {
                 let other = g.lexer_mode("OTHER");
-                g.copy_lexer_mode(asast_grammar::LexerMode::DEFAULT, other);
+                g.copy_lexer_mode(ironoak_grammar::LexerMode::DEFAULT, other);
                 g.mode_action(
-                    asast_grammar::LexerMode::DEFAULT,
+                    ironoak_grammar::LexerMode::DEFAULT,
                     ret,
-                    asast_grammar::ModeAction {
-                        operation: asast_abi::MODE_SWITCH,
+                    ironoak_grammar::ModeAction {
+                        operation: ironoak_abi::MODE_SWITCH,
                         target: other.id(),
                     },
                 );
                 g.mode_action(
                     other,
                     semi,
-                    asast_grammar::ModeAction {
-                        operation: asast_abi::MODE_SWITCH,
+                    ironoak_grammar::ModeAction {
+                        operation: ironoak_abi::MODE_SWITCH,
                         target: 0,
                     },
                 );
@@ -4549,7 +4549,7 @@ mod tests {
             g.start(document);
             let tables = g.compile().unwrap();
             let common = tables.as_abi();
-            assert_eq!(common.abi_version, asast_abi::PREFIX_ABI_VERSION);
+            assert_eq!(common.abi_version, ironoak_abi::PREFIX_ABI_VERSION);
             let cells = common.state_count as usize * common.terminal_count as usize;
             // SAFETY: The owner stores the complete state-by-terminal action table.
             let actions = unsafe { std::slice::from_raw_parts(common.parse_actions, cells) };
@@ -4562,7 +4562,7 @@ mod tests {
             );
             let language = Language::from_grammar(&tables).unwrap();
             let bytes = language.to_bytes();
-            let image = asast::PrecompiledGrammar::from_bytes(&bytes).unwrap();
+            let image = ironoak::PrecompiledGrammar::from_bytes(&bytes).unwrap();
             assert_eq!(image.language().to_bytes(), bytes);
             for (source, clean) in [
                 ("a<b<c> > value;", true),
@@ -4601,7 +4601,7 @@ mod tests {
                 let reparsed = parser
                     .reparse(
                         changed,
-                        asast::Edit {
+                        ironoak::Edit {
                             start_byte: 0,
                             old_end_byte: previous.len() as u32,
                             new_end_byte: changed.len() as u32,
@@ -4635,7 +4635,7 @@ mod tests {
         g.start(document);
         let tables = g.compile().unwrap();
         let language = Language::from_grammar(&tables).unwrap();
-        let image = asast::PrecompiledGrammar::from_bytes(&language.to_bytes()).unwrap();
+        let image = ironoak::PrecompiledGrammar::from_bytes(&language.to_bytes()).unwrap();
         for language in [language, image.language()] {
             let tree = Parser::new(language).parse("a>>;").unwrap();
             assert_eq!(tree.statistics().errors, 0);
@@ -4659,7 +4659,7 @@ mod tests {
             g.start(document);
             let tables = g.compile().unwrap();
             let language = Language::from_grammar(&tables).unwrap();
-            let image = asast::PrecompiledGrammar::from_bytes(&language.to_bytes()).unwrap();
+            let image = ironoak::PrecompiledGrammar::from_bytes(&language.to_bytes()).unwrap();
             for language in [language, image.language()] {
                 let result = Parser::new(language).parse("\u{e9}>");
                 if bytes == 1 {
@@ -4704,7 +4704,7 @@ mod tests {
         g.start(source);
         let tables = g.compile().unwrap();
         let language = Language::from_grammar(&tables).unwrap();
-        let image = asast::PrecompiledGrammar::from_bytes(&language.to_bytes()).unwrap();
+        let image = ironoak::PrecompiledGrammar::from_bytes(&language.to_bytes()).unwrap();
         for (source, clean) in [
             ("a<b<c> > value;", true),
             ("a<b<c>> value;", false),
@@ -4905,7 +4905,7 @@ mod tests {
 
         let language = Language::from_grammar(tables()).unwrap();
         let image = language.to_bytes();
-        let decoded = asast::PrecompiledGrammar::from_bytes(&image).unwrap();
+        let decoded = ironoak::PrecompiledGrammar::from_bytes(&image).unwrap();
         let mut incremental = Parser::new(decoded.language());
         let before = incremental.parse(source).unwrap();
         let changed = source.replace("int i = 0", "int j = 0");
@@ -4913,7 +4913,7 @@ mod tests {
         let after = incremental
             .reparse(
                 &changed,
-                asast::Edit {
+                ironoak::Edit {
                     start_byte: changed_at,
                     old_end_byte: changed_at + 1,
                     new_end_byte: changed_at + 1,
@@ -5008,7 +5008,7 @@ mod tests {
 
         let language = Language::from_grammar(tables()).unwrap();
         let image = language.to_bytes();
-        let decoded = asast::PrecompiledGrammar::from_bytes(&image).unwrap();
+        let decoded = ironoak::PrecompiledGrammar::from_bytes(&image).unwrap();
         let mut incremental = Parser::new(decoded.language());
         let before = incremental.parse(source).unwrap();
         let changed = source.replacen("return 0;", "return 1;", 1);
@@ -5016,7 +5016,7 @@ mod tests {
         let after = incremental
             .reparse(
                 &changed,
-                asast::Edit {
+                ironoak::Edit {
                     start_byte: changed_at,
                     old_end_byte: changed_at + 1,
                     new_end_byte: changed_at + 1,
@@ -5054,13 +5054,14 @@ mod tests {
     fn grammar_image_loads_and_reparse_matches_a_fresh_parse() {
         let language = Language::from_grammar(tables()).unwrap();
         let image = language.to_bytes();
-        let decoded = asast::PrecompiledGrammar::from_bytes(&image).expect("decode grammar image");
+        let decoded =
+            ironoak::PrecompiledGrammar::from_bytes(&image).expect("decode grammar image");
         let source = include_str!("../corpus/dependent-qualified-type.cpp");
         let mut incremental = Parser::new(decoded.language());
         let before = incremental.parse(source).unwrap();
         let changed = source.replace("pa", "pb");
         let changed_at = (source.find("pa").unwrap() + 1) as u32;
-        let edit = asast::Edit {
+        let edit = ironoak::Edit {
             start_byte: changed_at,
             old_end_byte: changed_at + 1,
             new_end_byte: changed_at + 1,

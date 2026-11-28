@@ -1,4 +1,4 @@
-use asast::{Edit, Language, Parser};
+use ironoak::{Edit, Language, Parser};
 
 use crate::build;
 
@@ -38,7 +38,7 @@ fn lambdas_annotations_and_generic_types_parse() {
     assert!(!tree.root().has_error(), "{}", tree.sexp());
     assert!(tree.sexp().contains("annotation_type_declaration"));
     let image = Language::from_grammar(&build()).unwrap().to_bytes();
-    let restored = asast::PrecompiledGrammar::from_bytes(&image).unwrap();
+    let restored = ironoak::PrecompiledGrammar::from_bytes(&image).unwrap();
     let restored_tree = Parser::new(restored.language()).parse(source).unwrap();
     assert_eq!(tree.nodes(), restored_tree.nodes());
 }
@@ -240,7 +240,7 @@ fn junit_annotation_array_values_and_defaults_keep_full_trees() {
     ];
     let expected_lengths = [2116, 2556];
     let image = Language::from_grammar(&build()).unwrap().to_bytes();
-    let restored = asast::PrecompiledGrammar::from_bytes(&image).unwrap();
+    let restored = ironoak::PrecompiledGrammar::from_bytes(&image).unwrap();
     let mut parser = parser();
     for (source, expected_len) in sources.into_iter().zip(expected_lengths) {
         assert_eq!(source.len(), expected_len);

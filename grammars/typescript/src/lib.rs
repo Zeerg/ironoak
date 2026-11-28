@@ -5,11 +5,11 @@
 
 use std::sync::OnceLock;
 
-use asast_abi::{
+use ironoak_abi::{
     Grammar, MODE_CLOSE, MODE_ENTER, MODE_OPEN, MODE_POP, MODE_PUSH, MODE_STAY, MODE_SWITCH,
     ModeAction, ModeGrammar,
 };
-use asast_grammar::{GrammarBuilder, LexerMode, Limits, OwnedGrammar, Regex};
+use ironoak_grammar::{GrammarBuilder, LexerMode, Limits, OwnedGrammar, Regex};
 
 /// Returns immutable grammar tables that remain valid for the life of the process.
 pub fn grammar() -> &'static Grammar {
@@ -7958,7 +7958,7 @@ mod tests {
         ] {
             let index = names.iter().position(|value| *value == name).unwrap();
             assert_ne!(
-                unsafe { *g.symbol_flags.add(index) } & asast_abi::SYMBOL_NAMED,
+                unsafe { *g.symbol_flags.add(index) } & ironoak_abi::SYMBOL_NAMED,
                 0,
                 "unnamed {name}",
             );
@@ -8048,7 +8048,7 @@ mod tests {
         ] {
             let index = names.iter().position(|value| *value == name).unwrap();
             assert_eq!(
-                unsafe { *g.symbol_flags.add(index) } & asast_abi::SYMBOL_NAMED,
+                unsafe { *g.symbol_flags.add(index) } & ironoak_abi::SYMBOL_NAMED,
                 0,
                 "named {name}",
             );

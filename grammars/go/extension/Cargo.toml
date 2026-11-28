@@ -1,12 +1,13 @@
 [package]
-name = "asast-go-extension"
+name = "ironoak-go-extension"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+publish = false
 
 [lib]
 crate-type = ["cdylib"]
 
 [dependencies]
-asast-abi.workspace = true
-asast-go.workspace = true
+ironoak-abi.workspace = true
+ironoak-go.workspace = true

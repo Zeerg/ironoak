@@ -1,6 +1,6 @@
 //! Parse every `.py` file under a directory with the Python grammar and report coverage.
 //! Usage: pycorpus <dir> [--verbose]. Files are read, never executed.
-use asast::{Language, Limits, Parser};
+use ironoak::{Language, Limits, Parser};
 use std::{
     env, fs, io,
     path::{Path, PathBuf},

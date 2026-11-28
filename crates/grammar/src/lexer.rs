@@ -206,11 +206,11 @@ pub(crate) fn compile(
                 state_bits &= state_bits - 1;
             }
         }
-        accepts.push(best_accept.unwrap_or(asast_abi::NONE));
+        accepts.push(best_accept.unwrap_or(ironoak_abi::NONE));
         for byte in 0..256 {
             let slice = &targets[byte * words..(byte + 1) * words];
             if slice.iter().all(|&w| w == 0) {
-                transitions.push(asast_abi::NONE);
+                transitions.push(ironoak_abi::NONE);
                 continue;
             }
             let target = if let Some(&id) = ids.get(slice) {

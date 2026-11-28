@@ -2,8 +2,8 @@
 
 This crate builds immutable lexer and canonical LR(1) parser tables for the
 shared assembly runtime. `grammar()` returns a process-lifetime
-`&'static asast_abi::Grammar`. The extension crate owns the C export.
-`mode_grammar()` returns the ABI2 descriptor. The extension exports `asast_grammar_v2`.
+`&'static ironoak_abi::Grammar`. The extension crate owns the C export.
+`mode_grammar()` returns the ABI2 descriptor. The extension exports `ironoak_grammar_v2`.
 
 The supported subset accepts empty input, inline text, and multiple PHP blocks.
 PHP open tags are case-insensitive and require space, tab, CR, LF, or EOF after `<?php`.

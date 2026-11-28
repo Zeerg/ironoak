@@ -2,8 +2,8 @@
 
 use std::sync::OnceLock;
 
-use asast_abi::Grammar;
-use asast_grammar::{GrammarBuilder, OwnedGrammar, Regex};
+use ironoak_abi::Grammar;
+use ironoak_grammar::{GrammarBuilder, OwnedGrammar, Regex};
 
 pub fn tables() -> &'static OwnedGrammar {
     static TABLES: OnceLock<OwnedGrammar> = OnceLock::new();
@@ -18,13 +18,13 @@ pub fn grammar() -> &'static Grammar {
 fn build() -> OwnedGrammar {
     let mut b = GrammarBuilder::new();
     b.merge_compatible_states(true);
-    b.limits(asast_grammar::Limits {
+    b.limits(ironoak_grammar::Limits {
         max_nfa_states: 65_536,
         max_dfa_states: 16_384,
         max_lr_states: 32_768,
         max_lr_items: 24_000_000,
         max_table_entries: 33_554_432,
-        ..asast_grammar::Limits::default()
+        ..ironoak_grammar::Limits::default()
     });
 
     let punct = |b: &mut GrammarBuilder, s: &'static str| b.terminal(s, Regex::literal(s), false);

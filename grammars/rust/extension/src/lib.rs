@@ -1,4 +1,4 @@
 #[unsafe(no_mangle)]
-pub extern "C" fn asast_grammar_v1() -> *const asast_abi::Grammar {
-    asast_rust::grammar()
+pub extern "C" fn ironoak_grammar_v1() -> *const ironoak_abi::Grammar {
+    ironoak_rust::grammar()
 }
