@@ -241,7 +241,7 @@ fn process_source(lang: &str, path: &Path, bytes: &[u8]) -> FileResult {
             ts_errors: 0,
             ts_missing: 0,
             ts_nodes: 0,
-            failed: true,
+            failed: false,
             error: None,
         };
     }
@@ -561,8 +561,10 @@ mod tests {
         ];
         assert_eq!(rows[0].as_status, "invalid_utf8");
         assert_eq!(rows[0].ts_status, "invalid_utf8");
+        assert!(!rows[0].failed);
         assert_eq!(rows[1].as_status, "clean");
         assert_eq!(rows[1].ts_status, "clean");
+        assert!(!rows[1].failed);
         assert_eq!(invalid.len() + valid.len(), 10);
     }
 }
