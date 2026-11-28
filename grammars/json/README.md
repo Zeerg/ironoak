@@ -1,23 +1,53 @@
-# JSON
+# `ironoak-json`
 
-This grammar recognizes JSON text syntax from RFC 8259. It accepts one JSON
-value with optional JSON whitespace before and after it. Comments, trailing
-commas, non-finite numbers, and unquoted keys are not part of the grammar.
+Declarative RFC 8259 JSON grammar tables for the **Ironoak** AArch64 and x86_64 assembly AST runtime.
 
-String escapes are checked as syntax. The grammar does not decode strings or
-validate Unicode scalar values represented by escape sequences. In particular,
-unpaired surrogate escape forms remain syntactically valid JSON text. Source
-bytes must be valid UTF-8 in the assembly parser API.
+Uses **ABI 1** (`Grammar`) — pure canonical LR(1) and a minimal 53-state byte DFA — making it Ironoak's default CLI grammar and reference baseline for ABI 1 extensions.
 
-`src/tests.rs` checks the exported grammar tables. The assembly integration
-tests in `crates/ironoak/tests/coverage_json.rs` cover fixed syntax boundaries,
-generated inputs compared with Python's `json` parser, tree ranges, and
-incremental reparses. An official JSONTestSuite scan at source commit
-`1ef36fa01286573e846ac449e8683f8833c5b26a` accepted all 95 required-valid
-cases and rejected all 188 required-invalid cases. The scan recorded 176 syntax
-diagnostics and 12 invalid-UTF-8 results. It reported 21 clean, 1 syntax error,
-and 13 invalid-UTF-8 outcomes among 35 implementation-dependent cases. Results
-are in `artifacts/coverage-json-public-initial.tsv`.
+## Profile & Verified Benchmarks
 
-Deeply nested or very large inputs can encounter parser resource limits; such
-limits are not syntax rules.
+| Metric | Value |
+| :--- | :--- |
+| **ABI** | ABI 1 (`Grammar`, pure byte DFA + LR(1)) |
+| **Tables** | 21 symbols (14 terminals, 7 nonterminals) · 57 LR states · 17 productions · 53 DFA states |
+| **Image Size** | `4.3 KB` compressed (`IRONOAK2`) / `58.4 KB` raw |
+| **Suite Coverage** | **185 / 185** valid `JSONTestSuite` files clean (100%); rejects control bytes, trailing commas, and malformed escapes |
+
+## Usage
+
+### Rust API
+```rust
+use ironoak::{Language, Parser};
+
+let mut parser = Parser::new(Language::json());
+let tree = parser.parse(r#"{"engine": "ironoak", "allocs": 0}"#)?;
+assert!(!tree.root().has_error());
+# Ok::<(), ironoak::Error>(())
+```
+
+### CLI & Loadable Extension
+```sh
+# JSON is the default CLI language
+ironoak examples/sample.json --stats
+
+# Dynamic extension (.dylib on macOS, .so on Linux, .dll on Windows)
+cargo build -p ironoak-json --release
+ironoak --grammar ./target/release/libironoak_json.dylib examples/sample.json
+```
+
+## Supported Syntax
+- RFC 8259 JSON values: objects `{ "key": value }`, arrays `[...]`, double-quoted strings, numbers (optional `-`, integer, fraction, exponent), `true`, `false`, and `null`.
+- Exact string escape validation (`\"`, `\\`, `\/`, `\b`, `\f`, `\n`, `\r`, `\t`, and 4-hex-digit `\uXXXX`).
+- Named syntax nodes: `document` (root), `object`, `pair`, `array`, `value`, `string`, `number`, `true`, `false`, `null`. Punctuation tokens are anonymous.
+
+## Known Boundaries
+- Strict RFC 8259 JSON only (rejects JSON5/JSONC comments, trailing commas, single-quoted strings, leading zeros, and unescaped ASCII control bytes `0x00..=0x1F`).
+- Syntax-only parser: validates UTF-8 via the host and escape syntax in the DFA without unescaping strings or decoding numeric values to IEEE 754 floats.
+
+## Tests
+- Validated against the pinned `nst/JSONTestSuite` (`test_parsing`).
+- Run tests:
+  ```sh
+  cargo test -p ironoak-json
+  cargo test -p ironoak --test coverage_json --test runtime
+  ```

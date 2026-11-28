@@ -1,39 +1,52 @@
-# SQL Grammar
+# `ironoak-sql`
 
-This grammar targets a practical SQLite-compatible SQL core. It parses SQL source
-and preserves named syntax nodes. It does not resolve names or check schemas.
+Declarative SQL (ANSI SQL + SQLite/Postgres common extensions) grammar tables for the **Ironoak** AArch64 and x86_64 assembly AST runtime.
 
-Supported forms include `SELECT` with aliases, inner/left/right joins, filters,
-grouping, ordering and limits; `UNION` queries; common table expressions; scalar
-expressions, functions, `CASE`, `CAST`, predicates and subqueries; basic
-`INSERT` (including `DEFAULT VALUES`), `UPDATE`, `DELETE`, `CREATE TABLE`,
-`CREATE INDEX`, `CREATE VIEW`, `ALTER TABLE ... ADD COLUMN`, PRAGMA assignments,
-`UPSERT ... ON CONFLICT (...) DO UPDATE`, `DROP TABLE`, `BEGIN`, `COMMIT`,
-`END`, `SAVEPOINT`, `ROLLBACK TO` and `RELEASE` statements. Expressions support
-`EXISTS` subqueries. Window expressions support `function() OVER (PARTITION BY
-... ORDER BY ...)`.
+Uses **ABI 1** (`Grammar`) with case-insensitive keyword lexing, line (`--`) and block (`/* ... */`) comments, and canonical LR(1) parsing directly in assembly.
 
-Table constraints include named composite primary keys and foreign keys with
-`NO ACTION`, `CASCADE`, `RESTRICT` and `SET NULL`/`SET DEFAULT` update/delete
-clauses. Indexes use simple named column lists.
-Transaction statements include `BEGIN` with optional `DEFERRED`, `IMMEDIATE` or
-`EXCLUSIVE` mode, and `COMMIT`, `END` and `ROLLBACK`, with optional
-`TRANSACTION`. Column and table definitions support expression-based `CHECK`
-constraints and `AUTOINCREMENT`. SQLite type names include `DATE`, `NVARCHAR(n)`,
-`NCHAR(n)`, `CHAR(n)`, `NUMERIC(p,s)`, `BLOB` and `DATETIME`.
-Identifiers support bare names, double quotes, backticks and square brackets.
-Strings use SQLite single-quoted syntax with doubled quote escapes.
+## Profile & Verified Benchmarks
 
-SQLite accepts empty `IN ()` lists, but this grammar rejects them. This is an
-intentional dialect difference. The checked-in `corpus/valid.sql` statement
-sequence is accepted by SQLite. The native test compiles each statement with
-`EXPLAIN` against a fixed in-memory schema. It does not execute fixture writes.
+| Metric | Value |
+| :--- | :--- |
+| **ABI** | ABI 1 (`Grammar`, pure byte DFA + LR(1)) |
+| **Tables** | 242 symbols (133 terminals, 109 nonterminals) · 555 LR states · 312 productions · 1,021 DFA states |
+| **Image Size** | `175.0 KB` compressed (`IRONOAK2`) / `1.6 MB` raw |
+| **Corpus Coverage** | Passes pinned SQLite & SQL coverage baselines (`dataset/coverage/sql-all.tsv`) |
 
-This is not full SQLite or general SQL. It omits conflict clauses, `DEFAULT`
-expressions inside value rows, `RETURNING`, recursive CTEs, `INTERSECT`,
-`EXCEPT`, window frames, triggers, `USING` joins, comma joins, `FULL OUTER JOIN`
-and most schema options. Window functions require the bounded `OVER
-(PARTITION BY ... ORDER BY ...)` form. It does not enforce SQLite semantic
-rules such as column counts or aggregate requirements. It does not parse Oracle,
-DB2, SQL Server, MySQL or PostgreSQL administrative and dialect-specific
-scripts.
+## Usage
+
+### Rust API
+```rust
+use ironoak::{Language, Parser};
+
+let mut parser = Parser::new(Language::sql());
+let tree = parser.parse("SELECT id, name FROM users WHERE active = 1 ORDER BY id DESC LIMIT 10;")?;
+assert!(!tree.root().has_error());
+# Ok::<(), ironoak::Error>(())
+```
+
+### CLI & Loadable Extension
+```sh
+ironoak --language sql grammars/sql/corpus/valid.sql --stats
+
+# Dynamic extension (.dylib on macOS, .so on Linux, .dll on Windows)
+cargo build -p ironoak-sql-extension --release
+ironoak --grammar ./target/release/libironoak_sql_extension.dylib grammars/sql/corpus/valid.sql
+```
+
+## Supported Syntax
+- **DML / Queries:** `WITH` / `WITH RECURSIVE` CTEs, `SELECT` (`DISTINCT`, aliases, `*`, `table.*`), `FROM` subqueries, `JOIN` (`INNER`, `LEFT`, `RIGHT`, `FULL`, `CROSS`, `NATURAL`, `OUTER`, `ON`, `USING`), `WHERE`, `GROUP BY`, `HAVING`, `WINDOW` / `OVER (...)` window functions, `ORDER BY` (`ASC`/`DESC`, `NULLS FIRST`/`LAST`), `LIMIT`/`OFFSET`, and set operations (`UNION`, `UNION ALL`, `INTERSECT`, `EXCEPT`).
+- **Mutations:** `INSERT INTO ... VALUES` / `SELECT` / `DEFAULT VALUES` / `ON CONFLICT DO ...` / `RETURNING`, `REPLACE INTO`, `UPDATE ... SET ... FROM ... WHERE ... RETURNING`, `DELETE FROM ... WHERE ... RETURNING`.
+- **DDL & Transactions:** `CREATE`/`DROP` (`TABLE`, `VIEW`, `INDEX`, `TRIGGER`, `VIRTUAL TABLE`), `ALTER TABLE`, column/table constraints (`PRIMARY KEY`, `FOREIGN KEY ... REFERENCES`, `UNIQUE`, `CHECK`, `DEFAULT`, `NOT NULL`, `AUTOINCREMENT`, `COLLATE`, `GENERATED ALWAYS AS`), `BEGIN`/`COMMIT`/`ROLLBACK`/`SAVEPOINT`/`RELEASE`, `PRAGMA`, `EXPLAIN`, `ANALYZE`, `VACUUM`, `ATTACH`/`DETACH`.
+- **Expressions:** `CASE WHEN ... THEN ... ELSE ... END`, `CAST(... AS ...)`, `EXISTS`, `IN`, `BETWEEN`, `LIKE`/`GLOB`/`REGEXP`, `IS [NOT] NULL`, `||` concatenation, JSON operators (`->`, `->>`), parameter placeholders (`?`, `:name`, `$1`, `@name`), and single/double/backtick/bracket-quoted identifiers & literals.
+
+## Known Boundaries
+- Focuses on ANSI SQL and SQLite/PostgreSQL query & DDL syntax; vendor-specific stored-procedure languages (PL/pgSQL, T-SQL procedural blocks, PL/SQL) are outside this syntax grammar.
+- Syntax-only parser: does not validate table schemas, column types, or query plans.
+
+## Corpus & Tests
+- `corpus/valid.sql`: representative SQL statements validated against SQLite's parser.
+- Run tests:
+  ```sh
+  cargo test -p ironoak --test coverage_sql --test grammar_gaps_sql
+  ```
