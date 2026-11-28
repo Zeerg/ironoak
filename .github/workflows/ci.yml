@@ -39,21 +39,21 @@ jobs:
             lib_prefix: ""
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: ${{ matrix.target }}
           components: rustfmt, clippy
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@v7
         with:
           go-version: stable
           cache: false
-      - name: Install Clang on Linux
+      - name: Install Clang and PHP CLI on Linux
         if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y clang
+        run: sudo apt-get update && sudo apt-get install -y clang php-cli
       - name: Verify assembler toolchain
         run: clang --version
       - name: Format & Clippy
@@ -101,39 +101,39 @@ jobs:
         os: [macos-15, ubuntu-24.04]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@v7
         with:
           go-version: stable
           cache: false
       - name: Install Clang on Linux
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y clang
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           repository: nst/JSONTestSuite
           ref: 1ef36fa01286573e846ac449e8683f8833c5b26a
           path: artifacts/json-testsuite
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           repository: toml-lang/toml-test
           ref: 96fd088448ec0f4d9f061c730ed7854399c46faf
           path: artifacts/toml-test
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           repository: pallets/itsdangerous
           ref: 672971d66a2ef9f85151e53283113f33d642dabd
           path: artifacts/coverage-python-itsdangerous
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           repository: golang/example
           ref: 7f05d217867b2af52b0a28c6d1c91df97e1b5b39
           path: artifacts/coverage-go-example
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           repository: c-testsuite/c-testsuite
           ref: 5c7275656d751de0e68b2d340a95b5681858ed07
@@ -141,6 +141,7 @@ jobs:
       - run: python3 -m unittest discover -s tools -p 'test_*.py' -v
       - run: python3 -m unittest discover -s tools/parity -p 'test_*.py' -v
       - run: cargo test --manifest-path tools/benchmark/Cargo.toml --bin parity
+      - run: python3 tools/dataset.py fetch
       - run: python3 tools/dataset.py verify
       - run: python3 tools/dataset.py check json toml sql html
       - name: Scan Complete Pinned Corpora
@@ -159,7 +160,7 @@ jobs:
             tools/benchmark/target/release/parity "$language" "artifacts/parity-corpus-inputs/$language" "artifacts/parity-corpus-manifests/$language.inputs.txt" > "artifacts/coverage-dataset/$language-upstream.tsv" 2> "artifacts/coverage-dataset/$language-upstream.log"
             python3 tools/parity_report.py "artifacts/coverage-dataset/$language-upstream.tsv" "artifacts/parity-corpus-inputs/$language" "artifacts/parity-corpus-manifests/$language.inputs.txt"
           done
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: corpus-coverage-${{ matrix.os }}

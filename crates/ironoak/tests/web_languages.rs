@@ -107,13 +107,17 @@ fn malformed_web_languages_report_errors() {
 
 #[test]
 fn php_native_syntax_check_does_not_execute_code() {
-    let mut child = Command::new("php")
+    let mut child = match Command::new("php")
         .args(["-n", "-l"])
         .stdin(Stdio::piped())
         .stdout(Stdio::null())
         .stderr(Stdio::piped())
         .spawn()
-        .unwrap();
+    {
+        Ok(child) => child,
+        Err(err) if err.kind() == std::io::ErrorKind::NotFound => return,
+        Err(err) => panic!("failed to spawn php: {err}"),
+    };
     child
         .stdin
         .take()

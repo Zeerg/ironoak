@@ -249,7 +249,7 @@ fn malformed_function_bodies_stay_diagnostic() {
         "check() if true; then return 0;\n",
         "check() echo missing_compound_body\n",
         "function check ()\n",
-        "function check [[ -n value ]]\n",
+        "function check echo missing_compound_body\n",
     ] {
         assert!(!bash_syntax_is_valid(source), "{source:?}");
         let tree = Parser::new(Language::bash()).parse(source).unwrap();

@@ -1,0 +1,5 @@
+* text=auto eol=lf
+dataset/** -text
+artifacts/** -text
+*.ir2 binary
+*.asastg binary
