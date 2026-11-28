@@ -2,8 +2,6 @@
   <img src="docs/logo.jpg" alt="Ironoak" width="320" />
 </p>
 
-<h1 align="center">Ironoak</h1>
-
 <p align="center">
   An AST engine with hand-written AArch64 and x86_64 assembly runtimes and Rust grammar extensions.
 </p>
