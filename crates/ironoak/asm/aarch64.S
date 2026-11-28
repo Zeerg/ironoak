@@ -352,6 +352,12 @@ ENTRY(ironoak_parse_ambiguous):
     ldr x10, [x20, #136]
     str x10, [x29, #496]
     mov w14, #2                  /* runtime_flags bit 1: has_context */
+    ldr x10, [x29, #2336]
+    cbz x10, .Lcheck_classifiers
+    ldr x10, [x10, #48]          /* resume.reserved0 bit 0: skip_context_actions */
+    tbz x10, #0, .Lcheck_classifiers
+    mov w14, #0
+.Lcheck_classifiers:
     ldr w10, [x20, #112]
     str w10, [x29, #428]
     cbz w10, .Lcheck_active_conflicts
@@ -386,17 +392,7 @@ ENTRY(ironoak_parse_ambiguous):
     orr w14, w14, #1             /* runtime_flags bit 0: has_active_conflicts */
     ldr x12, [x20, #152]
     str x12, [x29, #504]
-    /* Allocate 57,344B (8192B checkpoints + 49152B stack undo) with 4KB probing. */
-    mov w12, #14
-.Lprobe_cp_stack:
-    sub sp, sp, #4096
-    ldr wzr, [sp]
-    subs w12, w12, #1
-    b.ne .Lprobe_cp_stack
-    mov x12, sp
-    str x12, [x29, #456]
-    add x12, x12, #8192
-    str x12, [x29, #464]
+    /* Checkpoint + undo buffers (56 KB) are allocated lazily on first conflict. */
 .Lstore_runtime_flags:
     str w14, [x29, #436]
 .Lnames_initialized:
@@ -405,9 +401,35 @@ ENTRY(ironoak_parse_ambiguous):
     /* Keep action and flag tables in registers throughout parsing. */
     stp wzr, wzr, [x29, #112]
     str wzr, [x29, #120]
+    /* Fast SIMD scan of symbol_flags[2..terminal_count] for layout bits (2..4). */
     ldr x9, [x20, #72]
     ldr w10, [x20, #8]
     mov w11, #2
+    movi v0.16b, #0
+    mov w12, #0
+    add x13, x9, #8
+    sub w14, w10, #2
+.Llayout_simd:
+    cmp w14, #4
+    b.lo .Llayout_simd_tail
+    ldr q1, [x13], #16
+    orr v0.16b, v0.16b, v1.16b
+    sub w14, w14, #4
+    b .Llayout_simd
+.Llayout_simd_tail:
+    cbz w14, .Llayout_simd_reduce
+    ldr w15, [x13], #4
+    orr w12, w12, w15
+    sub w14, w14, #1
+    b .Llayout_simd_tail
+.Llayout_simd_reduce:
+    ext v1.16b, v0.16b, v0.16b, #8
+    orr v0.16b, v0.16b, v1.16b
+    fmov x13, d0
+    orr x13, x13, x13, lsr #32
+    orr w12, w12, w13
+    tst w12, #0x1c
+    b.eq .Llayout_symbols_done
 .Llayout_symbols:
     cmp w11, w10
     b.hs .Llayout_symbols_done
@@ -556,7 +578,6 @@ ENTRY(ironoak_parse_ambiguous):
     stp w0, w1, [x29, #96]
     str w2, [x29, #104]
     ldr x30, [x20, #8]
-    ldr w16, [x29, #436]
 .Laction:
     sub w9, w27, #1
     add x9, x23, x9, lsl #3
@@ -722,7 +743,19 @@ ENTRY(ironoak_parse_ambiguous):
     cmp w2, w15
     b.hs .Lambiguity_select_action
     ldr x6, [x29, #456]
-    cbz x6, .Lambiguity_select_action
+    cbnz x6, .Lambiguity_cp_have_buf
+    /* Lazily allocate 57,344B (8192B checkpoints + 49152B stack undo) with 4KB probing. */
+    mov w5, #14
+.Lprobe_cp_stack:
+    sub sp, sp, #4096
+    ldr wzr, [sp]
+    subs w5, w5, #1
+    b.ne .Lprobe_cp_stack
+    mov x6, sp
+    str x6, [x29, #456]
+    add x7, x6, #8192
+    str x7, [x29, #464]
+.Lambiguity_cp_have_buf:
     ldr w5, [x29, #440]
     cmp w5, #64
     b.lo .Lambiguity_cp_slot
@@ -778,16 +811,19 @@ ENTRY(ironoak_parse_ambiguous):
 .Lambiguity_cp_done:
     add w5, w5, #1
     str w5, [x29, #440]
+    orr w16, w16, #128           /* runtime_flags bit 7: cp_active */
+    str w16, [x29, #436]
 .Lambiguity_select_action:
     add w14, w14, w4
     ldr x13, [x20, #168]
     ldr w10, [x13, x14, lsl #2]
 .Laction_ready:
-    mov w11, #0x7fffffff
-    cmp w10, w11
-    b.eq .Laccept
-    cbz w10, .Lsyntax_error
+    /* Hot dispatch order: ~70% reduces (bit 31 set), ~30% shifts; errors/accept cold. */
     tbnz w10, #31, .Lreduce
+    subs w10, w10, #1
+    ldr w11, [x20, #16]
+    cmp w10, w11
+    b.hs .Laction_special
 
     /* Shift path: load scope_actions only on shifts, never on reductions. */
     tbz w16, #1, .Lshift_no_scope
@@ -795,10 +831,6 @@ ENTRY(ironoak_parse_ambiguous):
     ldr w12, [x12, x9, lsl #2]
     str w12, [x29, #2320]
 .Lshift_no_scope:
-    sub w10, w10, #1
-    ldr w9, [x20, #16]
-    cmp w10, w9
-    b.hs .Lbad_table
     ldr w9, [x19, #48]
     cmp w27, w9
     b.hs .Lstack_full
@@ -833,31 +865,41 @@ ENTRY(ironoak_parse_ambiguous):
     cmn w0, #1
     b.eq .Lreturn_status
     b .Lconsume
+.Laction_special:
+    cmn w10, #1
+    b.eq .Lsyntax_error
+    mov w11, #0x7ffffffe
+    cmp w10, w11
+    b.eq .Laccept
+    b .Lbad_table
 
 .Lreduce:
-    neg w9, w10
-    sub w9, w9, #1
+    mvn w9, w10
     ldr w10, [x20, #20]
     cmp w9, w10
     b.hs .Lbad_table
+    tbz w16, #1, .Lreduce_no_prod_store
     str w9, [x29, #2316]
+.Lreduce_no_prod_store:
     ldr x10, [x29, #472]
     add x10, x10, x9, lsl #3
     ldp w10, w11, [x10]
-    cmp w10, w30
-    b.lo .Lbad_table
-    ldr w9, [x20, #4]
-    cmp w10, w9
+    sub w0, w10, w30                 /* nonterm_idx = lhs - term_count */
+    lsr x4, x30, #32                 /* w4 = nonterm_count */
+    cmp w0, w4                       /* unsigned check: term_count <= lhs < symbol_count */
     b.hs .Lbad_table
     cmp w11, w27
     b.hs .Lbad_table
     sub w9, w27, w11
     add x12, x23, x9, lsl #3
-    /* Log popped stack entries when an in-place ambiguity checkpoint is active. */
-    tbz w16, #0, .Lreduce_undo_done
+    /* Hoist parse_gotos load BEFORE node allocation/linking to hide L2 latency! */
+    ldr w3, [x12, #-8]               /* uncovered state */
+    umaddl x3, w3, w4, x0            /* goto cell index */
+    ldr x4, [x29, #480]              /* cached_parse_gotos */
+    ldr w0, [x4, x3, lsl #2]         /* w0 = preloaded goto_state */
+    /* Log popped stack entries only when an ambiguity checkpoint is live (bit 7). */
+    tbz w16, #7, .Lreduce_undo_done
     cbz w11, .Lreduce_undo_done
-    ldr w5, [x29, #440]
-    cbz w5, .Lreduce_undo_done
     ldr w6, [x29, #444]
     add w7, w6, w11
     cmp w7, #4096
@@ -865,11 +907,19 @@ ENTRY(ironoak_parse_ambiguous):
     ldr x8, [x29, #464]
     add w15, w6, w6, lsl #1
     add x8, x8, x15, lsl #2
+    cmp w11, #1
+    b.ne .Lreduce_undo_multi
+    ldp w1, w2, [x12]
+    stp w9, w1, [x8]
+    str w2, [x8, #8]
+    str w7, [x29, #444]
+    b .Lreduce_single
+.Lreduce_undo_multi:
     mov w14, #0
 .Lreduce_undo_loop:
     add w15, w9, w14
-    add x0, x12, x14, lsl #3
-    ldp w1, w2, [x0]
+    add x3, x12, x14, lsl #3
+    ldp w1, w2, [x3]
     stp w15, w1, [x8]
     str w2, [x8, #8]
     add x8, x8, #12
@@ -881,46 +931,29 @@ ENTRY(ironoak_parse_ambiguous):
 .Lreduce_undo_overflow:
     str wzr, [x29, #440]
     str wzr, [x29, #444]
+    bic w16, w16, #128
+    str w16, [x29, #436]
 .Lreduce_undo_done:
     cmp w11, #1
     b.eq .Lreduce_single
-    ldr w2, [x29, #100]
-    mov w3, w2
+    cmp w11, #2
+    b.eq .Lreduce_pair
     ldr w1, [x24, x10, lsl #2]
     and w1, w1, #1
-    cbz w11, .Lreduce_allocate
-    ldr w9, [x12, #4]
-    cmp w9, w17
-    b.hs .Lbad_table
-    add x9, x22, x9, lsl #5
-    ldr w2, [x9, #8]
-    sub w9, w11, #1
-    add x9, x12, x9, lsl #3
-    ldr w9, [x9, #4]
-    cmp w9, w17
-    b.hs .Lbad_table
-    add x9, x22, x9, lsl #5
-    ldr w3, [x9, #12]
-.Lreduce_allocate:
+    cbz w11, .Lreduce_empty
+    /* rhs_len >= 3: single pass over children (w0 holds preloaded goto_state). */
     ldr w4, [x19, #32]
     cmp w17, w4
     b.hs .Lnodes_full
     mov w13, w17
-    add x14, x22, x13, lsl #5
-    stp w10, w1, [x14]
-    stp w2, w3, [x14, #8]
-    mov w7, #-1
-    stp w7, w7, [x14, #16]
-    stp w7, w7, [x14, #24]
-    add w17, w17, #1
-    mov w6, #0
-    cbz w11, .Lreduce_goto_ready
     ldr w7, [x12, #4]
     cmp w7, w13
     b.hs .Lbad_table
     add x5, x22, x7, lsl #5
+    ldr w2, [x5, #8]
     ldr w6, [x5, #4]
     str w13, [x5, #28]
+    add x14, x22, x13, lsl #5
     str w7, [x14, #16]
     mov w15, #1
 .Lreduce_children:
@@ -937,27 +970,41 @@ ENTRY(ironoak_parse_ambiguous):
     add w15, w15, #1
     cmp w15, w11
     b.lo .Lreduce_children
-    str w7, [x14, #20]
-.Lreduce_goto:
+    ldr w3, [x5, #12]
     tst w6, #6
-    b.eq .Lreduce_goto_ready
-    ldr w9, [x14, #4]
-    orr w9, w9, #4
-    str w9, [x14, #4]
-.Lreduce_goto_ready:
-    ldr w9, [x12, #-8]
-    sub w10, w10, w30
-    lsr x4, x30, #32
-    umaddl x9, w9, w4, x10
-    ldr x4, [x29, #480]
-    ldr w9, [x4, x9, lsl #2]
+    cset w9, ne
+    orr w1, w1, w9, lsl #2
+    stp w10, w1, [x14]
+    stp w2, w3, [x14, #8]
+    str w7, [x14, #20]
+    mov w7, #-1
+    stp w7, w7, [x14, #24]
+    add w17, w17, #1
+    b .Lreduce_goto_nonempty
+.Lreduce_empty:
+    ldr w4, [x19, #32]
+    cmp w17, w4
+    b.hs .Lnodes_full
+    ldr w2, [x29, #100]
+    mov w13, w17
+    add x14, x22, x13, lsl #5
+    stp w10, w1, [x14]
+    stp w2, w2, [x14, #8]
+    mov w7, #-1
+    stp w7, w7, [x14, #16]
+    stp w7, w7, [x14, #24]
+    add w17, w17, #1
+    /* Empty reduction grows the stack by 1: check stack_capacity. */
+    ldr w4, [x19, #48]
+    cmp w27, w4
+    b.hs .Lstack_full
+.Lreduce_goto_nonempty:
+    /* w0 = preloaded goto_state, w11 = rhs_len, w13 = parent node, x12 = &stack[new_base]. */
+    mov w9, w0
     ldr w4, [x20, #16]
     cmp w9, w4
     b.hs .Lbad_table
-    ldr w4, [x19, #48]
     sub w5, w27, w11
-    cmp w5, w4
-    b.hs .Lstack_full
     stp w9, w13, [x12]
     add w27, w5, #1
     tbz w16, #1, .Lreduce_fast_next
@@ -977,7 +1024,42 @@ ENTRY(ironoak_parse_ambiguous):
     ldr w11, [x29, #2312]
     b .Laction_classified_fast
 
-/* Unit productions still emit their complete wrapper node. Link one child directly. */
+/* Binary productions (rhs_len == 2): link both children straight-line with preloaded goto_state (w0). */
+.Lreduce_pair:
+    ldr w5, [x12, #4]
+    ldr w7, [x12, #12]
+    cmp w5, w17
+    b.hs .Lbad_table
+    cmp w7, w17
+    b.hs .Lbad_table
+    ldr w4, [x19, #32]
+    cmp w17, w4
+    b.hs .Lnodes_full
+    add x14, x22, x5, lsl #5
+    add x8, x22, x7, lsl #5
+    ldr w2, [x14, #8]
+    ldr w3, [x8, #12]
+    ldr w6, [x14, #4]
+    ldr w9, [x8, #4]
+    orr w6, w6, w9
+    ldr w1, [x24, x10, lsl #2]
+    and w1, w1, #1
+    tst w6, #6
+    cset w9, ne
+    orr w1, w1, w9, lsl #2
+    mov w13, w17
+    add x6, x22, x13, lsl #5
+    stp w10, w1, [x6]
+    stp w2, w3, [x6, #8]
+    stp w5, w7, [x6, #16]
+    mov w9, #-1
+    stp w9, w9, [x6, #24]
+    stp w7, w13, [x14, #24]
+    str w13, [x8, #28]
+    add w17, w17, #1
+    b .Lreduce_goto_nonempty
+
+/* Unit productions (rhs_len == 1): link one child directly with preloaded goto_state (w0) and skip stack_len update. */
 .Lreduce_single:
     ldr w5, [x12, #4]
     cmp w5, w17
@@ -1002,7 +1084,27 @@ ENTRY(ironoak_parse_ambiguous):
     stp w7, w7, [x6, #24]
     str w13, [x14, #28]
     add w17, w17, #1
-    b .Lreduce_goto_ready
+    mov w9, w0
+    ldr w4, [x20, #16]
+    cmp w9, w4
+    b.hs .Lbad_table
+    stp w9, w13, [x12]
+    tbnz w16, #1, .Lreduce_single_ctx
+    ldr w11, [x29, #2312]
+    b .Laction_classified_fast
+.Lreduce_single_ctx:
+    ldr x12, [x29, #488]
+    ldr w0, [x29, #2316]
+    add x2, x12, x0, lsl #4
+    ldp x3, x4, [x2]
+    orr x5, x3, x4
+    cbz x5, .Lreduce_fast_next
+    mov w1, w13
+    bl .Lname_reduce_action
+    cmn w0, #1
+    b.eq .Lreturn_status
+    ldr x30, [x20, #8]
+    b .Laction
 
 .Lsyntax_error:
     ldr x9, [x29, #2328]
@@ -1065,6 +1167,9 @@ ENTRY(ironoak_parse_ambiguous):
     b .Lrollback_names
 .Lrollback_zero_undo:
     str wzr, [x29, #444]
+    ldr w0, [x29, #436]
+    bic w0, w0, #128
+    str w0, [x29, #436]
 .Lrollback_names:
     ldr x1, [x29, #2304]
     cbz x1, .Lrollback_modes
@@ -1227,6 +1332,8 @@ ENTRY(ironoak_parse_ambiguous):
     mov w16, w17
     mov w15, #0
     mov w21, w25
+    mov w9, #-1
+    stp w9, w9, [x29, #96]       /* 96: cached_parent, 100: cached_child */
 /* Attach incomplete roots first, then put diagnostics inside their containers. */
 .Lorphans:
     cmp w26, w16
@@ -1277,6 +1384,17 @@ ENTRY(ironoak_parse_ambiguous):
     b.lo .Lorphan_attach
 .Lorphan_search:
     ldr w2, [x12, #16]
+    cbz w15, .Lorphan_descend
+    ldp w3, w4, [x29, #96]
+    cmp w3, w10
+    b.ne .Lorphan_descend
+    cmn w4, #1
+    b.eq .Lorphan_descend
+    add x9, x22, x4, lsl #5
+    ldr w6, [x9, #8]
+    cmp w6, w1
+    b.hs .Lorphan_descend
+    mov w2, w4
 .Lorphan_descend:
     cmn w2, #1
     b.eq .Lorphan_attach
@@ -1325,6 +1443,18 @@ ENTRY(ironoak_parse_ambiguous):
 .Lorphan_insert_head:
     ldr w2, [x12, #16]
     mov w3, #-1
+    cbz w15, .Linsert_orphan
+    ldp w4, w6, [x29, #96]
+    cmp w4, w10
+    b.ne .Linsert_orphan
+    cmn w6, #1
+    b.eq .Linsert_orphan
+    add x9, x22, x6, lsl #5
+    ldr w4, [x9, #8]
+    cmp w4, w1
+    b.hs .Linsert_orphan
+    mov w3, w6
+    ldr w2, [x9, #24]
     b .Linsert_orphan
 .Lorphan_append:
     mov w2, #-1
@@ -1355,8 +1485,11 @@ ENTRY(ironoak_parse_ambiguous):
     str w26, [x9, #24]
 .Lorphan_tail:
     cmn w2, #1
-    b.ne .Lnext_orphan
+    b.ne .Lorphan_cache_cursor
     str w26, [x12, #20]
+.Lorphan_cache_cursor:
+    cbz w15, .Lnext_orphan
+    stp w10, w26, [x29, #96]
 .Lnext_orphan:
     add w26, w26, #1
     b .Lorphans
@@ -1436,12 +1569,13 @@ ENTRY(ironoak_parse_ambiguous):
 .Lcap_check_context:
     mov w4, #0                   /* binding_count */
     mov w5, #0                   /* decision_count */
-    tbz w16, #1, .Lcap_write
+    tbz w16, #1, .Lcap_check_ambiguity
     ldr x0, [x29, #2304]
     ldr w2, [x0, #28]            /* scope_count */
     cmp w2, #1
     b.ne .Lconsume_fetch
     ldr w4, [x0, #12]            /* binding_count */
+.Lcap_check_ambiguity:
     ldr x0, [x29, #2328]
     cbz x0, .Lcap_write
     ldr w5, [x0, #16]            /* active_depth */
@@ -1705,6 +1839,8 @@ ENTRY(ironoak_parse_ambiguous):
     b.ls .Lname_scope_apply_pop
     str wzr, [x29, #440]
     str wzr, [x29, #444]
+    bic w16, w16, #128
+    str w16, [x29, #436]
 .Lname_scope_apply_pop:
     mov w6, w10
     str w6, [x1, #12]
@@ -1953,7 +2089,6 @@ ENTRY(ironoak_parse_ambiguous):
     mov w12, #0
     mov w13, #-1
     mov w14, w25
-    mov w15, w25
     ldr w9, [x29, #416]
     cbz w9, .Llex_start_ready
     ldr w9, [x29, #420]
@@ -1966,13 +2101,12 @@ ENTRY(ironoak_parse_ambiguous):
     cmp w12, w8
     b.hs .Llex_bad_scanned_table
 .Llex_start_ready:
-    mov w16, #-1
+    mov w3, #-1
 .Llex_byte:
     cmp x11, x28
     b.hs .Llex_matched
     ldrb w9, [x4, x11]
     add x11, x11, #1
-    mov w15, w11
     add x0, x6, x12, lsl #10
     ldr w12, [x0, x9, lsl #2]
     cmn w12, #1
@@ -1987,17 +2121,18 @@ ENTRY(ironoak_parse_ambiguous):
     b.lo .Llex_bad_scanned_table
     mov w13, w0
     mov w14, w11
-    cmp w12, w16
+    cmp w12, w3
     b.eq .Llex_same_state
-    mov w16, w12
+    mov w3, w12
     b .Llex_byte
 /* Equal DFA states: fast 4-byte probe with partial-advance + direct -1 exit
- * (zero rescanning on short tokens), escalating to an 8-byte parallel loop for long runs. */
+ * (zero rescanning on short tokens), 16-byte NEON repeated-byte run skipper,
+ * and 8-byte parallel table loop for long heterogeneous runs. */
 .Llex_same_state:
     add x5, x6, x12, lsl #10
     sub x3, x28, x11
     cmp x3, #4
-    b.lo .Llex_byte
+    b.lo .Llex_same_to_byte
     ldr w9, [x4, x11]
     and x0, x9, #255
     ldr w0, [x5, x0, lsl #2]
@@ -2016,8 +2151,26 @@ ENTRY(ironoak_parse_ambiguous):
     cmp w0, w12
     b.ne .Llex_same_miss3
     add x11, x11, #4
-    mov w14, w11
-    mov w15, w11
+    /* Only try 16B repeated-byte NEON skip on long runs (>= 16B remaining & 4 identical bytes). */
+    sub x3, x28, x11
+    cmp x3, #16
+    b.lo .Llex_same_loop8
+    and w2, w9, #255
+    orr w1, w2, w2, lsl #8
+    orr w1, w1, w1, lsl #16
+    cmp w9, w1
+    b.ne .Llex_same_loop8
+    dup v0.16b, w2
+.Llex_same_repeat16:
+    ldr q1, [x4, x11]
+    cmeq v1.16b, v1.16b, v0.16b
+    uminv b2, v1.16b
+    fmov w0, s2
+    cbz w0, .Llex_same_loop8
+    add x11, x11, #16
+    sub x3, x28, x11
+    cmp x3, #16
+    b.hs .Llex_same_repeat16
 .Llex_same_loop8:
     sub x3, x28, x11
     cmp x3, #8
@@ -2038,7 +2191,7 @@ ENTRY(ironoak_parse_ambiguous):
     orr w0, w0, w1
     orr w2, w2, w3
     orr w0, w0, w2
-    cbnz w0, .Llex_same_break4
+    cbnz w0, .Llex_same_break4_sync
     ubfx x1, x9, #32, #8
     ubfx x2, x9, #40, #8
     ubfx x3, x9, #48, #8
@@ -2056,17 +2209,16 @@ ENTRY(ironoak_parse_ambiguous):
     orr w1, w1, w3
     cbnz w1, .Llex_same_adv4_break
     add x11, x11, #8
-    mov w14, w11
-    mov w15, w11
     b .Llex_same_loop8
 .Llex_same_adv4_break:
     add x11, x11, #4
+.Llex_same_break4_sync:
     mov w14, w11
-    mov w15, w11
+    b .Llex_same_break4
 .Llex_same_tail4:
-    sub x3, x28, x11
+    mov w14, w11
     cmp x3, #4
-    b.lo .Llex_byte
+    b.lo .Llex_same_to_byte
 .Llex_same_break4:
     ldr w9, [x4, x11]
     and x0, x9, #255
@@ -2087,7 +2239,8 @@ ENTRY(ironoak_parse_ambiguous):
     b.ne .Llex_same_miss3
     add x11, x11, #4
     mov w14, w11
-    mov w15, w11
+.Llex_same_to_byte:
+    mov w3, w12
     b .Llex_byte
 .Llex_same_miss3:
     add x11, x11, #3
@@ -2101,7 +2254,7 @@ ENTRY(ironoak_parse_ambiguous):
     mov w14, w11
 .Llex_same_miss0:
     add x11, x11, #1
-    mov w15, w11
+    mov w3, w12
     mov w12, w0
     cmn w12, #1
     b.eq .Llex_matched
@@ -2118,8 +2271,8 @@ ENTRY(ironoak_parse_ambiguous):
     add w14, w10, #1
 .Llex_save:
     ldr w9, [x29, #424]
-    cmp w15, w9
-    csel w15, w15, w9, hs
+    cmp w11, w9
+    csel w15, w11, w9, hs
     ldr w9, [x19, #64]
     cmp w26, w9
     b.hs .Llex_full
@@ -2132,12 +2285,36 @@ ENTRY(ironoak_parse_ambiguous):
     mov w0, w13
     mov w1, w10
     mov w2, w14
-    ldr w10, [x29, #416]
-    cbnz w10, .Llex_deliver
-    /* Fast skip path for fresh non-mode tokens: keep x4/x6/x7/w8 live across skips. */
     ldr w9, [x20, #8]
     cmp w0, w9
     b.hs .Llex_bad_table
+    ldr w10, [x29, #416]
+    cbz w10, .Llex_fresh_skip_check
+    /* Mode grammar fast path: 64-bit zero check handles MODE_STAY (0,0) in 1 branch
+     * and keeps x4/x6/x7/w8 live across skipped tokens! */
+    ldr w11, [x29, #420]
+    add x12, x29, #512
+    add w13, w11, w11, lsl #1
+    add x12, x12, x13, lsl #3
+    ldr w13, [x12]
+    cmp w13, w10
+    b.hs .Llex_bad_table
+    umaddl x14, w13, w9, x0
+    ldr x15, [x20, #104]
+    ldr x15, [x15, x14, lsl #3]
+    cbnz x15, .Llex_mode_nonzero
+    mov w25, w2
+    add w26, w26, #1
+    ldr w9, [x24, x0, lsl #2]
+    tbz w9, #1, .Llex_ret_fast
+    cmp x25, x28
+    b.hs .Llex_eof
+    ldr w13, [x12, #20]
+    cmp w13, #2
+    b.eq .Llex_scan
+    str w25, [x29, #424]
+    b .Llex_dfa_fast
+.Llex_fresh_skip_check:
     mov w25, w2
     add w26, w26, #1
     ldr w9, [x24, x0, lsl #2]
@@ -2163,10 +2340,13 @@ ENTRY(ironoak_parse_ambiguous):
     b.hs .Llex_bad_table
     umaddl x14, w13, w9, x0
     ldr x15, [x20, #104]
-    add x15, x15, x14, lsl #3
-    ldp w13, w14, [x15]
-    lsr w15, w13, #16
-    and w13, w13, #0xffff
+    ldr x15, [x15, x14, lsl #3]
+    cbz x15, .Llex_mode_applied
+.Llex_mode_nonzero:
+    lsr x14, x15, #32
+    ubfx w13, w15, #0, #16
+    lsr w15, w15, #16
+    and w15, w15, #0xffff
     cbz w15, .Llex_mode_dispatch
     sub w3, w2, w1
     cmp w15, w3
@@ -2216,6 +2396,8 @@ ENTRY(ironoak_parse_ambiguous):
     b.ls .Llex_mode_applied
     str wzr, [x29, #440]
     str wzr, [x29, #444]
+    bic w16, w16, #128
+    str w16, [x29, #436]
     b .Llex_mode_applied
 .Llex_mode_open:
     ldr w13, [x12, #4]
@@ -2283,6 +2465,8 @@ ENTRY(ironoak_parse_ambiguous):
     str w11, [x29, #420]
     str wzr, [x29, #440]
     str wzr, [x29, #444]
+    bic w16, w16, #128
+    str w16, [x29, #436]
     b .Llex_mode_applied
 .Llex_mode_begin:
     cmp w14, w10
@@ -2312,6 +2496,8 @@ ENTRY(ironoak_parse_ambiguous):
     str w2, [x3, x11, lsl #2]
     str wzr, [x29, #440]
     str wzr, [x29, #444]
+    bic w16, w16, #128
+    str w16, [x29, #436]
     b .Llex_mode_applied
 .Llex_mode_applied:
     mov w25, w2

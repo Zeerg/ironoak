@@ -90,22 +90,72 @@ ENTRY(ironoak_python_index):
     cmp rsi, r13
     jae .Lpi_eof
     movzx eax, byte ptr [r12 + rsi]
-    test eax, eax
-    jz .Lpi_argument
-    cmp eax, 10
-    je .Lpi_newline
-    cmp eax, 13
-    je .Lpi_carriage
-    cmp eax, 35
-    je .Lpi_comment
+    /* Frequency-ordered dispatch: spaces, mid-line ASCII letters, newline first. */
     cmp eax, 32
     je .Lpi_space
+    cmp dword ptr [rbp + PI_LINE_START], 0
+    jne .Lpi_at_line_start
+    mov ecx, eax
+    or ecx, 32
+    sub ecx, 97
+    cmp ecx, 25
+    jbe .Lpi_word
+    cmp eax, 10
+    je .Lpi_newline
+    cmp eax, 95
+    je .Lpi_word
+    cmp eax, 128
+    jae .Lpi_word
+    cmp eax, 35
+    je .Lpi_comment
+    cmp eax, 39
+    je .Lpi_string
+    cmp eax, 34
+    je .Lpi_string
+    cmp eax, 40
+    je .Lpi_open
+    cmp eax, 41
+    je .Lpi_close
+    cmp eax, 91
+    je .Lpi_open
+    cmp eax, 93
+    je .Lpi_close
+    cmp eax, 123
+    je .Lpi_open
+    cmp eax, 125
+    je .Lpi_close
+    cmp eax, 13
+    je .Lpi_carriage
+    cmp eax, 9
+    je .Lpi_skip
+    cmp eax, 92
+    je .Lpi_backslash
+    cmp eax, 12
+    je .Lpi_skip
+    test eax, eax
+    jz .Lpi_argument
+    mov dword ptr [rbp + PI_PENDING_KIND], 0
+.Lpi_punctuation:
+    mov dword ptr [rbp + PI_STMT_START], 0
+    inc rsi
+.Lpi_mark:
+    mov [rbp + PI_LAST_END], esi
+    mov [rbp + PI_LAST_LINE], r9d
+    jmp .Lpi_loop
+
+.Lpi_at_line_start:
+    cmp eax, 10
+    je .Lpi_newline
+    cmp eax, 35
+    je .Lpi_comment
     cmp eax, 9
     je .Lpi_tab
+    cmp eax, 13
+    je .Lpi_carriage
     cmp eax, 12
     je .Lpi_formfeed
-    cmp dword ptr [rbp + PI_LINE_START], 0
-    je .Lpi_token
+    test eax, eax
+    jz .Lpi_argument
     mov ecx, [rbp + PI_INDENT]
 .Lpi_close_scopes:
     test r8d, r8d
@@ -124,7 +174,15 @@ ENTRY(ironoak_python_index):
     jmp .Lpi_close_scopes
 .Lpi_line_ready:
     mov dword ptr [rbp + PI_LINE_START], 0
-.Lpi_token:
+    mov ecx, eax
+    or ecx, 32
+    sub ecx, 97
+    cmp ecx, 25
+    jbe .Lpi_word
+    cmp eax, 95
+    je .Lpi_word
+    cmp eax, 128
+    jae .Lpi_word
     cmp eax, 39
     je .Lpi_string
     cmp eax, 34
@@ -143,29 +201,44 @@ ENTRY(ironoak_python_index):
     je .Lpi_close
     cmp eax, 125
     je .Lpi_close
-    cmp eax, 128
-    jae .Lpi_word
-    cmp eax, 95
-    je .Lpi_word
-    mov ecx, eax
-    or ecx, 32
-    sub ecx, 97
-    cmp ecx, 25
-    jbe .Lpi_word
     mov dword ptr [rbp + PI_PENDING_KIND], 0
-.Lpi_punctuation:
-    mov dword ptr [rbp + PI_STMT_START], 0
-    inc rsi
-.Lpi_mark:
-    mov [rbp + PI_LAST_END], esi
-    mov [rbp + PI_LAST_LINE], r9d
-    jmp .Lpi_loop
+    jmp .Lpi_punctuation
 
 .Lpi_space:
+    /* Batch-scan consecutive ASCII spaces (16B SSE2 + scalar tail; uses xmm0..xmm1 only). */
+    mov r10, rsi
+    inc rsi
+    mov rcx, r13
+    sub rcx, rsi
+    cmp rcx, 16
+    jb .Lpi_space_scalar
+    mov eax, 0x20202020
+    movd xmm0, eax
+    pshufd xmm0, xmm0, 0
+.Lpi_space_simd:
+    movdqu xmm1, [r12 + rsi]
+    pcmpeqb xmm1, xmm0
+    pmovmskb eax, xmm1
+    cmp eax, 0xffff
+    jne .Lpi_space_scalar
+    add rsi, 16
+    sub rcx, 16
+    cmp rcx, 16
+    jae .Lpi_space_simd
+.Lpi_space_scalar:
+    cmp rsi, r13
+    jae .Lpi_space_done
+    cmp byte ptr [r12 + rsi], 32
+    jne .Lpi_space_done
+    inc rsi
+    jmp .Lpi_space_scalar
+.Lpi_space_done:
     cmp dword ptr [rbp + PI_LINE_START], 0
-    je .Lpi_skip
-    inc dword ptr [rbp + PI_INDENT]
-    jmp .Lpi_skip
+    je .Lpi_loop
+    mov ecx, esi
+    sub ecx, r10d
+    add [rbp + PI_INDENT], ecx
+    jmp .Lpi_loop
 .Lpi_tab:
     cmp dword ptr [rbp + PI_LINE_START], 0
     je .Lpi_skip
@@ -184,6 +257,29 @@ ENTRY(ironoak_python_index):
 
 .Lpi_comment:
     inc rsi
+    mov rcx, r13
+    sub rcx, rsi
+    cmp rcx, 16
+    jb .Lpi_comment_loop
+    mov eax, 0x0a0a0a0a
+    movd xmm0, eax
+    pshufd xmm0, xmm0, 0
+    mov eax, 0x0d0d0d0d
+    movd xmm1, eax
+    pshufd xmm1, xmm1, 0
+.Lpi_comment_simd:
+    movdqu xmm2, [r12 + rsi]
+    movdqa xmm3, xmm2
+    pcmpeqb xmm3, xmm0
+    pcmpeqb xmm2, xmm1
+    por xmm2, xmm3
+    pmovmskb eax, xmm2
+    test eax, eax
+    jnz .Lpi_comment_loop
+    add rsi, 16
+    sub rcx, 16
+    cmp rcx, 16
+    jae .Lpi_comment_simd
 .Lpi_comment_loop:
     cmp rsi, r13
     jae .Lpi_eof
@@ -253,18 +349,18 @@ ENTRY(ironoak_python_index):
     cmp rsi, r13
     jae .Lpi_word_done
     movzx eax, byte ptr [r12 + rsi]
-    cmp eax, 128
-    jae .Lpi_word_loop
-    cmp eax, 95
-    je .Lpi_word_loop
-    lea ecx, [eax - 48]
-    cmp ecx, 9
-    jbe .Lpi_word_loop
     mov ecx, eax
     or ecx, 32
     sub ecx, 97
     cmp ecx, 25
     jbe .Lpi_word_loop
+    cmp eax, 95
+    je .Lpi_word_loop
+    lea ecx, [eax - 48]
+    cmp ecx, 9
+    jbe .Lpi_word_loop
+    cmp eax, 128
+    jae .Lpi_word_loop
 .Lpi_word_done:
     mov edx, esi
     sub edx, r10d                   /* edx = word len */
@@ -370,7 +466,47 @@ ENTRY(ironoak_python_index):
     mov edx, 3
 .Lpi_string_begin:
     add rsi, rdx
+    /* Win64-safe volatile registers xmm0..xmm5 only. */
+    mov eax, 0x5c5c5c5c             /* '\' */
+    movd xmm3, eax
+    pshufd xmm3, xmm3, 0
+    imul eax, r10d, 0x01010101      /* quote */
+    movd xmm4, eax
+    pshufd xmm4, xmm4, 0
+    mov eax, 0x0a0a0a0a             /* '\n' */
+    movd xmm5, eax
+    pshufd xmm5, xmm5, 0
 .Lpi_string_loop:
+    mov rcx, r13
+    sub rcx, rsi
+    cmp rcx, 16
+    jb .Lpi_string_scalar
+.Lpi_string_simd:
+    movdqu xmm0, [r12 + rsi]
+    pxor xmm1, xmm1
+    pcmpeqb xmm1, xmm0              /* '\0' */
+    movdqa xmm2, xmm0
+    pcmpeqb xmm2, xmm3              /* '\' */
+    por xmm1, xmm2
+    movdqa xmm2, xmm0
+    pcmpeqb xmm2, xmm4              /* quote */
+    por xmm1, xmm2
+    movdqa xmm2, xmm0
+    pcmpeqb xmm2, xmm5              /* '\n' */
+    por xmm1, xmm2
+    mov eax, 0x0d0d0d0d             /* '\r' */
+    movd xmm2, eax
+    pshufd xmm2, xmm2, 0
+    pcmpeqb xmm0, xmm2
+    por xmm1, xmm0
+    pmovmskb eax, xmm1
+    test eax, eax
+    jnz .Lpi_string_scalar
+    add rsi, 16
+    sub rcx, 16
+    cmp rcx, 16
+    jae .Lpi_string_simd
+.Lpi_string_scalar:
     cmp rsi, r13
     jae .Lpi_argument
     movzx eax, byte ptr [r12 + rsi]
@@ -385,7 +521,7 @@ ENTRY(ironoak_python_index):
     cmp eax, 13
     je .Lpi_string_carriage
     inc rsi
-    jmp .Lpi_string_loop
+    jmp .Lpi_string_scalar
 .Lpi_string_quote:
     cmp edx, 1
     je .Lpi_string_end

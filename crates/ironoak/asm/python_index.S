@@ -1,4 +1,10 @@
-/* Structural Python declaration indexing. No expression AST or syntax validator. */
+/* Structural Python declaration indexing. No expression AST or syntax validator.
+ * Leaf function: hot state stays in registers (zero stack traffic in main loops):
+ *   x19=ctx, x20=source, x21=source_len, x22=pos, x23=decls, x24=scopes,
+ *   w25=decl_count, w26=scope_len, w27=line, w28=line_start,
+ *   w14=indent, w15=brackets, w16=pending_kind, w17=stmt_start,
+ *   w13=last_end, w8=last_line.
+ * Cold pending declaration metadata on stack: [sp,#124] indent, [sp,#132] line, [sp,#136] start. */
 #ifdef __APPLE__
 #define ENTRY(name) _##name
 #else
@@ -29,61 +35,110 @@ ENTRY(ironoak_python_index):
     mov w25, #0
     mov w26, #0
     mov w27, #1
-    mov w28, #0
+    mov w28, #1                  /* line_start = 1 */
     lsr x9, x21, #32
     cbnz x9, .Lpi_argument
     cbz x21, .Lpi_success
     cbz x20, .Lpi_argument
     cbz x23, .Lpi_argument
     cbz x24, .Lpi_argument
-    stp wzr, wzr, [sp, #96]
-    stp wzr, wzr, [sp, #104]
-    stp wzr, wzr, [sp, #112]
-    stp wzr, wzr, [sp, #120]
-    stp wzr, wzr, [sp, #128]
-    stp wzr, wzr, [sp, #136]
-    mov w9, #1
-    str w9, [sp, #100]
-    str w9, [sp, #144]
-/* 96 indent,100 line start,104 bracket depth,108 last end,112 last line,
- * 120 pending declaration kind,124 indent,132 start line,136 start byte. */
+    mov w14, #0                  /* indent = 0 */
+    mov w15, #0                  /* brackets = 0 */
+    mov w16, #0                  /* pending_kind = 0 */
+    mov w17, #1                  /* stmt_start = 1 */
+    mov w13, #0                  /* last_end = 0 */
+    mov w8, #0                   /* last_line = 0 */
+    stp wzr, wzr, [sp, #124]
+    str wzr, [sp, #136]
+
 .Lpi_loop:
     cmp x22, x21
     b.hs .Lpi_eof
     ldrb w9, [x20, x22]
-    cbz w9, .Lpi_argument
-    cmp w9, #10
-    b.eq .Lpi_newline
-    cmp w9, #13
-    b.eq .Lpi_carriage
-    cmp w9, #35
-    b.eq .Lpi_comment
+    /* Frequency-ordered dispatch: spaces, ASCII letters (mid-line), newline first. */
     cmp w9, #32
     b.eq .Lpi_space
+    cbnz w28, .Lpi_at_line_start
+    orr w10, w9, #32
+    sub w10, w10, #97
+    cmp w10, #25
+    b.ls .Lpi_word
+    cmp w9, #10
+    b.eq .Lpi_newline
+    cmp w9, #95
+    b.eq .Lpi_word
+    cmp w9, #128
+    b.hs .Lpi_word
+    cmp w9, #35
+    b.eq .Lpi_comment
+    cmp w9, #39
+    b.eq .Lpi_string
+    cmp w9, #34
+    b.eq .Lpi_string
+    cmp w9, #40
+    b.eq .Lpi_open
+    cmp w9, #41
+    b.eq .Lpi_close
+    cmp w9, #91
+    b.eq .Lpi_open
+    cmp w9, #93
+    b.eq .Lpi_close
+    cmp w9, #123
+    b.eq .Lpi_open
+    cmp w9, #125
+    b.eq .Lpi_close
+    cmp w9, #13
+    b.eq .Lpi_carriage
+    cmp w9, #9
+    b.eq .Lpi_skip
+    cmp w9, #92
+    b.eq .Lpi_backslash
+    cmp w9, #12
+    b.eq .Lpi_skip
+    cbz w9, .Lpi_argument
+    mov w16, #0
+.Lpi_punctuation:
+    mov w17, #0
+    add x22, x22, #1
+.Lpi_mark:
+    mov w13, w22
+    mov w8, w27
+    b .Lpi_loop
+
+.Lpi_at_line_start:
+    cmp w9, #10
+    b.eq .Lpi_newline
+    cmp w9, #35
+    b.eq .Lpi_comment
     cmp w9, #9
     b.eq .Lpi_tab
+    cmp w9, #13
+    b.eq .Lpi_carriage
     cmp w9, #12
     b.eq .Lpi_formfeed
-    ldr w10, [sp, #100]
-    cbz w10, .Lpi_token
-    ldr w11, [sp, #96]
+    cbz w9, .Lpi_argument
 .Lpi_close_scopes:
     cbz w26, .Lpi_line_ready
     sub w10, w26, #1
     add x12, x24, x10, lsl #3
-    ldp w13, w14, [x12]
-    cmp w13, w11
+    ldp w1, w2, [x12]
+    cmp w1, w14
     b.lo .Lpi_line_ready
     mov w26, w10
-    add x12, x23, x14, lsl #5
-    ldr w13, [sp, #108]
+    add x12, x23, x2, lsl #5
     str w13, [x12, #16]
-    ldr w13, [sp, #112]
-    str w13, [x12, #24]
+    str w8, [x12, #24]
     b .Lpi_close_scopes
 .Lpi_line_ready:
-    str wzr, [sp, #100]
-.Lpi_token:
+    mov w28, #0
+    orr w10, w9, #32
+    sub w10, w10, #97
+    cmp w10, #25
+    b.ls .Lpi_word
+    cmp w9, #95
+    b.eq .Lpi_word
+    cmp w9, #128
+    b.hs .Lpi_word
     cmp w9, #39
     b.eq .Lpi_string
     cmp w9, #34
@@ -102,46 +157,69 @@ ENTRY(ironoak_python_index):
     b.eq .Lpi_close
     cmp w9, #125
     b.eq .Lpi_close
-    cmp w9, #128
-    b.hs .Lpi_word
-    cmp w9, #95
-    b.eq .Lpi_word
-    orr w10, w9, #32
-    sub w10, w10, #97
-    cmp w10, #25
-    b.ls .Lpi_word
-    str wzr, [sp, #120]
-.Lpi_punctuation:
-    str wzr, [sp, #144]
-    add x22, x22, #1
-.Lpi_mark:
-    str w22, [sp, #108]
-    str w27, [sp, #112]
-    b .Lpi_loop
+    mov w16, #0
+    b .Lpi_punctuation
+
 .Lpi_space:
-    ldr w10, [sp, #100]
-    cbz w10, .Lpi_skip
-    ldr w10, [sp, #96]
-    add w10, w10, #1
-    str w10, [sp, #96]
-    b .Lpi_skip
+    /* Batch-scan consecutive ASCII spaces (16B NEON + 1B tail). */
+    mov x11, x22
+    add x22, x22, #1
+    sub x12, x21, x22
+    cmp x12, #16
+    b.lo .Lpi_space_scalar
+    movi v0.16b, #32
+.Lpi_space_simd:
+    ldr q1, [x20, x22]
+    cmeq v1.16b, v1.16b, v0.16b
+    uminv b2, v1.16b
+    fmov w10, s2
+    cbz w10, .Lpi_space_scalar
+    add x22, x22, #16
+    sub x12, x21, x22
+    cmp x12, #16
+    b.hs .Lpi_space_simd
+.Lpi_space_scalar:
+    cmp x22, x21
+    b.hs .Lpi_space_done
+    ldrb w9, [x20, x22]
+    cmp w9, #32
+    b.ne .Lpi_space_done
+    add x22, x22, #1
+    b .Lpi_space_scalar
+.Lpi_space_done:
+    cbz w28, .Lpi_loop
+    sub w11, w22, w11
+    add w14, w14, w11
+    b .Lpi_loop
 .Lpi_tab:
-    ldr w10, [sp, #100]
-    cbz w10, .Lpi_skip
-    ldr w10, [sp, #96]
-    add w10, w10, #8
-    and w10, w10, #0xfffffff8
-    str w10, [sp, #96]
+    add w14, w14, #8
+    and w14, w14, #0xfffffff8
     b .Lpi_skip
 .Lpi_formfeed:
-    ldr w10, [sp, #100]
-    cbz w10, .Lpi_skip
-    str wzr, [sp, #96]
+    mov w14, #0
 .Lpi_skip:
     add x22, x22, #1
     b .Lpi_loop
+
 .Lpi_comment:
     add x22, x22, #1
+    sub x12, x21, x22
+    cmp x12, #16
+    b.lo .Lpi_comment_loop
+    movi v0.16b, #10
+    movi v1.16b, #13
+.Lpi_comment_simd:
+    ldr q2, [x20, x22]
+    cmeq v3.16b, v2.16b, v0.16b
+    cmeq v2.16b, v2.16b, v1.16b
+    orr v2.16b, v2.16b, v3.16b
+    umaxv b2, v2.16b
+    fmov w10, s2
+    cbnz w10, .Lpi_comment_loop
+    add x22, x22, #16
+    sub x12, x21, x22
+    cmp x12, #16
+    b.hs .Lpi_comment_simd
 .Lpi_comment_loop:
     cmp x22, x21
     b.hs .Lpi_eof
@@ -152,6 +230,7 @@ ENTRY(ironoak_python_index):
     b.eq .Lpi_carriage
     add x22, x22, #1
     b .Lpi_comment_loop
+
 .Lpi_carriage:
     add x22, x22, #1
     cmp x22, x21
@@ -163,15 +242,13 @@ ENTRY(ironoak_python_index):
     add x22, x22, #1
 .Lpi_line_increment:
     add w27, w27, #1
-    mov w28, w22
-    ldr w9, [sp, #104]
-    cbnz w9, .Lpi_loop
-    str wzr, [sp, #96]
-    str wzr, [sp, #120]
-    mov w9, #1
-    str w9, [sp, #100]
-    str w9, [sp, #144]
+    cbnz w15, .Lpi_loop
+    mov w14, #0
+    mov w16, #0
+    mov w28, #1
+    mov w17, #1
     b .Lpi_loop
+
 .Lpi_backslash:
     add x10, x22, #1
     cmp x10, x21
@@ -192,19 +269,15 @@ ENTRY(ironoak_python_index):
     add x10, x10, #1
 .Lpi_continuation_no_lf:
     mov x22, x10
-    mov w28, w22
     add w27, w27, #1
     b .Lpi_loop
+
 .Lpi_open:
-    ldr w10, [sp, #104]
-    add w10, w10, #1
-    str w10, [sp, #104]
+    add w15, w15, #1
     b .Lpi_punctuation
 .Lpi_close:
-    ldr w10, [sp, #104]
-    cbz w10, .Lpi_argument
-    sub w10, w10, #1
-    str w10, [sp, #104]
+    cbz w15, .Lpi_argument
+    sub w15, w15, #1
     b .Lpi_punctuation
 
 .Lpi_word:
@@ -214,51 +287,47 @@ ENTRY(ironoak_python_index):
     cmp x22, x21
     b.hs .Lpi_word_done
     ldrb w9, [x20, x22]
-    cmp w9, #128
-    b.hs .Lpi_word_loop
+    orr w11, w9, #32
+    sub w11, w11, #97
+    cmp w11, #25
+    b.ls .Lpi_word_loop
     cmp w9, #95
     b.eq .Lpi_word_loop
     sub w11, w9, #48
     cmp w11, #9
     b.ls .Lpi_word_loop
-    orr w11, w9, #32
-    sub w11, w11, #97
-    cmp w11, #25
-    b.ls .Lpi_word_loop
+    cmp w9, #128
+    b.hs .Lpi_word_loop
 .Lpi_word_done:
+    cbnz w16, .Lpi_word_pending
+    cbz w17, .Lpi_mark
     sub w11, w22, w10
-    ldr w12, [sp, #120]
-    cmp w12, #4
-    b.eq .Lpi_after_async
-    cbnz w12, .Lpi_declaration
-    ldr w12, [sp, #144]
-    cbz w12, .Lpi_mark
-    str wzr, [sp, #144]
+    mov w17, #0
     cmp w11, #3
     b.eq .Lpi_def_keyword
     cmp w11, #5
     b.ne .Lpi_mark
     ldr w12, [x20, x10]
-    mov w13, #0x6c63
-    movk w13, #0x7361, lsl #16
-    cmp w12, w13
+    mov w0, #0x6c63
+    movk w0, #0x7361, lsl #16
+    cmp w12, w0
     b.ne .Lpi_async_keyword
     add x12, x10, #4
     ldrb w12, [x20, x12]
     cmp w12, #115
     b.ne .Lpi_mark
-    mov w12, #1
+    mov w16, #1
     b .Lpi_pending
 .Lpi_async_keyword:
-    mov w13, #0x7361
-    movk w13, #0x6e79, lsl #16
-    cmp w12, w13
+    mov w0, #0x7361
+    movk w0, #0x6e79, lsl #16
+    cmp w12, w0
     b.ne .Lpi_mark
     add x12, x10, #4
     ldrb w12, [x20, x12]
     cmp w12, #99
     b.ne .Lpi_mark
-    mov w12, #4
+    mov w16, #4
     b .Lpi_pending
 .Lpi_def_keyword:
     ldrb w12, [x20, x10]
@@ -272,16 +341,17 @@ ENTRY(ironoak_python_index):
     ldrb w12, [x20, x12]
     cmp w12, #102
     b.ne .Lpi_mark
-    mov w12, #2
+    mov w16, #2
 .Lpi_pending:
-    str w12, [sp, #120]
     str w10, [sp, #136]
     str w27, [sp, #132]
-    ldr w12, [sp, #96]
-    str w12, [sp, #124]
+    str w14, [sp, #124]
     b .Lpi_mark
-.Lpi_after_async:
-    str wzr, [sp, #120]
+.Lpi_word_pending:
+    cmp w16, #4
+    b.ne .Lpi_declaration
+    mov w16, #0
+    sub w11, w22, w10
     cmp w11, #3
     b.ne .Lpi_mark
     ldrb w12, [x20, x10]
@@ -295,9 +365,9 @@ ENTRY(ironoak_python_index):
     ldrb w12, [x20, x12]
     cmp w12, #102
     b.ne .Lpi_mark
-    mov w12, #3
-    str w12, [sp, #120]
+    mov w16, #3
     b .Lpi_mark
+
 .Lpi_declaration:
     ldr w9, [x19, #24]
     cmp w25, w9
@@ -305,30 +375,30 @@ ENTRY(ironoak_python_index):
     ldr w9, [x19, #40]
     cmp w26, w9
     b.hs .Lpi_scopes_full
-    mov w13, #-1
+    mov w0, #-1
     cbz w26, .Lpi_parent_ready
     sub w9, w26, #1
     add x9, x24, x9, lsl #3
-    ldr w13, [x9, #4]
+    ldr w0, [x9, #4]
 .Lpi_parent_ready:
     add x9, x23, x25, lsl #5
-    stp w12, w10, [x9]
-    ldr w14, [sp, #136]
-    stp w22, w14, [x9, #8]
-    ldr w14, [sp, #132]
-    stp w22, w14, [x9, #16]
-    stp w27, w13, [x9, #24]
-    ldr w14, [sp, #124]
+    stp w16, w10, [x9]
+    ldr w1, [sp, #136]
+    stp w22, w1, [x9, #8]
+    ldr w1, [sp, #132]
+    stp w22, w1, [x9, #16]
+    stp w27, w0, [x9, #24]
+    ldr w1, [sp, #124]
     add x9, x24, x26, lsl #3
-    stp w14, w25, [x9]
+    stp w1, w25, [x9]
     add w26, w26, #1
     add w25, w25, #1
-    str wzr, [sp, #120]
+    mov w16, #0
     b .Lpi_mark
 
 .Lpi_string:
-    str wzr, [sp, #120]
-    str wzr, [sp, #144]
+    mov w16, #0
+    mov w17, #0
     mov w10, w9
     mov w11, #1
     add x12, x22, #2
@@ -345,7 +415,34 @@ ENTRY(ironoak_python_index):
     mov w11, #3
 .Lpi_string_begin:
     add x22, x22, x11
+    movi v0.16b, #0
+    movi v1.16b, #92
+    dup v2.16b, w10
+    movi v3.16b, #10
+    movi v4.16b, #13
 .Lpi_string_loop:
+    sub x12, x21, x22
+    cmp x12, #16
+    b.lo .Lpi_string_scalar
+.Lpi_string_simd:
+    ldr q5, [x20, x22]
+    cmeq v6.16b, v5.16b, v0.16b
+    cmeq v7.16b, v5.16b, v1.16b
+    orr v6.16b, v6.16b, v7.16b
+    cmeq v7.16b, v5.16b, v2.16b
+    orr v6.16b, v6.16b, v7.16b
+    cmeq v7.16b, v5.16b, v3.16b
+    orr v6.16b, v6.16b, v7.16b
+    cmeq v7.16b, v5.16b, v4.16b
+    orr v6.16b, v6.16b, v7.16b
+    umaxv b6, v6.16b
+    fmov w9, s6
+    cbnz w9, .Lpi_string_scalar
+    add x22, x22, #16
+    sub x12, x21, x22
+    cmp x12, #16
+    b.hs .Lpi_string_simd
+.Lpi_string_scalar:
     cmp x22, x21
     b.hs .Lpi_argument
     ldrb w9, [x20, x22]
@@ -359,7 +456,7 @@ ENTRY(ironoak_python_index):
     cmp w9, #13
     b.eq .Lpi_string_carriage
     add x22, x22, #1
-    b .Lpi_string_loop
+    b .Lpi_string_scalar
 .Lpi_string_quote:
     cmp w11, #1
     b.eq .Lpi_string_end
@@ -409,21 +506,18 @@ ENTRY(ironoak_python_index):
     add x22, x22, #1
 .Lpi_string_line_increment:
     add w27, w27, #1
-    mov w28, w22
     b .Lpi_string_loop
+
 .Lpi_eof:
-    ldr w9, [sp, #104]
-    cbnz w9, .Lpi_argument
+    cbnz w15, .Lpi_argument
     cbz w26, .Lpi_success
 .Lpi_finish_scopes:
     sub w26, w26, #1
     add x9, x24, x26, lsl #3
     ldr w9, [x9, #4]
     add x9, x23, x9, lsl #5
-    ldr w10, [sp, #108]
-    str w10, [x9, #16]
-    ldr w10, [sp, #112]
-    str w10, [x9, #24]
+    str w13, [x9, #16]
+    str w8, [x9, #24]
     cbnz w26, .Lpi_finish_scopes
 .Lpi_success:
     mov w0, #0

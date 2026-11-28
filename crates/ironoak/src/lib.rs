@@ -139,6 +139,7 @@ impl std::error::Error for Error {}
 pub struct Language<'g> {
     grammar: &'g abi::Grammar,
     context: Option<&'g abi::ContextGrammar>,
+    has_context_actions: bool,
 }
 
 macro_rules! builtin_precompiled {
@@ -273,10 +274,12 @@ impl<'g> Language<'g> {
     /// # Safety
     /// All tables must reference initialized entries and remain valid for `'g`.
     pub unsafe fn from_context_raw(grammar: &'g abi::ContextGrammar) -> Result<Self, Error> {
-        unsafe { Self::validate_context_tables(grammar, abi::CONTEXT_ABI_VERSION)? };
+        let has_context_actions =
+            unsafe { Self::validate_context_tables(grammar, abi::CONTEXT_ABI_VERSION)? };
         Ok(Self {
             grammar: &grammar.modes.common,
             context: Some(grammar),
+            has_context_actions,
         })
     }
 
@@ -286,10 +289,12 @@ impl<'g> Language<'g> {
     /// All descriptor tables must reference initialized immutable entries for
     /// the borrow lifetime.
     pub unsafe fn from_ambiguity_raw(grammar: &'g abi::AmbiguityGrammar) -> Result<Self, Error> {
-        unsafe { Self::validate_ambiguity_tables(grammar, abi::AMBIGUITY_ABI_VERSION)? };
+        let has_context_actions =
+            unsafe { Self::validate_ambiguity_tables(grammar, abi::AMBIGUITY_ABI_VERSION)? };
         Ok(Self {
             grammar: &grammar.context.modes.common,
             context: Some(&grammar.context),
+            has_context_actions,
         })
     }
 
@@ -299,7 +304,9 @@ impl<'g> Language<'g> {
     /// All descriptor tables must reference initialized immutable entries for
     /// the borrow lifetime. The prefix map must contain one entry per terminal.
     pub unsafe fn from_prefix_raw(grammar: &'g abi::PrefixGrammar) -> Result<Self, Error> {
-        unsafe { Self::validate_ambiguity_tables(&grammar.ambiguity, abi::PREFIX_ABI_VERSION)? };
+        let has_context_actions = unsafe {
+            Self::validate_ambiguity_tables(&grammar.ambiguity, abi::PREFIX_ABI_VERSION)?
+        };
         let context = &grammar.ambiguity.context;
         let modes = &context.modes;
         let common = &modes.common;
@@ -356,17 +363,18 @@ impl<'g> Language<'g> {
         Ok(Self {
             grammar: common,
             context: Some(context),
+            has_context_actions,
         })
     }
 
     unsafe fn validate_ambiguity_tables(
         grammar: &'g abi::AmbiguityGrammar,
         version: u32,
-    ) -> Result<(), Error> {
+    ) -> Result<bool, Error> {
         let context = &grammar.context;
         let modes = &context.modes;
         let common = &modes.common;
-        unsafe { Self::validate_context_tables(context, version)? };
+        let has_context_actions = unsafe { Self::validate_context_tables(context, version)? };
         let actions = unsafe {
             table(
                 common.parse_actions,
@@ -428,13 +436,13 @@ impl<'g> Language<'g> {
         if lookup != expected_lookup {
             return Err(Error("invalid ABI4 dense conflict lookup".into()));
         }
-        Ok(())
+        Ok(has_context_actions)
     }
 
     unsafe fn validate_context_tables(
         grammar: &'g abi::ContextGrammar,
         version: u32,
-    ) -> Result<(), Error> {
+    ) -> Result<bool, Error> {
         let modes = &grammar.modes;
         let g = &modes.common;
         let _ = unsafe { Self::validate_common(g, version)? };
@@ -461,8 +469,12 @@ impl<'g> Language<'g> {
         {
             return Err(Error("invalid name classifier table".into()));
         }
+        let mut has_context_actions = false;
         let reductions = unsafe { table(grammar.reduction_actions, g.production_count, 1)? };
         for (action, production) in reductions.iter().zip(productions) {
+            if action.operation != abi::REDUCE_NONE {
+                has_context_actions = true;
+            }
             let valid = match action.operation {
                 abi::REDUCE_NONE => {
                     action.child_index == 0 && action.symbol == 0 && action.count == 0
@@ -486,14 +498,15 @@ impl<'g> Language<'g> {
         }
         let scopes = unsafe { table(grammar.scope_actions, g.state_count, g.terminal_count)? };
         let actions = unsafe { table(g.parse_actions, g.state_count, g.terminal_count)? };
-        if scopes
-            .iter()
-            .zip(actions)
-            .any(|(&scope, &action)| scope != 0 && (action <= 0 || action == abi::ACCEPT))
-        {
-            return Err(Error("scope action is not attached to a shift".into()));
+        for (&scope, &action) in scopes.iter().zip(actions) {
+            if scope != 0 {
+                if action <= 0 || action == abi::ACCEPT {
+                    return Err(Error("scope action is not attached to a shift".into()));
+                }
+                has_context_actions = true;
+            }
         }
-        Ok(())
+        Ok(has_context_actions)
     }
 
     unsafe fn validate_mode_tables(grammar: &'g abi::ModeGrammar) -> Result<(), Error> {
@@ -640,6 +653,7 @@ impl<'g> Language<'g> {
         Ok(Self {
             grammar,
             context: None,
+            has_context_actions: false,
         })
     }
 
@@ -1097,7 +1111,9 @@ impl<'g> Parser<'g> {
             resume_snap_idx: 0,
             resume_reused_tokens: 0,
             resume_is_layout: u32::from(self.has_layout),
-            reserved0: 0,
+            reserved0: u64::from(
+                self.language.context.is_some() && !self.language.has_context_actions,
+            ),
             reserved1: 0,
         };
         if let Some(edit) = edit
@@ -1189,11 +1205,7 @@ impl<'g> Parser<'g> {
                     std::ptr::null_mut()
                 },
                 mode_kind,
-                if capture_eligible {
-                    &mut resume as *mut ResumeControl
-                } else {
-                    std::ptr::null_mut()
-                },
+                &mut resume as *mut ResumeControl,
             )
         };
         if status == STATUS_RESUME_FALLBACK {
@@ -1229,11 +1241,7 @@ impl<'g> Parser<'g> {
                         std::ptr::null_mut()
                     },
                     mode_kind,
-                    if capture_eligible {
-                        &mut resume as *mut ResumeControl
-                    } else {
-                        std::ptr::null_mut()
-                    },
+                    &mut resume as *mut ResumeControl,
                 )
             };
         }

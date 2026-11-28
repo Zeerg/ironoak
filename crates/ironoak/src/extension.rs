@@ -181,6 +181,7 @@ impl Extension {
         Language {
             grammar: unsafe { self.grammar.as_ref() },
             context: self.context.map(|ptr| unsafe { ptr.as_ref() }),
+            has_context_actions: self.context.is_some(),
         }
     }
 }
