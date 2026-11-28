@@ -259,7 +259,10 @@ def fetch():
         cached = safe_path(ROOT, f"artifacts/parity-corpus-cache/{language}")
         if not cached.exists():
             cached.parent.mkdir(parents=True, exist_ok=True)
-            subprocess.run(["git", "clone", "--bare", pin["repository"], str(cached)], check=True)
+            subprocess.run(
+                ["git", "clone", "--bare", "--depth", "1", "--branch", pin["tag"], pin["repository"], str(cached)],
+                check=True,
+            )
         origin = git("-C", cached, "remote", "get-url", "origin", stdout=subprocess.PIPE).stdout.decode().strip()
         if origin != pin["repository"]:
             raise ValueError(f"cache origin mismatch: {language}")
@@ -268,18 +271,36 @@ def fetch():
             if (locked["repository"], locked["tag"]) != (pin["repository"], pin["tag"]):
                 raise ValueError(f"pin changed; explicit lock update required: {language}")
             revision = locked["revision"]
+            if subprocess.run(["git", "--no-replace-objects", "-C", str(cached), "cat-file", "-e", revision + "^{commit}"],
+                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode != 0:
+                git("-C", cached, "fetch", "--depth", "1", "origin", revision)
             git("-C", cached, "cat-file", "-e", revision + "^{commit}")
         else:
             revision = resolve(pin["repository"], pin["tag"])
         snapshot = safe_path(SNAPSHOTS, language)
         if locked:
-            if not snapshot.is_dir():
-                raise ValueError(f"locked snapshot is missing: {language}")
             entry = locked
-            inventory = inventory_tree(snapshot)
-            if (len(inventory) != entry["files"] or sum(item["bytes"] for item in inventory) != entry["bytes"]
-                    or sha(json.dumps(inventory, sort_keys=True).encode()) != entry["tree_sha256"]):
-                raise ValueError(f"locked snapshot changed: {language}")
+            if not snapshot.exists():
+                snapshot.parent.mkdir(parents=True, exist_ok=True)
+                with tempfile.TemporaryDirectory(prefix=f".{language}-", dir=snapshot.parent) as temporary:
+                    staged = Path(temporary) / "tree"
+                    staged.mkdir()
+                    git_snapshot(cached, revision, staged)
+                    inventory = inventory_tree(staged)
+                    tree_paths = git_tree_paths(cached, revision)
+                    if (sorted(item["path"] for item in inventory) != sorted(tree_paths)
+                            or len(inventory) != entry["files"]
+                            or sum(item["bytes"] for item in inventory) != entry["bytes"]
+                            or sha(json.dumps(inventory, sort_keys=True).encode()) != entry["tree_sha256"]):
+                        raise ValueError(f"locked snapshot changed: {language}")
+                    staged.rename(snapshot)
+            elif not snapshot.is_dir():
+                raise ValueError(f"locked snapshot is missing: {language}")
+            else:
+                inventory = inventory_tree(snapshot)
+                if (len(inventory) != entry["files"] or sum(item["bytes"] for item in inventory) != entry["bytes"]
+                        or sha(json.dumps(inventory, sort_keys=True).encode()) != entry["tree_sha256"]):
+                    raise ValueError(f"locked snapshot changed: {language}")
         else:
             if snapshot.exists():
                 raise ValueError(f"unlocked snapshot exists; review it explicitly: {language}")

@@ -36,7 +36,6 @@ version = "0.1.0"
 edition = "2024"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/Zeerg/ironoak"
-homepage = "https://github.com/Zeerg/ironoak"
 keywords = ["parser", "ast", "assembly", "lr1", "incremental"]
 categories = ["parsing", "compilers", "development-tools"]
 

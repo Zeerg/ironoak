@@ -5,7 +5,6 @@ edition.workspace = true
 license.workspace = true
 description = "TypeScript and JavaScript grammar tables for the Ironoak assembly AST engine"
 repository.workspace = true
-homepage.workspace = true
 keywords.workspace = true
 categories.workspace = true
 

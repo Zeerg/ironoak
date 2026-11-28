@@ -101,6 +101,7 @@ jobs:
           cargo test --profile ci --target ${{ matrix.target }} -p ironoak-abi -p ironoak-grammar -p ironoak-json -p ironoak-bash -p ironoak-python -p ironoak-rust -p ironoak-php -p ironoak-typescript -p ironoak-java -p ironoak-cpp -p ironoak-csharp -p ironoak-go -p ironoak-c -p ironoak-sql -p ironoak-html -p ironoak-toml
           cargo test --profile ci --target ${{ matrix.target }} -p ironoak --lib --test runtime --test ambiguity --test layout --test layout_modes --test modes --test names --test python_index --test cli --test coverage_cpp --test coverage_images --test parity_language_api --test parity_php --test parity_rust --test parity_typescript --test bash_dataset
       - name: Build CLI & dynamic extensions
+        shell: bash
         run: |
           cargo build --profile ci --target ${{ matrix.target }} -p ironoak --bin ironoak --example incremental
           cargo build --profile ci --target ${{ matrix.target }} \
@@ -202,6 +203,12 @@ jobs:
             --binary target/ci/examples/grammar_coverage \
             --baseline-dir dataset/coverage \
             --report-dir artifacts/coverage-dataset
+      - uses: actions/cache@v5
+        with:
+          path: |
+            artifacts/parity-corpus-cache
+            artifacts/parity-corpus-snapshots
+          key: parity-corpus-${{ hashFiles('tools/parity/pins.lock.json') }}
       - name: Compare Complete Tree-sitter Inputs
         run: |
           python3 tools/parity/corpus.py fetch
