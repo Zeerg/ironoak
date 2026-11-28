@@ -1,4 +1,10 @@
 <p align="center">
+  <a href="https://github.com/Zeerg/ironoak/actions/workflows/ci.yml">
+    <img src="https://github.com/Zeerg/ironoak/actions/workflows/ci.yml/badge.svg" alt="CI" />
+  </a>
+</p>
+
+<p align="center">
   <img src="docs/logo.jpg" alt="Ironoak" width="320" />
 </p>
 
@@ -6,11 +12,6 @@
   An AST engine with hand-written AArch64 and x86_64 assembly runtimes and Rust grammar extensions.
 </p>
 
-<p align="center">
-  <a href="https://github.com/Zeerg/ironoak/actions/workflows/ci.yml">
-    <img src="https://github.com/Zeerg/ironoak/actions/workflows/ci.yml/badge.svg" alt="CI" />
-  </a>
-</p>
 
 The runtime performs byte lexing, LR parsing, node construction, error recovery,
 token-cache invalidation, and indexed child lookup. It has no allocator, parser
