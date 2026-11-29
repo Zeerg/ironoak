@@ -551,6 +551,8 @@ fn build() -> Result<OwnedGrammar, ironoak_grammar::CompileError> {
     let tuple_field = g.nonterminal("tuple_field", true);
     let inner_attribute = g.nonterminal("inner_attribute", true);
     let closure = g.nonterminal("closure_expression", true);
+    let borrowed_closure = g.nonterminal("borrowed_closure_expression", false);
+    let condition_borrowed_closure = g.nonterminal("condition_borrowed_closure_expression", false);
     let async_block = g.nonterminal("async_block_expression", true);
     let macro_group = g.nonterminal("macro_token_group", true);
     let nonbrace_macro_group = g.nonterminal("nonbrace_macro_token_group", true);
@@ -1559,6 +1561,7 @@ fn build() -> Result<OwnedGrammar, ironoak_grammar::CompileError> {
         suffix,
         atom,
         lambda,
+        borrowed_lambda,
         operand_tail,
         bitor_tail,
         bitxor_tail,
@@ -1587,6 +1590,7 @@ fn build() -> Result<OwnedGrammar, ironoak_grammar::CompileError> {
             postfix,
             primary,
             closure,
+            borrowed_closure,
             comparable_tail,
             bit_or_tail,
             bit_xor_tail,
@@ -1615,6 +1619,7 @@ fn build() -> Result<OwnedGrammar, ironoak_grammar::CompileError> {
             condition_postfix,
             condition_primary,
             condition_closure,
+            condition_borrowed_closure,
             condition_comparable_tail,
             condition_bit_or_tail,
             condition_bit_xor_tail,
@@ -1628,6 +1633,15 @@ fn build() -> Result<OwnedGrammar, ironoak_grammar::CompileError> {
         g.production(expression, [assignment]);
         g.production(assignment, [or]);
         g.production(assignment, [lambda]);
+        g.production(assignment, [borrowed_lambda]);
+        for ref_tok in [amp, andand] {
+            for target in [lambda, borrowed_lambda] {
+                g.production(borrowed_lambda, [ref_tok, target]);
+                g.production(borrowed_lambda, [ref_tok, mut_kw, target]);
+                g.production(borrowed_lambda, [ref_tok, raw_kw, const_kw, target]);
+                g.production(borrowed_lambda, [ref_tok, raw_kw, mut_kw, target]);
+            }
+        }
         if expression == expr {
             g.production(assignment, [yield_kw]);
             g.production(assignment, [yield_kw, expression]);
@@ -1954,6 +1968,7 @@ fn build() -> Result<OwnedGrammar, ironoak_grammar::CompileError> {
         g.production(s_expr, [s_assign]);
         g.production(s_assign, [s_or]);
         g.production(s_assign, [closure]);
+        g.production(s_assign, [borrowed_closure]);
         for op in [
             eq, add_eq, sub_eq, mul_eq, div_eq, rem_eq, bit_and_eq, bit_xor_eq, bit_or_eq, shl_eq,
             shr_eq,

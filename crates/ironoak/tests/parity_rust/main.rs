@@ -50,3 +50,28 @@ pub extern "C" fn demo(x: &&str, y: &&mut i32, z: &&'static str) -> usize {
     common::assert_tree(&tree);
     assert_eq!(tree.source(), source);
 }
+
+#[test]
+fn borrowed_closures_in_args_bindings_and_statements_keep_complete_trees() {
+    let source = r#"fn run(f: &dyn Fn(i32) -> i32, g: &mut dyn FnMut() -> i32) -> i32 {
+    f(g())
+}
+
+fn demo() {
+    let f = &|x: i32| x + 1;
+    let g = &mut || { 41 };
+    let h = &&|x| x * 2;
+    let m = &move |x: i32| -> i32 { x };
+    let a = &async |x: i32| { x };
+    let r = &raw const |x: i32| x;
+    let _ = run(&|v| v + 1, &mut || 10);
+    &|x: i32| x;
+    let _ = (f, g, h, m, a, r);
+}
+"#;
+    let tree = Parser::new(Language::rust()).parse(source).unwrap();
+    assert!(!tree.root().has_error(), "{}", tree.sexp());
+    common::assert_tree(&tree);
+    assert!(tree.sexp().contains("closure_expression"));
+    assert_eq!(tree.source(), source);
+}
