@@ -438,13 +438,9 @@ mod tests {
 
     #[test]
     fn grammar_has_named_syntax_nodes() {
-        let g = grammar();
-        let names = (0..g.symbol_count as usize)
-            .map(|i| unsafe {
-                let s = *g.symbol_names.add(i);
-                std::str::from_utf8(std::slice::from_raw_parts(s.data, s.len)).unwrap()
-            })
-            .collect::<Vec<_>>();
+        let owned = tables();
+        let names = owned.symbol_names();
+        let flags = owned.symbol_flags();
         for name in [
             "document",
             "doctype",
@@ -459,9 +455,12 @@ mod tests {
             "attribute_value",
             "text",
         ] {
-            let index = names.iter().position(|value| *value == name).unwrap();
+            let index = names
+                .iter()
+                .position(|value| value.as_ref() == name)
+                .unwrap();
             assert_ne!(
-                unsafe { *g.symbol_flags.add(index) } & ironoak_abi::SYMBOL_NAMED,
+                flags[index] & ironoak_abi::SYMBOL_NAMED,
                 0,
                 "unnamed {name}",
             );

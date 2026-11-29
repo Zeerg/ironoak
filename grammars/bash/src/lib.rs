@@ -2399,16 +2399,7 @@ mod tests {
 
     #[test]
     fn append_assignments_keep_assignment_nodes_named() {
-        let grammar = grammar();
-        let symbols = unsafe {
-            std::slice::from_raw_parts(grammar.symbol_names, grammar.symbol_count as usize)
-        };
-        let names = symbols
-            .iter()
-            .map(|symbol| unsafe {
-                std::str::from_utf8_unchecked(std::slice::from_raw_parts(symbol.data, symbol.len))
-            })
-            .collect::<Vec<_>>();
+        let names = tables().symbol_names();
         for name in [
             "assignment",
             "array_assignment",
@@ -2417,7 +2408,7 @@ mod tests {
             "word_part",
             "double_quoted_string",
         ] {
-            assert!(names.contains(&name));
+            assert!(names.iter().any(|s| s.as_ref() == name));
         }
     }
 }

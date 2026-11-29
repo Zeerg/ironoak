@@ -3143,19 +3143,9 @@ mod tests {
     use super::*;
 
     fn try_lex_first(source: &[u8]) -> Option<(&'static [u8], usize)> {
-        let tables = grammar();
-        let transitions = unsafe {
-            std::slice::from_raw_parts(
-                tables.lex_transitions,
-                tables.lexer_state_count as usize * 256,
-            )
-        };
-        let accepts = unsafe {
-            std::slice::from_raw_parts(tables.lex_accepts, tables.lexer_state_count as usize)
-        };
-        let names = unsafe {
-            std::slice::from_raw_parts(tables.symbol_names, tables.symbol_count as usize)
-        };
+        let owned = tables();
+        let transitions = owned.lex_transitions();
+        let accepts = owned.lex_accepts();
         let mut state = 0usize;
         let mut accepted = None;
         for (index, &byte) in source.iter().enumerate() {
@@ -3169,8 +3159,7 @@ mod tests {
             }
         }
         let (symbol, end) = accepted?;
-        let name = names[symbol];
-        let bytes = unsafe { std::slice::from_raw_parts(name.data.cast::<u8>(), name.len) };
+        let bytes = owned.symbol_name(symbol as u32)?.as_bytes();
         Some((bytes, end))
     }
 
@@ -3406,31 +3395,19 @@ mod tests {
 
     #[test]
     fn nested_generic_where_functions_compile_into_grammar() {
-        let tables = grammar();
-        let names = unsafe {
-            std::slice::from_raw_parts(tables.symbol_names, tables.symbol_count as usize)
-        };
-        assert!(names.iter().any(|name| {
-            let bytes = unsafe { std::slice::from_raw_parts(name.data.cast::<u8>(), name.len) };
-            bytes == b"block_function_item"
-        }));
+        let names = tables().symbol_names();
+        assert!(
+            names
+                .iter()
+                .any(|name| name.as_ref() == "block_function_item")
+        );
     }
 
     #[test]
     fn extended_types_have_named_nodes() {
         let tables = build().expect("extended Rust grammar compiles");
-        let names = unsafe {
-            std::slice::from_raw_parts(
-                tables.as_abi().symbol_names,
-                tables.as_abi().symbol_count as usize,
-            )
-        };
-        let flags = unsafe {
-            std::slice::from_raw_parts(
-                tables.as_abi().symbol_flags,
-                tables.as_abi().symbol_count as usize,
-            )
-        };
+        let names = tables.symbol_names();
+        let flags = tables.symbol_flags();
         for expected in [
             "trait_method",
             "block_function_item",
@@ -3584,11 +3561,7 @@ mod tests {
         ] {
             let symbol = names
                 .iter()
-                .position(|name| {
-                    let bytes =
-                        unsafe { std::slice::from_raw_parts(name.data.cast::<u8>(), name.len) };
-                    bytes == expected.as_bytes()
-                })
+                .position(|name| name.as_ref() == expected)
                 .unwrap_or_else(|| panic!("missing named node {expected}"));
             if matches!(
                 expected,

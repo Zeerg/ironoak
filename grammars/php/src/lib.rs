@@ -2523,15 +2523,7 @@ mod tests {
         assert_eq!(tables.abi_version, ironoak_abi::MODE_ABI_VERSION);
         assert!(tables.state_count > 0);
         eprintln!("PHP LR states: {}", tables.state_count);
-        let names = unsafe {
-            std::slice::from_raw_parts(tables.symbol_names, tables.symbol_count as usize)
-        };
-        let found: Vec<String> = names
-            .iter()
-            .map(|n| unsafe {
-                String::from_utf8_lossy(std::slice::from_raw_parts(n.data, n.len)).into_owned()
-            })
-            .collect();
+        let found = mixed_tables().symbol_names();
         for name in [
             "program",
             "function_declaration",
@@ -2572,7 +2564,7 @@ mod tests {
             "heredoc_postfix_expression",
         ] {
             assert!(
-                found.iter().any(|n| n == name),
+                found.iter().any(|n| n.as_ref() == name),
                 "missing named syntax node {name}"
             );
         }
@@ -2580,15 +2572,7 @@ mod tests {
 
     #[test]
     fn framework_fixture_contains_structured_control_and_constructor_nodes() {
-        let names = unsafe {
-            std::slice::from_raw_parts(grammar().symbol_names, grammar().symbol_count as usize)
-        };
-        let found: Vec<String> = names
-            .iter()
-            .map(|n| unsafe {
-                String::from_utf8_lossy(std::slice::from_raw_parts(n.data, n.len)).into_owned()
-            })
-            .collect();
+        let found = mixed_tables().symbol_names();
         for name in [
             "match_arm",
             "catch_clause",
@@ -2596,28 +2580,24 @@ mod tests {
             "increment_expression",
             "clone_expression",
         ] {
-            assert!(found.iter().any(|node| node == name), "missing {name}");
+            assert!(
+                found.iter().any(|node| node.as_ref() == name),
+                "missing {name}"
+            );
         }
     }
 
     #[test]
     fn new_php_forms_have_expected_production_arities() {
-        let tables = grammar();
-        let names = unsafe {
-            std::slice::from_raw_parts(tables.symbol_names, tables.symbol_count as usize)
-        };
+        let owned = mixed_tables();
+        let names = owned.symbol_names();
         let symbol = |wanted: &str| {
             names
                 .iter()
-                .position(|name| unsafe {
-                    std::str::from_utf8(std::slice::from_raw_parts(name.data, name.len)).unwrap()
-                        == wanted
-                })
+                .position(|name| name.as_ref() == wanted)
                 .unwrap() as u32
         };
-        let productions = unsafe {
-            std::slice::from_raw_parts(tables.productions, tables.production_count as usize)
-        };
+        let productions = owned.productions();
         for (node, arity) in [
             ("trait_adaptation", 4),
             ("trait_adaptation", 5),

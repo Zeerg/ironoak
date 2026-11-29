@@ -3,27 +3,14 @@ use super::*;
 // This bounded table interpreter checks the extension without linking the runtime.
 // It is test-only. The extension exports no Rust lexer or parser callbacks.
 fn accepts(source: &[u8]) -> bool {
-    let grammar = grammar();
-    // SAFETY: `grammar()` owns immutable arrays for the life of the process.
-    let (transitions, lex_accepts, actions, gotos, productions, flags) = unsafe {
-        (
-            std::slice::from_raw_parts(
-                grammar.lex_transitions,
-                grammar.lexer_state_count as usize * 256,
-            ),
-            std::slice::from_raw_parts(grammar.lex_accepts, grammar.lexer_state_count as usize),
-            std::slice::from_raw_parts(
-                grammar.parse_actions,
-                grammar.state_count as usize * grammar.terminal_count as usize,
-            ),
-            std::slice::from_raw_parts(
-                grammar.parse_gotos,
-                grammar.state_count as usize * grammar.nonterminal_count as usize,
-            ),
-            std::slice::from_raw_parts(grammar.productions, grammar.production_count as usize),
-            std::slice::from_raw_parts(grammar.symbol_flags, grammar.symbol_count as usize),
-        )
-    };
+    let owned = tables();
+    let grammar = owned.as_abi();
+    let transitions = owned.lex_transitions();
+    let lex_accepts = owned.lex_accepts();
+    let actions = owned.parse_actions();
+    let gotos = owned.parse_gotos();
+    let productions = owned.productions();
+    let flags = owned.symbol_flags();
     let mut tokens = Vec::new();
     let mut position = 0;
     while position < source.len() {
@@ -94,24 +81,18 @@ fn grammar_is_static_and_has_named_document_root() {
         table.symbol_count,
         table.terminal_count + table.nonterminal_count
     );
-    // SAFETY: All names and flags belong to the static grammar.
-    let names =
-        unsafe { std::slice::from_raw_parts(table.symbol_names, table.symbol_count as usize) };
-    let flags =
-        unsafe { std::slice::from_raw_parts(table.symbol_flags, table.symbol_count as usize) };
-    let names: Vec<_> = names
-        .iter()
-        .map(|name| {
-            let bytes = unsafe { std::slice::from_raw_parts(name.data, name.len) };
-            std::str::from_utf8(bytes).unwrap()
-        })
-        .collect();
-    assert_eq!(names[table.start_symbol as usize], "document");
+    let owned = tables();
+    let names = owned.symbol_names();
+    let flags = owned.symbol_flags();
+    assert_eq!(names[table.start_symbol as usize].as_ref(), "document");
     for required in [
         "document", "object", "members", "pair", "array", "elements", "value", "string", "number",
         "true", "false", "null",
     ] {
-        let id = names.iter().position(|name| *name == required).unwrap();
+        let id = names
+            .iter()
+            .position(|name| name.as_ref() == required)
+            .unwrap();
         assert_ne!(flags[id] & ironoak_abi::SYMBOL_NAMED, 0, "{required}");
     }
 }

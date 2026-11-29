@@ -140,6 +140,100 @@ pub struct Extension {
     has_context_actions: bool,
 }
 
+trait ExportDescriptor: Sized {
+    const SYMBOL: &'static CStr;
+    const LABEL: &'static str;
+
+    fn wrap(ptr: NonNull<Self>) -> ExtensionGrammar;
+
+    /// # Safety
+    /// All ABI table pointers inside `self` must be valid for reads for the borrow lifetime.
+    unsafe fn validate(&self) -> Result<Language<'_>, Error>;
+}
+
+macro_rules! impl_export_descriptor {
+    ($ty:ty, $sym:literal, $label:literal, $variant:ident, $validate:path) => {
+        impl ExportDescriptor for $ty {
+            const SYMBOL: &'static CStr = $sym;
+            const LABEL: &'static str = $label;
+
+            fn wrap(ptr: NonNull<Self>) -> ExtensionGrammar {
+                ExtensionGrammar::$variant(ptr)
+            }
+
+            unsafe fn validate(&self) -> Result<Language<'_>, Error> {
+                unsafe { $validate(self) }
+            }
+        }
+    };
+}
+
+impl_export_descriptor!(
+    PrefixGrammar,
+    c"ironoak_grammar_v5",
+    "prefix grammar",
+    V5,
+    Language::from_prefix_raw
+);
+impl_export_descriptor!(
+    AmbiguityGrammar,
+    c"ironoak_grammar_v4",
+    "ambiguity grammar",
+    V4,
+    Language::from_ambiguity_raw
+);
+impl_export_descriptor!(
+    ContextGrammar,
+    c"ironoak_grammar_v3",
+    "context grammar",
+    V3,
+    Language::from_context_raw
+);
+impl_export_descriptor!(
+    ModeGrammar,
+    c"ironoak_grammar_v2",
+    "mode grammar",
+    V2,
+    Language::from_mode_raw
+);
+impl_export_descriptor!(
+    Grammar,
+    c"ironoak_grammar_v1",
+    "grammar",
+    V1,
+    Language::from_raw
+);
+
+/// Looks up an optional `ironoak_grammar_v*` export, invokes it, verifies alignment,
+/// and validates its ABI descriptor.
+///
+/// # Safety
+/// `handle` must be an open library handle whose `T::SYMBOL` export (if present)
+/// has signature `unsafe extern "C" fn() -> *const T` and returns an immutable
+/// descriptor valid until `handle` is closed.
+unsafe fn try_load_export<T: ExportDescriptor>(
+    handle: NonNull<c_void>,
+) -> Result<Option<(ExtensionGrammar, bool)>, Error> {
+    let symbol = unsafe { sys::symbol(handle, T::SYMBOL) };
+    if symbol.is_null() {
+        return Ok(None);
+    }
+    let ptr = unsafe {
+        let entry: unsafe extern "C" fn() -> *const T = std::mem::transmute(symbol);
+        entry()
+    };
+    let descriptor = NonNull::new(ptr.cast_mut())
+        .filter(|p| p.as_ptr().is_aligned())
+        .ok_or_else(|| {
+            Error(format!(
+                "extension returned a null or misaligned {}",
+                T::LABEL
+            ))
+        })?;
+    let validated = unsafe { descriptor.as_ref().validate() }?;
+    Ok(Some((T::wrap(descriptor), validated.has_context_actions)))
+}
+
 impl Extension {
     /// Load an ABI5, ABI4, ABI3, ABI2, or ABI1 native grammar export.
     ///
@@ -150,106 +244,42 @@ impl Extension {
         let handle = unsafe { sys::open(path.as_ref()) }?;
         let guard = HandleGuard(Some(handle));
 
-        let prefix_symbol = unsafe { sys::symbol(handle, c"ironoak_grammar_v5") };
-        if !prefix_symbol.is_null() {
-            let entry: unsafe extern "C" fn() -> *const PrefixGrammar =
-                unsafe { std::mem::transmute(prefix_symbol) };
-            let ptr = unsafe { entry() };
-            let descriptor = NonNull::new(ptr.cast_mut())
-                .filter(|p| p.as_ptr().is_aligned())
-                .ok_or_else(|| {
-                    Error("extension returned a null or misaligned prefix grammar".into())
-                })?;
-            let validated = unsafe { Language::from_prefix_raw(descriptor.as_ref()) }?;
-            return Ok(Self {
-                handle: guard.into_inner(),
-                grammar: ExtensionGrammar::V5(descriptor),
-                has_context_actions: validated.has_context_actions,
-            });
-        }
+        // SAFETY: Caller guarantees the library exports valid ABI descriptors for its lifetime.
+        let (grammar, has_context_actions) = unsafe {
+            if let Some(found) = try_load_export::<PrefixGrammar>(handle)? {
+                found
+            } else if let Some(found) = try_load_export::<AmbiguityGrammar>(handle)? {
+                found
+            } else if let Some(found) = try_load_export::<ContextGrammar>(handle)? {
+                found
+            } else if let Some(found) = try_load_export::<ModeGrammar>(handle)? {
+                found
+            } else if let Some(found) = try_load_export::<Grammar>(handle)? {
+                found
+            } else {
+                return Err(Error(
+                    "extension does not export any ironoak_grammar_v1..v5 symbol".into(),
+                ));
+            }
+        };
 
-        let ambiguity_symbol = unsafe { sys::symbol(handle, c"ironoak_grammar_v4") };
-        if !ambiguity_symbol.is_null() {
-            let entry: unsafe extern "C" fn() -> *const AmbiguityGrammar =
-                unsafe { std::mem::transmute(ambiguity_symbol) };
-            let ptr = unsafe { entry() };
-            let descriptor = NonNull::new(ptr.cast_mut())
-                .filter(|p| p.as_ptr().is_aligned())
-                .ok_or_else(|| {
-                    Error("extension returned a null or misaligned ambiguity grammar".into())
-                })?;
-            let validated = unsafe { Language::from_ambiguity_raw(descriptor.as_ref()) }?;
-            return Ok(Self {
-                handle: guard.into_inner(),
-                grammar: ExtensionGrammar::V4(descriptor),
-                has_context_actions: validated.has_context_actions,
-            });
-        }
-
-        let context_symbol = unsafe { sys::symbol(handle, c"ironoak_grammar_v3") };
-        if !context_symbol.is_null() {
-            let entry: unsafe extern "C" fn() -> *const ContextGrammar =
-                unsafe { std::mem::transmute(context_symbol) };
-            let ptr = unsafe { entry() };
-            let descriptor = NonNull::new(ptr.cast_mut())
-                .filter(|p| p.as_ptr().is_aligned())
-                .ok_or_else(|| {
-                    Error("extension returned a null or misaligned context grammar".into())
-                })?;
-            let validated = unsafe { Language::from_context_raw(descriptor.as_ref()) }?;
-            return Ok(Self {
-                handle: guard.into_inner(),
-                grammar: ExtensionGrammar::V3(descriptor),
-                has_context_actions: validated.has_context_actions,
-            });
-        }
-
-        let mode_symbol = unsafe { sys::symbol(handle, c"ironoak_grammar_v2") };
-        if !mode_symbol.is_null() {
-            let entry: unsafe extern "C" fn() -> *const ModeGrammar =
-                unsafe { std::mem::transmute(mode_symbol) };
-            let ptr = unsafe { entry() };
-            let descriptor = NonNull::new(ptr.cast_mut())
-                .filter(|p| p.as_ptr().is_aligned())
-                .ok_or_else(|| {
-                    Error("extension returned a null or misaligned mode grammar".into())
-                })?;
-            let validated = unsafe { Language::from_mode_raw(descriptor.as_ref()) }?;
-            return Ok(Self {
-                handle: guard.into_inner(),
-                grammar: ExtensionGrammar::V2(descriptor),
-                has_context_actions: validated.has_context_actions,
-            });
-        }
-
-        let symbol = unsafe { sys::symbol(handle, c"ironoak_grammar_v1") };
-        if symbol.is_null() {
-            return Err(Error(
-                "extension does not export any ironoak_grammar_v1..v5 symbol".into(),
-            ));
-        }
-        let entry: unsafe extern "C" fn() -> *const Grammar =
-            unsafe { std::mem::transmute(symbol) };
-        let ptr = unsafe { entry() };
-        let descriptor = NonNull::new(ptr.cast_mut())
-            .filter(|p| p.as_ptr().is_aligned())
-            .ok_or_else(|| Error("extension returned a null or misaligned grammar".into()))?;
-        let validated = unsafe { Language::from_raw(descriptor.as_ref()) }?;
         Ok(Self {
             handle: guard.into_inner(),
-            grammar: ExtensionGrammar::V1(descriptor),
-            has_context_actions: validated.has_context_actions,
+            grammar,
+            has_context_actions,
         })
     }
 
     pub fn language(&self) -> Language<'_> {
-        // Loading validated the tables. This borrow keeps the library loaded.
-        let grammar = match self.grammar {
-            ExtensionGrammar::V1(ptr) => GrammarRef::V1(unsafe { ptr.as_ref() }),
-            ExtensionGrammar::V2(ptr) => GrammarRef::V2(unsafe { ptr.as_ref() }),
-            ExtensionGrammar::V3(ptr) => GrammarRef::V3(unsafe { ptr.as_ref() }),
-            ExtensionGrammar::V4(ptr) => GrammarRef::V4(unsafe { ptr.as_ref() }),
-            ExtensionGrammar::V5(ptr) => GrammarRef::V5(unsafe { ptr.as_ref() }),
+        // SAFETY: Loading validated the tables; borrowing `self` keeps the library loaded.
+        let grammar = unsafe {
+            match self.grammar {
+                ExtensionGrammar::V1(ptr) => GrammarRef::V1(ptr.as_ref()),
+                ExtensionGrammar::V2(ptr) => GrammarRef::V2(ptr.as_ref()),
+                ExtensionGrammar::V3(ptr) => GrammarRef::V3(ptr.as_ref()),
+                ExtensionGrammar::V4(ptr) => GrammarRef::V4(ptr.as_ref()),
+                ExtensionGrammar::V5(ptr) => GrammarRef::V5(ptr.as_ref()),
+            }
         };
         Language {
             grammar,

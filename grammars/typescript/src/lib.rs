@@ -7715,13 +7715,9 @@ mod tests {
     }
     #[test]
     fn grammar_has_named_syntax_nodes() {
-        let g = grammar();
-        let names = (0..g.symbol_count as usize)
-            .map(|i| unsafe {
-                let s = *g.symbol_names.add(i);
-                std::str::from_utf8(std::slice::from_raw_parts(s.data, s.len)).unwrap()
-            })
-            .collect::<Vec<_>>();
+        let owned = tables();
+        let names = owned.symbol_names();
+        let flags = owned.symbol_flags();
         for name in [
             "program",
             "variable_declaration",
@@ -7908,7 +7904,10 @@ mod tests {
             "expression",
             "postfix_expression",
         ] {
-            assert!(names.contains(&name), "missing {name}");
+            assert!(
+                names.iter().any(|value| value.as_ref() == name),
+                "missing {name}"
+            );
         }
         for name in [
             "async_field_identifier",
@@ -7956,9 +7955,12 @@ mod tests {
             "export_name",
             "exported_type_name",
         ] {
-            let index = names.iter().position(|value| *value == name).unwrap();
+            let index = names
+                .iter()
+                .position(|value| value.as_ref() == name)
+                .unwrap();
             assert_ne!(
-                unsafe { *g.symbol_flags.add(index) } & ironoak_abi::SYMBOL_NAMED,
+                flags[index] & ironoak_abi::SYMBOL_NAMED,
                 0,
                 "unnamed {name}",
             );
@@ -8046,12 +8048,11 @@ mod tests {
             "computed_type_unary_expression",
             "computed_type_primary_expression",
         ] {
-            let index = names.iter().position(|value| *value == name).unwrap();
-            assert_eq!(
-                unsafe { *g.symbol_flags.add(index) } & ironoak_abi::SYMBOL_NAMED,
-                0,
-                "named {name}",
-            );
+            let index = names
+                .iter()
+                .position(|value| value.as_ref() == name)
+                .unwrap();
+            assert_eq!(flags[index] & ironoak_abi::SYMBOL_NAMED, 0, "named {name}",);
         }
     }
 }

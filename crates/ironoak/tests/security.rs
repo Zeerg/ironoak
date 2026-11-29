@@ -42,7 +42,7 @@ fn oversized_and_oob_fast_tables_blob_rejected() {
 
     // 1. Valid build_comb_blob loads cleanly.
     let valid_blob = OwnedFastTables::build_comb_blob(json_grammar).unwrap();
-    let valid_ft = unsafe { OwnedFastTables::from_grammar_and_blob(g, None, None, &valid_blob) };
+    let valid_ft = OwnedFastTables::from_owned_and_blob(json_grammar, &valid_blob);
     assert!(valid_ft.is_some(), "valid IRONFT01 blob must load");
 
     // 2. Oversized total_words (> 32M words / 128 MiB) must be rejected.
@@ -50,7 +50,7 @@ fn oversized_and_oob_fast_tables_blob_rejected() {
     huge.extend_from_slice(b"IRONFT01");
     huge.extend_from_slice(&(64u32 * 1024 * 1024).to_le_bytes());
     assert!(
-        unsafe { OwnedFastTables::from_grammar_and_blob(g, None, None, &huge) }.is_none(),
+        OwnedFastTables::from_owned_and_blob(json_grammar, &huge).is_none(),
         "oversized IRONFT01 blob must be rejected"
     );
 
@@ -84,7 +84,7 @@ fn oversized_and_oob_fast_tables_blob_rejected() {
     words.push(0xffff_0000); // goto_comb[0] unused
     let oob_base_blob = encode_raw(&words);
     assert!(
-        unsafe { OwnedFastTables::from_grammar_and_blob(g, None, None, &oob_base_blob) }.is_none(),
+        OwnedFastTables::from_owned_and_blob(json_grammar, &oob_base_blob).is_none(),
         "IRONFT01 with out-of-bounds act_meta base must be rejected"
     );
 
@@ -114,8 +114,7 @@ fn oversized_and_oob_fast_tables_blob_rejected() {
     bad_target_words.extend(std::iter::repeat_n(0xffff_0000, goto_comb_len));
     let bad_target_blob = encode_raw(&bad_target_words);
     assert!(
-        unsafe { OwnedFastTables::from_grammar_and_blob(g, None, None, &bad_target_blob) }
-            .is_none(),
+        OwnedFastTables::from_owned_and_blob(json_grammar, &bad_target_blob).is_none(),
         "IRONFT01 with out-of-bounds shift target must be rejected"
     );
 
@@ -144,7 +143,7 @@ fn oversized_and_oob_fast_tables_blob_rejected() {
     bad_check_words.extend(std::iter::repeat_n(0xffff_0000, goto_comb_len));
     let bad_check_blob = encode_raw(&bad_check_words);
     assert!(
-        unsafe { OwnedFastTables::from_grammar_and_blob(g, None, None, &bad_check_blob) }.is_none(),
+        OwnedFastTables::from_owned_and_blob(json_grammar, &bad_check_blob).is_none(),
         "IRONFT01 with reserved check 0xffff must be rejected"
     );
 
@@ -171,7 +170,7 @@ fn oversized_and_oob_fast_tables_blob_rejected() {
     bad_scope_words.extend(std::iter::repeat_n(0xffff_0000, goto_comb_len));
     let bad_scope_blob = encode_raw(&bad_scope_words);
     assert!(
-        unsafe { OwnedFastTables::from_grammar_and_blob(g, None, None, &bad_scope_blob) }.is_none(),
+        OwnedFastTables::from_owned_and_blob(json_grammar, &bad_scope_blob).is_none(),
         "IRONFT01 with SHIFT_WITH_SCOPE on ABI 1 grammar must be rejected"
     );
 }
@@ -375,7 +374,7 @@ fn c_ffi_supports_all_abi_versions_and_rejects_oversized_inputs() {
 #[test]
 fn recycled_arena_mixed_limits_and_parallel_compaction() {
     // 1. Mix small and larger node_capacity on the same thread to exercise
-    // RecycledArena.initialized_nodes tracking cleanly.
+    // RecycledArena buffer reuse cleanly.
     let small_limits = Limits {
         nodes: 64,
         stack: 64,

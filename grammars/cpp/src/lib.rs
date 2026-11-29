@@ -4435,13 +4435,9 @@ mod tests {
             }
             let tables = g.compile().unwrap();
             let language = Language::from_grammar(&tables).unwrap();
-            let context = tables.as_context_abi().unwrap();
-            let common = &context.modes.common;
-            let cells = common.state_count as usize * common.terminal_count as usize;
-            // SAFETY: The compiled grammar owns both state-by-terminal arrays.
-            let actions = unsafe { std::slice::from_raw_parts(common.parse_actions, cells) };
-            // SAFETY: The scope table has the same state-by-terminal shape.
-            let scopes = unsafe { std::slice::from_raw_parts(context.scope_actions, cells) };
+            let common = tables.as_abi();
+            let actions = tables.parse_actions();
+            let scopes = tables.scope_actions().unwrap();
             let terminal = language.symbol_for_name("<").unwrap() as usize;
             let events = (0..common.state_count as usize)
                 .filter_map(|state| {
@@ -4550,9 +4546,7 @@ mod tests {
             let tables = g.compile().unwrap();
             let common = tables.as_abi();
             assert_eq!(common.abi_version, ironoak_abi::PREFIX_ABI_VERSION);
-            let cells = common.state_count as usize * common.terminal_count as usize;
-            // SAFETY: The owner stores the complete state-by-terminal action table.
-            let actions = unsafe { std::slice::from_raw_parts(common.parse_actions, cells) };
+            let actions = tables.parse_actions();
             let raw = tables.symbol_id(shr).unwrap() as usize;
             let replacement = tables.symbol_id(gt).unwrap() as usize;
             assert!(

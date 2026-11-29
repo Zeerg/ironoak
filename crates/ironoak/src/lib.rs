@@ -148,7 +148,6 @@ const MAX_PRECOMPILED_FILE_BYTES: u64 = 256 * 1024 * 1024;
 
 struct RecycledArena {
     nodes: Vec<Node>,
-    initialized_nodes: usize,
     owner_id: u64,
     generation: u64,
     source: String,
@@ -158,7 +157,6 @@ impl RecycledArena {
     const fn new() -> Self {
         Self {
             nodes: Vec::new(),
-            initialized_nodes: 0,
             owner_id: 0,
             generation: 0,
             source: String::new(),
@@ -170,22 +168,16 @@ thread_local! {
     static RECYCLED_ARENA: RefCell<RecycledArena> = const { RefCell::new(RecycledArena::new()) };
 }
 
-fn recycle_arena(
-    nodes: Vec<Node>,
-    initialized_nodes: usize,
-    owner: (u64, u64),
-    recycled_source: Option<String>,
-) {
-    let keep_nodes = initialized_nodes > 0 && nodes.capacity() <= MAX_RECYCLED_NODES;
+fn recycle_arena(nodes: Vec<Node>, owner: (u64, u64), recycled_source: Option<String>) {
+    let keep_nodes = !nodes.is_empty() && nodes.capacity() <= MAX_RECYCLED_NODES;
     let keep_source = recycled_source
         .as_ref()
         .is_some_and(|s| s.capacity() > 0 && s.capacity() <= MAX_RECYCLED_SOURCE_BYTES);
     if keep_nodes || keep_source {
         let _ = RECYCLED_ARENA.try_with(|slot| {
             if let Ok(mut recycled) = slot.try_borrow_mut() {
-                if keep_nodes && initialized_nodes >= recycled.initialized_nodes {
+                if keep_nodes && nodes.len() >= recycled.nodes.len() {
                     recycled.nodes = nodes;
-                    recycled.initialized_nodes = initialized_nodes;
                     recycled.owner_id = owner.0;
                     recycled.generation = owner.1;
                 }
@@ -312,11 +304,9 @@ macro_rules! builtin_precompiled {
                     $label,
                     " grammar"
                 ));
-                let fast = FAST.get_or_init(|| unsafe {
-                    ironoak_grammar::OwnedFastTables::from_grammar_and_blob(
-                        lang.grammar.common(),
-                        lang.grammar.context(),
-                        lang.grammar.ambiguity(),
+                let fast = FAST.get_or_init(|| {
+                    ironoak_grammar::OwnedFastTables::from_owned_and_blob(
+                        owned,
                         include_bytes!(concat!(env!("OUT_DIR"), "/", $ft_file)),
                     )
                 });
@@ -470,13 +460,9 @@ impl PrecompiledGrammar {
         } else {
             GrammarRef::V1(self.owned.as_abi())
         };
-        let fast = self.fast_tables.get_or_init(|| unsafe {
-            ironoak_grammar::OwnedFastTables::from_raw_grammar(
-                grammar.common(),
-                grammar.context(),
-                grammar.ambiguity(),
-            )
-        });
+        let fast = self
+            .fast_tables
+            .get_or_init(|| ironoak_grammar::OwnedFastTables::from_owned(&self.owned));
         Language {
             grammar,
             has_context_actions: self.has_context_actions,
@@ -961,9 +947,19 @@ impl<'g> Language<'g> {
         if symbol >= g.symbol_count {
             return None;
         }
-        // Validation checked all names. The language borrow keeps their owner alive.
-        let name = unsafe { &*g.symbol_names.add(symbol as usize) };
-        Some(unsafe { str::from_utf8_unchecked(slice::from_raw_parts(name.data, name.len)) })
+        // SAFETY: Validation checked all symbol names and UTF-8; `'g` keeps their owner alive.
+        unsafe {
+            let name = &*g.symbol_names.add(symbol as usize);
+            Some(str::from_utf8_unchecked(slice::from_raw_parts(
+                name.data, name.len,
+            )))
+        }
+    }
+
+    fn symbol_flags(self) -> &'g [u32] {
+        let g = self.grammar.common();
+        // SAFETY: Language constructors validate `symbol_flags` for `symbol_count` elements.
+        unsafe { raw_slice(g.symbol_flags, g.symbol_count as usize) }
     }
 
     pub fn symbol_for_name(self, name: &str) -> Option<u32> {
@@ -995,44 +991,39 @@ impl<'g> Language<'g> {
         for id in 0..g.symbol_count {
             out.extend_from_slice(&id.to_le_bytes());
         }
-        let transitions =
-            unsafe { slice::from_raw_parts(g.lex_transitions, g.lexer_state_count as usize * 256) };
+        // SAFETY: Language constructors validated all ABI table pointers, alignments, and counts.
+        let (transitions, accepts, actions, gotos, productions) = unsafe {
+            (
+                raw_slice(g.lex_transitions, g.lexer_state_count as usize * 256),
+                raw_slice(g.lex_accepts, g.lexer_state_count as usize),
+                raw_slice(
+                    g.parse_actions,
+                    g.state_count as usize * g.terminal_count as usize,
+                ),
+                raw_slice(
+                    g.parse_gotos,
+                    g.state_count as usize * g.nonterminal_count as usize,
+                ),
+                raw_slice(g.productions, g.production_count as usize),
+            )
+        };
         for &t in transitions {
             out.extend_from_slice(&t.to_le_bytes());
         }
-        let accepts = unsafe { slice::from_raw_parts(g.lex_accepts, g.lexer_state_count as usize) };
         for &a in accepts {
             out.extend_from_slice(&a.to_le_bytes());
         }
-        let actions = unsafe {
-            slice::from_raw_parts(
-                g.parse_actions,
-                g.state_count as usize * g.terminal_count as usize,
-            )
-        };
         for &a in actions {
             out.extend_from_slice(&a.to_le_bytes());
         }
-        let gotos = unsafe {
-            slice::from_raw_parts(
-                g.parse_gotos,
-                g.state_count as usize * g.nonterminal_count as usize,
-            )
-        };
         for &goto in gotos {
             out.extend_from_slice(&goto.to_le_bytes());
         }
-        let productions = if g.production_count == 0 {
-            &[]
-        } else {
-            unsafe { slice::from_raw_parts(g.productions, g.production_count as usize) }
-        };
         for p in productions {
             out.extend_from_slice(&p.lhs.to_le_bytes());
             out.extend_from_slice(&p.rhs_len.to_le_bytes());
         }
-        let flags = unsafe { slice::from_raw_parts(g.symbol_flags, g.symbol_count as usize) };
-        for &f in flags {
+        for &f in self.symbol_flags() {
             out.extend_from_slice(&f.to_le_bytes());
         }
         for sym in 0..g.symbol_count {
@@ -1041,17 +1032,19 @@ impl<'g> Language<'g> {
             out.extend_from_slice(s.as_bytes());
         }
         if let Some(m) = mode_grammar.filter(|m| m.mode_count != 0) {
-            let starts =
-                unsafe { slice::from_raw_parts(m.mode_start_states, m.mode_count as usize) };
+            // SAFETY: Validated mode tables match `mode_count` and `terminal_count`.
+            let (starts, mode_actions) = unsafe {
+                (
+                    raw_slice(m.mode_start_states, m.mode_count as usize),
+                    raw_slice(
+                        m.mode_actions,
+                        m.mode_count as usize * g.terminal_count as usize,
+                    ),
+                )
+            };
             for &s in starts {
                 out.extend_from_slice(&s.to_le_bytes());
             }
-            let mode_actions = unsafe {
-                slice::from_raw_parts(
-                    m.mode_actions,
-                    m.mode_count as usize * g.terminal_count as usize,
-                )
-            };
             for a in mode_actions {
                 out.extend_from_slice(&a.operation.to_le_bytes());
                 out.extend_from_slice(&a.target.to_le_bytes());
@@ -1059,23 +1052,20 @@ impl<'g> Language<'g> {
         }
         if let Some(context) = self.grammar.context() {
             out.extend_from_slice(&context.classifier_count.to_le_bytes());
-            let classifiers = if context.classifier_count == 0 {
-                &[]
-            } else {
-                unsafe {
-                    slice::from_raw_parts(context.classifiers, context.classifier_count as usize)
-                }
+            // SAFETY: Validated context tables match classifier, production, and parse dimensions.
+            let (classifiers, reductions, scope_actions) = unsafe {
+                (
+                    raw_slice(context.classifiers, context.classifier_count as usize),
+                    raw_slice(context.reduction_actions, g.production_count as usize),
+                    raw_slice(
+                        context.scope_actions,
+                        g.state_count as usize * g.terminal_count as usize,
+                    ),
+                )
             };
             for &symbol in classifiers {
                 out.extend_from_slice(&symbol.to_le_bytes());
             }
-            let reductions = if g.production_count == 0 {
-                &[]
-            } else {
-                unsafe {
-                    slice::from_raw_parts(context.reduction_actions, g.production_count as usize)
-                }
-            };
             for action in reductions {
                 for field in [
                     action.operation,
@@ -1086,30 +1076,28 @@ impl<'g> Language<'g> {
                     out.extend_from_slice(&field.to_le_bytes());
                 }
             }
-            for &action in unsafe {
-                slice::from_raw_parts(
-                    context.scope_actions,
-                    g.state_count as usize * g.terminal_count as usize,
-                )
-            } {
+            for &action in scope_actions {
                 out.extend_from_slice(&action.to_le_bytes());
             }
         }
         if let Some(ambiguity) = self.grammar.ambiguity() {
             out.extend_from_slice(&ambiguity.conflict_count.to_le_bytes());
             out.extend_from_slice(&ambiguity.choice_count.to_le_bytes());
-            for &entry in unsafe {
-                slice::from_raw_parts(
-                    ambiguity.conflict_lookup,
-                    g.state_count as usize * g.terminal_count as usize,
+            // SAFETY: Validated ambiguity tables match state/terminal, conflict, and choice counts.
+            let (lookup, conflicts, choices) = unsafe {
+                (
+                    raw_slice(
+                        ambiguity.conflict_lookup,
+                        g.state_count as usize * g.terminal_count as usize,
+                    ),
+                    raw_slice(ambiguity.conflicts, ambiguity.conflict_count as usize),
+                    raw_slice(ambiguity.choices, ambiguity.choice_count as usize),
                 )
-            } {
+            };
+            for &entry in lookup {
                 out.extend_from_slice(&entry.to_le_bytes());
             }
-            for cell in unsafe {
-                table(ambiguity.conflicts, ambiguity.conflict_count, 1)
-                    .expect("validated conflict table")
-            } {
+            for cell in conflicts {
                 for value in [
                     cell.state,
                     cell.terminal,
@@ -1119,22 +1107,31 @@ impl<'g> Language<'g> {
                     out.extend_from_slice(&value.to_le_bytes());
                 }
             }
-            for &choice in unsafe {
-                table(ambiguity.choices, ambiguity.choice_count, 1)
-                    .expect("validated ambiguity choices")
-            } {
+            for &choice in choices {
                 out.extend_from_slice(&choice.to_le_bytes());
             }
         }
         if let Some(prefix) = self.grammar.prefix() {
-            for alternative in unsafe {
-                slice::from_raw_parts(prefix.prefix_alternatives, g.terminal_count as usize)
-            } {
+            // SAFETY: Validated prefix alternatives table has `terminal_count` entries.
+            for alternative in
+                unsafe { raw_slice(prefix.prefix_alternatives, g.terminal_count as usize) }
+            {
                 out.extend_from_slice(&alternative.symbol.to_le_bytes());
                 out.extend_from_slice(&alternative.prefix_bytes.to_le_bytes());
             }
         }
         out
+    }
+}
+
+/// # Safety
+/// `len` must be 0, or `ptr` must be valid for reads of `len` properly aligned `T` values for `'a`.
+#[inline]
+unsafe fn raw_slice<'a, T>(ptr: *const T, len: usize) -> &'a [T] {
+    if len == 0 {
+        &[]
+    } else {
+        unsafe { slice::from_raw_parts(ptr, len) }
     }
 }
 
@@ -1144,9 +1141,7 @@ unsafe fn table<'a, T>(ptr: *const T, rows: u32, columns: u32) -> Result<&'a [T]
         .filter(|&n| n <= isize::MAX as usize / size_of::<T>())
         .ok_or_else(|| Error("grammar table is too large".into()))?;
     if len == 0 {
-        return Ok(unsafe {
-            slice::from_raw_parts(std::ptr::NonNull::<T>::dangling().as_ptr(), 0)
-        });
+        return Ok(&[]);
     }
     if ptr.is_null() || !ptr.is_aligned() {
         return Err(Error("null or unaligned grammar table".into()));
@@ -1217,14 +1212,11 @@ impl<'g> Parser<'g> {
     ) -> Self {
         let node_capacity = limits.nodes as usize;
         let has_context = language.grammar.context().is_some();
-        let has_layout = unsafe {
-            let g = language.grammar.common();
-            let flags = slice::from_raw_parts(g.symbol_flags, g.terminal_count as usize);
-            flags
-                .iter()
-                .skip(2)
-                .any(|&f| (f & abi::SYMBOL_NEWLINE) != 0)
-        };
+        let terminal_count = language.grammar.common().terminal_count as usize;
+        let has_layout = language.symbol_flags()[..terminal_count]
+            .iter()
+            .skip(2)
+            .any(|&f| (f & abi::SYMBOL_NEWLINE) != 0);
         Self {
             id: NEXT_PARSER_ID.fetch_add(1, Ordering::Relaxed),
             generation: 0,
@@ -1300,16 +1292,11 @@ impl<'g> Parser<'g> {
         if self.nodes.len() < self.node_capacity {
             let _ = RECYCLED_ARENA.try_with(|slot| {
                 if let Ok(mut recycled) = slot.try_borrow_mut()
-                    && recycled.initialized_nodes >= self.node_capacity
-                    && recycled.nodes.capacity() >= self.node_capacity
+                    && recycled.nodes.len() >= self.node_capacity
                 {
                     self.nodes = std::mem::take(&mut recycled.nodes);
-                    recycled.initialized_nodes = 0;
                     recycled.owner_id = 0;
                     recycled.generation = 0;
-                    unsafe {
-                        self.nodes.set_len(self.node_capacity);
-                    }
                 }
             });
         }
@@ -1326,20 +1313,12 @@ impl<'g> Parser<'g> {
         if self.nodes.len() < self.node_capacity {
             let _ = RECYCLED_ARENA.try_with(|slot| {
                 if let Ok(mut recycled) = slot.try_borrow_mut() {
-                    if recycled.initialized_nodes >= self.node_capacity
-                        && recycled.nodes.capacity() >= self.node_capacity
-                    {
+                    if recycled.nodes.len() >= self.node_capacity {
                         nodes_intact =
                             recycled.owner_id == self.id && recycled.generation == self.generation;
                         self.nodes = std::mem::take(&mut recycled.nodes);
-                        recycled.initialized_nodes = 0;
                         recycled.owner_id = 0;
                         recycled.generation = 0;
-                        // SAFETY: `initialized_nodes >= self.node_capacity`, so every element in
-                        // `0..self.node_capacity` was previously initialized as a valid `Node`.
-                        unsafe {
-                            self.nodes.set_len(self.node_capacity);
-                        }
                     }
                     tree_source = std::mem::take(&mut recycled.source);
                 }
@@ -1593,22 +1572,23 @@ impl<'g> Parser<'g> {
         tree_source.push_str(source);
         let shared_source = Arc::new(tree_source);
         self.previous_source = Some(Arc::clone(&shared_source));
-        let mut nodes = std::mem::take(&mut self.nodes);
-        let arena_initialized = nodes.len();
+        let nodes = std::mem::take(&mut self.nodes);
         let node_count = context.node_count as usize;
-        if node_count > arena_initialized || (context.root as usize) >= node_count {
+        if node_count > self.node_capacity
+            || node_count > nodes.len()
+            || (context.root as usize) >= node_count
+        {
             self.nodes = nodes;
             self.token_count = 0;
             self.previous_source = None;
             self.prefix_snap_count = 0;
             return Err(Error("runtime produced invalid root or node count".into()));
         }
-        nodes.truncate(node_count);
         Ok(Tree {
             language: self.language,
             source: Some(shared_source),
             nodes,
-            arena_initialized,
+            node_count,
             arena_owner: (self.id, self.generation),
             root: context.root,
             statistics: Statistics {
@@ -1652,7 +1632,7 @@ pub struct Tree<'g> {
     language: Language<'g>,
     source: Option<Arc<String>>,
     nodes: Vec<Node>,
-    arena_initialized: usize,
+    node_count: usize,
     arena_owner: (u64, u64),
     root: u32,
     statistics: Statistics,
@@ -1662,11 +1642,10 @@ pub struct Tree<'g> {
 impl Drop for Tree<'_> {
     fn drop(&mut self) {
         let nodes = std::mem::take(&mut self.nodes);
-        let initialized = self.arena_initialized;
-        self.arena_initialized = 0;
+        self.node_count = 0;
         let owner = self.arena_owner;
         let recycled_source = self.source.take().and_then(|s| Arc::try_unwrap(s).ok());
-        recycle_arena(nodes, initialized, owner, recycled_source);
+        recycle_arena(nodes, owner, recycled_source);
     }
 }
 
@@ -1674,22 +1653,20 @@ impl<'g> Tree<'g> {
     /// Releases unused node-arena slack so long-lived [`Tree`] collections do not retain
     /// full `Limits::nodes` allocations per tree.
     pub fn shrink_to_fit(&mut self) {
+        self.nodes.truncate(self.node_count);
         self.nodes.shrink_to_fit();
-        self.arena_initialized = self.nodes.len();
         self.arena_owner = (0, 0);
     }
 
     /// Copies the active nodes into an exact-sized vector and returns the oversized
     /// arena buffer immediately to this thread's recycle slot for the next parse.
     pub(crate) fn compact_and_recycle(&mut self) {
-        if self.nodes.capacity() > self.nodes.len().saturating_mul(2).saturating_add(256) {
-            let compact = self.nodes.clone();
+        if self.nodes.capacity() > self.node_count.saturating_mul(2).saturating_add(256) {
+            let compact = self.nodes[..self.node_count].to_vec();
             let old = std::mem::replace(&mut self.nodes, compact);
-            let initialized = self.arena_initialized;
             let owner = self.arena_owner;
-            self.arena_initialized = self.nodes.len();
             self.arena_owner = (0, 0);
-            recycle_arena(old, initialized, owner, None);
+            recycle_arena(old, owner, None);
         }
     }
     pub fn root(&self) -> NodeRef<'_, 'g> {
@@ -1745,7 +1722,7 @@ impl<'g> Tree<'g> {
 
     pub fn query_kind(&self, kind: &str) -> impl Iterator<Item = NodeRef<'_, 'g>> {
         let target_symbol = self.language.symbol_for_name(kind);
-        self.nodes
+        self.nodes()
             .iter()
             .enumerate()
             .filter(move |(_, node)| Some(node.symbol) == target_symbol)
@@ -1791,7 +1768,7 @@ impl<'g> Tree<'g> {
     }
 
     pub fn nodes(&self) -> &[Node] {
-        &self.nodes
+        &self.nodes[..self.node_count]
     }
 
     pub fn statistics(&self) -> Statistics {
@@ -1799,7 +1776,7 @@ impl<'g> Tree<'g> {
     }
 
     pub fn errors(&self) -> impl Iterator<Item = NodeRef<'_, 'g>> {
-        self.nodes
+        self.nodes()
             .iter()
             .enumerate()
             .filter(|(_, node)| node.flags & NODE_ERROR != 0 && node.symbol == abi::ERROR)
@@ -1975,13 +1952,9 @@ impl<'t, 'g> NodeRef<'t, 'g> {
 
     pub fn child(self, index: u32) -> Option<Self> {
         // The tree owns the immutable arena for the duration of this call.
+        let nodes = self.tree.nodes();
         self.relative(unsafe {
-            abi::ironoak_node_child(
-                self.tree.nodes.as_ptr(),
-                self.tree.nodes.len() as u32,
-                self.id,
-                index,
-            )
+            abi::ironoak_node_child(nodes.as_ptr(), nodes.len() as u32, self.id, index)
         })
     }
 
@@ -2230,7 +2203,7 @@ impl Query {
         if !pattern.children.is_empty() {
             let mut effective_children = Vec::new();
             Self::collect_effective_children(
-                &tree.nodes,
+                tree.nodes(),
                 node.first_child,
                 &mut effective_children,
             );
@@ -2695,10 +2668,11 @@ pub unsafe extern "C" fn ironoak_tree_nodes(
         return std::ptr::null();
     }
     let t = unsafe { &*tree };
+    let nodes = t.nodes();
     if !count_out.is_null() {
-        unsafe { *count_out = t.nodes.len() as u32 };
+        unsafe { *count_out = nodes.len() as u32 };
     }
-    t.nodes.as_ptr()
+    nodes.as_ptr()
 }
 
 /// Returns `true` if `tree` is null or its root node contains syntax errors.

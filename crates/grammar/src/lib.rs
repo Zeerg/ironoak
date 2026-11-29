@@ -1181,6 +1181,68 @@ impl OwnedGrammar {
         self.symbol_ids.get(symbol.0).copied()
     }
 
+    /// Returns the UTF-8 name of a compiled symbol ID.
+    pub fn symbol_name(&self, symbol: u32) -> Option<&str> {
+        self._name_storage.get(symbol as usize).map(|s| s.as_ref())
+    }
+
+    /// Returns all compiled symbol names indexed by symbol ID.
+    pub fn symbol_names(&self) -> &[Box<str>] {
+        &self._name_storage
+    }
+
+    /// Returns the symbol flag bitmask slice indexed by symbol ID.
+    pub fn symbol_flags(&self) -> &[u32] {
+        &self._symbol_flags
+    }
+
+    /// Returns the row-major lexer DFA transition table (`lexer_state_count * 256`).
+    pub fn lex_transitions(&self) -> &[u32] {
+        &self._lex_transitions
+    }
+
+    /// Returns the lexer DFA accepting terminal slice (`lexer_state_count`).
+    pub fn lex_accepts(&self) -> &[u32] {
+        &self._lex_accepts
+    }
+
+    /// Returns the row-major LR(1) action table (`state_count * terminal_count`).
+    pub fn parse_actions(&self) -> &[i32] {
+        &self._parse_actions
+    }
+
+    /// Returns the row-major LR(1) goto table (`state_count * nonterminal_count`).
+    pub fn parse_gotos(&self) -> &[u32] {
+        &self._parse_gotos
+    }
+
+    /// Returns the compiled production metadata slice (`production_count`).
+    pub fn productions(&self) -> &[Production] {
+        &self._productions
+    }
+
+    /// Returns ABI 3+ reduction actions, if enabled for this grammar.
+    pub fn reduction_actions(&self) -> Option<&[ReductionAction]> {
+        self.as_context_abi()
+            .map(|_| self._reduction_actions.as_ref())
+    }
+
+    /// Returns ABI 3+ shift scope actions (`state_count * terminal_count`), if enabled.
+    pub fn scope_actions(&self) -> Option<&[u32]> {
+        self.as_context_abi().map(|_| self._scope_actions.as_ref())
+    }
+
+    /// Returns ABI 4+ dense conflict lookup (`state_count * terminal_count`), if enabled.
+    pub fn conflict_lookup(&self) -> Option<&[u32]> {
+        self.as_ambiguity_abi()
+            .map(|_| self._conflict_lookup.as_ref())
+    }
+
+    /// Returns the number of ABI 4+ conflict cells in this grammar.
+    pub fn conflict_count(&self) -> u32 {
+        self.as_ambiguity_abi().map_or(0, |a| a.conflict_count)
+    }
+
     /// Serializes compiled lexer, parser, symbol, and optional mode tables into a
     /// compact little-endian binary image (`IRONOAK1`) for zero-compilation loading.
     pub fn to_bytes(&self) -> Vec<u8> {

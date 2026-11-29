@@ -2,12 +2,8 @@
 //! for the assembly runtime (`FastTablesAbi`), passed via `ResumeControl`.
 
 use std::collections::HashMap;
-use std::slice;
 
-use ironoak_abi::{
-    ACCEPT, AMBIGUITY_ABI_VERSION, AmbiguityGrammar, ContextGrammar, Grammar, NONE,
-    PREFIX_ABI_VERSION,
-};
+use ironoak_abi::{ACCEPT, AMBIGUITY_ABI_VERSION, Grammar, NONE, PREFIX_ABI_VERSION};
 
 use crate::OwnedGrammar;
 
@@ -84,11 +80,7 @@ impl OwnedFastTables {
     /// Build a compressed `IRONFT01` comb blob (`act_meta`, `act_comb`, `goto_meta`, `goto_comb`)
     /// at build time so runtime cold boot skips comb packing completely.
     pub fn build_comb_blob(owned: &OwnedGrammar) -> Option<Vec<u8>> {
-        let g = owned.as_abi();
-        let ctx = owned.as_context_abi();
-        let ambig = owned.as_ambiguity_abi();
-        let (act_meta, act_comb, goto_meta, goto_comb) =
-            unsafe { build_comb_tables(g, ctx, ambig)? };
+        let (act_meta, act_comb, goto_meta, goto_comb) = build_comb_tables(owned)?;
         Some(encode_comb_blob(
             &act_meta, &act_comb, &goto_meta, &goto_comb,
         ))
@@ -96,33 +88,14 @@ impl OwnedFastTables {
 
     /// Fast cold-boot loader: decodes a precompiled `IRONFT01` comb blob and
     /// builds the 16-bit lexer/self-loop tables in a single linear pass (< 1 ms).
-    ///
-    /// # Safety
-    /// `g`, `context`, and `ambiguity` must point to validated, immutable grammar
-    /// tables matching `g.abi_version` and its dimensions.
-    pub unsafe fn from_grammar_and_blob(
-        g: &Grammar,
-        context: Option<&ContextGrammar>,
-        ambiguity: Option<&AmbiguityGrammar>,
-        blob: &[u8],
-    ) -> Option<Self> {
-        if g.abi_version >= ironoak_abi::CONTEXT_ABI_VERSION && context.is_none() {
-            return None;
-        }
-        if matches!(g.abi_version, AMBIGUITY_ABI_VERSION | PREFIX_ABI_VERSION)
-            && ambiguity.is_none()
-        {
-            return None;
-        }
+    pub fn from_owned_and_blob(owned: &OwnedGrammar, blob: &[u8]) -> Option<Self> {
         let (act_meta, act_comb, goto_meta, goto_comb) = decode_comb_blob(blob)?;
-        if !validate_comb_tables(
-            g, context, ambiguity, &act_meta, &act_comb, &goto_meta, &goto_comb,
-        ) {
+        if !validate_comb_tables(owned, &act_meta, &act_comb, &goto_meta, &goto_comb) {
             return None;
         }
-        let (lex_trans16, lex_accept_loop, self_loop_masks) = unsafe { build_lexer_tables(g)? };
-        let fast_prods = unsafe { build_fast_prods(g, context)? };
-        let flags = compute_fast_flags(g);
+        let (lex_trans16, lex_accept_loop, self_loop_masks) = build_lexer_tables(owned)?;
+        let fast_prods = build_fast_prods(owned)?;
+        let flags = compute_fast_flags(owned.as_abi());
         Some(Self::from_parts(
             act_meta,
             act_comb,
@@ -136,30 +109,13 @@ impl OwnedFastTables {
         ))
     }
 
-    /// Dynamically builds `OwnedFastTables` from a validated foreign or precompiled grammar.
+    /// Dynamically builds `OwnedFastTables` from an [`OwnedGrammar`].
     /// Returns `None` if dimensions exceed the 16-bit fast encoding limits.
-    ///
-    /// # Safety
-    /// `g`, `context`, and `ambiguity` must point to validated, immutable grammar
-    /// tables matching `g.abi_version` and its dimensions.
-    pub unsafe fn from_raw_grammar(
-        g: &Grammar,
-        context: Option<&ContextGrammar>,
-        ambiguity: Option<&AmbiguityGrammar>,
-    ) -> Option<Self> {
-        if g.abi_version >= ironoak_abi::CONTEXT_ABI_VERSION && context.is_none() {
-            return None;
-        }
-        if matches!(g.abi_version, AMBIGUITY_ABI_VERSION | PREFIX_ABI_VERSION)
-            && ambiguity.is_none()
-        {
-            return None;
-        }
-        let (act_meta, act_comb, goto_meta, goto_comb) =
-            unsafe { build_comb_tables(g, context, ambiguity)? };
-        let (lex_trans16, lex_accept_loop, self_loop_masks) = unsafe { build_lexer_tables(g)? };
-        let fast_prods = unsafe { build_fast_prods(g, context)? };
-        let flags = compute_fast_flags(g);
+    pub fn from_owned(owned: &OwnedGrammar) -> Option<Self> {
+        let (act_meta, act_comb, goto_meta, goto_comb) = build_comb_tables(owned)?;
+        let (lex_trans16, lex_accept_loop, self_loop_masks) = build_lexer_tables(owned)?;
+        let fast_prods = build_fast_prods(owned)?;
+        let flags = compute_fast_flags(owned.as_abi());
         Some(Self::from_parts(
             act_meta,
             act_comb,
@@ -218,36 +174,25 @@ impl OwnedFastTables {
     }
 }
 
-unsafe fn build_fast_prods(g: &Grammar, context: Option<&ContextGrammar>) -> Option<Vec<u32>> {
+fn build_fast_prods(owned: &OwnedGrammar) -> Option<Vec<u32>> {
+    let g = owned.as_abi();
     if g.nonterminal_count == 0
         || g.nonterminal_count > 0x3fff
         || g.terminal_count < 2
         || g.terminal_count.checked_add(g.nonterminal_count) != Some(g.symbol_count)
-        || g.symbol_flags.is_null()
-        || !g.symbol_flags.is_aligned()
     {
         return None;
     }
-    let prod_count = g.production_count as usize;
-    let prods = if prod_count == 0 {
-        &[][..]
-    } else {
-        if g.productions.is_null() || !g.productions.is_aligned() {
-            return None;
-        }
-        unsafe { slice::from_raw_parts(g.productions, prod_count) }
-    };
-    let sym_flags = unsafe { slice::from_raw_parts(g.symbol_flags, g.symbol_count as usize) };
-    let red_actions = match context {
-        Some(c) if prod_count > 0 => {
-            if c.reduction_actions.is_null() || !c.reduction_actions.is_aligned() {
-                return None;
-            }
-            Some(unsafe { slice::from_raw_parts(c.reduction_actions, prod_count) })
-        }
-        _ => None,
-    };
-    let mut out = Vec::with_capacity(prod_count);
+    let prods = owned.productions();
+    let sym_flags = owned.symbol_flags();
+    let red_actions = owned.reduction_actions();
+    if sym_flags.len() != g.symbol_count as usize
+        || prods.len() != g.production_count as usize
+        || red_actions.is_some_and(|ra| ra.len() != prods.len())
+    {
+        return None;
+    }
+    let mut out = Vec::with_capacity(prods.len());
     for (i, p) in prods.iter().enumerate() {
         if p.rhs_len > 0xffff || p.lhs < g.terminal_count || p.lhs >= g.symbol_count {
             return None;
@@ -290,22 +235,22 @@ fn compute_fast_flags(g: &Grammar) -> u64 {
 type LexerTables = (Vec<u16>, Vec<u32>, Vec<[u8; 32]>);
 type CombTables = (Vec<u64>, Vec<u32>, Vec<u64>, Vec<u32>);
 
-unsafe fn build_lexer_tables(g: &Grammar) -> Option<LexerTables> {
+fn build_lexer_tables(owned: &OwnedGrammar) -> Option<LexerTables> {
+    let g = owned.as_abi();
     if g.lexer_state_count == 0
         || g.terminal_count < 2
         || g.lexer_state_count >= 0x7fff
         || g.terminal_count >= 0x7fff
-        || g.lex_transitions.is_null()
-        || !g.lex_transitions.is_aligned()
-        || g.lex_accepts.is_null()
-        || !g.lex_accepts.is_aligned()
     {
         return None;
     }
     let lex_states = g.lexer_state_count as usize;
     let trans_len = lex_states.checked_mul(256)?;
-    let trans32 = unsafe { slice::from_raw_parts(g.lex_transitions, trans_len) };
-    let accepts32 = unsafe { slice::from_raw_parts(g.lex_accepts, lex_states) };
+    let trans32 = owned.lex_transitions();
+    let accepts32 = owned.lex_accepts();
+    if trans32.len() != trans_len || accepts32.len() != lex_states {
+        return None;
+    }
 
     let mut lex_trans16 = Vec::with_capacity(trans32.len());
     for &t in trans32 {
@@ -363,11 +308,8 @@ unsafe fn build_lexer_tables(g: &Grammar) -> Option<LexerTables> {
     Some((lex_trans16, lex_accept_loop, self_loop_masks))
 }
 
-unsafe fn build_comb_tables(
-    g: &Grammar,
-    context: Option<&ContextGrammar>,
-    ambiguity: Option<&AmbiguityGrammar>,
-) -> Option<CombTables> {
+fn build_comb_tables(owned: &OwnedGrammar) -> Option<CombTables> {
+    let g = owned.as_abi();
     let states = g.state_count as usize;
     let terms = g.terminal_count as usize;
     let nonterms = g.nonterminal_count as usize;
@@ -380,24 +322,24 @@ unsafe fn build_comb_tables(
         || g.lexer_state_count == 0
         || g.lexer_state_count >= 0x7fff
         || g.terminal_count >= 0x7fff
-        || g.parse_actions.is_null()
-        || !g.parse_actions.is_aligned()
-        || g.parse_gotos.is_null()
-        || !g.parse_gotos.is_aligned()
     {
         return None;
     }
 
     let act_len = states.checked_mul(terms)?;
     let goto_len = states.checked_mul(nonterms)?;
-    let actions = unsafe { slice::from_raw_parts(g.parse_actions, act_len) };
-    let gotos = unsafe { slice::from_raw_parts(g.parse_gotos, goto_len) };
-    let scopes = match context {
-        Some(c) if !c.scope_actions.is_null() && c.scope_actions.is_aligned() => {
-            let slice = unsafe { slice::from_raw_parts(c.scope_actions, act_len) };
+    let actions = owned.parse_actions();
+    let gotos = owned.parse_gotos();
+    if actions.len() != act_len || gotos.len() != goto_len {
+        return None;
+    }
+    let scopes = match owned.scope_actions() {
+        Some(slice) => {
+            if slice.len() != act_len {
+                return None;
+            }
             slice.iter().any(|&s| s != 0).then_some(slice)
         }
-        Some(_) => return None,
         None => None,
     };
     let max_states = if scopes.is_some() { 0x3000 } else { 0x4000 };
@@ -405,17 +347,16 @@ unsafe fn build_comb_tables(
         return None;
     }
     let conflicts = if matches!(g.abi_version, AMBIGUITY_ABI_VERSION | PREFIX_ABI_VERSION) {
-        let ambig = ambiguity?;
-        if ambig.conflict_count >= 0x0fff {
+        let conflict_count = owned.conflict_count();
+        if conflict_count >= 0x0fff {
             return None;
         }
-        if ambig.conflict_count > 0 {
-            if ambig.conflict_lookup.is_null() || !ambig.conflict_lookup.is_aligned() {
+        if conflict_count > 0 {
+            let lookup = owned.conflict_lookup()?;
+            if lookup.len() != act_len {
                 return None;
             }
-            Some((ambig.conflict_count, unsafe {
-                slice::from_raw_parts(ambig.conflict_lookup, act_len)
-            }))
+            Some((conflict_count, lookup))
         } else {
             None
         }
@@ -746,14 +687,13 @@ fn encode_comb_blob(
 }
 
 fn validate_comb_tables(
-    g: &Grammar,
-    context: Option<&ContextGrammar>,
-    ambiguity: Option<&AmbiguityGrammar>,
+    owned: &OwnedGrammar,
     act_meta: &[u64],
     act_comb: &[u32],
     goto_meta: &[u64],
     goto_comb: &[u32],
 ) -> bool {
+    let g = owned.as_abi();
     let states = g.state_count as usize;
     let terms = g.terminal_count as usize;
     let nonterms = g.nonterminal_count as usize;
@@ -789,12 +729,14 @@ fn validate_comb_tables(
         }
     }
     let has_scope_table = g.abi_version >= ironoak_abi::CONTEXT_ABI_VERSION
-        && context.is_some_and(|c| !c.scope_actions.is_null() && c.scope_actions.is_aligned());
+        && owned
+            .scope_actions()
+            .is_some_and(|s| s.len() == states.saturating_mul(terms));
     let conflict_count = if matches!(g.abi_version, AMBIGUITY_ABI_VERSION | PREFIX_ABI_VERSION) {
-        let Some(ambig) = ambiguity else {
+        if owned.as_ambiguity_abi().is_none() {
             return false;
-        };
-        ambig.conflict_count
+        }
+        owned.conflict_count()
     } else {
         0
     };
