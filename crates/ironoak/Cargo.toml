@@ -30,6 +30,7 @@ ironoak-c.workspace = true
 ironoak-sql.workspace = true
 ironoak-html.workspace = true
 ironoak-toml.workspace = true
+ironoak-hcl.workspace = true
 
 [dev-dependencies]
 ironoak-json.workspace = true
@@ -46,3 +47,4 @@ ironoak-c.workspace = true
 ironoak-sql.workspace = true
 ironoak-html.workspace = true
 ironoak-toml.workspace = true
+ironoak-hcl.workspace = true

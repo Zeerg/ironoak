@@ -31,7 +31,7 @@ fn run() -> Result<bool, Box<dyn std::error::Error>> {
         match argument.as_str() {
             "--help" | "-h" => {
                 println!(
-                    "Usage: ironoak [--language json|bash|python|rust|php|typescript|javascript|java|cpp|csharp|go|c|sql|html|toml | --grammar LIBRARY | --load-grammar FILE | --index-python] [--save-grammar FILE] [--query PATTERN] [--stats] [FILE|-]\n\
+                    "Usage: ironoak [--language json|bash|python|rust|php|typescript|javascript|java|cpp|csharp|go|c|sql|html|toml|hcl | --grammar LIBRARY | --load-grammar FILE | --index-python] [--save-grammar FILE] [--query PATTERN] [--stats] [FILE|-]\n\
                     Parse JSON by default. Read UTF-8 from FILE or standard input.\n\
                     --index-python prints declaration TSV, not a full AST or syntax validation.\n\
                     --save-grammar writes a precompiled IRONOAK1 grammar image.\n\
@@ -75,7 +75,7 @@ fn run() -> Result<bool, Box<dyn std::error::Error>> {
             "--language" => {
                 let name = arguments
                     .next()
-                    .ok_or("--language requires json, bash, python, rust, php, typescript, go, c, sql, html, or toml")?;
+                    .ok_or("--language requires json, bash, python, rust, php, typescript, go, c, sql, html, toml, or hcl")?;
                 if Language::by_name(&name).is_none() {
                     return Err(format!("unknown language: {name}").into());
                 }

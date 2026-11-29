@@ -13,6 +13,7 @@ dependencies = [
  "ironoak-csharp",
  "ironoak-go",
  "ironoak-grammar",
+ "ironoak-hcl",
  "ironoak-html",
  "ironoak-java",
  "ironoak-json",
@@ -101,6 +102,22 @@ name = "ironoak-grammar"
 version = "0.1.0"
 dependencies = [
  "ironoak-abi",
+]
+
+[[package]]
+name = "ironoak-hcl"
+version = "0.1.0"
+dependencies = [
+ "ironoak-abi",
+ "ironoak-grammar",
+]
+
+[[package]]
+name = "ironoak-hcl-extension"
+version = "0.1.0"
+dependencies = [
+ "ironoak-abi",
+ "ironoak-hcl",
 ]
 
 [[package]]

@@ -33,6 +33,11 @@ fn expanded_grammars_keep_complete_trees_after_image_round_trips() {
             "[config]\nvalue = { enabled = true, list = [1, 2] }\n",
             "value = { list = [1,,2] }\n",
         ),
+        (
+            "hcl",
+            "resource \"aws_vpc\" \"main\" {\n  cidr_block = \"10.0.0.0/16\"\n}\n",
+            "resource \"aws_vpc\" \"main\" {\n  cidr_block =\n}\n",
+        ),
     ] {
         let builtin = Language::by_name(name).unwrap();
         let image = builtin.to_bytes();

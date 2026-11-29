@@ -5,12 +5,17 @@
 //! A separate assembly structural index extracts Python declarations without an AST.
 
 mod extension;
+mod parallel;
 #[cfg(test)]
 mod prefix_tests;
 mod python_index;
 
 pub use extension::Extension;
 pub use ironoak_abi::{Edit, NODE_ERROR, NODE_HAS_ERROR, NODE_NAMED, Node};
+pub use parallel::{
+    ParallelConfig, ParallelParser, choose_workers, choose_workers_for_lengths, host_parallelism,
+    parse_polyglot_map,
+};
 pub use python_index::{
     PY_ASYNC_FUNCTION, PY_CLASS, PY_FUNCTION, PythonDeclaration, PythonIndexer,
 };
@@ -219,6 +224,7 @@ impl Language<'static> {
     builtin_precompiled!(sql, "precompiled_sql.ir2", "precompiled_sql.ft2", "SQL");
     builtin_precompiled!(html, "precompiled_html.ir2", "precompiled_html.ft2", "HTML");
     builtin_precompiled!(toml, "precompiled_toml.ir2", "precompiled_toml.ft2", "TOML");
+    builtin_precompiled!(hcl, "precompiled_hcl.ir2", "precompiled_hcl.ft2", "HCL");
 
     pub fn by_name(name: &str) -> Option<Self> {
         match name {
@@ -238,6 +244,7 @@ impl Language<'static> {
             "sql" => Some(Self::sql()),
             "html" => Some(Self::html()),
             "toml" => Some(Self::toml()),
+            "hcl" => Some(Self::hcl()),
             _ => None,
         }
     }
@@ -284,6 +291,10 @@ impl PrecompiledGrammar {
 }
 
 impl<'g> Language<'g> {
+    pub(crate) fn grammar_key(&self) -> usize {
+        self.grammar as *const abi::Grammar as usize
+    }
+
     pub fn from_grammar(grammar: &'g ironoak_grammar::OwnedGrammar) -> Result<Self, Error> {
         // OwnedGrammar keeps all table allocations alive and immutable.
         unsafe {
@@ -926,7 +937,7 @@ unsafe fn table<'a, T>(ptr: *const T, rows: u32, columns: u32) -> Result<&'a [T]
     Ok(unsafe { slice::from_raw_parts(ptr, len) })
 }
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Limits {
     pub nodes: u32,
     pub stack: u32,

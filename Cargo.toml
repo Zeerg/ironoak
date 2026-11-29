@@ -28,6 +28,8 @@ members = [
     "grammars/html/extension",
     "grammars/toml",
     "grammars/toml/extension",
+    "grammars/hcl",
+    "grammars/hcl/extension",
 ]
 resolver = "2"
 
@@ -56,6 +58,7 @@ ironoak-c = { version = "0.1.0", path = "grammars/c" }
 ironoak-sql = { version = "0.1.0", path = "grammars/sql" }
 ironoak-html = { version = "0.1.0", path = "grammars/html" }
 ironoak-toml = { version = "0.1.0", path = "grammars/toml" }
+ironoak-hcl = { version = "0.1.0", path = "grammars/hcl" }
 
 [profile.dev.build-override]
 opt-level = 3

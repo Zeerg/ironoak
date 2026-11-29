@@ -7,7 +7,13 @@ pub fn assert_tree(tree: &Tree<'_>) {
     let root = tree.root();
     assert!(matches!(
         root.kind(),
-        "document" | "source_file" | "module" | "program" | "translation_unit" | "compilation_unit"
+        "document"
+            | "source_file"
+            | "config_file"
+            | "module"
+            | "program"
+            | "translation_unit"
+            | "compilation_unit"
     ));
     assert_eq!(root.byte_range(), 0..tree.source().len());
     assert!(root.parent().is_none());

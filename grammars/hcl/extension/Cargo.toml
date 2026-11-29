@@ -1,0 +1,13 @@
+[package]
+name = "ironoak-hcl-extension"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+ironoak-abi.workspace = true
+ironoak-hcl.workspace = true

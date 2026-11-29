@@ -9,8 +9,7 @@
 </p>
 
 <p align="center">
-  <strong>A zero-dependency AArch64 and x86_64 assembly AST engine</strong><br />
-  Built as the high-throughput parsing core for a polyglot AI-agent code-graph indexer and next-generation SAST.
+  <strong>A zero-dependency AArch64 and x86_64 assembly AST engine</strong>
 </p>
 
 ---
@@ -21,22 +20,22 @@ Ironoak compiles byte-regex lexers and deterministic canonical LR(1) grammars in
 
 ### Why Ironoak?
 - **Pure assembly runtime:** Fixed-capacity, allocation-free execution across macOS, Linux, and Windows (`aarch64` and `x86_64`), designed to reuse a single parser arena across tens of thousands of files with zero heap churn.
-- **16 built-in language modes, millisecond cold boot:** All built-in grammars are precompiled at build time into RLE-compressed `IRONOAK2` images and embedded directly in the binary—eliminating startup grammar compilation.
+- **17 built-in language modes, millisecond cold boot:** All built-in grammars are precompiled at build time into RLE-compressed `IRONOAK2` images and embedded directly in the binary—eliminating startup grammar compilation.
 - **Polyglot from day one:** Covers systems, web, backend, shell, database, markup, and config languages in one static binary—enabling cross-language code graphs and secondary sink parsing (e.g. parsing embedded SQL, Bash, or HTML inside application code).
-- **Structural queries & fast navigation:** Includes a flat contiguous `Tree` / `NodeRef` / `TreeCursor` API, structural S-expression `Query` matching, incremental `PrefixSnapshot` reparsing, and a dedicated assembly `PythonIndexer`.
+- **Structural queries, parallel batch parsing & fast navigation:** Includes a flat contiguous `Tree` / `NodeRef` / `TreeCursor` API, structural S-expression `Query` matching, incremental `PrefixSnapshot` reparsing, host-adaptive multi-core `ParallelParser` / `parse_polyglot_map` scheduling, and a dedicated assembly `PythonIndexer`.
 - **Zero third-party dependencies:** The core engine workspace depends only on the Rust standard library and a system assembler (`clang`).
 
 ## Roadmap
 
 Ironoak is built in three layers:
 
-1. **Assembly Parsing Core *(built)*** — Hand-written AArch64 + x86_64 runtime, 16 precompiled languages, ABI v1–v5 (lexer modes, lexical scope bindings, bounded disambiguation, incremental prefix resume), structural `Query` API, and dynamic `.dylib`/`.so`/`.dll` grammar extensions.
+1. **Assembly Parsing Core *(built)*** — Hand-written AArch64 + x86_64 runtime, 17 precompiled languages, ABI v1–v5 (lexer modes, lexical scope bindings, bounded disambiguation, incremental prefix resume), structural `Query` API, host-adaptive `ParallelParser`, and dynamic `.dylib`/`.so`/`.dll` grammar extensions.
 2. **Agent Code-Graph Indexer *(next)*** — Parallel, file-level incremental repo indexer lowering Ironoak CSTs into a unified symbol, import, reference, and call graph so AI coding agents can query definitions, callers, callees, and diff impact in milliseconds instead of grepping raw files.
 3. **Polyglot SAST Foundation *(planned)*** — Control-flow graphs, def-use chains, constant propagation, inter-procedural taint tracking (`source → sanitizer → sink`), polyglot SQL/Bash/HTML sink inspection, declarative rules, and SARIF reporting.
 
 ## Supported Languages
 
-All 16 built-in language modes are validated against a pinned 30,160-file golden dataset and upstream Tree-sitter corpora in CI:
+All 17 built-in language modes are compiled at build time into embedded `IRONOAK2` images (with 16 upstream language modes additionally validated against a pinned 30,160-file golden dataset and Tree-sitter corpora in CI):
 
 | Language | CLI / API Key | Grammar Crate & Docs |
 | :--- | :--- | :--- |
@@ -45,6 +44,7 @@ All 16 built-in language modes are validated against a pinned 30,160-file golden
 | C++ | `cpp` | [grammars/cpp](grammars/cpp/README.md) |
 | C# | `csharp` | [grammars/csharp](grammars/csharp/README.md) |
 | Go | `go` | [grammars/go](grammars/go/README.md) |
+| HCL | `hcl` | [grammars/hcl](grammars/hcl/README.md) |
 | HTML | `html` | [grammars/html](grammars/html/README.md) |
 | Java | `java` | [grammars/java](grammars/java/README.md) |
 | JavaScript | `javascript` | [grammars/typescript](grammars/typescript/README.md) |
@@ -142,8 +142,8 @@ Source UTF-8 bytes
        ▼
 ┌──────────────────────────────────────────────────────────┐
 │  Safe Rust Host (crates/ironoak)                         │
-│  • Embedded IRONOAK2 Precompiled Tables (16 languages)   │
-│  • Tree / NodeRef / TreeCursor / Query API               │
+│  • Embedded IRONOAK2 Precompiled Tables (17 languages)   │
+│  • Tree / NodeRef / TreeCursor / Query / ParallelParser  │
 │  • Dynamic Extension Loader & PythonIndexer              │
 └──────────────────────────────────────────────────────────┘
 ```
@@ -156,7 +156,7 @@ Source UTF-8 bytes
 | `crates/grammar` | Byte-regex NFA/DFA + LR(1) table compiler and `IRONOAK1`/`IRONOAK2` serializer |
 | `crates/ironoak/asm` | AArch64 and x86_64 assembly runtimes (`aarch64.S`, `x86_64.S`, `python_index*.S`) |
 | `crates/ironoak/src` | Safe Rust host, buffer management, `Tree`/`Query` API, extension loader, and CLI |
-| `grammars/*` | 14 language grammar crates, corpora, docs, and `extension/` `cdylib` crates |
+| `grammars/*` | 15 language grammar crates, corpora, docs, and `extension/` `cdylib` crates |
 | `include/ironoak.h` | C header matching `crates/abi` |
 | `dataset/` | Pinned 30,160-file golden corpus and frozen coverage baselines |
 | `tools/` | Dataset verification, Tree-sitter parity harness, and isolated benchmark suite |

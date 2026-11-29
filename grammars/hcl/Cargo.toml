@@ -1,0 +1,13 @@
+[package]
+name = "ironoak-hcl"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "HCL 2.0 (HashiCorp Configuration Language) grammar tables for the Ironoak assembly AST engine"
+repository.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[dependencies]
+ironoak-abi.workspace = true
+ironoak-grammar.workspace = true
