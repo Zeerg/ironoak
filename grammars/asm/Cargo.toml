@@ -1,0 +1,13 @@
+[package]
+name = "ironoak-asm"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Unified GNU/Clang/LLVM assembly (AArch64, x86_64 Intel/AT&T, ARM, RISC-V, CPP) grammar tables for the Ironoak assembly AST engine"
+repository.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[dependencies]
+ironoak-abi.workspace = true
+ironoak-grammar.workspace = true

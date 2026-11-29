@@ -4,7 +4,7 @@ This document is the authoritative guide for AI coding agents and contributors w
 
 ## 1. What Ironoak Is
 
-Ironoak is a **zero-dependency, hand-written assembly AST engine** (AArch64 and x86_64) with Rust grammar compilation and host bindings. It ships **17 built-in language modes** across 15 grammar crates, precompiled at build time for millisecond cold boot.
+Ironoak is a **zero-dependency, hand-written assembly AST engine** (AArch64 and x86_64) with Rust grammar compilation and host bindings. It ships **18 built-in language modes** across 16 grammar crates, precompiled at build time for millisecond cold boot.
 
 ### Product Direction
 Ironoak is the parsing foundation for two primary systems:
@@ -61,10 +61,10 @@ Violating any of these will break CI or core design guarantees:
 | v4 | `AMBIGUITY_ABI_VERSION = 4` | Bounded lookahead/ambiguity disambiguation state |
 | v5 | `PREFIX_ABI_VERSION = 5` | 640-byte `PrefixSnapshot` incremental resume (including Python indentation layout state & mode frame 0) + NEON/SSE2 `ironoak_invalidate` |
 
-### Supported Languages (17 Built-In Modes)
+### Supported Languages (18 Built-In Modes)
 | Category | `Language::by_name` Keys |
 | :--- | :--- |
-| Systems | `c`, `cpp`, `rust`, `go` |
+| Systems | `asm`, `c`, `cpp`, `rust`, `go` |
 | Backend / Web | `python`, `typescript`, `javascript`, `php`, `php_only`, `java`, `csharp` |
 | Shell / Query / Markup / Config | `bash`, `sql`, `html`, `json`, `toml`, `hcl` |
 

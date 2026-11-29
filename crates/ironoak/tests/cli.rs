@@ -163,6 +163,11 @@ fn go_c_sql_html_and_toml_language_selection() {
         "resource \"aws_vpc\" \"main\" {\n  cidr_block = \"10.0.0.0/16\"\n}\n",
         "resource \"aws_vpc\" \"main\" {\n  cidr_block =\n}\n",
     );
+    assert_language_selection(
+        "asm",
+        ".text\nmain:\n    mov x0, #0\n    ret\n",
+        "main:\n    mov x0, [sp\n",
+    );
 }
 
 #[test]

@@ -38,6 +38,11 @@ fn expanded_grammars_keep_complete_trees_after_image_round_trips() {
             "resource \"aws_vpc\" \"main\" {\n  cidr_block = \"10.0.0.0/16\"\n}\n",
             "resource \"aws_vpc\" \"main\" {\n  cidr_block =\n}\n",
         ),
+        (
+            "asm",
+            ".text\nmain:\n    stp x29, x30, [sp, #-16]!\n    ret\n",
+            "main:\n    mov x0, [sp\n",
+        ),
     ] {
         let builtin = Language::by_name(name).unwrap();
         let image = builtin.to_bytes();

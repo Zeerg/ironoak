@@ -318,7 +318,7 @@ macro_rules! builtin_precompiled {
 }
 
 impl Language<'static> {
-    /// All 17 built-in language names accepted by [`Language::by_name`].
+    /// All 18 built-in language names accepted by [`Language::by_name`].
     pub const ALL_NAMES: &'static [&'static str] = &[
         "json",
         "bash",
@@ -337,6 +337,7 @@ impl Language<'static> {
         "html",
         "toml",
         "hcl",
+        "asm",
     ];
 
     builtin_precompiled!(java, "precompiled_java.ir2", "precompiled_java.ft2", "Java");
@@ -381,6 +382,12 @@ impl Language<'static> {
     builtin_precompiled!(html, "precompiled_html.ir2", "precompiled_html.ft2", "HTML");
     builtin_precompiled!(toml, "precompiled_toml.ir2", "precompiled_toml.ft2", "TOML");
     builtin_precompiled!(hcl, "precompiled_hcl.ir2", "precompiled_hcl.ft2", "HCL");
+    builtin_precompiled!(
+        asm,
+        "precompiled_asm.ir2",
+        "precompiled_asm.ft2",
+        "Assembly"
+    );
 
     pub fn by_name(name: &str) -> Option<Self> {
         match name {
@@ -401,6 +408,7 @@ impl Language<'static> {
             "html" => Some(Self::html()),
             "toml" => Some(Self::toml()),
             "hcl" => Some(Self::hcl()),
+            "asm" => Some(Self::asm()),
             _ => None,
         }
     }

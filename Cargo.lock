@@ -7,6 +7,7 @@ name = "ironoak"
 version = "0.1.0"
 dependencies = [
  "ironoak-abi",
+ "ironoak-asm",
  "ironoak-bash",
  "ironoak-c",
  "ironoak-cpp",
@@ -28,6 +29,22 @@ dependencies = [
 [[package]]
 name = "ironoak-abi"
 version = "0.1.0"
+
+[[package]]
+name = "ironoak-asm"
+version = "0.1.0"
+dependencies = [
+ "ironoak-abi",
+ "ironoak-grammar",
+]
+
+[[package]]
+name = "ironoak-asm-extension"
+version = "0.1.0"
+dependencies = [
+ "ironoak-abi",
+ "ironoak-asm",
+]
 
 [[package]]
 name = "ironoak-bash"

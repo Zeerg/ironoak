@@ -20,7 +20,7 @@ Ironoak compiles byte-regex lexers and deterministic canonical LR(1) grammars in
 
 ### Why Ironoak?
 - **Pure assembly runtime:** Fixed-capacity, allocation-free execution across macOS, Linux, and Windows (`aarch64` and `x86_64`), designed to reuse a single parser arena across tens of thousands of files with zero heap churn.
-- **17 built-in language modes, millisecond cold boot:** All built-in grammars are precompiled at build time into RLE-compressed `IRONOAK2` images and embedded directly in the binary—eliminating startup grammar compilation.
+- **18 built-in language modes, millisecond cold boot:** All built-in grammars are precompiled at build time into RLE-compressed `IRONOAK2` images and embedded directly in the binary—eliminating startup grammar compilation.
 - **Polyglot from day one:** Covers systems, web, backend, shell, database, markup, and config languages in one static binary—enabling cross-language code graphs and secondary sink parsing (e.g. parsing embedded SQL, Bash, or HTML inside application code).
 - **Structural queries, parallel batch parsing & fast navigation:** Includes a flat contiguous `Tree` / `NodeRef` / `TreeCursor` API, structural S-expression `Query` matching, incremental `PrefixSnapshot` reparsing, host-adaptive multi-core `ParallelParser` / `parse_polyglot_map` scheduling, and a dedicated assembly `PythonIndexer`.
 - **Zero third-party dependencies:** The core engine workspace depends only on the Rust standard library and a system assembler (`clang`).
@@ -29,16 +29,17 @@ Ironoak compiles byte-regex lexers and deterministic canonical LR(1) grammars in
 
 Ironoak is built in three layers:
 
-1. **Assembly Parsing Core *(built)*** — Hand-written AArch64 + x86_64 runtime, 17 precompiled languages, ABI v1–v5 (lexer modes, lexical scope bindings, bounded disambiguation, incremental prefix resume), structural `Query` API, host-adaptive `ParallelParser`, and dynamic `.dylib`/`.so`/`.dll` grammar extensions.
+1. **Assembly Parsing Core *(built)*** — Hand-written AArch64 + x86_64 runtime, 18 precompiled languages, ABI v1–v5 (lexer modes, lexical scope bindings, bounded disambiguation, incremental prefix resume), structural `Query` API, host-adaptive `ParallelParser`, and dynamic `.dylib`/`.so`/`.dll` grammar extensions.
 2. **Agent Code-Graph Indexer *(next)*** — Parallel, file-level incremental repo indexer lowering Ironoak CSTs into a unified symbol, import, reference, and call graph so AI coding agents can query definitions, callers, callees, and diff impact in milliseconds instead of grepping raw files.
 3. **Polyglot SAST Foundation *(planned)*** — Control-flow graphs, def-use chains, constant propagation, inter-procedural taint tracking (`source → sanitizer → sink`), polyglot SQL/Bash/HTML sink inspection, declarative rules, and SARIF reporting.
 
 ## Supported Languages
 
-All 17 built-in language modes are compiled at build time into embedded `IRONOAK2` images (with 16 upstream language modes additionally validated against a pinned 30,160-file golden dataset and Tree-sitter corpora in CI):
+All 18 built-in language modes are compiled at build time into embedded `IRONOAK2` images (with 16 upstream language modes additionally validated against a pinned 30,160-file golden dataset and Tree-sitter corpora in CI):
 
 | Language | CLI / API Key | Grammar Crate & Docs |
 | :--- | :--- | :--- |
+| Assembly (GAS/LLVM) | `asm` | [grammars/asm](grammars/asm/README.md) |
 | Bash | `bash` | [grammars/bash](grammars/bash/README.md) |
 | C | `c` | [grammars/c](grammars/c/README.md) |
 | C++ | `cpp` | [grammars/cpp](grammars/cpp/README.md) |

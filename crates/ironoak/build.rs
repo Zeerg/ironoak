@@ -190,6 +190,7 @@ fn precompile_grammars(out: &std::path::Path) {
         ("html", ironoak_html::tables),
         ("toml", ironoak_toml::tables),
         ("hcl", ironoak_hcl::tables),
+        ("asm", ironoak_asm::tables),
         ("json", ironoak_json::tables),
     ];
 
