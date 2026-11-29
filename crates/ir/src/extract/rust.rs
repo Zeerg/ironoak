@@ -1,0 +1,644 @@
+//! Deep Rust CST -> Unified Semantic IR extractor.
+
+use ironoak::NodeRef;
+
+use super::{
+    ExtractCtx, child_of_kind, collect_args_from_list, collect_identifiers, extract_literal,
+    find_first, flatten_spine, is_list_spine, is_string_kind,
+};
+use crate::model::{
+    BindingKind, ImportKind, ImportedName, ScopeKind, SymbolKind, SymbolModifiers, Visibility,
+};
+
+pub(crate) fn extract<'t, 'g>(ctx: &mut ExtractCtx<'t, 'g>, node: NodeRef<'t, 'g>) {
+    walk(ctx, node, &[]);
+}
+
+fn walk<'t, 'g>(ctx: &mut ExtractCtx<'t, 'g>, node: NodeRef<'t, 'g>, pending_attrs: &[String]) {
+    let kind = node.kind();
+
+    if is_string_kind(kind) {
+        ctx.emit_string(node);
+        return;
+    }
+    if is_list_spine(kind) {
+        for child in flatten_spine(node) {
+            walk(ctx, child, &[]);
+        }
+        return;
+    }
+
+    match kind {
+        "item" => {
+            let attrs = extract_attributes(ctx, node);
+            for child in node.children() {
+                if child.kind() != "outer_attributes" {
+                    walk(ctx, child, &attrs);
+                }
+            }
+            return;
+        }
+        "use_item" => {
+            extract_use(ctx, node);
+            return;
+        }
+        "function_item" | "block_function_item" | "trait_method" | "const_function" => {
+            extract_function(ctx, node, pending_attrs);
+            return;
+        }
+        "struct_item" | "tuple_struct_item" | "unit_struct_item" => {
+            extract_type_decl(ctx, node, SymbolKind::Struct, pending_attrs);
+            return;
+        }
+        "enum_item" => {
+            extract_type_decl(ctx, node, SymbolKind::Enum, pending_attrs);
+            return;
+        }
+        "trait_item" => {
+            extract_type_decl(ctx, node, SymbolKind::Trait, pending_attrs);
+            return;
+        }
+        "impl_item" => {
+            extract_impl(ctx, node, pending_attrs);
+            return;
+        }
+        "mod_item" | "module_item" => {
+            extract_mod(ctx, node, pending_attrs);
+            return;
+        }
+        "type_alias" => {
+            extract_simple_item(ctx, node, SymbolKind::TypeAlias, pending_attrs);
+            return;
+        }
+        "const_item" | "static_item" => {
+            extract_simple_item(ctx, node, SymbolKind::Constant, pending_attrs);
+            return;
+        }
+        "macro_definition" => {
+            extract_simple_item(ctx, node, SymbolKind::Macro, pending_attrs);
+            return;
+        }
+        "unsafe_block_expression" => {
+            ctx.unsafe_depth += 1;
+            for child in node.children() {
+                walk(ctx, child, &[]);
+            }
+            ctx.unsafe_depth -= 1;
+            return;
+        }
+        "let_statement" => {
+            extract_let(ctx, node);
+            return;
+        }
+        "assignment_expression" | "statement_assignment_expression" => {
+            if extract_assignment(ctx, node) {
+                return;
+            }
+        }
+        "postfix_expression" | "statement_postfix_expression" | "condition_postfix_expression" => {
+            if extract_call_if_present(ctx, node) {
+                return;
+            }
+        }
+        "macro_invocation" => {
+            extract_macro_call(ctx, node);
+            return;
+        }
+        _ => {}
+    }
+
+    for child in node.children() {
+        walk(ctx, child, &[]);
+    }
+}
+
+fn extract_attributes<'t, 'g>(ctx: &ExtractCtx<'t, 'g>, item: NodeRef<'t, 'g>) -> Vec<String> {
+    let mut attrs = Vec::new();
+    let Some(outer) = child_of_kind(item, "outer_attributes") else {
+        return attrs;
+    };
+    let text = ctx.text(outer).trim();
+    if text.is_empty() {
+        return attrs;
+    }
+    // Split contiguous `#[...]` attribute blocks.
+    let mut depth = 0usize;
+    let mut start = None;
+    for (i, ch) in text.char_indices() {
+        match ch {
+            '#' if depth == 0 && text[i..].starts_with("#[") => {
+                start = Some(i);
+            }
+            '[' if start.is_some() => depth += 1,
+            ']' if depth > 0 => {
+                depth -= 1;
+                if depth == 0
+                    && let Some(s) = start.take()
+                {
+                    attrs.push(text[s..=i].to_string());
+                }
+            }
+            _ => {}
+        }
+    }
+    attrs
+}
+
+fn rust_visibility<'t, 'g>(ctx: &ExtractCtx<'t, 'g>, node: NodeRef<'t, 'g>) -> Visibility {
+    let Some(vis) =
+        child_of_kind(node, "visibility").or_else(|| child_of_kind(node, "pub_visibility"))
+    else {
+        return Visibility::Private;
+    };
+    let text = ctx.text(vis).trim();
+    if text.is_empty() {
+        Visibility::Private
+    } else if text == "pub" {
+        Visibility::Public
+    } else {
+        Visibility::Internal
+    }
+}
+
+fn rust_modifiers<'t, 'g>(
+    ctx: &ExtractCtx<'t, 'g>,
+    node: NodeRef<'t, 'g>,
+    attrs: &[String],
+) -> SymbolModifiers {
+    let mut mods = SymbolModifiers::NONE;
+    for child in node.children() {
+        match child.kind() {
+            "keyword_async" => mods.insert(SymbolModifiers::ASYNC),
+            "keyword_unsafe" => mods.insert(SymbolModifiers::UNSAFE),
+            "keyword_const" => mods.insert(SymbolModifiers::CONST),
+            "keyword_static" => mods.insert(SymbolModifiers::STATIC),
+            "keyword_extern" => mods.insert(SymbolModifiers::EXTERN),
+            _ => {
+                let t = ctx.text(child);
+                if child.kind() == "function_qualifiers" {
+                    if t.contains("async") {
+                        mods.insert(SymbolModifiers::ASYNC);
+                    }
+                    if t.contains("unsafe") {
+                        mods.insert(SymbolModifiers::UNSAFE);
+                    }
+                    if t.contains("const") {
+                        mods.insert(SymbolModifiers::CONST);
+                    }
+                    if t.contains("extern") {
+                        mods.insert(SymbolModifiers::EXTERN);
+                    }
+                }
+            }
+        }
+    }
+    if attrs.iter().any(|a| a.contains("test")) {
+        mods.insert(SymbolModifiers::TEST);
+    }
+    if attrs
+        .iter()
+        .any(|a| a.contains("no_mangle") || a.contains("export_name"))
+    {
+        mods.insert(SymbolModifiers::EXPORTED);
+    }
+    if rust_visibility(ctx, node) == Visibility::Public {
+        mods.insert(SymbolModifiers::EXPORTED);
+    }
+    mods
+}
+
+fn extract_use<'t, 'g>(ctx: &mut ExtractCtx<'t, 'g>, node: NodeRef<'t, 'g>) {
+    let raw = ctx.text(node);
+    let cleaned = raw
+        .trim()
+        .trim_start_matches("pub(crate)")
+        .trim_start_matches("pub(super)")
+        .trim_start_matches("pub")
+        .trim()
+        .trim_start_matches("use")
+        .trim()
+        .trim_end_matches(';')
+        .trim();
+    if cleaned.is_empty() {
+        return;
+    }
+    let is_wildcard = cleaned.ends_with("::*") || cleaned == "*";
+    let leaf = cleaned
+        .rsplit("::")
+        .next()
+        .unwrap_or(cleaned)
+        .trim()
+        .to_string();
+    ctx.emit_import(
+        ImportKind::Use,
+        cleaned.to_string(),
+        vec![ImportedName {
+            name: leaf,
+            alias: None,
+            is_wildcard,
+        }],
+        ctx.span(node),
+    );
+}
+
+fn extract_function<'t, 'g>(ctx: &mut ExtractCtx<'t, 'g>, node: NodeRef<'t, 'g>, attrs: &[String]) {
+    let Some(name_node) = find_ident_child(node) else {
+        return;
+    };
+    let name = ctx.text(name_node).trim().to_string();
+    let vis = rust_visibility(ctx, node);
+    let mods = rust_modifiers(ctx, node, attrs);
+    let is_method = ctx
+        .current_symbol()
+        .and_then(|id| ctx.ir.symbol(id))
+        .is_some_and(|s| matches!(s.kind, SymbolKind::Impl | SymbolKind::Trait));
+    let kind = if is_method {
+        SymbolKind::Method
+    } else {
+        SymbolKind::Function
+    };
+
+    let mut params = Vec::new();
+    let mut param_nodes = Vec::new();
+    if let Some(params_node) = find_first(node, |n| n.kind() == "parameters") {
+        collect_rust_params(ctx, params_node, &mut params, &mut param_nodes);
+    }
+    let return_type = find_first(node, |n| n.kind() == "optional_return_type").and_then(|r| {
+        let t = ctx.text(r).trim().trim_start_matches("->").trim();
+        (!t.is_empty()).then(|| t.to_string())
+    });
+
+    let sym_id = ctx.emit_symbol(
+        kind,
+        name.clone(),
+        vis,
+        mods,
+        ctx.span(node),
+        ctx.span(name_node),
+        params,
+        return_type,
+        attrs.to_vec(),
+    );
+
+    ctx.push_symbol_context(sym_id, name);
+    ctx.push_scope(ScopeKind::Function, Some(sym_id), ctx.span(node));
+
+    for (pname, pspan) in param_nodes {
+        ctx.emit_binding(
+            pname,
+            BindingKind::Param,
+            String::new(),
+            Vec::new(),
+            None,
+            None,
+            pspan,
+        );
+    }
+
+    if let Some(body) = find_first(node, |n| n.kind() == "block") {
+        let was_unsafe = mods.contains(SymbolModifiers::UNSAFE);
+        if was_unsafe {
+            ctx.unsafe_depth += 1;
+        }
+        walk(ctx, body, &[]);
+        if was_unsafe {
+            ctx.unsafe_depth -= 1;
+        }
+        ctx.build_function_cfg(sym_id, body);
+    }
+
+    ctx.pop_scope();
+    ctx.pop_symbol_context();
+}
+
+fn collect_rust_params<'t, 'g>(
+    ctx: &ExtractCtx<'t, 'g>,
+    params_node: NodeRef<'t, 'g>,
+    names: &mut Vec<String>,
+    spans: &mut Vec<(String, crate::model::Span)>,
+) {
+    let mut stack = vec![params_node];
+    while let Some(cur) = stack.pop() {
+        match cur.kind() {
+            "parameter" => {
+                let text = ctx.text(cur).trim();
+                if text.contains("self") && !text.contains(':') {
+                    names.push(text.to_string());
+                    spans.push(("self".to_string(), ctx.span(cur)));
+                } else if let Some(id_node) = find_first(cur, |n| n.kind() == "identifier") {
+                    let pname = ctx.text(id_node).trim().to_string();
+                    names.push(pname.clone());
+                    spans.push((pname, ctx.span(id_node)));
+                }
+                continue;
+            }
+            "self_parameter" => {
+                let text = ctx.text(cur).trim().to_string();
+                names.push(text);
+                spans.push(("self".to_string(), ctx.span(cur)));
+                continue;
+            }
+            _ => {}
+        }
+        let mut kids: Vec<_> = cur.children().collect();
+        kids.reverse();
+        stack.extend(kids);
+    }
+}
+
+fn extract_type_decl<'t, 'g>(
+    ctx: &mut ExtractCtx<'t, 'g>,
+    node: NodeRef<'t, 'g>,
+    kind: SymbolKind,
+    attrs: &[String],
+) {
+    let Some(name_node) = find_ident_child(node) else {
+        return;
+    };
+    let name = ctx.text(name_node).trim().to_string();
+    let vis = rust_visibility(ctx, node);
+    let mods = rust_modifiers(ctx, node, attrs);
+    let sym_id = ctx.emit_symbol(
+        kind,
+        name.clone(),
+        vis,
+        mods,
+        ctx.span(node),
+        ctx.span(name_node),
+        Vec::new(),
+        None,
+        attrs.to_vec(),
+    );
+    ctx.push_symbol_context(sym_id, name);
+    ctx.push_scope(ScopeKind::Type, Some(sym_id), ctx.span(node));
+    for child in node.children() {
+        if child.kind() == "field"
+            && let Some(fid) = find_ident_child(child)
+        {
+            ctx.emit_symbol(
+                SymbolKind::Field,
+                ctx.text(fid).trim().to_string(),
+                rust_visibility(ctx, child),
+                SymbolModifiers::NONE,
+                ctx.span(child),
+                ctx.span(fid),
+                Vec::new(),
+                None,
+                Vec::new(),
+            );
+        } else {
+            walk(ctx, child, &[]);
+        }
+    }
+    ctx.pop_scope();
+    ctx.pop_symbol_context();
+}
+
+fn extract_impl<'t, 'g>(ctx: &mut ExtractCtx<'t, 'g>, node: NodeRef<'t, 'g>, attrs: &[String]) {
+    // Pick the target type name (last type_path before `{` or `where`).
+    let mut target_node = None;
+    for child in node.children() {
+        if matches!(
+            child.kind(),
+            "type" | "unqualified_type" | "type_no_bounds" | "type_path"
+        ) {
+            target_node = Some(child);
+        }
+    }
+    let Some(t_node) = target_node else {
+        for child in node.children() {
+            walk(ctx, child, &[]);
+        }
+        return;
+    };
+    let raw_name = ctx.text(t_node).trim();
+    let clean_name = raw_name
+        .split('<')
+        .next()
+        .unwrap_or(raw_name)
+        .trim()
+        .to_string();
+    let mods = rust_modifiers(ctx, node, attrs);
+    let sym_id = ctx.emit_symbol(
+        SymbolKind::Impl,
+        clean_name.clone(),
+        Visibility::Unknown,
+        mods,
+        ctx.span(node),
+        ctx.span(t_node),
+        Vec::new(),
+        None,
+        attrs.to_vec(),
+    );
+    ctx.push_symbol_context(sym_id, clean_name);
+    ctx.push_scope(ScopeKind::Type, Some(sym_id), ctx.span(node));
+    for child in node.children() {
+        walk(ctx, child, &[]);
+    }
+    ctx.pop_scope();
+    ctx.pop_symbol_context();
+}
+
+fn extract_mod<'t, 'g>(ctx: &mut ExtractCtx<'t, 'g>, node: NodeRef<'t, 'g>, attrs: &[String]) {
+    let Some(name_node) = find_ident_child(node) else {
+        return;
+    };
+    let name = ctx.text(name_node).trim().to_string();
+    let vis = rust_visibility(ctx, node);
+    let mods = rust_modifiers(ctx, node, attrs);
+    let sym_id = ctx.emit_symbol(
+        SymbolKind::Module,
+        name.clone(),
+        vis,
+        mods,
+        ctx.span(node),
+        ctx.span(name_node),
+        Vec::new(),
+        None,
+        attrs.to_vec(),
+    );
+    ctx.push_symbol_context(sym_id, name);
+    ctx.push_scope(ScopeKind::Module, Some(sym_id), ctx.span(node));
+    for child in node.children() {
+        walk(ctx, child, &[]);
+    }
+    ctx.pop_scope();
+    ctx.pop_symbol_context();
+}
+
+fn extract_simple_item<'t, 'g>(
+    ctx: &mut ExtractCtx<'t, 'g>,
+    node: NodeRef<'t, 'g>,
+    kind: SymbolKind,
+    attrs: &[String],
+) {
+    let Some(name_node) = find_ident_child(node) else {
+        return;
+    };
+    let name = ctx.text(name_node).trim().to_string();
+    let vis = rust_visibility(ctx, node);
+    let mods = rust_modifiers(ctx, node, attrs);
+    ctx.emit_symbol(
+        kind,
+        name,
+        vis,
+        mods,
+        ctx.span(node),
+        ctx.span(name_node),
+        Vec::new(),
+        None,
+        attrs.to_vec(),
+    );
+    for child in node.children() {
+        walk(ctx, child, &[]);
+    }
+}
+
+fn extract_let<'t, 'g>(ctx: &mut ExtractCtx<'t, 'g>, node: NodeRef<'t, 'g>) {
+    let pat_node = child_of_kind(node, "let_pattern").or_else(|| child_of_kind(node, "pattern"));
+    let init_node = child_of_kind(node, "local_initializer");
+    // Lower initializer first so any RHS calls are already recorded.
+    if let Some(init) = init_node {
+        walk(ctx, init, &[]);
+    }
+    let Some(pat) = pat_node else {
+        return;
+    };
+    let ids = collect_identifiers(ctx, pat);
+    let Some(var_name) = ids.into_iter().find(|s| s != "mut" && s != "ref") else {
+        return;
+    };
+    let (rhs_text, rhs_ids, rhs_lit, rhs_call) = if let Some(init) = init_node {
+        let expr_node = find_first(init, |n| n.kind() == "expression").unwrap_or(init);
+        (
+            ctx.text(expr_node).trim().to_string(),
+            collect_identifiers(ctx, expr_node),
+            extract_literal(ctx, expr_node),
+            ctx.last_call_in(expr_node),
+        )
+    } else {
+        (String::new(), Vec::new(), None, None)
+    };
+    ctx.emit_binding(
+        var_name,
+        BindingKind::Local,
+        rhs_text,
+        rhs_ids,
+        rhs_lit,
+        rhs_call,
+        ctx.span(node),
+    );
+}
+
+fn extract_assignment<'t, 'g>(ctx: &mut ExtractCtx<'t, 'g>, node: NodeRef<'t, 'g>) -> bool {
+    let kids: Vec<_> = node.children().collect();
+    if kids.len() < 3 {
+        return false;
+    }
+    let op = ctx.text(kids[1]).trim();
+    if !matches!(
+        op,
+        "=" | "+=" | "-=" | "*=" | "/=" | "%=" | "&=" | "|=" | "^=" | "<<=" | ">>="
+    ) {
+        return false;
+    }
+    let lhs = kids[0];
+    let rhs = kids[2];
+    walk(ctx, lhs, &[]);
+    walk(ctx, rhs, &[]);
+    let lhs_text = ctx.text(lhs).trim();
+    let kind = if lhs_text.contains('.') {
+        BindingKind::FieldAssign
+    } else {
+        BindingKind::Assign
+    };
+    let var_name = lhs_text.trim_start_matches('*').trim().to_string();
+    if !var_name.is_empty() {
+        ctx.emit_binding(
+            var_name,
+            kind,
+            ctx.text(rhs).trim().to_string(),
+            collect_identifiers(ctx, rhs),
+            extract_literal(ctx, rhs),
+            ctx.last_call_in(rhs),
+            ctx.span(node),
+        );
+    }
+    true
+}
+
+fn extract_call_if_present<'t, 'g>(ctx: &mut ExtractCtx<'t, 'g>, node: NodeRef<'t, 'g>) -> bool {
+    let kids: Vec<_> = node.children().collect();
+    // Pattern 1: `callee(args)` -> [base, arguments]
+    if kids.len() == 2 && kids[1].kind() == "arguments" {
+        let base = kids[0];
+        let args_node = kids[1];
+        walk(ctx, base, &[]);
+        walk(ctx, args_node, &[]);
+        let callee_raw = ctx.text(base).trim();
+        let callee = strip_turbofish(callee_raw);
+        let args = collect_args_from_list(ctx, args_node, &["expression"]);
+        let is_method = callee.contains('.');
+        ctx.emit_call(callee, args, ctx.span(node), is_method);
+        return true;
+    }
+    // Pattern 2: `recv.method(args)` or `recv.method::<T>(args)` -> [recv, ".", method, (turbofish)?, arguments]
+    if kids.len() >= 4
+        && kids.last().is_some_and(|k| k.kind() == "arguments")
+        && ctx.text(kids[1]) == "."
+    {
+        let recv = kids[0];
+        let method = kids[2];
+        let args_node = *kids.last().unwrap();
+        walk(ctx, recv, &[]);
+        walk(ctx, args_node, &[]);
+        let callee = format!("{}.{}", ctx.text(recv).trim(), ctx.text(method).trim());
+        let args = collect_args_from_list(ctx, args_node, &["expression"]);
+        ctx.emit_call(callee, args, ctx.span(node), true);
+        return true;
+    }
+    false
+}
+
+fn extract_macro_call<'t, 'g>(ctx: &mut ExtractCtx<'t, 'g>, node: NodeRef<'t, 'g>) {
+    let text = ctx.text(node).trim();
+    if let Some(bang_pos) = text.find('!') {
+        let callee = format!("{}!", text[..bang_pos].trim());
+        let args = vec![crate::model::ArgExpr {
+            text: text[bang_pos + 1..].trim().to_string(),
+            span: ctx.span(node),
+            is_literal: false,
+            literal_value: None,
+            identifiers: collect_identifiers(ctx, node),
+        }];
+        ctx.emit_call(callee, args, ctx.span(node), false);
+    }
+    for child in node.children() {
+        walk(ctx, child, &[]);
+    }
+}
+
+fn strip_turbofish(s: &str) -> String {
+    if let Some(pos) = s.find("::<") {
+        s[..pos].trim().to_string()
+    } else {
+        s.to_string()
+    }
+}
+
+fn find_ident_child<'t, 'g>(node: NodeRef<'t, 'g>) -> Option<NodeRef<'t, 'g>> {
+    for child in node.children() {
+        if child.kind() == "ident_name" {
+            return find_first(child, |n| n.kind() == "identifier").or(Some(child));
+        }
+        if child.kind() == "identifier" {
+            return Some(child);
+        }
+        if child.kind() == "fn_sig_tail"
+            && let Some(found) = find_ident_child(child)
+        {
+            return Some(found);
+        }
+    }
+    None
+}

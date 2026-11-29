@@ -413,6 +413,49 @@ impl Language<'static> {
         }
     }
 
+    /// Maps a file extension (without leading dot, case-insensitive) to a built-in language key.
+    pub fn name_for_extension(ext: &str) -> Option<&'static str> {
+        let lower = ext.to_ascii_lowercase();
+        match lower.as_str() {
+            "rs" => Some("rust"),
+            "py" | "pyi" => Some("python"),
+            "ts" | "tsx" | "mts" | "cts" => Some("typescript"),
+            "js" | "jsx" | "mjs" | "cjs" => Some("javascript"),
+            "go" => Some("go"),
+            "c" | "h" => Some("c"),
+            "cc" | "cpp" | "cxx" | "hh" | "hpp" | "hxx" | "inl" => Some("cpp"),
+            "cs" => Some("csharp"),
+            "java" => Some("java"),
+            "php" | "phtml" => Some("php"),
+            "sh" | "bash" | "zsh" => Some("bash"),
+            "s" | "asm" => Some("asm"),
+            "sql" => Some("sql"),
+            "html" | "htm" => Some("html"),
+            "json" => Some("json"),
+            "toml" => Some("toml"),
+            "hcl" | "tf" | "tfvars" => Some("hcl"),
+            _ => None,
+        }
+    }
+
+    /// Resolves a built-in language from a file extension (without leading dot).
+    pub fn from_extension(ext: &str) -> Option<Self> {
+        Self::name_for_extension(ext).and_then(Self::by_name)
+    }
+
+    /// Resolves a built-in language key from a file path's extension.
+    pub fn name_for_path(path: impl AsRef<std::path::Path>) -> Option<&'static str> {
+        path.as_ref()
+            .extension()
+            .and_then(|e| e.to_str())
+            .and_then(Self::name_for_extension)
+    }
+
+    /// Resolves a built-in language from a file path's extension.
+    pub fn from_path(path: impl AsRef<std::path::Path>) -> Option<Self> {
+        Self::name_for_path(path).and_then(Self::by_name)
+    }
+
     fn builtin_by_raw_ptr(ptr: *const abi::Grammar) -> Option<Self> {
         Self::ALL_NAMES
             .iter()

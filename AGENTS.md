@@ -86,7 +86,8 @@ Violating any of these will break CI or core design guarantees:
 | `crates/ironoak/asm/` | Hand-written AArch64 & x86_64 assembly runtimes (`aarch64.S`, `x86_64.S`, `python_index*.S`) |
 | `crates/ironoak/src/` | Safe Rust host, arena/lifecycle management, `Tree`/`Query`/`TreeCursor`, extension loader, CLI |
 | `crates/ironoak/tests/` | Runtime, incremental resume, layout, ambiguity, recovery, CLI, and language parity suites |
-| `grammars/<lang>/` | 14 grammar crates (`bash`, `c`, `cpp`, `csharp`, `go`, `html`, `java`, `json`, `php`, `python`, `rust`, `sql`, `toml`, `typescript`) + per-grammar `README.md` and corpora |
+| `crates/ir` | Zero-dependency polyglot Semantic IR, per-function CFG + intra-procedural taint engine, 18-language CST→IR extractors, declarative `.ioq` Query & Rule DSL, and `ironoak-ir` CLI |
+| `grammars/<lang>/` | 16 grammar crates (`asm`, `bash`, `c`, `cpp`, `csharp`, `go`, `hcl`, `html`, `java`, `json`, `php`, `python`, `rust`, `sql`, `toml`, `typescript`) + per-grammar `README.md` and corpora |
 | `grammars/<lang>/extension/` | `cdylib` loadable extension crates (`ironoak-*-extension`) |
 | `include/ironoak.h` | C header matching `crates/abi` |
 | `docs/abi.md` | Detailed assembly ABI specification and caller obligations |

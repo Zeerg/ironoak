@@ -1,0 +1,235 @@
+//! PHP CST -> Unified Semantic IR extractor.
+
+use ironoak::NodeRef;
+
+use super::{
+    ExtractCtx, collect_args_from_list, collect_identifiers, extract_literal, find_first,
+    flatten_spine, is_list_spine, is_string_kind,
+};
+use crate::model::{
+    BindingKind, ImportKind, ImportedName, ScopeKind, SymbolKind, SymbolModifiers, Visibility,
+};
+
+pub(crate) fn extract<'t, 'g>(ctx: &mut ExtractCtx<'t, 'g>, node: NodeRef<'t, 'g>) {
+    walk(ctx, node);
+}
+
+fn walk<'t, 'g>(ctx: &mut ExtractCtx<'t, 'g>, node: NodeRef<'t, 'g>) {
+    let kind = node.kind();
+    if is_string_kind(kind) {
+        ctx.emit_string(node);
+        return;
+    }
+    if is_list_spine(kind) {
+        for child in flatten_spine(node) {
+            walk(ctx, child);
+        }
+        return;
+    }
+
+    match kind {
+        "import_declaration" => {
+            extract_use(ctx, node);
+            return;
+        }
+        "class_declaration"
+        | "interface_declaration"
+        | "trait_declaration"
+        | "enum_declaration" => {
+            extract_type(ctx, node);
+            return;
+        }
+        "function_declaration" | "method_declaration" => {
+            extract_function(ctx, node);
+            return;
+        }
+        "assignment_expression" => {
+            if extract_assignment(ctx, node) {
+                return;
+            }
+        }
+        "postfix_expression" if extract_call_if_present(ctx, node) => {
+            return;
+        }
+        _ => {}
+    }
+
+    for child in node.children() {
+        walk(ctx, child);
+    }
+}
+
+fn extract_use<'t, 'g>(ctx: &mut ExtractCtx<'t, 'g>, node: NodeRef<'t, 'g>) {
+    let raw = ctx
+        .text(node)
+        .trim()
+        .trim_start_matches("use")
+        .trim()
+        .trim_end_matches(';')
+        .trim();
+    if raw.is_empty() {
+        return;
+    }
+    let leaf = raw.rsplit('\\').next().unwrap_or(raw).to_string();
+    ctx.emit_import(
+        ImportKind::Use,
+        raw.to_string(),
+        vec![ImportedName {
+            name: leaf,
+            alias: None,
+            is_wildcard: false,
+        }],
+        ctx.span(node),
+    );
+}
+
+fn extract_type<'t, 'g>(ctx: &mut ExtractCtx<'t, 'g>, node: NodeRef<'t, 'g>) {
+    let Some(name_node) = find_first(node, |n| n.kind() == "identifier") else {
+        return;
+    };
+    let name = ctx.text(name_node).trim().to_string();
+    let sym_kind = match node.kind() {
+        "interface_declaration" => SymbolKind::Interface,
+        "trait_declaration" => SymbolKind::Trait,
+        "enum_declaration" => SymbolKind::Enum,
+        _ => SymbolKind::Class,
+    };
+    let sym_id = ctx.emit_symbol(
+        sym_kind,
+        name.clone(),
+        Visibility::Public,
+        SymbolModifiers::EXPORTED,
+        ctx.span(node),
+        ctx.span(name_node),
+        Vec::new(),
+        None,
+        Vec::new(),
+    );
+    ctx.push_symbol_context(sym_id, name);
+    ctx.push_scope(ScopeKind::Type, Some(sym_id), ctx.span(node));
+    for child in node.children() {
+        walk(ctx, child);
+    }
+    ctx.pop_scope();
+    ctx.pop_symbol_context();
+}
+
+fn extract_function<'t, 'g>(ctx: &mut ExtractCtx<'t, 'g>, node: NodeRef<'t, 'g>) {
+    let Some(name_node) = find_first(node, |n| n.kind() == "identifier") else {
+        return;
+    };
+    let name = ctx.text(name_node).trim().to_string();
+    let raw = ctx.text(node);
+    let vis = if raw.contains("private ") {
+        Visibility::Private
+    } else if raw.contains("protected ") {
+        Visibility::Protected
+    } else {
+        Visibility::Public
+    };
+    let mut mods = SymbolModifiers::NONE;
+    if vis == Visibility::Public {
+        mods.insert(SymbolModifiers::EXPORTED);
+    }
+    if raw.contains("static ") {
+        mods.insert(SymbolModifiers::STATIC);
+    }
+    let sym_kind = if node.kind() == "method_declaration" {
+        SymbolKind::Method
+    } else {
+        SymbolKind::Function
+    };
+
+    let mut params = Vec::new();
+    let mut param_nodes = Vec::new();
+    if let Some(pnode) = find_first(node, |n| n.kind() == "parameters") {
+        let mut stack = vec![pnode];
+        while let Some(cur) = stack.pop() {
+            if cur.kind() == "parameter_variable" || cur.kind() == "variable_name" {
+                let pname = ctx.text(cur).trim().to_string();
+                params.push(pname.clone());
+                param_nodes.push((pname, ctx.span(cur)));
+                continue;
+            }
+            let mut kids: Vec<_> = cur.children().collect();
+            kids.reverse();
+            stack.extend(kids);
+        }
+    }
+
+    let sym_id = ctx.emit_symbol(
+        sym_kind,
+        name.clone(),
+        vis,
+        mods,
+        ctx.span(node),
+        ctx.span(name_node),
+        params,
+        None,
+        Vec::new(),
+    );
+    ctx.push_symbol_context(sym_id, name);
+    ctx.push_scope(ScopeKind::Function, Some(sym_id), ctx.span(node));
+    for (pname, pspan) in param_nodes {
+        ctx.emit_binding(
+            pname,
+            BindingKind::Param,
+            String::new(),
+            Vec::new(),
+            None,
+            None,
+            pspan,
+        );
+    }
+    if let Some(body) = find_first(node, |n| n.kind() == "block") {
+        walk(ctx, body);
+        ctx.build_function_cfg(sym_id, body);
+    }
+    ctx.pop_scope();
+    ctx.pop_symbol_context();
+}
+
+fn extract_assignment<'t, 'g>(ctx: &mut ExtractCtx<'t, 'g>, node: NodeRef<'t, 'g>) -> bool {
+    let kids: Vec<_> = node.children().collect();
+    if kids.len() < 3 {
+        return false;
+    }
+    let lhs = kids[0];
+    let rhs = kids[2];
+    walk(ctx, lhs);
+    walk(ctx, rhs);
+    let var = ctx.text(lhs).trim().to_string();
+    if !var.is_empty() {
+        ctx.emit_binding(
+            var,
+            BindingKind::Assign,
+            ctx.text(rhs).trim().to_string(),
+            collect_identifiers(ctx, rhs),
+            extract_literal(ctx, rhs),
+            ctx.last_call_in(rhs),
+            ctx.span(node),
+        );
+    }
+    true
+}
+
+fn extract_call_if_present<'t, 'g>(ctx: &mut ExtractCtx<'t, 'g>, node: NodeRef<'t, 'g>) -> bool {
+    let kids: Vec<_> = node.children().collect();
+    if kids.len() >= 2 && kids.last().is_some_and(|k| k.kind() == "arguments") {
+        let args_node = *kids.last().unwrap();
+        let callee_end = args_node.byte_range().start;
+        let callee_start = node.byte_range().start;
+        for &k in &kids[..kids.len() - 1] {
+            walk(ctx, k);
+        }
+        walk(ctx, args_node);
+        let callee = ctx.tree.source()[callee_start..callee_end]
+            .trim()
+            .to_string();
+        let args = collect_args_from_list(ctx, args_node, &["argument"]);
+        let is_method = callee.contains("->") || callee.contains("::");
+        ctx.emit_call(callee, args, ctx.span(node), is_method);
+        return true;
+    }
+    false
+}

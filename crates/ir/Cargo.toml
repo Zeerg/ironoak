@@ -1,0 +1,12 @@
+[package]
+name = "ironoak-ir"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Unified polyglot semantic IR, intra-procedural CFG/taint engine, and declarative query/rule DSL for Ironoak"
+repository.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[dependencies]
+ironoak.workspace = true
