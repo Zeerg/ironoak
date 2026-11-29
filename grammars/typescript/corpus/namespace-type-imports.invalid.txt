@@ -11,6 +11,5 @@ import type * as schema from "./schema" as Other;
 import type * as schema from "./schema"; type Bad = schema.;
 import type * as schema from "./schema"; type Bad = (typeof schema)[;
 import type Default, * as schema from "./mixed";
-import schema = require("./schema");
 import type schema = require("./schema");
 import type * as type from "./schema";

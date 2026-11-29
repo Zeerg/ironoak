@@ -361,3 +361,78 @@ fn javascript_view_accepts_multiline_object_property_trivia() {
         common::assert_tree(&malformed_tree);
     }
 }
+
+#[test]
+fn typescript_computed_method_signatures_import_require_and_global_blocks() {
+    let ts = Language::typescript();
+
+    // 1. Computed method signatures in interfaces, type literals, and ambient/abstract classes.
+    let computed_methods = r#"
+interface Disposable {
+    [Symbol.dispose](): void;
+    [Symbol.asyncDispose]?(): PromiseLike<void>;
+    [Symbol.iterator]<T>(): IterableIterator<T>;
+}
+
+type AsyncStream = {
+    [Symbol.asyncIterator](): AsyncIterator<string>
+};
+
+declare class ChildProcess {
+    [Symbol.dispose](): void;
+    [Symbol.asyncDispose]?(): Promise<void>;
+    [Symbol.iterator]<T>(): Iterator<T>;
+}
+
+class CustomStream {
+    [Symbol.iterator]<T>(): Iterator<T> {
+        return this as any;
+    }
+}
+"#;
+    let tree = Parser::new(ts).parse(computed_methods).unwrap();
+    assert!(!tree.root().has_error(), "{}", tree.sexp());
+    common::assert_tree(&tree);
+
+    // 2. CommonJS `import id = require("...")` and `export import id = require("...")`.
+    let import_require = r#"
+declare module "node:assert" {
+    import assert = require("assert");
+    export import events = require("node:events");
+    export = assert;
+}
+"#;
+    let tree = Parser::new(ts).parse(import_require).unwrap();
+    assert!(!tree.root().has_error(), "{}", tree.sexp());
+    common::assert_tree(&tree);
+
+    // 3. Ambient `global { ... }` blocks inside `declare module` without breaking ASI `id\n{ ... }`.
+    let ambient_global = r#"
+declare module "buffer" {
+    global {
+        interface BufferConstructor {
+            alloc(size: number): Uint8Array;
+        }
+    }
+}
+const global = 1;
+global
+{
+    const x = 2;
+}
+"#;
+    let tree = Parser::new(ts).parse(ambient_global).unwrap();
+    assert!(!tree.root().has_error(), "{}", tree.sexp());
+    common::assert_tree(&tree);
+
+    // Ensure JS mode still rejects TypeScript-only `import x = require(...)` and `global { ... }`.
+    let js = Language::javascript();
+    for ts_only in [
+        "import assert = require('assert');\n",
+        "global { const x = 1; }\n",
+    ] {
+        let js_tree = Parser::new(js).parse(ts_only).unwrap();
+        assert!(js_tree.root().has_error(), "JS accepted: {ts_only}");
+        common::assert_tree(&js_tree);
+    }
+}

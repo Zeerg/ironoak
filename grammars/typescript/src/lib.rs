@@ -2207,6 +2207,9 @@ fn build_with_dialect(typescript: bool) -> OwnedGrammar {
     g.production(namespace_decl, [kdeclare, kmodule, string, opt_asi, block]);
     g.production(namespace_decl, [kdeclare, kmodule, string, stmt_end]);
     g.production(namespace_decl, [kdeclare, identifier_token, opt_asi, block]);
+    if typescript {
+        g.production(namespace_decl, [identifier_token, block]);
+    }
     g.production(
         namespace_decl,
         [kdeclare, kmodule, dot, identifier_name, colon, ty, stmt_end],
@@ -3015,6 +3018,19 @@ fn build_with_dialect(typescript: bool) -> OwnedGrammar {
             [kimport, identifier_name, assign, qualified_name, stmt_end],
         );
         g.production(
+            import_decl,
+            [
+                kimport,
+                identifier_name,
+                assign,
+                identifier_name,
+                lp,
+                string,
+                rp,
+                stmt_end,
+            ],
+        );
+        g.production(
             export_decl,
             [
                 kexport,
@@ -3022,6 +3038,20 @@ fn build_with_dialect(typescript: bool) -> OwnedGrammar {
                 identifier_name,
                 assign,
                 qualified_name,
+                stmt_end,
+            ],
+        );
+        g.production(
+            export_decl,
+            [
+                kexport,
+                kimport,
+                identifier_name,
+                assign,
+                identifier_name,
+                lp,
+                string,
+                rp,
                 stmt_end,
             ],
         );
@@ -4374,6 +4404,25 @@ fn build_with_dialect(typescript: bool) -> OwnedGrammar {
             g.production(lhs, rhs);
         }
     }
+    for (lhs, ending) in [
+        (method_signature, vec![member_end]),
+        (final_method_signature, vec![]),
+    ] {
+        for optional in [false, true] {
+            for generic in [false, true] {
+                let mut rhs = vec![computed_type_property];
+                if optional {
+                    rhs.push(question);
+                }
+                if generic {
+                    rhs.push(generic_parameters);
+                }
+                rhs.extend_from_slice(&[lp, runtime_params, rp, optreturn]);
+                rhs.extend_from_slice(&ending);
+                g.production(lhs, rhs);
+            }
+        }
+    }
     g.production(member, [identifier_name, opttype, member_end]);
     g.production(member, [kstatic, colon, ty, member_end]);
     g.production(member, [identifier_name, question, opttype, member_end]);
@@ -5217,6 +5266,43 @@ fn build_with_dialect(typescript: bool) -> OwnedGrammar {
             block,
         ],
     );
+    if typescript {
+        for prefix in [vec![member_modifiers], vec![decorators, member_modifiers]] {
+            for optional in [false, true] {
+                for generic in [false, true] {
+                    let mut rhs = prefix.clone();
+                    rhs.push(computed_property);
+                    if optional {
+                        rhs.push(question);
+                    }
+                    if generic {
+                        rhs.push(generic_parameters);
+                    }
+                    rhs.extend_from_slice(&[lp, runtime_params, rp, optreturn, stmt_end]);
+                    g.production(class_member, rhs);
+                    if optional || generic {
+                        let mut body_rhs = prefix.clone();
+                        body_rhs.push(computed_property);
+                        if optional {
+                            body_rhs.push(question);
+                        }
+                        if generic {
+                            body_rhs.push(generic_parameters);
+                        }
+                        body_rhs.extend_from_slice(&[
+                            lp,
+                            runtime_params,
+                            rp,
+                            optreturn,
+                            opt_asi,
+                            block,
+                        ]);
+                        g.production(class_member, body_rhs);
+                    }
+                }
+            }
+        }
+    }
     g.production(class_member, [member_modifiers, identifier, stmt_end]);
     g.production(
         class_member,

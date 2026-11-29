@@ -11,4 +11,3 @@
 /* Malformed: missing function return type */ declare let invalid: (value: Item) => ;
 /* Malformed: incomplete type query */ declare const invalid: typeof ;
 /* ValidTS unsupported: empty ambient variable declaration */ declare var ;
-/* ValidTS unsupported: import-equals declaration */ import Unsupported = require("unsupported");

@@ -32,7 +32,6 @@
 /* ValidTS unsupported: optional untyped field initializer */ class Unsupported { scope? = Scope.DEFAULT; }
 /* ValidTS unsupported: optional untyped async field initializer */ class Unsupported { async? = true; }
 /* ValidTS unsupported: readonly computed type property */ type Unsupported = { readonly [keys.name]: Item };
-/* ValidTS unsupported: computed type method signature */ type Unsupported = { [keys.name](value: Item): Item };
 /* ValidTS unsupported: arithmetic computed type key */ type Unsupported = { [keys.name + suffix]: Item };
 /* ValidTS unsupported: call computed type key */ type Unsupported = { [keys.name()]: Item };
 /* ValidTS unsupported: indexed computed type key */ type Unsupported = { [keys[name]]: Item };

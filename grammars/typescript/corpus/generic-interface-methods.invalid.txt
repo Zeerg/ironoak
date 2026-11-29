@@ -16,5 +16,4 @@
 /* Malformed: missing generic object call return type */ type Unsupported = { <T>(value: T): };
 /* ValidTS unsupported: static generic method name */ interface Unsupported { static<T>(value: T): T; }
 /* ValidTS unsupported: default generic method name */ type Unsupported = { default<T>(value: T): T; };
-/* ValidTS unsupported: computed generic method name */ interface Unsupported { [key]<T>(value: T): T; }
 /* ValidTS unsupported: try generic method name */ interface Unsupported { try<T>(value: T): T; }
