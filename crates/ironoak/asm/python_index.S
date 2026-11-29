@@ -310,10 +310,12 @@ ENTRY(ironoak_python_index):
 .Lpi_space_done:
     cbz w28, .Lpi_loop
     sub w11, w22, w11
-    add w14, w14, w11
+    adds w14, w14, w11
+    b.cs .Lpi_argument
     b .Lpi_loop
 .Lpi_tab:
-    add w14, w14, #8
+    adds w14, w14, #8
+    b.cs .Lpi_argument
     and w14, w14, #0xfffffff8
     b .Lpi_skip
 .Lpi_formfeed:

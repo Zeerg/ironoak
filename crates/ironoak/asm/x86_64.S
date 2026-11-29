@@ -753,14 +753,24 @@ ENTRY(ironoak_parse_ambiguous):
     mov edx, [rax + 20]
     mov [rbp + F_NEXT_CAPTURE_TOK], edx
     mov edx, [rax + 36]             /* resume_snap_idx */
+    cmp edx, [rax + 8]              /* snap_cap */
+    jae .Lbad_argument
     imul rdx, rdx, 640
     add rdx, [rax]                  /* rdx = snap_ptr */
     mov esi, [rdx]                  /* src_pos */
+    cmp esi, [rbp + F_SOURCE_LEN]
+    ja .Lbad_argument
     mov edi, [rdx + 4]              /* tok_idx */
     mov [rbp + F_SRC_POS], esi
     mov [rbp + F_TOK_IDX], edi
     mov esi, [rdx + 8]              /* node_count */
+    cmp esi, [rbx + 32]             /* node_capacity */
+    ja .Lbad_argument
     mov r15d, [rdx + 12]            /* stack_len */
+    test r15d, r15d
+    jz .Lbad_argument
+    cmp r15d, [rbx + 48]            /* stack_capacity */
+    ja .Lbad_argument
     mov [rbp + F_NODE_COUNT], esi
     mov esi, [rax + 40]             /* resume_reused_tokens */
     mov [rbx + 88], esi
@@ -800,6 +810,8 @@ ENTRY(ironoak_parse_ambiguous):
     test r8d, r8d
     jz .Lresume_init_done
     mov rsi, [rbp + F_NAMES_PTR]
+    cmp r8d, [rsi + 8]              /* binding_capacity */
+    ja .Lbad_argument
     mov [rsi + 12], r8d
     mov r9, [rbp + F_HASH_TABLE_PTR]
     test r9, r9
@@ -813,6 +825,10 @@ ENTRY(ironoak_parse_ambiguous):
     add rax, r10
     mov edx, [rax]                  /* start */
     mov edi, [rax + 4]              /* end */
+    cmp edx, edi
+    jae .Lbad_argument
+    cmp edi, [rbp + F_SOURCE_LEN]
+    ja .Lbad_argument
     mov esi, edi
     sub esi, edx                    /* len */
     movzx edx, byte ptr [r11 + rdx] /* src[start] */
@@ -1417,6 +1433,8 @@ ENTRY(ironoak_parse_ambiguous):
     jmp .Lreduce_goto_nonempty
 
 .Lreduce_empty:
+    cmp r15d, [rbx + 48]            /* empty reduction grows stack by 1 */
+    jae .Lstack_full
     mov r10d, [rbp + F_NODE_COUNT]
     cmp r10d, [rbx + 32]
     jae .Lnodes_full
@@ -1432,8 +1450,6 @@ ENTRY(ironoak_parse_ambiguous):
     mov qword ptr [rax + 24], -1
     lea ecx, [r10d + 1]
     mov [rbp + F_NODE_COUNT], ecx
-    cmp r15d, [rbx + 48]            /* empty reduction grows stack by 1 */
-    jae .Lstack_full
 
 .Lreduce_goto_nonempty:
     /* edi = lhs, esi = rhs_len, r10d = parent node id, r11 = &stack[stack_len - rhs_len] */
@@ -2196,6 +2212,7 @@ ENTRY(ironoak_parse_ambiguous):
      *   [rbp + F_SCRATCH0] = node_count limit */
     mov eax, [rbp + F_NODE_COUNT]
     mov [rbp + F_SCRATCH0], eax
+    mov [rbp + F_LEX_START], r15d   /* preserve stack_len (r15 is scratch in .Lorphans) */
     mov dword ptr [rbp + F_CP_COUNT], -1    /* cached_parent */
     mov dword ptr [rbp + F_UNDO_COUNT], -1  /* cached_child */
     xor r9d, r9d
@@ -2384,11 +2401,14 @@ ENTRY(ironoak_parse_ambiguous):
     jmp .Lorphans
 .Lorphan_pass:
     test r10d, r10d
-    jnz .Lsuccess
+    jnz .Lorphan_done
     mov r10d, 1
     xor r9d, r9d
     mov r11d, r8d
     jmp .Lorphans
+.Lorphan_done:
+    mov r15d, [rbp + F_LEX_START]
+    jmp .Lsuccess
 
 /* =========================================================================
  * Status Returns & Epilogue
@@ -4138,6 +4158,10 @@ ENTRY(ironoak_invalidate):
     cmp r8d, ecx
     jb .Linvalidate_argument
     mov r9, [rax + 16]              /* source_len */
+    mov r11, r9
+    shr r11, 32
+    test r11, r11
+    jnz .Linvalidate_argument
     cmp rdx, r9
     ja .Linvalidate_argument
     sub r9, rdx

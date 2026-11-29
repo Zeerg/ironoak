@@ -159,11 +159,20 @@ impl<'g> ParallelParser<'g> {
     }
 
     /// Parse all `sources` in parallel, returning results in original input order.
+    ///
+    /// Each parsed [`Tree`] is compacted to its exact active node count and its
+    /// oversized parsing arena is immediately recycled on the worker thread so
+    /// retaining many trees does not hold multi-megabyte buffer slack per file.
     pub fn parse_all<S: AsRef<str> + Sync>(
         &mut self,
         sources: &[S],
     ) -> Vec<Result<Tree<'g>, Error>> {
-        self.parse_map(sources, |_, result| result)
+        self.parse_map(sources, |_, mut result| {
+            if let Ok(tree) = &mut result {
+                tree.compact_and_recycle();
+            }
+            result
+        })
     }
 
     /// Parse all `sources` in parallel, running `f(index, result)` on each worker

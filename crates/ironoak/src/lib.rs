@@ -123,9 +123,62 @@ unsafe extern "C" {
     ) -> u32;
 }
 
+const MAX_RECYCLED_NODES: usize = 262_144; // 8 MiB cap per thread
+const MAX_RECYCLED_SOURCE_BYTES: usize = 4 * 1024 * 1024; // 4 MiB cap per thread
+const MAX_QUERY_DEPTH: usize = 128;
+
+struct RecycledArena {
+    nodes: Vec<Node>,
+    initialized_nodes: usize,
+    owner_id: u64,
+    generation: u64,
+    source: String,
+}
+
+impl RecycledArena {
+    const fn new() -> Self {
+        Self {
+            nodes: Vec::new(),
+            initialized_nodes: 0,
+            owner_id: 0,
+            generation: 0,
+            source: String::new(),
+        }
+    }
+}
+
 thread_local! {
-    static RECYCLED_ARENA: RefCell<(Vec<Node>, u64, u64, String)> =
-        const { RefCell::new((Vec::new(), 0, 0, String::new())) };
+    static RECYCLED_ARENA: RefCell<RecycledArena> = const { RefCell::new(RecycledArena::new()) };
+}
+
+fn recycle_arena(
+    nodes: Vec<Node>,
+    initialized_nodes: usize,
+    owner: (u64, u64),
+    recycled_source: Option<String>,
+) {
+    let keep_nodes = initialized_nodes > 0 && nodes.capacity() <= MAX_RECYCLED_NODES;
+    let keep_source = recycled_source
+        .as_ref()
+        .is_some_and(|s| s.capacity() > 0 && s.capacity() <= MAX_RECYCLED_SOURCE_BYTES);
+    if keep_nodes || keep_source {
+        let _ = RECYCLED_ARENA.try_with(|slot| {
+            if let Ok(mut recycled) = slot.try_borrow_mut() {
+                if keep_nodes && initialized_nodes >= recycled.initialized_nodes {
+                    recycled.nodes = nodes;
+                    recycled.initialized_nodes = initialized_nodes;
+                    recycled.owner_id = owner.0;
+                    recycled.generation = owner.1;
+                }
+                if keep_source
+                    && let Some(src) = recycled_source
+                    && src.capacity() >= recycled.source.capacity()
+                {
+                    recycled.source = src;
+                }
+            }
+        });
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -1083,24 +1136,29 @@ impl<'g> Parser<'g> {
         if self.nodes.len() < self.node_capacity {
             RECYCLED_ARENA.with(|slot| {
                 let mut recycled = slot.borrow_mut();
-                if recycled.0.capacity() >= self.node_capacity {
-                    nodes_intact = recycled.1 == self.id && recycled.2 == self.generation;
-                    self.nodes = std::mem::take(&mut recycled.0);
-                    recycled.1 = 0;
-                    recycled.2 = 0;
-                    // SAFETY: `Node` is a Copy #[repr(C)] POD struct of u32s initialized up to capacity.
+                if recycled.initialized_nodes >= self.node_capacity
+                    && recycled.nodes.capacity() >= self.node_capacity
+                {
+                    nodes_intact =
+                        recycled.owner_id == self.id && recycled.generation == self.generation;
+                    self.nodes = std::mem::take(&mut recycled.nodes);
+                    recycled.initialized_nodes = 0;
+                    recycled.owner_id = 0;
+                    recycled.generation = 0;
+                    // SAFETY: `initialized_nodes >= self.node_capacity`, so every element in
+                    // `0..self.node_capacity` was previously initialized as a valid `Node`.
                     unsafe {
                         self.nodes.set_len(self.node_capacity);
                     }
                 }
-                tree_source = std::mem::take(&mut recycled.3);
+                tree_source = std::mem::take(&mut recycled.source);
             });
             if self.nodes.len() < self.node_capacity {
                 self.nodes.resize(self.node_capacity, Node::default());
             }
         } else {
             RECYCLED_ARENA.with(|slot| {
-                tree_source = std::mem::take(&mut slot.borrow_mut().3);
+                tree_source = std::mem::take(&mut slot.borrow_mut().source);
             });
         }
         let mut context = abi::Context {
@@ -1232,9 +1290,10 @@ impl<'g> Parser<'g> {
                 let slen = snap.stack_len as usize;
                 self.stack[..slen].copy_from_slice(&snap.stack[..slen]);
                 for entry in &snap.stack[1..slen] {
-                    let nid = entry.node as usize;
-                    self.nodes[nid].next_sibling = abi::NONE;
-                    self.nodes[nid].parent = abi::NONE;
+                    if let Some(node) = self.nodes.get_mut(entry.node as usize) {
+                        node.next_sibling = abi::NONE;
+                        node.parent = abi::NONE;
+                    }
                 }
                 if has_ambiguity {
                     context.token_count = snap.tok_idx;
@@ -1342,11 +1401,13 @@ impl<'g> Parser<'g> {
         let shared_source = Arc::new(tree_source);
         self.previous_source = Some(Arc::clone(&shared_source));
         let mut nodes = std::mem::take(&mut self.nodes);
+        let arena_initialized = nodes.len();
         nodes.truncate(context.node_count as usize);
         Ok(Tree {
             language: self.language,
             source: Some(shared_source),
             nodes,
+            arena_initialized,
             arena_owner: (self.id, self.generation),
             root: context.root,
             statistics: Statistics {
@@ -1390,6 +1451,7 @@ pub struct Tree<'g> {
     language: Language<'g>,
     source: Option<Arc<String>>,
     nodes: Vec<Node>,
+    arena_initialized: usize,
     arena_owner: (u64, u64),
     root: u32,
     statistics: Statistics,
@@ -1399,28 +1461,36 @@ pub struct Tree<'g> {
 impl Drop for Tree<'_> {
     fn drop(&mut self) {
         let nodes = std::mem::take(&mut self.nodes);
+        let initialized = self.arena_initialized;
+        self.arena_initialized = 0;
         let owner = self.arena_owner;
         let recycled_source = self.source.take().and_then(|s| Arc::try_unwrap(s).ok());
-        if nodes.capacity() > 0 || recycled_source.as_ref().is_some_and(|s| s.capacity() > 0) {
-            let _ = RECYCLED_ARENA.try_with(|slot| {
-                if let Ok(mut recycled) = slot.try_borrow_mut() {
-                    if nodes.capacity() >= recycled.0.capacity() {
-                        recycled.0 = nodes;
-                        recycled.1 = owner.0;
-                        recycled.2 = owner.1;
-                    }
-                    if let Some(src) = recycled_source
-                        && src.capacity() >= recycled.3.capacity()
-                    {
-                        recycled.3 = src;
-                    }
-                }
-            });
-        }
+        recycle_arena(nodes, initialized, owner, recycled_source);
     }
 }
 
 impl<'g> Tree<'g> {
+    /// Releases unused node-arena slack so long-lived [`Tree`] collections do not retain
+    /// full `Limits::nodes` allocations per tree.
+    pub fn shrink_to_fit(&mut self) {
+        self.nodes.shrink_to_fit();
+        self.arena_initialized = self.nodes.len();
+        self.arena_owner = (0, 0);
+    }
+
+    /// Copies the active nodes into an exact-sized vector and returns the oversized
+    /// arena buffer immediately to this thread's recycle slot for the next parse.
+    pub(crate) fn compact_and_recycle(&mut self) {
+        if self.nodes.capacity() > self.nodes.len().saturating_mul(2).saturating_add(256) {
+            let compact = self.nodes.clone();
+            let old = std::mem::replace(&mut self.nodes, compact);
+            let initialized = self.arena_initialized;
+            let owner = self.arena_owner;
+            self.arena_initialized = self.nodes.len();
+            self.arena_owner = (0, 0);
+            recycle_arena(old, initialized, owner, None);
+        }
+    }
     pub fn root(&self) -> NodeRef<'_, 'g> {
         NodeRef {
             tree: self,
@@ -1891,7 +1961,7 @@ impl Query {
         let mut patterns = Vec::new();
         parser.skip_ws();
         while parser.pos < parser.bytes.len() {
-            patterns.push(parser.parse_node()?);
+            patterns.push(parser.parse_node(0)?);
             parser.skip_ws();
         }
         if patterns.is_empty() {
@@ -1946,7 +2016,23 @@ impl Query {
                 node.first_child,
                 &mut effective_children,
             );
-            if !self.match_children(tree, &effective_children, &pattern.children, captures) {
+            let pat_len = pattern.children.len();
+            let ast_len = effective_children.len();
+            if ast_len < pat_len {
+                captures.truncate(checkpoint);
+                return false;
+            }
+            // Memoize failed `(ast_idx, pat_idx)` pairs so wildcard patterns stay polynomial.
+            let mut failed = vec![false; (ast_len + 1) * (pat_len + 1)];
+            if !self.match_children(
+                tree,
+                &effective_children,
+                &pattern.children,
+                0,
+                0,
+                &mut failed,
+                captures,
+            ) {
                 captures.truncate(checkpoint);
                 return false;
             }
@@ -1955,37 +2041,72 @@ impl Query {
     }
 
     fn collect_effective_children(nodes: &[Node], first_child: u32, out: &mut Vec<u32>) {
-        let mut child = first_child;
-        while child != abi::NONE {
-            let data = &nodes[child as usize];
-            if data.flags & NODE_NAMED == 0 && data.first_child != abi::NONE {
-                Self::collect_effective_children(nodes, data.first_child, out);
-            } else {
-                out.push(child);
+        let mut stack = Vec::new();
+        let mut cur = first_child;
+        loop {
+            while cur != abi::NONE {
+                let data = &nodes[cur as usize];
+                if data.flags & NODE_NAMED == 0 && data.first_child != abi::NONE {
+                    if data.next_sibling != abi::NONE {
+                        stack.push(data.next_sibling);
+                    }
+                    cur = data.first_child;
+                } else {
+                    out.push(cur);
+                    cur = data.next_sibling;
+                }
             }
-            child = data.next_sibling;
+            let Some(next) = stack.pop() else {
+                break;
+            };
+            cur = next;
         }
     }
 
+    #[allow(clippy::too_many_arguments)]
     fn match_children<'a, 'g>(
         &'a self,
         tree: &'a Tree<'g>,
         ast_children: &[u32],
         pat_children: &[PatternNode],
+        ast_idx: usize,
+        pat_idx: usize,
+        failed: &mut [bool],
         captures: &mut Vec<QueryCapture<'a, 'g>>,
     ) -> bool {
-        let Some((first_pat, rest_pats)) = pat_children.split_first() else {
+        if pat_idx == pat_children.len() {
             return true;
-        };
+        }
+        let rem_pats = pat_children.len() - pat_idx;
+        if ast_children.len() - ast_idx < rem_pats {
+            return false;
+        }
+        let stride = pat_children.len() + 1;
+        let key = ast_idx * stride + pat_idx;
+        if failed[key] {
+            return false;
+        }
+        let first_pat = &pat_children[pat_idx];
         let checkpoint = captures.len();
-        for (idx, &child_id) in ast_children.iter().enumerate() {
+        let last_start = ast_children.len() - rem_pats;
+        for idx in ast_idx..=last_start {
+            let child_id = ast_children[idx];
             if self.match_node(tree, child_id, first_pat, captures) {
-                if self.match_children(tree, &ast_children[idx + 1..], rest_pats, captures) {
+                if self.match_children(
+                    tree,
+                    ast_children,
+                    pat_children,
+                    idx + 1,
+                    pat_idx + 1,
+                    failed,
+                    captures,
+                ) {
                     return true;
                 }
                 captures.truncate(checkpoint);
             }
         }
+        failed[key] = true;
         false
     }
 }
@@ -2012,7 +2133,10 @@ impl<'g, 's> QueryParser<'g, 's> {
         }
     }
 
-    fn parse_node(&mut self) -> Result<PatternNode, Error> {
+    fn parse_node(&mut self, depth: usize) -> Result<PatternNode, Error> {
+        if depth >= MAX_QUERY_DEPTH {
+            return Err(Error("query exceeds maximum nesting depth".into()));
+        }
         self.skip_ws();
         let Some(&b) = self.bytes.get(self.pos) else {
             return Err(Error("unexpected end of query".into()));
@@ -2047,7 +2171,7 @@ impl<'g, 's> QueryParser<'g, 's> {
                         self.pos += 1;
                         break;
                     }
-                    Some(_) => children.push(self.parse_node()?),
+                    Some(_) => children.push(self.parse_node(depth + 1)?),
                     None => return Err(Error("unclosed '(' in query".into())),
                 }
             }
@@ -2148,22 +2272,26 @@ pub unsafe extern "C" fn ironoak_language_builtin(
     name_ptr: *const u8,
     name_len: usize,
 ) -> *const abi::Grammar {
-    if name_ptr.is_null() {
+    if name_ptr.is_null() || name_len > isize::MAX as usize {
         return std::ptr::null();
     }
-    let bytes = unsafe { slice::from_raw_parts(name_ptr, name_len) };
+    let bytes = if name_len == 0 {
+        &[][..]
+    } else {
+        unsafe { slice::from_raw_parts(name_ptr, name_len) }
+    };
     let Ok(name) = str::from_utf8(bytes) else {
         return std::ptr::null();
     };
     Language::by_name(name).map_or(std::ptr::null(), |lang| lang.grammar)
 }
 
-/// Creates a new heap-allocated [`Parser`] for the given ABI1 or ABI2 grammar descriptor.
+/// Creates a new heap-allocated [`Parser`] for the given ABI 1–5 grammar descriptor.
 /// Returns null if the grammar descriptor is null or fails table validation.
 ///
 /// # Safety
-/// `grammar` must point to a valid, immutable `ironoak_abi::Grammar` (or `ModeGrammar` when
-/// `abi_version == MODE_ABI_VERSION`) that outlives the returned parser and all trees it produces.
+/// `grammar` must point to a valid, immutable grammar descriptor matching its `abi_version`
+/// that outlives the returned parser and all trees it produces.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn ironoak_parser_new(grammar: *const abi::Grammar) -> *mut Parser<'static> {
     if grammar.is_null() {
@@ -2171,10 +2299,21 @@ pub unsafe extern "C" fn ironoak_parser_new(grammar: *const abi::Grammar) -> *mu
     }
     let g_ref = unsafe { &*grammar };
     let language = unsafe {
-        if g_ref.abi_version == abi::MODE_ABI_VERSION {
-            Language::from_mode_raw(&*(grammar as *const abi::ModeGrammar))
-        } else {
-            Language::from_raw(g_ref)
+        match g_ref.abi_version {
+            abi::ABI_VERSION => Language::from_raw(g_ref),
+            abi::MODE_ABI_VERSION => {
+                Language::from_mode_raw(&*(grammar as *const abi::ModeGrammar))
+            }
+            abi::CONTEXT_ABI_VERSION => {
+                Language::from_context_raw(&*(grammar as *const abi::ContextGrammar))
+            }
+            abi::AMBIGUITY_ABI_VERSION => {
+                Language::from_ambiguity_raw(&*(grammar as *const abi::AmbiguityGrammar))
+            }
+            abi::PREFIX_ABI_VERSION => {
+                Language::from_prefix_raw(&*(grammar as *const abi::PrefixGrammar))
+            }
+            _ => Err(Error("unsupported grammar ABI version".into())),
         }
     };
     match language {
@@ -2204,7 +2343,10 @@ pub unsafe extern "C" fn ironoak_parser_parse(
     source_ptr: *const u8,
     source_len: usize,
 ) -> *mut Tree<'static> {
-    if parser.is_null() || (source_ptr.is_null() && source_len > 0) {
+    if parser.is_null()
+        || (source_ptr.is_null() && source_len > 0)
+        || source_len > u32::MAX as usize
+    {
         return std::ptr::null_mut();
     }
     let bytes = if source_len == 0 {
@@ -2233,7 +2375,11 @@ pub unsafe extern "C" fn ironoak_parser_reparse(
     source_len: usize,
     edit: *const abi::Edit,
 ) -> *mut Tree<'static> {
-    if parser.is_null() || edit.is_null() || (source_ptr.is_null() && source_len > 0) {
+    if parser.is_null()
+        || edit.is_null()
+        || (source_ptr.is_null() && source_len > 0)
+        || source_len > u32::MAX as usize
+    {
         return std::ptr::null_mut();
     }
     let bytes = if source_len == 0 {

@@ -530,11 +530,23 @@ ENTRY(ironoak_parse_ambiguous):
     ldr w11, [x9, #20]
     str w11, [x29, #2344]
     ldr w11, [x9, #36]           /* resume_snap_idx */
+    ldr w12, [x9, #8]            /* snap_cap */
+    cmp w11, w12
+    b.hs .Lbad_argument
     ldr x12, [x9]                /* snaps base */
     add x12, x12, x11, lsl #9
     add x12, x12, x11, lsl #7    /* snap_ptr = snaps + idx * 640 */
     ldp w25, w26, [x12]          /* src_pos, tok_idx */
+    cmp x25, x28
+    b.hi .Lbad_argument
     ldp w17, w27, [x12, #8]      /* node_count, stack_len */
+    ldr w13, [x19, #32]
+    cmp w17, w13
+    b.hi .Lbad_argument
+    cbz w27, .Lbad_argument
+    ldr w13, [x19, #48]
+    cmp w27, w13
+    b.hi .Lbad_argument
     ldr w11, [x9, #40]           /* resume_reused_tokens */
     str w11, [x19, #88]
     /* Restore mode frame 0 if mode grammar. */
@@ -566,6 +578,9 @@ ENTRY(ironoak_parse_ambiguous):
     ldr w11, [x12, #16]          /* snap.binding_count */
     cbz w11, .Lresume_init_done
     ldr x1, [x29, #2304]
+    ldr w2, [x1, #8]             /* binding_capacity */
+    cmp w11, w2
+    b.hi .Lbad_argument
     str w11, [x1, #12]           /* names->binding_count = snap.binding_count */
     ldr x13, [x29, #448]         /* hash_table_ptr */
     cbz x13, .Lresume_init_done
@@ -575,6 +590,10 @@ ENTRY(ironoak_parse_ambiguous):
 .Lresume_rebuild_hash:
     add x2, x14, x0, lsl #4
     ldp w4, w7, [x2]
+    cmp w4, w7
+    b.hs .Lbad_argument
+    cmp w7, w28
+    b.hi .Lbad_argument
     sub w5, w7, w4
     ldrb w6, [x15, x4]
     sub w7, w7, #1
@@ -1091,6 +1110,10 @@ ENTRY(ironoak_parse_ambiguous):
     add w17, w17, #1
     b .Lreduce_goto_nonempty
 .Lreduce_empty:
+    /* Empty reduction grows the stack by 1: check both capacities before mutating node_count. */
+    ldr w4, [x19, #48]
+    cmp w27, w4
+    b.hs .Lstack_full
     ldr w4, [x19, #32]
     cmp w17, w4
     b.hs .Lnodes_full
@@ -1103,10 +1126,6 @@ ENTRY(ironoak_parse_ambiguous):
     stp w7, w7, [x14, #16]
     stp w7, w7, [x14, #24]
     add w17, w17, #1
-    /* Empty reduction grows the stack by 1: check stack_capacity. */
-    ldr w4, [x19, #48]
-    cmp w27, w4
-    b.hs .Lstack_full
 .Lreduce_goto_nonempty:
     /* w0 = preloaded goto_state, w11 = rhs_len, w13 = parent node, x12 = &stack[new_base]. */
     mov w9, w0
@@ -3311,6 +3330,8 @@ ENTRY(ironoak_invalidate):
     cmp w4, w2
     b.lo .Linvalidate_argument
     ldr x5, [x0, #16]
+    lsr x6, x5, #32
+    cbnz x6, .Linvalidate_argument
     cmp x3, x5
     b.hi .Linvalidate_argument
     sub x5, x5, x3

@@ -1311,8 +1311,9 @@ impl OwnedGrammar {
     pub fn from_bytes(bytes: &[u8]) -> Result<Self, CompileError> {
         let invalid = |msg: &str| CompileError::InvalidGrammar(msg.into());
         if bytes.len() >= 12 && &bytes[..8] == b"IRONOAK2" {
+            const MAX_IR2_RAW_BYTES: usize = 128 * 1024 * 1024;
             let raw_len = u32::from_le_bytes([bytes[8], bytes[9], bytes[10], bytes[11]]) as usize;
-            if raw_len > 256 * 1024 * 1024 {
+            if raw_len > MAX_IR2_RAW_BYTES {
                 return Err(invalid("compressed grammar image exceeds size limit"));
             }
             let word_target = raw_len / 4;
@@ -1321,25 +1322,37 @@ impl OwnedGrammar {
             let mut pos = 12usize;
             let mut words_decoded = 0usize;
             while words_decoded < word_target {
+                let tag_end = pos
+                    .checked_add(4)
+                    .ok_or_else(|| invalid("compressed grammar tag overflow"))?;
                 let tag_bytes = bytes
-                    .get(pos..pos + 4)
+                    .get(pos..tag_end)
                     .ok_or_else(|| invalid("truncated compressed grammar tag"))?;
-                pos += 4;
+                pos = tag_end;
                 let tag =
                     u32::from_le_bytes([tag_bytes[0], tag_bytes[1], tag_bytes[2], tag_bytes[3]]);
                 let count = (tag & 0x7fff_ffff) as usize;
-                if count == 0 || words_decoded + count > word_target {
+                let next_words = words_decoded
+                    .checked_add(count)
+                    .ok_or_else(|| invalid("compressed grammar run overflow"))?;
+                if count == 0 || next_words > word_target {
                     return Err(invalid("invalid compressed grammar run length"));
                 }
                 if tag & 0x8000_0000 != 0 {
+                    let val_end = pos
+                        .checked_add(4)
+                        .ok_or_else(|| invalid("compressed repeat value overflow"))?;
                     let val_bytes = bytes
-                        .get(pos..pos + 4)
+                        .get(pos..val_end)
                         .ok_or_else(|| invalid("truncated compressed grammar repeat value"))?;
-                    pos += 4;
+                    pos = val_end;
+                    let add_bytes = count
+                        .checked_mul(4)
+                        .ok_or_else(|| invalid("compressed repeat size overflow"))?;
                     if val_bytes == [0, 0, 0, 0] {
-                        raw.resize(raw.len() + count * 4, 0);
+                        raw.resize(raw.len() + add_bytes, 0);
                     } else if val_bytes == [0xff, 0xff, 0xff, 0xff] {
-                        raw.resize(raw.len() + count * 4, 0xff);
+                        raw.resize(raw.len() + add_bytes, 0xff);
                     } else {
                         for _ in 0..count {
                             raw.extend_from_slice(val_bytes);
@@ -1349,20 +1362,29 @@ impl OwnedGrammar {
                     let byte_len = count
                         .checked_mul(4)
                         .ok_or_else(|| invalid("compressed literal overflow"))?;
+                    let lit_end = pos
+                        .checked_add(byte_len)
+                        .ok_or_else(|| invalid("compressed literal end overflow"))?;
                     let slice = bytes
-                        .get(pos..pos + byte_len)
+                        .get(pos..lit_end)
                         .ok_or_else(|| invalid("truncated compressed grammar literal"))?;
-                    pos += byte_len;
+                    pos = lit_end;
                     raw.extend_from_slice(slice);
                 }
-                words_decoded += count;
+                words_decoded = next_words;
             }
-            if pos + tail_len != bytes.len() {
+            if pos.checked_add(tail_len) != Some(bytes.len()) {
                 return Err(invalid("trailing bytes in compressed grammar image"));
             }
             raw.extend_from_slice(&bytes[pos..]);
-            return Self::from_bytes(&raw);
+            // Disallow nested IRONOAK2 decompression to prevent recursive stack/memory bombs.
+            return Self::from_ir1_bytes(&raw);
         }
+        Self::from_ir1_bytes(bytes)
+    }
+
+    fn from_ir1_bytes(bytes: &[u8]) -> Result<Self, CompileError> {
+        let invalid = |msg: &str| CompileError::InvalidGrammar(msg.into());
         if bytes.len() < 48 || (&bytes[..8] != b"IRONOAK1" && &bytes[..8] != b"ASASTG01") {
             return Err(invalid("invalid or truncated precompiled grammar header"));
         }
@@ -1397,20 +1419,24 @@ impl OwnedGrammar {
             _ => 0,
         };
         if abi_version != expected_abi
+            || terminal_count < 2
+            || nonterminal_count == 0
             || terminal_count.checked_add(nonterminal_count) != Some(symbol_count)
             || symbol_ids_len != symbol_count
             || start_symbol < terminal_count
             || start_symbol >= symbol_count
-            || (matches!(
-                abi_version,
-                ironoak_abi::AMBIGUITY_ABI_VERSION | ironoak_abi::PREFIX_ABI_VERSION
-            ) && mode_count > ironoak_abi::MAX_LEXER_MODES)
+            || mode_count > ironoak_abi::MAX_LEXER_MODES
         {
             return Err(invalid(
                 "precompiled grammar header metadata is inconsistent",
             ));
         }
 
+        let mode_words = (terminal_count as usize)
+            .checked_mul(2)
+            .and_then(|n| n.checked_add(1))
+            .and_then(|n| (mode_count as usize).checked_mul(n))
+            .ok_or_else(|| invalid("table size overflow"))?;
         let table_words = (symbol_ids_len as usize)
             .checked_add(
                 (lexer_state_count as usize)
@@ -1425,9 +1451,7 @@ impl OwnedGrammar {
             })
             .and_then(|n| n.checked_add((production_count as usize).checked_mul(2)?))
             .and_then(|n| n.checked_add((symbol_count as usize).checked_mul(2)?))
-            .and_then(|n| {
-                n.checked_add((mode_count as usize).checked_mul(terminal_count as usize + 1)?)
-            })
+            .and_then(|n| n.checked_add(mode_words))
             .and_then(|n| n.checked_mul(4))
             .ok_or_else(|| invalid("table size overflow"))?;
         if table_words > bytes.len().saturating_sub(cursor) {

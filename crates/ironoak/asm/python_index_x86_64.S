@@ -387,12 +387,14 @@ ENTRY(ironoak_python_index):
     mov ecx, esi
     sub ecx, r10d
     add [rbp + PI_INDENT], ecx
+    jc .Lpi_argument
     jmp .Lpi_loop
 .Lpi_tab:
     cmp dword ptr [rbp + PI_LINE_START], 0
     je .Lpi_skip
     mov ecx, [rbp + PI_INDENT]
     add ecx, 8
+    jc .Lpi_argument
     and ecx, -8
     mov [rbp + PI_INDENT], ecx
     jmp .Lpi_skip

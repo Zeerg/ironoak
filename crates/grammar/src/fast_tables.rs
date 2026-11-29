@@ -124,7 +124,7 @@ impl OwnedFastTables {
         blob: &[u8],
     ) -> Option<Self> {
         let (act_meta, act_comb, goto_meta, goto_comb) = decode_comb_blob(blob)?;
-        if act_meta.len() != g.state_count as usize || goto_meta.len() != g.state_count as usize {
+        if !validate_comb_tables(g, &act_meta, &act_comb, &goto_meta, &goto_comb) {
             return None;
         }
         let (lex_trans16, lex_accept_loop, self_loop_masks) = unsafe { build_lexer_tables(g)? };
@@ -655,27 +655,109 @@ fn encode_comb_blob(
     out
 }
 
+fn validate_comb_tables(
+    g: &Grammar,
+    act_meta: &[u64],
+    act_comb: &[u32],
+    goto_meta: &[u64],
+    goto_comb: &[u32],
+) -> bool {
+    let states = g.state_count as usize;
+    let terms = g.terminal_count as usize;
+    let nonterms = g.nonterminal_count as usize;
+    if act_meta.len() != states || goto_meta.len() != states {
+        return false;
+    }
+    for &meta in act_meta {
+        let base = (meta & 0xffff_ffff) as usize;
+        let check = meta >> 32;
+        if check > 0xffff
+            || base
+                .checked_add(terms)
+                .is_none_or(|end| end > act_comb.len())
+        {
+            return false;
+        }
+    }
+    for &meta in goto_meta {
+        let base = (meta & 0xffff_ffff) as usize;
+        let check = meta >> 32;
+        if check > 0xffff
+            || base
+                .checked_add(nonterms)
+                .is_none_or(|end| end > goto_comb.len())
+        {
+            return false;
+        }
+    }
+    let conflict_count = if matches!(g.abi_version, AMBIGUITY_ABI_VERSION | PREFIX_ABI_VERSION) {
+        let ambig = unsafe { &*(g as *const Grammar as *const AmbiguityGrammar) };
+        ambig.conflict_count
+    } else {
+        0
+    };
+    for &cell in act_comb {
+        if (cell >> 16) == 0xffff {
+            continue;
+        }
+        let enc = cell & 0xffff;
+        if (enc & 0x8000) != 0 {
+            if (enc & 0x7fff) >= g.production_count {
+                return false;
+            }
+        } else if enc < 0x4000 {
+            if enc >= g.state_count {
+                return false;
+            }
+        } else if enc < 0x7000 {
+            if (enc - 0x4000) >= g.state_count {
+                return false;
+            }
+        } else if enc != 0x7fff && (enc - 0x7000) >= conflict_count {
+            return false;
+        }
+    }
+    for &cell in goto_comb {
+        if (cell >> 16) == 0xffff {
+            continue;
+        }
+        if (cell & 0xffff) >= g.state_count {
+            return false;
+        }
+    }
+    true
+}
+
 fn decode_comb_blob(bytes: &[u8]) -> Option<CombTables> {
+    const MAX_FT_WORDS: usize = 32 * 1024 * 1024; // 128 MiB max decompressed blob
     if bytes.len() < 12 || &bytes[..8] != FT_MAGIC {
         return None;
     }
     let total_words = u32::from_le_bytes(bytes[8..12].try_into().ok()?) as usize;
+    if total_words > MAX_FT_WORDS {
+        return None;
+    }
     let mut words = Vec::with_capacity(total_words);
     let mut pos = 12usize;
     while words.len() < total_words {
-        let tag = u32::from_le_bytes(bytes.get(pos..pos + 4)?.try_into().ok()?);
-        pos += 4;
+        let tag_end = pos.checked_add(4)?;
+        let tag = u32::from_le_bytes(bytes.get(pos..tag_end)?.try_into().ok()?);
+        pos = tag_end;
         let count = (tag & 0x7fff_ffff) as usize;
-        if count == 0 || words.len() + count > total_words {
+        let next_len = words.len().checked_add(count)?;
+        if count == 0 || next_len > total_words {
             return None;
         }
         if tag & 0x8000_0000 != 0 {
-            let val = u32::from_le_bytes(bytes.get(pos..pos + 4)?.try_into().ok()?);
-            pos += 4;
-            words.resize(words.len() + count, val);
+            let val_end = pos.checked_add(4)?;
+            let val = u32::from_le_bytes(bytes.get(pos..val_end)?.try_into().ok()?);
+            pos = val_end;
+            words.resize(next_len, val);
         } else {
-            let slice = bytes.get(pos..pos + count * 4)?;
-            pos += count * 4;
+            let byte_len = count.checked_mul(4)?;
+            let lit_end = pos.checked_add(byte_len)?;
+            let slice = bytes.get(pos..lit_end)?;
+            pos = lit_end;
             let (chunks, rem) = slice.as_chunks::<4>();
             if !rem.is_empty() {
                 return None;
@@ -692,7 +774,11 @@ fn decode_comb_blob(bytes: &[u8]) -> Option<CombTables> {
     let ac_len = words[1] as usize;
     let gm_len = words[2] as usize;
     let gc_len = words[3] as usize;
-    let expected = 4 + am_len * 2 + ac_len + gm_len * 2 + gc_len;
+    let expected = 4usize
+        .checked_add(am_len.checked_mul(2)?)?
+        .checked_add(ac_len)?
+        .checked_add(gm_len.checked_mul(2)?)?
+        .checked_add(gc_len)?;
     if words.len() != expected {
         return None;
     }
