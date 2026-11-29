@@ -1,6 +1,6 @@
 <p align="center">
-  <a href="https://github.com/Zeerg/ironoak/actions/workflows/ci.yml">
-    <img src="https://github.com/Zeerg/ironoak/actions/workflows/ci.yml/badge.svg" alt="CI" />
+  <a href="https://github.com/ironoak-sec/ironoak/actions/workflows/ci.yml">
+    <img src="https://github.com/ironoak-sec/ironoak/actions/workflows/ci.yml/badge.svg" alt="CI" />
   </a>
 </p>
 
