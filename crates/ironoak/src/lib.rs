@@ -113,6 +113,23 @@ struct ResumeControl {
     reserved1: u64,
 }
 
+const _: () = {
+    assert!(std::mem::size_of::<ResumeControl>() == 64);
+    assert!(std::mem::offset_of!(ResumeControl, snaps) == 0);
+    assert!(std::mem::offset_of!(ResumeControl, snap_cap) == 8);
+    assert!(std::mem::offset_of!(ResumeControl, snap_count) == 12);
+    assert!(std::mem::offset_of!(ResumeControl, capture_stride) == 16);
+    assert!(std::mem::offset_of!(ResumeControl, next_capture_tok) == 20);
+    assert!(std::mem::offset_of!(ResumeControl, last_snap_tok) == 24);
+    assert!(std::mem::offset_of!(ResumeControl, max_lookahead) == 28);
+    assert!(std::mem::offset_of!(ResumeControl, resume_active) == 32);
+    assert!(std::mem::offset_of!(ResumeControl, resume_snap_idx) == 36);
+    assert!(std::mem::offset_of!(ResumeControl, resume_reused_tokens) == 40);
+    assert!(std::mem::offset_of!(ResumeControl, resume_is_layout) == 44);
+    assert!(std::mem::offset_of!(ResumeControl, reserved0) == 48);
+    assert!(std::mem::offset_of!(ResumeControl, reserved1) == 56);
+};
+
 unsafe extern "C" {
     fn ironoak_parse_with_resume(
         context: *mut abi::Context,
@@ -126,6 +143,8 @@ unsafe extern "C" {
 const MAX_RECYCLED_NODES: usize = 262_144; // 8 MiB cap per thread
 const MAX_RECYCLED_SOURCE_BYTES: usize = 4 * 1024 * 1024; // 4 MiB cap per thread
 const MAX_QUERY_DEPTH: usize = 128;
+const MAX_QUERY_NODES: usize = 1024;
+const MAX_PRECOMPILED_FILE_BYTES: u64 = 256 * 1024 * 1024;
 
 struct RecycledArena {
     nodes: Vec<Node>,
@@ -192,13 +211,85 @@ impl fmt::Display for Error {
 
 impl std::error::Error for Error {}
 
+/// Typed ABI descriptor reference that preserves full outer-struct provenance
+/// across ABI v1–v5 without narrowing through an 88-byte `&abi::Grammar`.
+#[derive(Clone, Copy)]
+pub(crate) enum GrammarRef<'g> {
+    V1(&'g abi::Grammar),
+    V2(&'g abi::ModeGrammar),
+    V3(&'g abi::ContextGrammar),
+    V4(&'g abi::AmbiguityGrammar),
+    V5(&'g abi::PrefixGrammar),
+}
+
+impl<'g> GrammarRef<'g> {
+    #[inline]
+    pub(crate) fn as_raw_ptr(self) -> *const abi::Grammar {
+        match self {
+            Self::V1(g) => std::ptr::from_ref(g),
+            Self::V2(g) => std::ptr::from_ref(g).cast::<abi::Grammar>(),
+            Self::V3(g) => std::ptr::from_ref(g).cast::<abi::Grammar>(),
+            Self::V4(g) => std::ptr::from_ref(g).cast::<abi::Grammar>(),
+            Self::V5(g) => std::ptr::from_ref(g).cast::<abi::Grammar>(),
+        }
+    }
+
+    #[inline]
+    pub(crate) fn common(self) -> &'g abi::Grammar {
+        match self {
+            Self::V1(g) => g,
+            Self::V2(g) => &g.common,
+            Self::V3(g) => &g.modes.common,
+            Self::V4(g) => &g.context.modes.common,
+            Self::V5(g) => &g.ambiguity.context.modes.common,
+        }
+    }
+
+    #[inline]
+    pub(crate) fn modes(self) -> Option<&'g abi::ModeGrammar> {
+        match self {
+            Self::V1(_) => None,
+            Self::V2(g) => Some(g),
+            Self::V3(g) => Some(&g.modes),
+            Self::V4(g) => Some(&g.context.modes),
+            Self::V5(g) => Some(&g.ambiguity.context.modes),
+        }
+    }
+
+    #[inline]
+    pub(crate) fn context(self) -> Option<&'g abi::ContextGrammar> {
+        match self {
+            Self::V1(_) | Self::V2(_) => None,
+            Self::V3(g) => Some(g),
+            Self::V4(g) => Some(&g.context),
+            Self::V5(g) => Some(&g.ambiguity.context),
+        }
+    }
+
+    #[inline]
+    pub(crate) fn ambiguity(self) -> Option<&'g abi::AmbiguityGrammar> {
+        match self {
+            Self::V1(_) | Self::V2(_) | Self::V3(_) => None,
+            Self::V4(g) => Some(g),
+            Self::V5(g) => Some(&g.ambiguity),
+        }
+    }
+
+    #[inline]
+    pub(crate) fn prefix(self) -> Option<&'g abi::PrefixGrammar> {
+        match self {
+            Self::V5(g) => Some(g),
+            _ => None,
+        }
+    }
+}
+
 /// A borrowed, validated grammar. Its tables must outlive every parser and tree.
 #[derive(Clone, Copy)]
 pub struct Language<'g> {
-    grammar: &'g abi::Grammar,
-    context: Option<&'g abi::ContextGrammar>,
-    has_context_actions: bool,
-    fast_tables: Option<&'g ironoak_grammar::FastTablesAbi>,
+    pub(crate) grammar: GrammarRef<'g>,
+    pub(crate) has_context_actions: bool,
+    pub(crate) fast_tables: Option<&'g ironoak_grammar::FastTablesAbi>,
 }
 
 macro_rules! builtin_precompiled {
@@ -223,8 +314,9 @@ macro_rules! builtin_precompiled {
                 ));
                 let fast = FAST.get_or_init(|| unsafe {
                     ironoak_grammar::OwnedFastTables::from_grammar_and_blob(
-                        lang.grammar,
-                        lang.context,
+                        lang.grammar.common(),
+                        lang.grammar.context(),
+                        lang.grammar.ambiguity(),
                         include_bytes!(concat!(env!("OUT_DIR"), "/", $ft_file)),
                     )
                 });
@@ -236,6 +328,27 @@ macro_rules! builtin_precompiled {
 }
 
 impl Language<'static> {
+    /// All 17 built-in language names accepted by [`Language::by_name`].
+    pub const ALL_NAMES: &'static [&'static str] = &[
+        "json",
+        "bash",
+        "python",
+        "rust",
+        "php",
+        "php_only",
+        "typescript",
+        "javascript",
+        "java",
+        "cpp",
+        "csharp",
+        "go",
+        "c",
+        "sql",
+        "html",
+        "toml",
+        "hcl",
+    ];
+
     builtin_precompiled!(java, "precompiled_java.ir2", "precompiled_java.ft2", "Java");
     builtin_precompiled!(cpp, "precompiled_cpp.ir2", "precompiled_cpp.ft2", "C++");
     builtin_precompiled!(
@@ -301,11 +414,19 @@ impl Language<'static> {
             _ => None,
         }
     }
+
+    fn builtin_by_raw_ptr(ptr: *const abi::Grammar) -> Option<Self> {
+        Self::ALL_NAMES
+            .iter()
+            .filter_map(|&name| Self::by_name(name))
+            .find(|lang| lang.grammar.as_raw_ptr() == ptr)
+    }
 }
 
 /// Owns a precompiled binary grammar image (`IRONOAK1`) loaded without NFA/DFA or LR(1) compilation.
 pub struct PrecompiledGrammar {
     owned: ironoak_grammar::OwnedGrammar,
+    has_context_actions: bool,
     fast_tables: OnceLock<Option<ironoak_grammar::OwnedFastTables>>,
 }
 
@@ -313,14 +434,21 @@ impl PrecompiledGrammar {
     pub fn from_bytes(bytes: &[u8]) -> Result<Self, Error> {
         let owned =
             ironoak_grammar::OwnedGrammar::from_bytes(bytes).map_err(|e| Error(e.to_string()))?;
-        let _ = Language::from_grammar(&owned)?;
+        let validated = Language::from_grammar(&owned)?;
         Ok(Self {
+            has_context_actions: validated.has_context_actions,
             owned,
             fast_tables: OnceLock::new(),
         })
     }
 
     pub fn load(path: impl AsRef<std::path::Path>) -> Result<Self, Error> {
+        let meta = std::fs::metadata(path.as_ref()).map_err(|e| Error(e.to_string()))?;
+        if meta.len() > MAX_PRECOMPILED_FILE_BYTES {
+            return Err(Error(
+                "precompiled grammar file exceeds maximum size limit".into(),
+            ));
+        }
         let bytes = std::fs::read(path).map_err(|e| Error(e.to_string()))?;
         Self::from_bytes(&bytes)
     }
@@ -330,22 +458,58 @@ impl PrecompiledGrammar {
     }
 
     pub fn language(&self) -> Language<'_> {
-        let mut lang = Language::from_grammar(&self.owned).expect("validated on construction");
+        // Tables were validated once during construction; avoid O(N) re-validation per call.
+        let grammar = if let Some(prefix) = self.owned.as_prefix_abi() {
+            GrammarRef::V5(prefix)
+        } else if let Some(ambiguity) = self.owned.as_ambiguity_abi() {
+            GrammarRef::V4(ambiguity)
+        } else if let Some(context) = self.owned.as_context_abi() {
+            GrammarRef::V3(context)
+        } else if let Some(mode) = self.owned.as_mode_abi() {
+            GrammarRef::V2(mode)
+        } else {
+            GrammarRef::V1(self.owned.as_abi())
+        };
         let fast = self.fast_tables.get_or_init(|| unsafe {
             ironoak_grammar::OwnedFastTables::from_raw_grammar(
-                lang.grammar,
-                lang.context,
-                lang.has_context_actions,
+                grammar.common(),
+                grammar.context(),
+                grammar.ambiguity(),
             )
         });
-        lang.fast_tables = fast.as_ref().map(|f| f.as_abi());
-        lang
+        Language {
+            grammar,
+            has_context_actions: self.has_context_actions,
+            fast_tables: fast.as_ref().map(|f| f.as_abi()),
+        }
     }
 }
 
 impl<'g> Language<'g> {
     pub(crate) fn grammar_key(&self) -> usize {
-        self.grammar as *const abi::Grammar as usize
+        self.grammar.as_raw_ptr() as usize
+    }
+
+    fn schema_fingerprint(self) -> u64 {
+        let g = self.grammar.common();
+        let mut h = 0xcbf2_9ce4_8422_2325u64;
+        for v in [g.symbol_count, g.terminal_count, g.nonterminal_count] {
+            for b in v.to_le_bytes() {
+                h ^= u64::from(b);
+                h = h.wrapping_mul(0x0100_0000_01b3);
+            }
+        }
+        for sym in 0..g.symbol_count {
+            if let Some(name) = self.symbol_name(sym) {
+                for &b in name.as_bytes() {
+                    h ^= u64::from(b);
+                    h = h.wrapping_mul(0x0100_0000_01b3);
+                }
+                h ^= 0xff;
+                h = h.wrapping_mul(0x0100_0000_01b3);
+            }
+        }
+        h
     }
 
     pub fn from_grammar(grammar: &'g ironoak_grammar::OwnedGrammar) -> Result<Self, Error> {
@@ -383,9 +547,13 @@ impl<'g> Language<'g> {
     /// The common tables must meet `from_raw` requirements. Mode pointers must
     /// reference the stated number of initialized entries for the same lifetime.
     pub unsafe fn from_mode_raw(grammar: &'g abi::ModeGrammar) -> Result<Self, Error> {
-        let language = unsafe { Self::validate_common(&grammar.common, abi::MODE_ABI_VERSION)? };
+        let _ = unsafe { Self::validate_common(&grammar.common, abi::MODE_ABI_VERSION)? };
         unsafe { Self::validate_mode_tables(grammar)? };
-        Ok(language)
+        Ok(Self {
+            grammar: GrammarRef::V2(grammar),
+            has_context_actions: false,
+            fast_tables: None,
+        })
     }
 
     /// Validate a foreign ABI3 grammar with scoped-name tables.
@@ -396,8 +564,7 @@ impl<'g> Language<'g> {
         let has_context_actions =
             unsafe { Self::validate_context_tables(grammar, abi::CONTEXT_ABI_VERSION)? };
         Ok(Self {
-            grammar: &grammar.modes.common,
-            context: Some(grammar),
+            grammar: GrammarRef::V3(grammar),
             has_context_actions,
             fast_tables: None,
         })
@@ -412,8 +579,7 @@ impl<'g> Language<'g> {
         let has_context_actions =
             unsafe { Self::validate_ambiguity_tables(grammar, abi::AMBIGUITY_ABI_VERSION)? };
         Ok(Self {
-            grammar: &grammar.context.modes.common,
-            context: Some(&grammar.context),
+            grammar: GrammarRef::V4(grammar),
             has_context_actions,
             fast_tables: None,
         })
@@ -482,8 +648,7 @@ impl<'g> Language<'g> {
             return Err(Error("ABI5 requires at least one prefix entry".into()));
         }
         Ok(Self {
-            grammar: common,
-            context: Some(context),
+            grammar: GrammarRef::V5(grammar),
             has_context_actions,
             fast_tables: None,
         })
@@ -581,17 +746,18 @@ impl<'g> Language<'g> {
         };
         let productions = unsafe { table(g.productions, g.production_count, 1)? };
         let flags = unsafe { table(g.symbol_flags, g.symbol_count, 1)? };
+        let mut seen_classifiers = std::collections::HashSet::with_capacity(classifiers.len());
         if classifiers.iter().any(|&symbol| {
             !(2..g.terminal_count).contains(&symbol)
                 || flags[symbol as usize] & abi::SYMBOL_SKIP != 0
-        }) || classifiers
-            .iter()
-            .enumerate()
-            .any(|(index, symbol)| classifiers[..index].contains(symbol))
-        {
+                || !seen_classifiers.insert(symbol)
+        }) {
             return Err(Error("invalid name classifier table".into()));
         }
         let mut has_context_actions = false;
+        if grammar.reduction_actions.is_null() || !grammar.reduction_actions.is_aligned() {
+            return Err(Error("null or unaligned reduction_actions table".into()));
+        }
         let reductions = unsafe { table(grammar.reduction_actions, g.production_count, 1)? };
         for (action, production) in reductions.iter().zip(productions) {
             if action.operation != abi::REDUCE_NONE {
@@ -699,6 +865,9 @@ impl<'g> Language<'g> {
         let accepts = unsafe { table(g.lex_accepts, g.lexer_state_count, 1)? };
         let actions = unsafe { table(g.parse_actions, g.state_count, g.terminal_count)? };
         let gotos = unsafe { table(g.parse_gotos, g.state_count, g.nonterminal_count)? };
+        if g.productions.is_null() || !g.productions.is_aligned() {
+            return Err(Error("null or unaligned productions table".into()));
+        }
         let productions = unsafe { table(g.productions, g.production_count, 1)? };
         let flags = unsafe { table(g.symbol_flags, g.symbol_count, 1)? };
         let names = unsafe { table(g.symbol_names, g.symbol_count, 1)? };
@@ -766,52 +935,46 @@ impl<'g> Language<'g> {
             }
         }
         for name in names {
-            if name.data.is_null() || name.len > isize::MAX as usize {
+            if name.data.is_null() || name.len > u32::MAX as usize {
                 return Err(Error("invalid symbol name".into()));
             }
             str::from_utf8(unsafe { slice::from_raw_parts(name.data, name.len) })
                 .map_err(|_| Error("symbol names must use UTF-8".into()))?;
         }
         Ok(Self {
-            grammar,
-            context: None,
+            grammar: GrammarRef::V1(grammar),
             has_context_actions: false,
             fast_tables: None,
         })
     }
 
     pub fn symbol_count(self) -> u32 {
-        self.grammar.symbol_count
+        self.grammar.common().symbol_count
     }
 
     fn has_ambiguity(self) -> bool {
-        matches!(
-            self.grammar.abi_version,
-            abi::AMBIGUITY_ABI_VERSION | abi::PREFIX_ABI_VERSION
-        )
+        self.grammar.ambiguity().is_some()
     }
 
     pub fn symbol_name(self, symbol: u32) -> Option<&'g str> {
-        if symbol >= self.grammar.symbol_count {
+        let g = self.grammar.common();
+        if symbol >= g.symbol_count {
             return None;
         }
         // Validation checked all names. The language borrow keeps their owner alive.
-        let name = unsafe { &*self.grammar.symbol_names.add(symbol as usize) };
+        let name = unsafe { &*g.symbol_names.add(symbol as usize) };
         Some(unsafe { str::from_utf8_unchecked(slice::from_raw_parts(name.data, name.len)) })
     }
 
     pub fn symbol_for_name(self, name: &str) -> Option<u32> {
-        (0..self.grammar.symbol_count).find(|&sym| self.symbol_name(sym) == Some(name))
+        let count = self.grammar.common().symbol_count;
+        (0..count).find(|&sym| self.symbol_name(sym) == Some(name))
     }
 
     /// Serializes this validated language into the `IRONOAK1` binary image format.
     pub fn to_bytes(self) -> Vec<u8> {
-        let g = self.grammar;
-        let mode_grammar = if self.context.is_some() || g.abi_version == abi::MODE_ABI_VERSION {
-            Some(unsafe { &*(g as *const abi::Grammar as *const abi::ModeGrammar) })
-        } else {
-            None
-        };
+        let g = self.grammar.common();
+        let mode_grammar = self.grammar.modes();
         let mode_count = mode_grammar.map_or(0, |m| m.mode_count);
         let mut out = Vec::new();
         out.extend_from_slice(b"IRONOAK1");
@@ -859,8 +1022,11 @@ impl<'g> Language<'g> {
         for &goto in gotos {
             out.extend_from_slice(&goto.to_le_bytes());
         }
-        let productions =
-            unsafe { slice::from_raw_parts(g.productions, g.production_count as usize) };
+        let productions = if g.production_count == 0 {
+            &[]
+        } else {
+            unsafe { slice::from_raw_parts(g.productions, g.production_count as usize) }
+        };
         for p in productions {
             out.extend_from_slice(&p.lhs.to_le_bytes());
             out.extend_from_slice(&p.rhs_len.to_le_bytes());
@@ -891,7 +1057,7 @@ impl<'g> Language<'g> {
                 out.extend_from_slice(&a.target.to_le_bytes());
             }
         }
-        if let Some(context) = self.context {
+        if let Some(context) = self.grammar.context() {
             out.extend_from_slice(&context.classifier_count.to_le_bytes());
             let classifiers = if context.classifier_count == 0 {
                 &[]
@@ -929,8 +1095,7 @@ impl<'g> Language<'g> {
                 out.extend_from_slice(&action.to_le_bytes());
             }
         }
-        if self.has_ambiguity() {
-            let ambiguity = unsafe { &*(g as *const abi::Grammar as *const abi::AmbiguityGrammar) };
+        if let Some(ambiguity) = self.grammar.ambiguity() {
             out.extend_from_slice(&ambiguity.conflict_count.to_le_bytes());
             out.extend_from_slice(&ambiguity.choice_count.to_le_bytes());
             for &entry in unsafe {
@@ -961,8 +1126,7 @@ impl<'g> Language<'g> {
                 out.extend_from_slice(&choice.to_le_bytes());
             }
         }
-        if g.abi_version == abi::PREFIX_ABI_VERSION {
-            let prefix = unsafe { &*(g as *const abi::Grammar as *const abi::PrefixGrammar) };
+        if let Some(prefix) = self.grammar.prefix() {
             for alternative in unsafe {
                 slice::from_raw_parts(prefix.prefix_alternatives, g.terminal_count as usize)
             } {
@@ -1052,9 +1216,9 @@ impl<'g> Parser<'g> {
         attempt_capacity: u32,
     ) -> Self {
         let node_capacity = limits.nodes as usize;
-        let has_context = language.context.is_some();
+        let has_context = language.grammar.context().is_some();
         let has_layout = unsafe {
-            let g = language.grammar;
+            let g = language.grammar.common();
             let flags = slice::from_raw_parts(g.symbol_flags, g.terminal_count as usize);
             flags
                 .iter()
@@ -1126,43 +1290,72 @@ impl<'g> Parser<'g> {
         self.run(source, Some(edit))
     }
 
+    /// Reclaim the worker thread's recycled node arena back into `self` and drop
+    /// stale incremental state (`previous_source`, `prefix_snaps`) so persistent
+    /// parallel workers don't churn arenas across batches or retain old files.
+    pub(crate) fn reclaim_for_parallel_reuse(&mut self) {
+        self.previous_source = None;
+        self.token_count = 0;
+        self.prefix_snap_count = 0;
+        if self.nodes.len() < self.node_capacity {
+            let _ = RECYCLED_ARENA.try_with(|slot| {
+                if let Ok(mut recycled) = slot.try_borrow_mut()
+                    && recycled.initialized_nodes >= self.node_capacity
+                    && recycled.nodes.capacity() >= self.node_capacity
+                {
+                    self.nodes = std::mem::take(&mut recycled.nodes);
+                    recycled.initialized_nodes = 0;
+                    recycled.owner_id = 0;
+                    recycled.generation = 0;
+                    unsafe {
+                        self.nodes.set_len(self.node_capacity);
+                    }
+                }
+            });
+        }
+    }
+
     fn run(&mut self, source: &str, edit: Option<Edit>) -> Result<Tree<'g>, Error> {
         if source.len() > u32::MAX as usize {
             return Err(Error("source exceeds the 32-bit byte-offset limit".into()));
         }
         let has_ambiguity = self.language.has_ambiguity();
+        let has_context = self.language.grammar.context().is_some();
         let mut tree_source = String::new();
         let mut nodes_intact = false;
         if self.nodes.len() < self.node_capacity {
-            RECYCLED_ARENA.with(|slot| {
-                let mut recycled = slot.borrow_mut();
-                if recycled.initialized_nodes >= self.node_capacity
-                    && recycled.nodes.capacity() >= self.node_capacity
-                {
-                    nodes_intact =
-                        recycled.owner_id == self.id && recycled.generation == self.generation;
-                    self.nodes = std::mem::take(&mut recycled.nodes);
-                    recycled.initialized_nodes = 0;
-                    recycled.owner_id = 0;
-                    recycled.generation = 0;
-                    // SAFETY: `initialized_nodes >= self.node_capacity`, so every element in
-                    // `0..self.node_capacity` was previously initialized as a valid `Node`.
-                    unsafe {
-                        self.nodes.set_len(self.node_capacity);
+            let _ = RECYCLED_ARENA.try_with(|slot| {
+                if let Ok(mut recycled) = slot.try_borrow_mut() {
+                    if recycled.initialized_nodes >= self.node_capacity
+                        && recycled.nodes.capacity() >= self.node_capacity
+                    {
+                        nodes_intact =
+                            recycled.owner_id == self.id && recycled.generation == self.generation;
+                        self.nodes = std::mem::take(&mut recycled.nodes);
+                        recycled.initialized_nodes = 0;
+                        recycled.owner_id = 0;
+                        recycled.generation = 0;
+                        // SAFETY: `initialized_nodes >= self.node_capacity`, so every element in
+                        // `0..self.node_capacity` was previously initialized as a valid `Node`.
+                        unsafe {
+                            self.nodes.set_len(self.node_capacity);
+                        }
                     }
+                    tree_source = std::mem::take(&mut recycled.source);
                 }
-                tree_source = std::mem::take(&mut recycled.source);
             });
             if self.nodes.len() < self.node_capacity {
                 self.nodes.resize(self.node_capacity, Node::default());
             }
         } else {
-            RECYCLED_ARENA.with(|slot| {
-                tree_source = std::mem::take(&mut slot.borrow_mut().source);
+            let _ = RECYCLED_ARENA.try_with(|slot| {
+                if let Ok(mut recycled) = slot.try_borrow_mut() {
+                    tree_source = std::mem::take(&mut recycled.source);
+                }
             });
         }
         let mut context = abi::Context {
-            grammar: self.language.grammar,
+            grammar: self.language.grammar.as_raw_ptr(),
             source: source.as_ptr(),
             source_len: source.len() as u64,
             nodes: self.nodes.as_mut_ptr(),
@@ -1173,7 +1366,7 @@ impl<'g> Parser<'g> {
             stack_len: 0,
             tokens: self.tokens.as_mut_ptr(),
             token_capacity: self.tokens.len() as u32,
-            token_count: if edit.is_some() && !has_ambiguity {
+            token_count: if edit.is_some() && !has_ambiguity && !self.has_layout {
                 self.token_count
             } else {
                 0
@@ -1185,11 +1378,14 @@ impl<'g> Parser<'g> {
             reused_tokens: 0,
             last_error_byte: abi::NONE,
         };
-        if let Some(edit) = edit.filter(|_| !has_ambiguity) {
+        if let Some(edit) = edit.filter(|_| !has_ambiguity && !self.has_layout) {
             context.source_len = self.previous_source.as_ref().unwrap().len() as u64;
             // Source bytes are not read during cache invalidation.
             let status = unsafe { abi::ironoak_invalidate(&mut context, &edit) };
             if status != abi::OK {
+                self.token_count = 0;
+                self.previous_source = None;
+                self.prefix_snap_count = 0;
                 return Err(runtime_error(status));
             }
             context.source_len = source.len() as u64;
@@ -1239,9 +1435,7 @@ impl<'g> Parser<'g> {
             resume_snap_idx: 0,
             resume_reused_tokens: 0,
             resume_is_layout: u32::from(self.has_layout),
-            reserved0: u64::from(
-                self.language.context.is_some() && !self.language.has_context_actions,
-            ),
+            reserved0: u64::from(has_context && !self.language.has_context_actions),
             reserved1: self
                 .language
                 .fast_tables
@@ -1315,14 +1509,13 @@ impl<'g> Parser<'g> {
         }
         let mode_kind = if has_ambiguity {
             3
-        } else if self.language.context.is_some() {
+        } else if has_context {
             2
-        } else if self.language.grammar.abi_version == abi::MODE_ABI_VERSION {
+        } else if self.language.grammar.modes().is_some() {
             1
         } else {
             0
         };
-        let has_context = self.language.context.is_some();
         let mut status = unsafe {
             ironoak_parse_with_resume(
                 &mut context,
@@ -1402,7 +1595,15 @@ impl<'g> Parser<'g> {
         self.previous_source = Some(Arc::clone(&shared_source));
         let mut nodes = std::mem::take(&mut self.nodes);
         let arena_initialized = nodes.len();
-        nodes.truncate(context.node_count as usize);
+        let node_count = context.node_count as usize;
+        if node_count > arena_initialized || (context.root as usize) >= node_count {
+            self.nodes = nodes;
+            self.token_count = 0;
+            self.previous_source = None;
+            self.prefix_snap_count = 0;
+            return Err(Error("runtime produced invalid root or node count".into()));
+        }
+        nodes.truncate(node_count);
         Ok(Tree {
             language: self.language,
             source: Some(shared_source),
@@ -1556,6 +1757,11 @@ impl<'g> Tree<'g> {
 
     /// Executes a compiled S-expression [`Query`] over this syntax tree in preorder.
     pub fn query<'a>(&'a self, query: &'a Query) -> Vec<QueryMatch<'a, 'g>> {
+        if query.grammar_key != self.language.grammar_key()
+            && query.schema_fingerprint != self.language.schema_fingerprint()
+        {
+            return Vec::new();
+        }
         let mut matches = Vec::new();
         let mut cursor = self.walk();
         loop {
@@ -1713,13 +1919,19 @@ impl<'t, 'g> NodeRef<'t, 'g> {
 
     /// Returns the smallest descendant node that spans `start..end`.
     pub fn descendant_for_byte_range(self, start: usize, end: usize) -> Self {
+        let end = end.max(start);
         let mut best = self;
+        let mut best_span = self.byte_range().len();
         let mut cursor = self.walk();
         loop {
             let current = cursor.node();
             let range = current.byte_range();
             if range.start <= start && end <= range.end {
-                best = current;
+                let span = range.len();
+                if span <= best_span {
+                    best = current;
+                    best_span = span;
+                }
                 if cursor.goto_first_child() {
                     continue;
                 }
@@ -1742,7 +1954,7 @@ impl<'t, 'g> NodeRef<'t, 'g> {
     /// Returns the smallest named descendant node that spans `start..end`.
     pub fn named_descendant_for_byte_range(self, start: usize, end: usize) -> Self {
         let mut node = self.descendant_for_byte_range(start, end);
-        while !node.is_named() {
+        while !node.is_named() && node.id != self.id {
             let Some(parent) = node.parent() else {
                 break;
             };
@@ -1817,6 +2029,7 @@ impl<'t, 'g> TreeCursor<'t, 'g> {
     }
 
     pub fn reset(&mut self, node: NodeRef<'t, 'g>) {
+        self.tree = node.tree;
         self.current = node.id;
         self.root = node.id;
         self.depth = 0;
@@ -1931,6 +2144,8 @@ struct PatternNode {
 /// A compiled structural S-expression query for a [`Language`].
 #[derive(Clone, Debug)]
 pub struct Query {
+    grammar_key: usize,
+    schema_fingerprint: u64,
     patterns: Vec<PatternNode>,
     capture_names: Vec<String>,
 }
@@ -1956,6 +2171,7 @@ impl Query {
             language,
             bytes: source.as_bytes(),
             pos: 0,
+            node_count: 0,
             capture_names: Vec::new(),
         };
         let mut patterns = Vec::new();
@@ -1968,6 +2184,8 @@ impl Query {
             return Err(Error("query must contain at least one pattern".into()));
         }
         Ok(Self {
+            grammar_key: language.grammar_key(),
+            schema_fingerprint: language.schema_fingerprint(),
             patterns,
             capture_names: parser.capture_names,
         })
@@ -2023,7 +2241,11 @@ impl Query {
                 return false;
             }
             // Memoize failed `(ast_idx, pat_idx)` pairs so wildcard patterns stay polynomial.
-            let mut failed = vec![false; (ast_len + 1) * (pat_len + 1)];
+            let Some(memo_len) = (ast_len + 1).checked_mul(pat_len + 1) else {
+                captures.truncate(checkpoint);
+                return false;
+            };
+            let mut failed = vec![false; memo_len];
             if !self.match_children(
                 tree,
                 &effective_children,
@@ -2115,6 +2337,7 @@ struct QueryParser<'g, 's> {
     language: Language<'g>,
     bytes: &'s [u8],
     pos: usize,
+    node_count: usize,
     capture_names: Vec<String>,
 }
 
@@ -2136,6 +2359,10 @@ impl<'g, 's> QueryParser<'g, 's> {
     fn parse_node(&mut self, depth: usize) -> Result<PatternNode, Error> {
         if depth >= MAX_QUERY_DEPTH {
             return Err(Error("query exceeds maximum nesting depth".into()));
+        }
+        self.node_count += 1;
+        if self.node_count > MAX_QUERY_NODES {
+            return Err(Error("query exceeds maximum pattern node limit".into()));
         }
         self.skip_ws();
         let Some(&b) = self.bytes.get(self.pos) else {
@@ -2242,21 +2469,29 @@ impl<'g, 's> QueryParser<'g, 's> {
 
     fn parse_quoted(&mut self) -> Result<String, Error> {
         self.pos += 1; // skip opening '"'
-        let mut out = String::new();
+        let mut out = Vec::new();
         while self.pos < self.bytes.len() {
             let b = self.bytes[self.pos];
             self.pos += 1;
             if b == b'"' {
-                return Ok(out);
+                return String::from_utf8(out)
+                    .map_err(|_| Error("invalid UTF-8 in query string literal".into()));
             }
             if b == b'\\' {
                 let Some(&esc) = self.bytes.get(self.pos) else {
                     return Err(Error("unterminated escape in query string".into()));
                 };
                 self.pos += 1;
-                out.push(esc as char);
+                out.push(match esc {
+                    b'n' => b'\n',
+                    b'r' => b'\r',
+                    b't' => b'\t',
+                    b'\\' => b'\\',
+                    b'"' => b'"',
+                    other => other,
+                });
             } else {
-                out.push(b as char);
+                out.push(b);
             }
         }
         Err(Error("unterminated string literal in query".into()))
@@ -2283,35 +2518,57 @@ pub unsafe extern "C" fn ironoak_language_builtin(
     let Ok(name) = str::from_utf8(bytes) else {
         return std::ptr::null();
     };
-    Language::by_name(name).map_or(std::ptr::null(), |lang| lang.grammar)
+    Language::by_name(name).map_or(std::ptr::null(), |lang| lang.grammar.as_raw_ptr())
 }
 
 /// Creates a new heap-allocated [`Parser`] for the given ABI 1–5 grammar descriptor.
-/// Returns null if the grammar descriptor is null or fails table validation.
+/// Returns null if the grammar descriptor is null, misaligned, or fails table validation.
 ///
 /// # Safety
 /// `grammar` must point to a valid, immutable grammar descriptor matching its `abi_version`
-/// that outlives the returned parser and all trees it produces.
+/// (`Grammar` for v1, `ModeGrammar` for v2, `ContextGrammar` for v3, `AmbiguityGrammar` for v4,
+/// `PrefixGrammar` for v5) that outlives the returned parser and all trees it produces.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn ironoak_parser_new(grammar: *const abi::Grammar) -> *mut Parser<'static> {
-    if grammar.is_null() {
+    if grammar.is_null() || !grammar.is_aligned() {
         return std::ptr::null_mut();
     }
-    let g_ref = unsafe { &*grammar };
+    if let Some(builtin) = Language::builtin_by_raw_ptr(grammar) {
+        return Box::into_raw(Box::new(Parser::new(builtin)));
+    }
+    // Read abi_version via raw field projection without forming an 88-byte `&Grammar`
+    // reference so upcasts to ABI 2–5 outer structs retain full pointer provenance.
+    let abi_version = unsafe { std::ptr::addr_of!((*grammar).abi_version).read() };
     let language = unsafe {
-        match g_ref.abi_version {
-            abi::ABI_VERSION => Language::from_raw(g_ref),
+        match abi_version {
+            abi::ABI_VERSION => Language::from_raw(&*grammar),
             abi::MODE_ABI_VERSION => {
-                Language::from_mode_raw(&*(grammar as *const abi::ModeGrammar))
+                let ptr = grammar.cast::<abi::ModeGrammar>();
+                if !ptr.is_aligned() {
+                    return std::ptr::null_mut();
+                }
+                Language::from_mode_raw(&*ptr)
             }
             abi::CONTEXT_ABI_VERSION => {
-                Language::from_context_raw(&*(grammar as *const abi::ContextGrammar))
+                let ptr = grammar.cast::<abi::ContextGrammar>();
+                if !ptr.is_aligned() {
+                    return std::ptr::null_mut();
+                }
+                Language::from_context_raw(&*ptr)
             }
             abi::AMBIGUITY_ABI_VERSION => {
-                Language::from_ambiguity_raw(&*(grammar as *const abi::AmbiguityGrammar))
+                let ptr = grammar.cast::<abi::AmbiguityGrammar>();
+                if !ptr.is_aligned() {
+                    return std::ptr::null_mut();
+                }
+                Language::from_ambiguity_raw(&*ptr)
             }
             abi::PREFIX_ABI_VERSION => {
-                Language::from_prefix_raw(&*(grammar as *const abi::PrefixGrammar))
+                let ptr = grammar.cast::<abi::PrefixGrammar>();
+                if !ptr.is_aligned() {
+                    return std::ptr::null_mut();
+                }
+                Language::from_prefix_raw(&*ptr)
             }
             _ => Err(Error("unsupported grammar ABI version".into())),
         }
@@ -2377,6 +2634,7 @@ pub unsafe extern "C" fn ironoak_parser_reparse(
 ) -> *mut Tree<'static> {
     if parser.is_null()
         || edit.is_null()
+        || !edit.is_aligned()
         || (source_ptr.is_null() && source_len > 0)
         || source_len > u32::MAX as usize
     {
@@ -2467,6 +2725,12 @@ pub unsafe extern "C" fn ironoak_tree_point_for_byte(
     col_out: *mut usize,
 ) {
     if tree.is_null() {
+        if !row_out.is_null() {
+            unsafe { *row_out = 0 };
+        }
+        if !col_out.is_null() {
+            unsafe { *col_out = 0 };
+        }
         return;
     }
     let point = unsafe { (*tree).point_for_byte(byte) };

@@ -35,7 +35,7 @@ ENTRY(ironoak_parse_ambiguous):
     mov x4, #0
 .Lambiguity_entry:
     cbz x0, .Lnull_argument
-    cbz x2, .Lnull_argument
+    cbz x2, .Lambiguity_null_ambig
     sub sp, sp, #64
     stp x29, x30, [sp]
     stp x19, x20, [sp, #16]
@@ -74,6 +74,13 @@ ENTRY(ironoak_parse_ambiguous):
 .Lambiguity_attempt_resumed:
     ldr x19, [sp, #32]
     ldr x20, [sp, #48]
+    ldr w9, [x20, #16]           /* active_depth */
+    ldr w10, [x20, #12]          /* decision_count */
+    cmp w9, w10
+    b.hi .Lambiguity_bad_argument
+    ldr w11, [x20, #8]           /* decision_capacity */
+    cmp w10, w11
+    b.hi .Lambiguity_bad_argument
     ldr w9, [x20, #24]
     ldr w10, [x20, #20]
     cmp w9, w10
@@ -152,6 +159,11 @@ ENTRY(ironoak_parse_ambiguous):
     cbz x9, .Lambiguity_return
     str w0, [x9, #80]
     b .Lambiguity_return
+.Lambiguity_null_ambig:
+    mov w9, #2
+    str w9, [x0, #80]
+    mov w0, #2
+    ret
 
 /* Fixed frame (2416 bytes) anchored at x29; dynamic buffers grow below sp.
  * 416: mode_count, 420: mode_frame_idx, 424: dyn_lookahead_hi
@@ -533,11 +545,17 @@ ENTRY(ironoak_parse_ambiguous):
     ldr w12, [x9, #8]            /* snap_cap */
     cmp w11, w12
     b.hs .Lbad_argument
+    ldr w13, [x9, #12]           /* snap_count */
+    cmp w13, w12
+    b.hi .Lbad_argument
     ldr x12, [x9]                /* snaps base */
     add x12, x12, x11, lsl #9
     add x12, x12, x11, lsl #7    /* snap_ptr = snaps + idx * 640 */
     ldp w25, w26, [x12]          /* src_pos, tok_idx */
     cmp x25, x28
+    b.hi .Lbad_argument
+    ldr w13, [x19, #64]          /* token_capacity */
+    cmp w26, w13
     b.hi .Lbad_argument
     ldp w17, w27, [x12, #8]      /* node_count, stack_len */
     ldr w13, [x19, #32]
@@ -547,11 +565,26 @@ ENTRY(ironoak_parse_ambiguous):
     ldr w13, [x19, #48]
     cmp w27, w13
     b.hi .Lbad_argument
+    /* Validate resumed parser stack states against grammar->state_count. */
+    ldr w13, [x20, #16]
+    mov w0, #0
+.Lresume_check_stack:
+    ldr x1, [x23, x0, lsl #3]
+    cmp w1, w13
+    b.hs .Lbad_argument
+    add w0, w0, #1
+    cmp w0, w27
+    b.lo .Lresume_check_stack
     ldr w11, [x9, #40]           /* resume_reused_tokens */
     str w11, [x19, #88]
     /* Restore mode frame 0 if mode grammar. */
     ldr w11, [x29, #416]
     cbz w11, .Lresume_check_layout
+    ldr w0, [x12, #72]           /* mode_frame0.mode_id */
+    cmp w0, w11
+    b.hs .Lbad_argument
+    ldr w0, [x12, #92]           /* mode_frame0.delim_state must be 0 */
+    cbnz w0, .Lbad_argument
     str wzr, [x29, #420]
     ldp x0, x1, [x12, #72]
     str x0, [x29, #512]
@@ -562,8 +595,10 @@ ENTRY(ironoak_parse_ambiguous):
     str w0, [x29, #2048]
 .Lresume_check_layout:
     tbz w10, #4, .Lresume_check_names
-    str w26, [x19, #68]          /* layout fresh-lex appends at tok_idx */
     ldp w0, w1, [x12, #24]       /* depth, brackets */
+    cmp w0, #7
+    b.hi .Lbad_argument
+    str w26, [x19, #68]          /* layout fresh-lex appends at tok_idx */
     stp w0, w1, [x29, #124]
     ldp w0, w1, [x12, #32]       /* line_start_offset, at_line_start */
     str w0, [x29, #132]
@@ -679,6 +714,8 @@ ENTRY(ironoak_parse_ambiguous):
     b.hs .Lft_conflict_or_accept
     /* SHIFT_WITH_SCOPE: target = w10 - 0x4000 */
     sub w10, w10, #0x4000
+    mov w12, #0
+    tbz w16, #1, .Lshift_no_scope
     umaddl x9, w9, w30, x11
     ldr x12, [x29, #496]
     ldr w12, [x12, x9, lsl #2]
@@ -691,9 +728,17 @@ ENTRY(ironoak_parse_ambiguous):
     umaddl x9, w9, w30, x11
     tbnz w16, #0, .Lambiguity_conflict_decoded
     /* Fallback mode: execute primary choice[0] directly. */
+    ldr w13, [x20, #144]
+    cmp w8, w13
+    b.hs .Lbad_table
     ldr x13, [x20, #160]
     add x13, x13, x8, lsl #4
     ldr w14, [x13, #8]
+    ldr w15, [x13, #12]
+    cbz w15, .Lbad_table
+    ldr w13, [x20, #148]
+    cmp w14, w13
+    b.hs .Lbad_table
     ldr x13, [x20, #168]
     ldr w10, [x13, x14, lsl #2]
     b .Laction_ready
@@ -806,11 +851,19 @@ ENTRY(ironoak_parse_ambiguous):
     cbz w8, .Laction_ready
     sub w8, w8, #1
 .Lambiguity_conflict_decoded:
+    ldr w13, [x20, #144]
+    cmp w8, w13
+    b.hs .Lbad_table
     ldr x12, [x29, #2328]
     ldr x13, [x20, #160]
     add x13, x13, x8, lsl #4
     ldr w14, [x13, #8]
     ldr w15, [x13, #12]
+    cbz w15, .Lbad_table
+    add x1, x14, x15
+    ldr w2, [x20, #148]
+    cmp x1, x2
+    b.hi .Lbad_table
     ldr w0, [x12, #16]
     ldr w1, [x12, #12]
     ldr x2, [x12]
@@ -1558,6 +1611,8 @@ ENTRY(ironoak_parse_ambiguous):
     str w1, [x2, #8]
 .Lrollback_lookahead:
     /* Discard any prefix snapshots captured past the rollback point w26. */
+    ldr w0, [x29, #436]
+    tbz w0, #6, .Lrollback_snaps_done
     ldr x1, [x29, #2336]
     cbz x1, .Lrollback_snaps_done
     ldr w2, [x1, #12]

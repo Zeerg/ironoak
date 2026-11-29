@@ -405,10 +405,12 @@ ENTRY(ironoak_python_index):
     b .Lpi_loop
 
 .Lpi_open:
+    mov w16, #0
     add w15, w15, #1
     b .Lpi_punctuation
 .Lpi_close:
     cbz w15, .Lpi_argument
+    mov w16, #0
     sub w15, w15, #1
     b .Lpi_punctuation
 
@@ -619,6 +621,7 @@ ENTRY(ironoak_python_index):
     cmp x22, x21
     b.hs .Lpi_argument
     ldrb w9, [x20, x22]
+    cbz w9, .Lpi_argument
     cmp w9, #10
     b.eq .Lpi_string_escaped_newline
     cmp w9, #13

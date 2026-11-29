@@ -15,20 +15,52 @@ pub enum Regex {
 }
 
 impl Regex {
-    pub(crate) fn minimum_len(&self) -> Option<usize> {
-        match self {
+    pub(crate) fn minimum_len(
+        &self,
+        max_depth: usize,
+    ) -> Result<Option<usize>, crate::CompileError> {
+        self.minimum_len_inner(0, max_depth)
+    }
+
+    fn minimum_len_inner(
+        &self,
+        depth: usize,
+        max_depth: usize,
+    ) -> Result<Option<usize>, crate::CompileError> {
+        if depth > max_depth {
+            return Err(crate::CompileError::LimitExceeded {
+                resource: "regex depth",
+                limit: max_depth,
+            });
+        }
+        Ok(match self {
             Self::Empty => Some(0),
             Self::Literal(bytes) => Some(bytes.len()),
             Self::Bytes(ranges) => ranges.iter().any(|&(a, b)| a <= b).then_some(1),
-            Self::Sequence(parts) => parts.iter().try_fold(0usize, |len, part| {
-                Some(len.saturating_add(part.minimum_len()?))
-            }),
-            Self::Choice(parts) => parts.iter().filter_map(Self::minimum_len).min(),
-            Self::Repeat { min: 0, .. } => Some(0),
-            Self::Repeat { pattern, min, .. } => {
-                pattern.minimum_len().map(|len| len.saturating_mul(*min))
+            Self::Sequence(parts) => {
+                let mut total = 0usize;
+                for part in parts {
+                    let Some(len) = part.minimum_len_inner(depth + 1, max_depth)? else {
+                        return Ok(None);
+                    };
+                    total = total.saturating_add(len);
+                }
+                Some(total)
             }
-        }
+            Self::Choice(parts) => {
+                let mut best: Option<usize> = None;
+                for part in parts {
+                    if let Some(len) = part.minimum_len_inner(depth + 1, max_depth)? {
+                        best = Some(best.map_or(len, |cur| cur.min(len)));
+                    }
+                }
+                best
+            }
+            Self::Repeat { min: 0, .. } => Some(0),
+            Self::Repeat { pattern, min, .. } => pattern
+                .minimum_len_inner(depth + 1, max_depth)?
+                .map(|len| len.saturating_mul(*min)),
+        })
     }
 
     pub fn literal(bytes: impl AsRef<[u8]>) -> Self {

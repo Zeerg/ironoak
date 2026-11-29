@@ -55,7 +55,7 @@ impl PythonIndexer {
         // The context points to initialized, disjoint arenas and live UTF-8 bytes.
         let status = unsafe { abi::ironoak_python_index(&mut context) };
         if status != abi::OK {
-            return Err(crate::Error(index_error(status).into()));
+            return Err(crate::Error(index_error(status, context.error_byte)));
         }
         let count = context.count as usize;
         if count > self.declarations.len() {
@@ -73,12 +73,17 @@ impl Default for PythonIndexer {
     }
 }
 
-fn index_error(status: u32) -> &'static str {
+fn index_error(status: u32, error_byte: u32) -> String {
     match status {
-        abi::INVALID_ARGUMENT => "invalid Python index argument",
-        abi::NODE_CAPACITY => "Python declaration arena exhausted; increase declaration capacity",
-        abi::STACK_CAPACITY => "Python scope arena exhausted; increase scope capacity",
-        abi::INVALID_TABLE => "invalid Python index grammar",
-        _ => "unknown Python index status",
+        abi::INVALID_ARGUMENT if error_byte != abi::NONE => {
+            format!("invalid Python index input at byte {error_byte}")
+        }
+        abi::INVALID_ARGUMENT => "invalid Python index argument".into(),
+        abi::NODE_CAPACITY => {
+            "Python declaration arena exhausted; increase declaration capacity".into()
+        }
+        abi::STACK_CAPACITY => "Python scope arena exhausted; increase scope capacity".into(),
+        abi::INVALID_TABLE => "invalid Python index grammar".into(),
+        _ => "unknown Python index status".into(),
     }
 }

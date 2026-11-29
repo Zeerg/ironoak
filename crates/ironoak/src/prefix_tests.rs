@@ -331,7 +331,7 @@ fn prefix_language_images_keep_maps_modes_and_conflicts() {
             let map = unsafe {
                 table(
                     restored.prefix_alternatives,
-                    language.grammar.terminal_count,
+                    language.grammar.common().terminal_count,
                     1,
                 )
             }

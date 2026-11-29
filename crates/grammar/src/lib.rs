@@ -469,7 +469,11 @@ impl GrammarBuilder {
 
     /// Set ABI flags for a declared symbol. Compilation validates their use.
     pub fn set_symbol_flags(&mut self, symbol: Symbol, flags: u32) -> &mut Self {
-        self.declarations[symbol.0].flags = flags;
+        if let Some(decl) = self.declarations.get_mut(symbol.0) {
+            decl.flags = flags;
+        } else {
+            self.invalid_mode_config = true;
+        }
         self
     }
 
@@ -527,8 +531,11 @@ impl GrammarBuilder {
         for (index, declaration) in self.declarations.iter().enumerate() {
             let flags = declaration.flags;
             let special = flags & !(ironoak_abi::SYMBOL_NAMED | ironoak_abi::SYMBOL_SKIP);
+            let is_non_terminal_or_reserved =
+                index < 2 || !matches!(declaration.kind, Kind::Terminal(_));
             if flags & !ironoak_abi::SYMBOL_FLAGS != 0
-                || (special != 0 && (index < 2 || !matches!(declaration.kind, Kind::Terminal(_))))
+                || ((special != 0 || flags & ironoak_abi::SYMBOL_SKIP != 0)
+                    && is_non_terminal_or_reserved)
                 || (special != 0 && flags & ironoak_abi::SYMBOL_SKIP != 0)
                 || special.count_ones() > 1
             {
@@ -659,9 +666,10 @@ impl GrammarBuilder {
             };
             let operation = action.operation & ironoak_abi::MODE_OPERATION_MASK;
             let prefix = (action.operation >> ironoak_abi::MODE_PREFIX_SHIFT) as usize;
+            let min_len = pattern.minimum_len(self.limits.max_regex_depth)?;
             if mode.0 >= self.modes.len()
                 || symbol.0 < 2
-                || prefix > pattern.minimum_len().unwrap_or(usize::MAX)
+                || prefix > min_len.unwrap_or(usize::MAX)
                 || operation > ironoak_abi::MODE_BEGIN
                 || (matches!(operation, ironoak_abi::MODE_PUSH | ironoak_abi::MODE_SWITCH)
                     && action.target >= self.modes.len() as u32)
@@ -704,7 +712,8 @@ impl GrammarBuilder {
         let mode_actions = if self.modes.len() == 1 {
             None
         } else {
-            let mut actions = vec![ModeAction::default(); self.modes.len() * terminal_count];
+            let entries = check_table(self.modes.len(), terminal_count, &self.limits)?;
+            let mut actions = vec![ModeAction::default(); entries];
             for &(mode, symbol, action) in &mode_actions {
                 actions[mode.0 * terminal_count + symbol_ids[symbol.0] as usize] = action;
             }
@@ -894,15 +903,14 @@ impl GrammarBuilder {
                 else {
                     return Err(invalid("prefix raw symbol must be a terminal".into()));
                 };
+                let min_len = pattern.minimum_len(self.limits.max_regex_depth)?;
                 if !self
                     .declarations
                     .get(replacement.0)
                     .is_some_and(|decl| matches!(&decl.kind, Kind::Terminal(_)))
                     || !seen.insert(raw)
                     || prefix_bytes == 0
-                    || pattern
-                        .minimum_len()
-                        .is_none_or(|minimum| prefix_bytes as usize >= minimum)
+                    || min_len.is_none_or(|minimum| prefix_bytes as usize >= minimum)
                 {
                     return Err(invalid("invalid or duplicate prefix alternative".into()));
                 }
@@ -978,7 +986,7 @@ impl GrammarBuilder {
         let abi = Box::new(Grammar {
             abi_version: if prefix_enabled {
                 ironoak_abi::PREFIX_ABI_VERSION
-            } else if !ambiguity_annotations.is_empty() {
+            } else if !conflicts.is_empty() {
                 ironoak_abi::AMBIGUITY_ABI_VERSION
             } else if context_enabled {
                 ironoak_abi::CONTEXT_ABI_VERSION
@@ -1121,6 +1129,9 @@ impl OwnedGrammar {
         if let Some(prefix) = &self.prefix_abi {
             return &prefix.ambiguity.context.modes.common;
         }
+        if let Some(ambiguity) = &self.ambiguity_abi {
+            return &ambiguity.context.modes.common;
+        }
         self.context_abi
             .as_ref()
             .map(|context| &context.modes.common)
@@ -1132,6 +1143,11 @@ impl OwnedGrammar {
         self.prefix_abi
             .as_ref()
             .map(|prefix| &prefix.ambiguity.context)
+            .or_else(|| {
+                self.ambiguity_abi
+                    .as_ref()
+                    .map(|ambiguity| &ambiguity.context)
+            })
             .or(self.context_abi.as_deref())
     }
 
@@ -1147,6 +1163,16 @@ impl OwnedGrammar {
     }
 
     pub fn as_mode_abi(&self) -> Option<&ModeGrammar> {
+        if let Some(prefix) = &self.prefix_abi {
+            return (prefix.ambiguity.context.modes.mode_count != 0)
+                .then_some(&prefix.ambiguity.context.modes);
+        }
+        if let Some(ambiguity) = &self.ambiguity_abi {
+            return (ambiguity.context.modes.mode_count != 0).then_some(&ambiguity.context.modes);
+        }
+        if let Some(context) = &self.context_abi {
+            return (context.modes.mode_count != 0).then_some(&context.modes);
+        }
         self.mode_abi.as_deref()
     }
 
@@ -1318,7 +1344,9 @@ impl OwnedGrammar {
             }
             let word_target = raw_len / 4;
             let tail_len = raw_len % 4;
-            let mut raw = Vec::with_capacity(raw_len);
+            // Cap initial pre-allocation so a tiny crafted header cannot force a 128 MiB OOM.
+            let initial_cap = raw_len.min(bytes.len().saturating_mul(16).max(4096));
+            let mut raw = Vec::with_capacity(initial_cap);
             let mut pos = 12usize;
             let mut words_decoded = 0usize;
             while words_decoded < word_target {
@@ -1421,6 +1449,8 @@ impl OwnedGrammar {
         if abi_version != expected_abi
             || terminal_count < 2
             || nonterminal_count == 0
+            || state_count == 0
+            || lexer_state_count == 0
             || terminal_count.checked_add(nonterminal_count) != Some(symbol_count)
             || symbol_ids_len != symbol_count
             || start_symbol < terminal_count
@@ -1532,6 +1562,111 @@ impl OwnedGrammar {
                 Some(actions.into_boxed_slice()),
             )
         };
+        // Validate core lexer, parser, symbol, production, and mode tables unconditionally.
+        if lex_transitions
+            .iter()
+            .any(|&target| target != ironoak_abi::NONE && target >= lexer_state_count)
+            || lex_accepts[0] != ironoak_abi::NONE
+            || lex_accepts
+                .iter()
+                .any(|&sym| sym != ironoak_abi::NONE && (sym < 2 || sym >= terminal_count))
+        {
+            return Err(invalid("invalid lexer transition or accept table entry"));
+        }
+        let terms_usize = terminal_count as usize;
+        for (idx, &action) in parse_actions.iter().enumerate() {
+            let col = idx % terms_usize;
+            if action == 0 {
+                continue;
+            }
+            if action == ironoak_abi::ACCEPT {
+                if col != 0 {
+                    return Err(invalid("accept action on non-EOF terminal"));
+                }
+            } else if action > 0 {
+                if col == 0 || (action as u32) > state_count {
+                    return Err(invalid("invalid shift action in parse table"));
+                }
+            } else if action == i32::MIN || action.unsigned_abs() > production_count {
+                return Err(invalid("invalid reduce action in parse table"));
+            }
+        }
+        if parse_gotos
+            .iter()
+            .any(|&target| target != ironoak_abi::NONE && target >= state_count)
+            || productions
+                .iter()
+                .any(|p| p.lhs < terminal_count || p.lhs >= symbol_count)
+        {
+            return Err(invalid("invalid goto or production table entry"));
+        }
+        let mut layout_counts = [0u32; 3];
+        for (idx, &flags) in symbol_flags.iter().enumerate() {
+            let special = flags & !(ironoak_abi::SYMBOL_NAMED | ironoak_abi::SYMBOL_SKIP);
+            let reserved_or_nt = idx < 2 || idx >= terms_usize;
+            if flags & !ironoak_abi::SYMBOL_FLAGS != 0
+                || ((special != 0 || flags & ironoak_abi::SYMBOL_SKIP != 0) && reserved_or_nt)
+                || (special != 0 && flags & ironoak_abi::SYMBOL_SKIP != 0)
+                || special.count_ones() > 1
+            {
+                return Err(invalid("invalid symbol flags in precompiled grammar"));
+            }
+            if flags & ironoak_abi::SYMBOL_NEWLINE != 0 {
+                layout_counts[0] += 1;
+            }
+            if flags & ironoak_abi::SYMBOL_INDENT != 0 {
+                layout_counts[1] += 1;
+            }
+            if flags & ironoak_abi::SYMBOL_DEDENT != 0 {
+                layout_counts[2] += 1;
+            }
+        }
+        if !(layout_counts == [0, 0, 0] || layout_counts == [1, 1, 1]) {
+            return Err(invalid("incomplete layout symbol flags"));
+        }
+        if let (Some(starts), Some(actions)) = (&mode_starts, &mode_actions) {
+            if starts
+                .iter()
+                .any(|&s| s >= lexer_state_count || lex_accepts[s as usize] != ironoak_abi::NONE)
+            {
+                return Err(invalid("invalid lexer mode start state"));
+            }
+            for (idx, action) in actions.iter().enumerate() {
+                let col = idx % terms_usize;
+                let op = action.operation & ironoak_abi::MODE_OPERATION_MASK;
+                let prefix = action.operation >> ironoak_abi::MODE_PREFIX_SHIFT;
+                if col < 2 && (action.operation != 0 || action.target != 0) {
+                    return Err(invalid("EOF/ERROR terminal cannot have a mode action"));
+                }
+                if op > ironoak_abi::MODE_BEGIN
+                    || (col < 2 && prefix != 0)
+                    || (matches!(op, ironoak_abi::MODE_PUSH | ironoak_abi::MODE_SWITCH)
+                        && action.target >= mode_count)
+                    || (op == ironoak_abi::MODE_ENTER
+                        && ((action.target & 0xffff) >= mode_count
+                            || (action.target >> 16) >= mode_count))
+                    || (op == ironoak_abi::MODE_BEGIN && action.target > mode_count)
+                    || (op == ironoak_abi::MODE_CAPTURE
+                        && ((action.target & 0xf000_0000) != 0
+                            || (action.target & 0xff) >= mode_count
+                            || ((action.target >> 8) & 0xffff) < 2
+                            || ((action.target >> 8) & 0xffff) >= terminal_count
+                            || symbol_flags[((action.target >> 8) & 0xffff) as usize]
+                                & ironoak_abi::SYMBOL_SKIP
+                                != 0))
+                    || (!matches!(
+                        op,
+                        ironoak_abi::MODE_PUSH
+                            | ironoak_abi::MODE_SWITCH
+                            | ironoak_abi::MODE_ENTER
+                            | ironoak_abi::MODE_CAPTURE
+                            | ironoak_abi::MODE_BEGIN
+                    ) && action.target != 0)
+                {
+                    return Err(invalid("invalid lexer mode action in precompiled grammar"));
+                }
+            }
+        }
         let (classifiers, reductions, scope_actions) = if matches!(
             abi_version,
             ironoak_abi::CONTEXT_ABI_VERSION

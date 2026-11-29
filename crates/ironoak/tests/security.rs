@@ -1,10 +1,11 @@
 use ironoak::{
-    Edit, Language, Limits, ParallelConfig, ParallelParser, Parser, PythonIndexer, Query,
-    ironoak_language_builtin, ironoak_parser_free, ironoak_parser_new, ironoak_parser_parse,
-    ironoak_parser_reparse, ironoak_tree_free, ironoak_tree_has_error, ironoak_tree_nodes,
+    Edit, Language, Limits, ParallelConfig, ParallelParser, Parser, PrecompiledGrammar,
+    PythonIndexer, Query, ironoak_language_builtin, ironoak_parser_free, ironoak_parser_new,
+    ironoak_parser_parse, ironoak_parser_reparse, ironoak_tree_free, ironoak_tree_has_error,
+    ironoak_tree_nodes, ironoak_tree_point_for_byte,
 };
 use ironoak_abi as abi;
-use ironoak_grammar::{OwnedFastTables, OwnedGrammar};
+use ironoak_grammar::{GrammarBuilder, OwnedFastTables, OwnedGrammar, Regex};
 
 #[test]
 fn nested_ironoak2_image_is_rejected() {
@@ -41,7 +42,7 @@ fn oversized_and_oob_fast_tables_blob_rejected() {
 
     // 1. Valid build_comb_blob loads cleanly.
     let valid_blob = OwnedFastTables::build_comb_blob(json_grammar).unwrap();
-    let valid_ft = unsafe { OwnedFastTables::from_grammar_and_blob(g, None, &valid_blob) };
+    let valid_ft = unsafe { OwnedFastTables::from_grammar_and_blob(g, None, None, &valid_blob) };
     assert!(valid_ft.is_some(), "valid IRONFT01 blob must load");
 
     // 2. Oversized total_words (> 32M words / 128 MiB) must be rejected.
@@ -49,7 +50,7 @@ fn oversized_and_oob_fast_tables_blob_rejected() {
     huge.extend_from_slice(b"IRONFT01");
     huge.extend_from_slice(&(64u32 * 1024 * 1024).to_le_bytes());
     assert!(
-        unsafe { OwnedFastTables::from_grammar_and_blob(g, None, &huge) }.is_none(),
+        unsafe { OwnedFastTables::from_grammar_and_blob(g, None, None, &huge) }.is_none(),
         "oversized IRONFT01 blob must be rejected"
     );
 
@@ -83,7 +84,7 @@ fn oversized_and_oob_fast_tables_blob_rejected() {
     words.push(0xffff_0000); // goto_comb[0] unused
     let oob_base_blob = encode_raw(&words);
     assert!(
-        unsafe { OwnedFastTables::from_grammar_and_blob(g, None, &oob_base_blob) }.is_none(),
+        unsafe { OwnedFastTables::from_grammar_and_blob(g, None, None, &oob_base_blob) }.is_none(),
         "IRONFT01 with out-of-bounds act_meta base must be rejected"
     );
 
@@ -113,8 +114,65 @@ fn oversized_and_oob_fast_tables_blob_rejected() {
     bad_target_words.extend(std::iter::repeat_n(0xffff_0000, goto_comb_len));
     let bad_target_blob = encode_raw(&bad_target_words);
     assert!(
-        unsafe { OwnedFastTables::from_grammar_and_blob(g, None, &bad_target_blob) }.is_none(),
+        unsafe { OwnedFastTables::from_grammar_and_blob(g, None, None, &bad_target_blob) }
+            .is_none(),
         "IRONFT01 with out-of-bounds shift target must be rejected"
+    );
+
+    // 5. Reserved check ID 0xffff in act_meta must be rejected (prevents matching UNUSED_COMB_CELL).
+    let mut bad_check_words = vec![
+        states as u32,
+        act_comb_len as u32,
+        states as u32,
+        goto_comb_len as u32,
+    ];
+    bad_check_words.push(0);
+    bad_check_words.push(0x0000_ffff); // forbidden check == 0xffff!
+    for _ in 1..states {
+        bad_check_words.push(0);
+        bad_check_words.push(0x0000_fffe);
+    }
+    bad_check_words.push(0xffff_3fff); // payload hidden under unused check 0xffff
+    bad_check_words.extend(std::iter::repeat_n(
+        0xffff_0000,
+        act_comb_len.saturating_sub(1),
+    ));
+    for _ in 0..states {
+        bad_check_words.push(0);
+        bad_check_words.push(0x0000_fffe);
+    }
+    bad_check_words.extend(std::iter::repeat_n(0xffff_0000, goto_comb_len));
+    let bad_check_blob = encode_raw(&bad_check_words);
+    assert!(
+        unsafe { OwnedFastTables::from_grammar_and_blob(g, None, None, &bad_check_blob) }.is_none(),
+        "IRONFT01 with reserved check 0xffff must be rejected"
+    );
+
+    // 6. SHIFT_WITH_SCOPE (0x4000..0x7000) on ABI 1 grammar (context == None) must be rejected.
+    let mut bad_scope_words = vec![
+        states as u32,
+        act_comb_len as u32,
+        states as u32,
+        goto_comb_len as u32,
+    ];
+    for _ in 0..states {
+        bad_scope_words.push(0);
+        bad_scope_words.push(0);
+    }
+    bad_scope_words.push(0x0000_4000); // check 0, SHIFT_WITH_SCOPE target 0
+    bad_scope_words.extend(std::iter::repeat_n(
+        0xffff_0000,
+        act_comb_len.saturating_sub(1),
+    ));
+    for _ in 0..states {
+        bad_scope_words.push(0);
+        bad_scope_words.push(0x0000_fffe);
+    }
+    bad_scope_words.extend(std::iter::repeat_n(0xffff_0000, goto_comb_len));
+    let bad_scope_blob = encode_raw(&bad_scope_words);
+    assert!(
+        unsafe { OwnedFastTables::from_grammar_and_blob(g, None, None, &bad_scope_blob) }.is_none(),
+        "IRONFT01 with SHIFT_WITH_SCOPE on ABI 1 grammar must be rejected"
     );
 }
 
@@ -384,4 +442,241 @@ fn python_indexer_handles_large_tab_indentation_safely() {
         &src[decls[1].name_start as usize..decls[1].name_end as usize],
         "after"
     );
+}
+
+#[test]
+fn owned_grammar_as_abi_returns_full_abi4_descriptor() {
+    let c_owned = ironoak_c::tables();
+    let ambig = c_owned
+        .as_ambiguity_abi()
+        .expect("C grammar uses ABI 4 ambiguity descriptor");
+    assert_eq!(c_owned.as_abi().abi_version, abi::AMBIGUITY_ABI_VERSION);
+    assert_eq!(
+        std::ptr::from_ref(c_owned.as_abi()),
+        std::ptr::from_ref(&ambig.context.modes.common),
+        "OwnedGrammar::as_abi() must return common inside AmbiguityGrammar for ABI 4"
+    );
+    assert_eq!(
+        c_owned.as_context_abi().map(std::ptr::from_ref),
+        Some(std::ptr::from_ref(&ambig.context)),
+        "OwnedGrammar::as_context_abi() must return context inside AmbiguityGrammar for ABI 4"
+    );
+}
+
+#[test]
+fn query_node_limit_cross_language_and_utf8_literals() {
+    // 1. Flat query exceeding MAX_QUERY_NODES is rejected without stack overflow.
+    let flat = format!("(array {})", "_ ".repeat(1_500));
+    assert!(
+        Query::new(Language::json(), &flat).is_err(),
+        "flat query exceeding MAX_QUERY_NODES must fail cleanly"
+    );
+
+    // 2. Cross-language query returns empty rather than matching colliding symbol IDs.
+    let json_tree = Parser::new(Language::json())
+        .parse(r#"{"a": [1, 2]}"#)
+        .unwrap();
+    let rust_query = Query::new(Language::rust(), "(source_file)").unwrap();
+    assert!(json_tree.query(&rust_query).is_empty());
+
+    // 3. Same-language query matches across PrecompiledGrammar roundtrip.
+    let json_query = Query::new(Language::json(), "(array) @arr").unwrap();
+    let roundtrip = PrecompiledGrammar::from_bytes(&Language::json().to_bytes()).unwrap();
+    let rt_tree = Parser::new(roundtrip.language())
+        .parse(r#"{"a": [1, 2]}"#)
+        .unwrap();
+    assert_eq!(rt_tree.query(&json_query).len(), 1);
+
+    // 4. Non-ASCII UTF-8 and escape handling in quoted query literals.
+    let mut b = GrammarBuilder::new();
+    let arrow = b.terminal("→", Regex::literal("→"), false);
+    let nl = b.terminal("\n", Regex::byte(b'\n'), false);
+    let root = b.nonterminal("doc", true);
+    b.production(root, [arrow, nl]);
+    b.start(root);
+    let owned = b.compile().unwrap();
+    let lang = Language::from_grammar(&owned).unwrap();
+    let tree = Parser::new(lang).parse("→\n").unwrap();
+    assert!(!tree.root().has_error());
+
+    let q_utf8 = Query::new(lang, r#"(doc "→" "\n") @d"#).unwrap();
+    assert_eq!(tree.query(&q_utf8).len(), 1);
+}
+
+#[test]
+fn tree_cursor_reset_switches_trees_cleanly() {
+    let mut parser = Parser::new(Language::json());
+    let small = parser.parse("1").unwrap();
+    let large = parser
+        .parse(r#"{"a": [1, 2, 3, 4, 5], "b": {"c": true}}"#)
+        .unwrap();
+    assert!(large.nodes().len() > small.nodes().len());
+
+    let mut cursor = small.walk();
+    assert_eq!(cursor.node().text(), b"1");
+
+    // Switching cursor to a larger tree must update cursor.tree so indexing large IDs works.
+    cursor.reset(large.root());
+    assert_eq!(cursor.node().kind(), "document");
+    assert_eq!(cursor.node().text(), large.source().as_bytes());
+    let mut visited = 0usize;
+    loop {
+        visited += 1;
+        let _ = cursor.node().kind();
+        if !cursor.goto_first_child() {
+            while !cursor.goto_next_sibling() {
+                if !cursor.goto_parent() {
+                    break;
+                }
+            }
+            if cursor.depth() == 0 {
+                break;
+            }
+        }
+    }
+    assert_eq!(visited, large.nodes().len());
+}
+
+#[test]
+fn descendant_for_byte_range_preserves_narrowest_and_stays_in_subtree() {
+    let tree = Parser::new(Language::json())
+        .parse("[1, 23456789]")
+        .unwrap();
+    let root = tree.root();
+
+    // At boundary byte 1 (`1` spans 1..2, `,` spans 2..3), narrowest span must win.
+    let at_one = root.descendant_for_byte_range(1, 2);
+    assert_eq!(at_one.text(), b"1");
+
+    // Reversed range `start > end` must not match arbitrary unrelated spans.
+    let reversed = root.descendant_for_byte_range(6, 2);
+    assert!(reversed.byte_range().start <= 6 && reversed.byte_range().end >= 6);
+
+    // `named_descendant_for_byte_range` on an unnamed leaf must not escape upward to parent.
+    let lbracket = root.descendant_for_byte_range(0, 1);
+    assert!(!lbracket.is_named());
+    let stayed = lbracket.named_descendant_for_byte_range(0, 1);
+    assert_eq!(stayed.byte_range(), lbracket.byte_range());
+    assert_eq!(stayed.kind(), lbracket.kind());
+}
+
+#[test]
+fn python_indexer_clears_pending_on_brackets_and_rejects_escaped_nul() {
+    let mut indexer = PythonIndexer::new();
+    // Brackets between `def`/`class` and an identifier must clear pending_kind.
+    let decls = indexer
+        .index("def (foo):\n    pass\nclass [Bar]:\n    pass\n")
+        .unwrap();
+    assert!(
+        decls.is_empty(),
+        "malformed bracketed def/class must not emit bogus declarations"
+    );
+
+    // Escaped NUL inside a string literal must be rejected with byte offset.
+    let err = indexer.index("x = \"\\\0\"").unwrap_err();
+    assert!(
+        err.to_string().contains("byte"),
+        "expected error with byte offset, got: {err}"
+    );
+}
+
+#[test]
+fn ironoak_parse_ambiguous_sets_status_on_null_ambig() {
+    let g = ironoak_c::tables().as_abi();
+    let mut nodes = vec![abi::Node::default(); 64];
+    let mut stack = vec![abi::StackEntry::default(); 64];
+    let mut tokens = vec![abi::Token::default(); 64];
+    let input = b"int x;";
+    let mut ctx = abi::Context {
+        grammar: g,
+        source: input.as_ptr(),
+        source_len: input.len() as u64,
+        nodes: nodes.as_mut_ptr(),
+        node_capacity: nodes.len() as u32,
+        node_count: 0,
+        stack: stack.as_mut_ptr(),
+        stack_capacity: stack.len() as u32,
+        stack_len: 0,
+        tokens: tokens.as_mut_ptr(),
+        token_capacity: tokens.len() as u32,
+        token_count: 0,
+        root: abi::NONE,
+        error_count: 0,
+        status: abi::OK,
+        lexed_bytes: 0,
+        reused_tokens: 0,
+        last_error_byte: 0,
+    };
+
+    let status = unsafe {
+        abi::ironoak_parse_ambiguous(&mut ctx, std::ptr::null_mut(), std::ptr::null_mut())
+    };
+    assert_eq!(status, abi::INVALID_ARGUMENT);
+    assert_eq!(
+        ctx.status,
+        abi::INVALID_ARGUMENT,
+        "ironoak_parse_ambiguous must update ctx.status when ambig is null"
+    );
+}
+
+#[test]
+fn parallel_parser_reuses_arenas_across_batches_and_propagates_panics() {
+    let sources: Vec<String> = (0..32)
+        .map(|i| format!(r#"{{"batch": {i}, "items": [1, 2, 3]}}"#))
+        .collect();
+    let mut par = ParallelParser::with_config(
+        Language::json(),
+        ParallelConfig {
+            min_bytes_per_worker: 1,
+            ..ParallelConfig::default()
+        },
+    );
+    // Run multiple batches to verify arena reclamation across thread::scope exits.
+    for _ in 0..3 {
+        let counts = par.parse_map(&sources, |_, res| res.unwrap().nodes().len());
+        assert_eq!(counts.len(), sources.len());
+        assert!(counts.iter().all(|&c| c > 0));
+    }
+
+    // Verify user closure panics preserve their original payload.
+    let panic_res = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        let _ = par.parse_map(&sources, |idx, _| {
+            if idx == 5 {
+                panic!("sentinel-worker-panic-payload");
+            }
+            idx
+        });
+    }));
+    let payload = panic_res.expect_err("expected panic propagation");
+    let msg = payload
+        .downcast_ref::<&str>()
+        .copied()
+        .or_else(|| payload.downcast_ref::<String>().map(String::as_str))
+        .unwrap_or("");
+    assert_eq!(msg, "sentinel-worker-panic-payload");
+}
+
+#[test]
+fn grammar_from_bytes_rejects_corrupted_abi1_tables() {
+    let mut bytes = Language::json().to_bytes();
+    // Corrupt parse_actions[0] to an out-of-range shift state (0x00ff_ffff).
+    // Header is 48 bytes; symbol_ids is symbol_count*4; lex_transitions is lex_states*256*4; lex_accepts is lex_states*4.
+    let g = ironoak_json::grammar();
+    let actions_offset = 48 + (g.symbol_count as usize + g.lexer_state_count as usize * 257) * 4;
+    bytes[actions_offset..actions_offset + 4].copy_from_slice(&0x00ff_ffffi32.to_le_bytes());
+    assert!(
+        OwnedGrammar::from_bytes(&bytes).is_err(),
+        "OwnedGrammar::from_bytes must reject out-of-range shift action in ABI 1 image"
+    );
+}
+
+#[test]
+fn c_ffi_point_for_byte_zeroes_outputs_on_null_tree() {
+    let mut row = 999usize;
+    let mut col = 888usize;
+    unsafe {
+        ironoak_tree_point_for_byte(std::ptr::null(), 42, &mut row, &mut col);
+    }
+    assert_eq!(row, 0);
+    assert_eq!(col, 0);
 }

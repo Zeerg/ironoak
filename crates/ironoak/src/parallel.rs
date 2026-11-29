@@ -199,11 +199,13 @@ impl<'g> ParallelParser<'g> {
 
         if workers <= 1 {
             let parser = &mut self.parsers[0];
-            return sources
+            let out: Vec<T> = sources
                 .iter()
                 .enumerate()
                 .map(|(idx, src)| f(idx, parser.parse(src.as_ref())))
                 .collect();
+            parser.reclaim_for_parallel_reuse();
+            return out;
         }
 
         let order = lpt_order(&lengths);
@@ -235,12 +237,16 @@ impl<'g> ParallelParser<'g> {
                             local.push((orig_idx, f_ref(orig_idx, res)));
                         }
                     }
+                    parser.reclaim_for_parallel_reuse();
                     local
                 }));
             }
             handles
                 .into_iter()
-                .map(|h| h.join().expect("ironoak parallel worker panicked"))
+                .map(|h| match h.join() {
+                    Ok(bucket) => bucket,
+                    Err(payload) => std::panic::resume_unwind(payload),
+                })
                 .collect()
         });
 
@@ -332,7 +338,10 @@ where
         }
         handles
             .into_iter()
-            .map(|h| h.join().expect("ironoak polyglot worker panicked"))
+            .map(|h| match h.join() {
+                Ok(bucket) => bucket,
+                Err(payload) => std::panic::resume_unwind(payload),
+            })
             .collect()
     });
 

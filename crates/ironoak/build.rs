@@ -30,27 +30,30 @@ fn main() {
     } else {
         "libironoak_runtime.a"
     });
-    let compiler = env::var("CC").unwrap_or_else(|_| {
-        if is_windows {
-            find_tool(
-                &[
-                    "clang.exe",
-                    "clang",
-                    "clang-cl.exe",
-                    "clang-cl",
-                    "gcc.exe",
-                    "gcc",
-                ],
-                &[
-                    r"C:\Program Files\LLVM\bin\clang.exe",
-                    r"C:\Program Files\LLVM\bin\clang-cl.exe",
-                ],
-            )
-            .unwrap_or_else(|| "clang".into())
-        } else {
-            "clang".into()
-        }
-    });
+    let compiler = env::var("CC")
+        .ok()
+        .filter(|v| !v.is_empty())
+        .unwrap_or_else(|| {
+            if is_windows {
+                find_tool(
+                    &[
+                        "clang.exe",
+                        "clang",
+                        "clang-cl.exe",
+                        "clang-cl",
+                        "gcc.exe",
+                        "gcc",
+                    ],
+                    &[
+                        r"C:\Program Files\LLVM\bin\clang.exe",
+                        r"C:\Program Files\LLVM\bin\clang-cl.exe",
+                    ],
+                )
+                .unwrap_or_else(|| "clang".into())
+            } else {
+                "clang".into()
+            }
+        });
     let compiler_name = PathBuf::from(&compiler)
         .file_name()
         .and_then(|n| n.to_str())
@@ -76,7 +79,7 @@ fn main() {
         } else {
             cc.args(["-c", "-x", "assembler-with-cpp", &source, "-o"])
                 .arg(&object);
-            if is_apple {
+            if is_apple && (compiler_is_clang || compiler_name == "cc") {
                 cc.args(["-arch", arch]);
             } else if compiler_is_clang {
                 cc.arg(format!("--target={target}"));
@@ -103,28 +106,37 @@ fn main() {
         fs::remove_file(&archive).expect("replace the runtime archive");
     }
 
-    let archiver = env::var("AR").unwrap_or_else(|_| {
-        if is_msvc {
-            find_tool(
-                &[
-                    "llvm-lib.exe",
-                    "llvm-lib",
-                    "lib.exe",
-                    "llvm-ar.exe",
-                    "llvm-ar",
-                    "ar.exe",
-                    "ar",
-                ],
-                &[
-                    r"C:\Program Files\LLVM\bin\llvm-lib.exe",
-                    r"C:\Program Files\LLVM\bin\llvm-ar.exe",
-                ],
-            )
-            .unwrap_or_else(|| "ar".into())
-        } else {
-            "ar".into()
-        }
-    });
+    let archiver = env::var("AR")
+        .ok()
+        .filter(|v| !v.is_empty())
+        .unwrap_or_else(|| {
+            if is_msvc {
+                find_tool(
+                    &[
+                        "llvm-lib.exe",
+                        "llvm-lib",
+                        "lib.exe",
+                        "llvm-ar.exe",
+                        "llvm-ar",
+                        "ar.exe",
+                        "ar",
+                    ],
+                    &[
+                        r"C:\Program Files\LLVM\bin\llvm-lib.exe",
+                        r"C:\Program Files\LLVM\bin\llvm-ar.exe",
+                    ],
+                )
+                .unwrap_or_else(|| "ar".into())
+            } else if is_windows {
+                find_tool(
+                    &["ar.exe", "ar", "llvm-ar.exe", "llvm-ar"],
+                    &[r"C:\Program Files\LLVM\bin\llvm-ar.exe"],
+                )
+                .unwrap_or_else(|| "ar".into())
+            } else {
+                "ar".into()
+            }
+        });
     let archiver_is_lib = PathBuf::from(&archiver)
         .file_name()
         .and_then(|n| n.to_str())
@@ -181,18 +193,32 @@ fn precompile_grammars(out: &std::path::Path) {
         ("json", ironoak_json::tables),
     ];
 
+    let workers = std::thread::available_parallelism()
+        .map(std::num::NonZeroUsize::get)
+        .unwrap_or(4)
+        .min(jobs.len());
+    let next_job = std::sync::atomic::AtomicUsize::new(0);
     std::thread::scope(|s| {
-        for &(name, build_fn) in jobs {
+        for _ in 0..workers {
+            let next_job = &next_job;
             s.spawn(move || {
-                let owned = build_fn();
-                let bytes = owned.to_compressed_bytes();
-                let path = out.join(format!("precompiled_{name}.ir2"));
-                fs::write(&path, bytes).unwrap_or_else(|e| panic!("write {}: {e}", path.display()));
-                let ft_bytes = ironoak_grammar::OwnedFastTables::build_comb_blob(owned)
-                    .unwrap_or_else(|| panic!("build fast tables for {name}"));
-                let ft_path = out.join(format!("precompiled_{name}.ft2"));
-                fs::write(&ft_path, ft_bytes)
-                    .unwrap_or_else(|e| panic!("write {}: {e}", ft_path.display()));
+                loop {
+                    let idx = next_job.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                    if idx >= jobs.len() {
+                        break;
+                    }
+                    let (name, build_fn) = jobs[idx];
+                    let owned = build_fn();
+                    let bytes = owned.to_compressed_bytes();
+                    let path = out.join(format!("precompiled_{name}.ir2"));
+                    fs::write(&path, bytes)
+                        .unwrap_or_else(|e| panic!("write {}: {e}", path.display()));
+                    let ft_bytes = ironoak_grammar::OwnedFastTables::build_comb_blob(owned)
+                        .unwrap_or_else(|| panic!("build fast tables for {name}"));
+                    let ft_path = out.join(format!("precompiled_{name}.ft2"));
+                    fs::write(&ft_path, ft_bytes)
+                        .unwrap_or_else(|e| panic!("write {}: {e}", ft_path.display()));
+                }
             });
         }
     });

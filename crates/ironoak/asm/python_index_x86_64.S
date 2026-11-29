@@ -490,12 +490,14 @@ ENTRY(ironoak_python_index):
     jmp .Lpi_loop
 
 .Lpi_open:
+    mov dword ptr [rbp + PI_PENDING_KIND], 0
     inc dword ptr [rbp + PI_BRACKETS]
     jmp .Lpi_punctuation
 .Lpi_close:
     mov ecx, [rbp + PI_BRACKETS]
     test ecx, ecx
     jz .Lpi_argument
+    mov dword ptr [rbp + PI_PENDING_KIND], 0
     dec ecx
     mov [rbp + PI_BRACKETS], ecx
     jmp .Lpi_punctuation
@@ -707,6 +709,8 @@ ENTRY(ironoak_python_index):
     cmp rsi, r13
     jae .Lpi_argument
     movzx eax, byte ptr [r12 + rsi]
+    test eax, eax
+    jz .Lpi_argument
     cmp eax, 10
     je .Lpi_string_escaped_newline
     cmp eax, 13

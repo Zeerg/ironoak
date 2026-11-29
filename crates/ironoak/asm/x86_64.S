@@ -199,7 +199,7 @@ ENTRY(ironoak_parse_ambiguous):
     test rdi, rdi
     jz .Lnull_argument
     test rdx, rdx
-    jz .Lnull_argument
+    jz .Lambiguity_null_ambig
     push rbp
     mov rbp, rsp
     push rbx
@@ -242,6 +242,12 @@ ENTRY(ironoak_parse_ambiguous):
 .Lambiguity_attempt_resumed:
     mov rbx, [rbp - 24]
     mov r12, [rbp - 40]
+    mov eax, [r12 + 16]             /* active_depth */
+    mov ecx, [r12 + 12]             /* decision_count */
+    cmp eax, ecx
+    ja .Lambiguity_bad_argument
+    cmp ecx, [r12 + 8]              /* decision_capacity */
+    ja .Lambiguity_bad_argument
     mov eax, [r12 + 24]
     cmp eax, [r12 + 20]
     jae .Lambiguity_outer_capacity
@@ -325,6 +331,10 @@ ENTRY(ironoak_parse_ambiguous):
     jz .Lambiguity_return
     mov [rcx + 80], eax
     jmp .Lambiguity_return
+.Lambiguity_null_ambig:
+    mov dword ptr [rdi + 80], 2
+    mov eax, 2
+    ret
 
 /* =========================================================================
  * Core Parser Entry
@@ -753,14 +763,19 @@ ENTRY(ironoak_parse_ambiguous):
     mov edx, [rax + 20]
     mov [rbp + F_NEXT_CAPTURE_TOK], edx
     mov edx, [rax + 36]             /* resume_snap_idx */
-    cmp edx, [rax + 8]              /* snap_cap */
+    mov esi, [rax + 8]              /* snap_cap */
+    cmp edx, esi
     jae .Lbad_argument
+    cmp dword ptr [rax + 12], esi   /* snap_count <= snap_cap */
+    ja .Lbad_argument
     imul rdx, rdx, 640
     add rdx, [rax]                  /* rdx = snap_ptr */
     mov esi, [rdx]                  /* src_pos */
     cmp esi, [rbp + F_SOURCE_LEN]
     ja .Lbad_argument
     mov edi, [rdx + 4]              /* tok_idx */
+    cmp edi, [rbx + 64]             /* token_capacity */
+    ja .Lbad_argument
     mov [rbp + F_SRC_POS], esi
     mov [rbp + F_TOK_IDX], edi
     mov esi, [rdx + 8]              /* node_count */
@@ -772,11 +787,25 @@ ENTRY(ironoak_parse_ambiguous):
     cmp r15d, [rbx + 48]            /* stack_capacity */
     ja .Lbad_argument
     mov [rbp + F_NODE_COUNT], esi
+    /* Validate resumed parser stack states against grammar->state_count. */
+    mov r8d, [r12 + 16]
+    xor r9d, r9d
+.Lresume_check_stack:
+    cmp dword ptr [r14 + r9*8], r8d
+    jae .Lbad_argument
+    inc r9d
+    cmp r9d, r15d
+    jb .Lresume_check_stack
     mov esi, [rax + 40]             /* resume_reused_tokens */
     mov [rbx + 88], esi
     /* Restore mode frame 0 if mode grammar. */
-    cmp dword ptr [rbp + F_MODE_COUNT], 0
+    mov r8d, [rbp + F_MODE_COUNT]
+    test r8d, r8d
     jz .Lresume_check_layout
+    cmp dword ptr [rdx + 72], r8d   /* mode_frame0.mode_id < mode_count */
+    jae .Lbad_argument
+    cmp dword ptr [rdx + 92], 0     /* mode_frame0.delim_state must be 0 */
+    jnz .Lbad_argument
     mov dword ptr [rbp + F_MODE_FRAME_IDX], 0
     mov rsi, [rdx + 72]
     mov [rbp + F_MODE_FRAMES], rsi
@@ -789,8 +818,10 @@ ENTRY(ironoak_parse_ambiguous):
 .Lresume_check_layout:
     test ecx, 16
     jz .Lresume_check_names
-    mov [rbx + 68], edi             /* layout fresh-lex appends at tok_idx */
     mov esi, [rdx + 24]             /* depth */
+    cmp esi, 7
+    ja .Lbad_argument
+    mov [rbx + 68], edi             /* layout fresh-lex appends at tok_idx */
     mov [rbp + F_LAYOUT_DEPTH], esi
     mov esi, [rdx + 28]             /* brackets */
     mov [rbp + F_LAYOUT_BRACKETS], esi
@@ -921,6 +952,9 @@ ENTRY(ironoak_parse_ambiguous):
     jae .Lft_conflict_or_accept
     /* SHIFT_WITH_SCOPE: target = r10d - 0x4000 */
     sub r10d, 0x4000
+    mov dword ptr [rbp + F_SHIFT_SCOPE], 0
+    test dword ptr [rbp + F_RUNTIME_FLAGS], 2
+    jz .Lshift_no_scope
     mov eax, [rbp + F_TERMINAL_COUNT]
     imul r9, rax
     add r9, rdi
@@ -939,10 +973,16 @@ ENTRY(ironoak_parse_ambiguous):
     test dword ptr [rbp + F_RUNTIME_FLAGS], 1
     jnz .Lambiguity_conflict_decoded
     /* Fallback mode: execute primary choice[0] directly. */
+    cmp r8d, [r12 + 144]
+    jae .Lbad_table
     mov rax, [r12 + 160]
     mov rcx, r8
     shl rcx, 4
+    cmp dword ptr [rax + rcx + 12], 0
+    jz .Lbad_table
     mov eax, [rax + rcx + 8]
+    cmp eax, [r12 + 148]
+    jae .Lbad_table
     mov rdx, [r12 + 168]
     mov r10d, [rdx + rax*4]
     jmp .Laction_ready
@@ -1084,12 +1124,20 @@ ENTRY(ironoak_parse_ambiguous):
     /* Active ambiguity conflict cell. */
     dec r8d                         /* r8d = conflict_idx */
 .Lambiguity_conflict_decoded:
+    cmp r8d, [r12 + 144]            /* conflict_idx < conflict_count */
+    jae .Lbad_table
     mov [rbp + F_ACTION_IDX], r9
     mov r11, [r12 + 160]            /* conflicts */
     mov rax, r8
     shl rax, 4
     mov r9d, [r11 + rax + 8]        /* r9d = first_choice */
     mov edi, [r11 + rax + 12]       /* edi = choice_count */
+    test edi, edi
+    jz .Lbad_table
+    lea rcx, [r9 + rdi]             /* 64-bit first_choice + choice_count */
+    mov eax, [r12 + 148]            /* total choice_count */
+    cmp rcx, rax
+    ja .Lbad_table
     mov rsi, [rbp + F_AMBIG_PTR]
     mov eax, [rsi + 16]             /* eax = active_depth */
     mov ecx, [rsi + 12]             /* ecx = decision_count */
@@ -2089,6 +2137,8 @@ ENTRY(ironoak_parse_ambiguous):
 
 .Lrollback_snaps:
     /* Discard any prefix snapshots captured past rollback tok_idx (ecx). */
+    test dword ptr [rbp + F_RUNTIME_FLAGS], 64
+    jz .Lrollback_snaps_done
     mov rdi, [rbp + F_RESUME_PTR]
     test rdi, rdi
     jz .Lrollback_snaps_done
@@ -2824,7 +2874,8 @@ ENTRY(ironoak_parse_ambiguous):
     jz .Lname_scope_unlink_next
     mov ecx, [rax]                  /* start */
     mov edx, [rax + 4]              /* end */
-    push qword ptr [rax + 12]       /* save prev_idx */
+    mov eax, [rax + 12]             /* save prev_idx (32-bit, avoids 4B OOB read) */
+    push rax
     mov eax, edx
     sub eax, ecx                    /* len */
     movzx ecx, byte ptr [r9 + rcx]
@@ -3355,9 +3406,10 @@ ENTRY(ironoak_parse_ambiguous):
     mov r11d, [r10]                 /* current mode */
     cmp r11d, [rbp + F_MODE_COUNT]
     jae .Llex_bad_table
-    imul r11d, [rbp + F_TERMINAL_COUNT]
-    add r11, rax
     mov [rbp + F_SCRATCH0], r10     /* save frame ptr for delimiter check */
+    mov r10d, [rbp + F_TERMINAL_COUNT]
+    imul r11, r10
+    add r11, rax
     mov r10, [r12 + 104]            /* mode_actions */
     cmp qword ptr [r10 + r11*8], 0
     jne .Llex_deliver

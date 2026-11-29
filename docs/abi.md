@@ -1,7 +1,8 @@
 # Assembly ABI
 
 `crates/abi/src/lib.rs` defines the ABI. Every record uses C layout and 64-bit
-pointers. Integers use the host byte order. Only AArch64 is supported.
+pointers. Integers use the host byte order. Both AArch64 (macOS/Linux) and
+x86_64 (macOS/Linux SysV AMD64 and Windows COFF/Win64) are supported.
 
 ## Entry Points
 
@@ -9,19 +10,27 @@ pointers. Integers use the host byte order. Only AArch64 is supported.
 uint32_t ironoak_parse(Context *context);
 uint32_t ironoak_parse_modes(Context *context);
 uint32_t ironoak_parse_context(Context *context, NameState *names);
+uint32_t ironoak_parse_ambiguous(Context *context, NameState *names, AmbiguityState *state);
 uint32_t ironoak_invalidate(Context *context, const Edit *edit);
 uint32_t ironoak_node_child(const Node *nodes, uint32_t node_count,
                           uint32_t node, uint32_t index);
+uint32_t ironoak_python_index(PythonIndexContext *context);
 ```
 
-Symbols use the platform C naming convention. Assembly preserves AAPCS64
-callee-saved registers and 16-byte stack alignment. It makes no external calls.
+Symbols use the platform C naming convention. Assembly preserves platform
+callee-saved registers (AAPCS64, SysV AMD64, and Win64 including XMM6–XMM15)
+and 16-byte stack alignment, and makes no external calls.
 On Apple targets, the object symbols have the usual leading underscore.
 
-The extension entry point has this signature:
+Extension libraries export the highest supported ABI version (`ironoak_grammar_v5`
+down to `ironoak_grammar_v1`):
 
 ```c
 const Grammar *ironoak_grammar_v1(void);
+const ModeGrammar *ironoak_grammar_v2(void);
+const ContextGrammar *ironoak_grammar_v3(void);
+const AmbiguityGrammar *ironoak_grammar_v4(void);
+const PrefixGrammar *ironoak_grammar_v5(void);
 ```
 
 The descriptor, tables, and symbol names must remain immutable and valid while
@@ -107,6 +116,9 @@ The first 88 bytes contain a `Grammar` with `abi_version = 2`.
 | 104 | `mode_actions` | pointer to `mode_count * terminal_count` actions |
 
 Each `ModeAction` contains two `u32` fields: `operation` and `target`.
+The low 16 bits of `operation` (`MODE_OPERATION_MASK = 0xffff`) select the opcode,
+and the high 16 bits (`MODE_PREFIX_SHIFT = 16`, `ModeAction::with_prefix`) optionally
+specify an emitted prefix byte length while preserving the full match as lookahead.
 Actions use the current mode and accepted token symbol as their row and column.
 PUSH and SWITCH use a mode ID in `target`.
 ENTER packs the saved return mode into bits 16..31 and the nested mode into bits 0..15.
@@ -163,7 +175,7 @@ This restores lexical state without changing the token or context record.
 Prefix replay takes time proportional to the retained token count.
 
 Mode extensions export `const ModeGrammar *ironoak_grammar_v2(void)`.
-The loader checks ABI3, ABI2, then ABI1 exports. An invalid present export fails loading.
+The loader checks ABI5, ABI4, ABI3, ABI2, then ABI1 exports. An invalid present export fails loading.
 `Language::from_mode_raw` validates ABI2 mode tables under the caller's allocation and lifetime guarantees.
 
 ## Scoped Names
@@ -281,6 +293,34 @@ the new source pointer and length before parsing. The caller must verify that
 the edit describes the actual source change. Unchanged prefix tokens must come
 from the same grammar and source prefix.
 
+## Bounded Ambiguity (ABI4) and Prefix Selection (ABI5)
+
+ABI4 uses `ironoak_parse_ambiguous` with a 176-byte `AmbiguityGrammar` (prefixing
+`ContextGrammar` with `common.abi_version = 4`) and a caller-owned 32-byte
+`AmbiguityState` (`decisions`, `decision_capacity`, `decision_count`,
+`active_depth`, `attempt_capacity`, `attempts`, `reserved`).
+
+| Offset | Field | Type Or Count |
+| --- | --- | --- |
+| 144 | `conflict_count` | `u32` |
+| 148 | `choice_count` | `u32` |
+| 152 | `conflict_lookup` | pointer to `state_count * terminal_count` `u32` (`0` = none, `index + 1` = cell) |
+| 160 | `conflicts` | pointer to `conflict_count` 16-byte `ConflictCell` records |
+| 168 | `choices` | pointer to `choice_count` signed `i32` action encodings |
+
+ABI5 uses a 184-byte `PrefixGrammar` (prefixing `AmbiguityGrammar` with
+`common.abi_version = 5`) and adds `prefix_alternatives` at offset 176: a
+`terminal_count`-entry array of 8-byte `PrefixAlternative { symbol, prefix_bytes }`
+records allowing one-step prefix fallback when the raw terminal has action `0`.
+
+## Python Structural Indexer
+
+`ironoak_python_index` accepts a 56-byte `PythonIndexContext` (`source`,
+`source_len`, `declarations`, `capacity`, `count`, `scopes`, `scope_capacity`,
+`status`, `error_byte`, `reserved`) and writes 32-byte `PythonDeclaration`
+records (`kind`: `PY_CLASS = 1`, `PY_FUNCTION = 2`, `PY_ASYNC_FUNCTION = 3`)
+without constructing a full expression AST.
+
 ## Status Codes
 
 | Code | Meaning |
@@ -295,6 +335,7 @@ from the same grammar and source prefix.
 | 7 | Lexer mode stack or delimiter depth exhausted |
 | 8 | Name binding capacity exhausted |
 | 9 | Name scope capacity exhausted |
+| 10 | Ambiguity decision or attempt capacity exhausted |
 
 The raw ABI is unsafe. Rust `Language::from_raw` validates table values under
 the caller's allocation and lifetime guarantees. Safe `Parser` methods own
