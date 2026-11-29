@@ -676,8 +676,12 @@ fn decode_comb_blob(bytes: &[u8]) -> Option<CombTables> {
         } else {
             let slice = bytes.get(pos..pos + count * 4)?;
             pos += count * 4;
-            for chunk in slice.chunks_exact(4) {
-                words.push(u32::from_le_bytes(chunk.try_into().ok()?));
+            let (chunks, rem) = slice.as_chunks::<4>();
+            if !rem.is_empty() {
+                return None;
+            }
+            for &chunk in chunks {
+                words.push(u32::from_le_bytes(chunk));
             }
         }
     }
