@@ -687,7 +687,15 @@ fn build() -> Result<OwnedGrammar, ironoak_grammar::CompileError> {
     g.production(outer_attributes, [outer_attributes, outer_attribute]);
     g.production(outer_attributes, [outer_attributes, inner_attribute]);
     g.production(outer_attribute, [hash, ls, meta_item, rs]);
+    g.production(
+        outer_attribute,
+        [hash, ls, unsafe_kw, lp, meta_item, rp, rs],
+    );
     g.production(inner_attribute, [hash, bang, ls, meta_item, rs]);
+    g.production(
+        inner_attribute,
+        [hash, bang, ls, unsafe_kw, lp, meta_item, rp, rs],
+    );
     let meta_value = g.nonterminal("meta_value", false);
     let attr_punct = g.nonterminal("attr_punct", false);
     let meta_items_punct = g.nonterminal("meta_items_punct", false);
@@ -941,17 +949,19 @@ fn build() -> Result<OwnedGrammar, ironoak_grammar::CompileError> {
         g.production(context, [macro_type]);
         g.production(context, [grouped_type]);
         g.production(context, [long_tuple_type]);
-        g.production(context, [amp, context]);
-        if context == where_ty {
-            g.production(context, [higher_ranked_reference_type]);
-        } else {
-            g.production(context, [amp, lifetime, context]);
+        for ref_tok in [amp, andand] {
+            g.production(context, [ref_tok, context]);
+            if context == where_ty && ref_tok == amp {
+                g.production(context, [higher_ranked_reference_type]);
+            } else {
+                g.production(context, [ref_tok, lifetime, context]);
+            }
+            g.production(context, [ref_tok, lifetime, mut_kw, context]);
+            g.production(context, [ref_tok, mut_kw, context]);
+            g.production(context, [ref_tok, callable_bound]);
+            g.production(context, [ref_tok, lifetime, callable_bound]);
+            g.production(context, [ref_tok, mut_kw, callable_bound]);
         }
-        g.production(context, [amp, lifetime, mut_kw, context]);
-        g.production(context, [amp, mut_kw, context]);
-        g.production(context, [amp, callable_bound]);
-        g.production(context, [amp, lifetime, callable_bound]);
-        g.production(context, [amp, mut_kw, callable_bound]);
         g.production(context, [star, context]);
         g.production(context, [star, const_kw, context]);
         g.production(context, [star, mut_kw, context]);
@@ -993,10 +1003,12 @@ fn build() -> Result<OwnedGrammar, ironoak_grammar::CompileError> {
     g.production(macro_type, [type_path, bang, macro_group]);
     let bound_atom = g.nonterminal("bound_atom", false);
     g.production(cast_type, [ty_no_bounds]);
-    g.production(cast_type, [amp, dyn_kw, bound_atom]);
-    g.production(cast_type, [amp, mut_kw, dyn_kw, bound_atom]);
-    g.production(cast_type, [amp, lifetime, dyn_kw, bound_atom]);
-    g.production(cast_type, [amp, lifetime, mut_kw, dyn_kw, bound_atom]);
+    for ref_tok in [amp, andand] {
+        g.production(cast_type, [ref_tok, dyn_kw, bound_atom]);
+        g.production(cast_type, [ref_tok, mut_kw, dyn_kw, bound_atom]);
+        g.production(cast_type, [ref_tok, lifetime, dyn_kw, bound_atom]);
+        g.production(cast_type, [ref_tok, lifetime, mut_kw, dyn_kw, bound_atom]);
+    }
     g.production(cast_type, [star, const_kw, dyn_kw, bound_atom]);
     g.production(cast_type, [star, mut_kw, dyn_kw, bound_atom]);
     g.production(plain_function_type, [fn_kw, lp, function_type_params, rp]);
@@ -1413,8 +1425,10 @@ fn build() -> Result<OwnedGrammar, ironoak_grammar::CompileError> {
     g.production(non_mut_pattern, [ident, at, pattern]);
     g.production(non_mut_pattern, [ref_kw, ident, at, pattern]);
     g.production(non_mut_pattern, [ref_kw, mut_kw, ident, at, pattern]);
-    g.production(reference_pattern, [amp, non_mut_pattern]);
-    g.production(reference_pattern, [amp, mut_kw, pattern]);
+    for ref_tok in [amp, andand] {
+        g.production(reference_pattern, [ref_tok, non_mut_pattern]);
+        g.production(reference_pattern, [ref_tok, mut_kw, pattern]);
+    }
     g.production(ref_binding_pattern, [ref_kw, ident]);
     g.production(ref_binding_pattern, [ref_kw, mut_kw, ident]);
     g.production(binding_pattern, [ident, at, pattern]);
@@ -1715,6 +1729,14 @@ fn build() -> Result<OwnedGrammar, ironoak_grammar::CompileError> {
         g.production(suffix, [suffix, dot, await_kw]);
         g.production(suffix, [suffix, question]);
         g.production(suffix, [suffix, ls, expr, rs]);
+        let p_int_dot_call = g.production_id(
+            suffix,
+            [integer, dot, ident, path_sep, type_arguments, args],
+        );
+        let p_int_dot_ident = g.production_id(suffix, [integer, dot, ident]);
+        let p_int_dot_int = g.production_id(suffix, [integer, dot, integer]);
+        let p_int_dot_float = g.production_id(suffix, [integer, dot, float]);
+        let p_int_dot_await = g.production_id(suffix, [integer, dot, await_kw]);
         g.production(atom, [path]);
         g.production(atom, [gen_kw]);
         g.production(atom, [qualified_expression]);
@@ -1726,8 +1748,19 @@ fn build() -> Result<OwnedGrammar, ironoak_grammar::CompileError> {
         g.production(atom, [ls, rs]);
         g.production(atom, [ls, arg_list, rs]);
         g.production(atom, [ls, expr, semi, expr, rs]);
+        let p_int = g.production_id(atom, [integer]);
+        let p_int_dot = g.production_id(atom, [integer, dot]);
+        for shift_rule in [
+            p_int_dot,
+            p_int_dot_call,
+            p_int_dot_ident,
+            p_int_dot_int,
+            p_int_dot_float,
+            p_int_dot_await,
+        ] {
+            g.commit_shift(p_int, shift_rule, dot);
+        }
         for literal in [
-            integer,
             float,
             string,
             character,
@@ -1806,6 +1839,9 @@ fn build() -> Result<OwnedGrammar, ironoak_grammar::CompileError> {
     let statement_shift_tail = g.nonterminal("statement_shift_expression_tail", false);
     let block_postfix_base = g.nonterminal("block_postfix_base", false);
     g.production(block_postfix_base, [block]);
+    g.production(block_postfix_base, [unsafe_block]);
+    g.production(block_postfix_base, [const_block]);
+    g.production(block_postfix_base, [try_block]);
     let top_assign = g.nonterminal("top_assign", false);
     let top_or = g.nonterminal("top_or", false);
     let top_and = g.nonterminal("top_and", false);
@@ -2052,6 +2088,14 @@ fn build() -> Result<OwnedGrammar, ironoak_grammar::CompileError> {
             }
             g.production(s_postfix, [s_postfix, args]);
             g.production(s_postfix, [s_postfix, ls, expr, rs]);
+            let p_int_dot_call = g.production_id(
+                s_postfix,
+                [integer, dot, ident, path_sep, type_arguments, args],
+            );
+            let p_int_dot_ident = g.production_id(s_postfix, [integer, dot, ident]);
+            let p_int_dot_int = g.production_id(s_postfix, [integer, dot, integer]);
+            let p_int_dot_float = g.production_id(s_postfix, [integer, dot, float]);
+            let p_int_dot_await = g.production_id(s_postfix, [integer, dot, await_kw]);
             g.production(s_primary, [path]);
             g.production(s_primary, [gen_kw]);
             g.production(s_primary, [qualified_expression]);
@@ -2060,8 +2104,19 @@ fn build() -> Result<OwnedGrammar, ironoak_grammar::CompileError> {
             g.production(s_primary, [ls, rs]);
             g.production(s_primary, [ls, arg_list, rs]);
             g.production(s_primary, [ls, expr, semi, expr, rs]);
+            let p_int = g.production_id(s_primary, [integer]);
+            let p_int_dot = g.production_id(s_primary, [integer, dot]);
+            for shift_rule in [
+                p_int_dot,
+                p_int_dot_call,
+                p_int_dot_ident,
+                p_int_dot_int,
+                p_int_dot_float,
+                p_int_dot_await,
+            ] {
+                g.commit_shift(p_int, shift_rule, dot);
+            }
             for literal in [
-                integer,
                 float,
                 string,
                 character,
@@ -2759,8 +2814,16 @@ fn build() -> Result<OwnedGrammar, ironoak_grammar::CompileError> {
 
     g.production(inner_attribute, [inner_attribute_start, ls, meta_item, rs]);
     g.production(
+        inner_attribute,
+        [inner_attribute_start, ls, unsafe_kw, lp, meta_item, rp, rs],
+    );
+    g.production(
         function_inner_attribute,
         [inner_attribute_start, ls, meta_item, rs],
+    );
+    g.production(
+        function_inner_attribute,
+        [inner_attribute_start, ls, unsafe_kw, lp, meta_item, rp, rs],
     );
     g.production(
         function_inner_block,
