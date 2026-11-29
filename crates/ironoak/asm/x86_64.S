@@ -65,12 +65,26 @@
 #define F_SCRATCH0           -304
 #define F_SCRATCH1           -312
 #define F_SCRATCH2           -320
+#define F_CP_HEAD            -324
+#define F_UNDO_HWM           -328
+#define F_FAST_TABLES_PTR    -336
+#define F_ACT_META           -344
+#define F_ACT_COMB           -352
+#define F_GOTO_META          -360
+#define F_GOTO_COMB          -368
+#define F_FAST_PRODS         -376
+#define F_LEX_TRANS16        -384
+#define F_LEX_ACCEPT_LOOP    -392
+#define F_LEX_MODE_ROW       -400
+#define F_LEX_START_STATE    -404
+#define F_LEX_DELIM_STATE    -408
+#define F_LEX_BYTES_ACC      -412
 
-/* Fixed arrays (grow upward from base offset). */
-#define F_LAYOUT_INDENTS     -576   /* 64 * 4 = 256B [-576 .. -321] */
-#define F_MODE_BODY_STARTS   -832   /* 64 * 4 = 256B [-832 .. -577] */
-#define F_MODE_FRAMES        -2368  /* 64 * 24 = 1536B [-2368 .. -833] */
-#define F_FRAME_SUB          2344   /* rbp - 40 - 2344 = rbp - 2384 (16B aligned) */
+/* Fixed arrays (grow upward from base offset; F_LAYOUT_INDENTS is 16B aligned). */
+#define F_LAYOUT_INDENTS     -672   /* 64 * 4 = 256B [-672 .. -417] */
+#define F_MODE_BODY_STARTS   -928   /* 64 * 4 = 256B [-928 .. -673] */
+#define F_MODE_FRAMES        -2464  /* 64 * 24 = 1536B [-2464 .. -929] */
+#define F_FRAME_SUB          2440   /* rbp - 40 - 2440 = rbp - 2480 (16B aligned) */
 
 .text
 .p2align 4
@@ -354,6 +368,9 @@ ENTRY(ironoak_parse_ambiguous):
     mov dword ptr [rbp + F_RUNTIME_FLAGS], 0
     mov dword ptr [rbp + F_CP_COUNT], 0
     mov dword ptr [rbp + F_UNDO_COUNT], 0
+    mov dword ptr [rbp + F_CP_HEAD], 0
+    mov dword ptr [rbp + F_UNDO_HWM], 0
+    mov qword ptr [rbp + F_FAST_TABLES_PTR], 0
     mov qword ptr [rbp + F_HASH_TABLE_PTR], 0
     mov qword ptr [rbp + F_CP_BASE_PTR], 0
     mov qword ptr [rbp + F_UNDO_BASE_PTR], 0
@@ -597,6 +614,32 @@ ENTRY(ironoak_parse_ambiguous):
 .Lnames_initialized:
     mov rax, [r12 + 48]             /* parse_actions */
     mov [rbp + F_PARSE_ACTIONS], rax
+    mov rax, [rbp + F_RESUME_PTR]
+    test rax, rax
+    jz .Lfast_tables_init_done
+    mov rax, [rax + 56]             /* resume.reserved1 = fast_tables_ptr */
+    test rax, rax
+    jz .Lfast_tables_init_done
+    mov [rbp + F_FAST_TABLES_PTR], rax
+    mov rcx, [rax + 32]
+    mov [rbp + F_LEX_TRANS16], rcx
+    mov rcx, [rax + 40]
+    mov [rbp + F_LEX_ACCEPT_LOOP], rcx
+    mov rcx, [rax + 64]
+    mov [rbp + F_FAST_PRODS], rcx
+    or dword ptr [rbp + F_RUNTIME_FLAGS], 256 /* bit 8: has_fast_lexer + fast_prods */
+    test qword ptr [rax + 56], 1    /* fast_tables.flags bit 0: use_comb_tables */
+    jz .Lfast_tables_init_done
+    mov rcx, [rax]
+    mov [rbp + F_ACT_META], rcx
+    mov rcx, [rax + 8]
+    mov [rbp + F_ACT_COMB], rcx
+    mov rcx, [rax + 16]
+    mov [rbp + F_GOTO_META], rcx
+    mov rcx, [rax + 24]
+    mov [rbp + F_GOTO_COMB], rcx
+    or dword ptr [rbp + F_RUNTIME_FLAGS], 512 /* bit 9: has_fast_comb */
+.Lfast_tables_init_done:
     mov rdx, [r12 + 72]             /* symbol_flags */
     mov [rbp + F_SYMBOL_FLAGS], rdx
 
@@ -801,19 +844,21 @@ ENTRY(ironoak_parse_ambiguous):
 .Lconsume_fetch:
     test dword ptr [rbp + F_RUNTIME_FLAGS], 16
     jnz .Lconsume_layout
-    call .Lnext_token
-    jmp .Lconsumed_token
+    jmp .Lnext_token                /* zero-call tail branch for all 15 non-layout languages! */
 .Lconsume_layout:
     call .Llayout_next
-.Lconsumed_token:
     cmp eax, -1
     je .Lreturn_status
+.Lconsumed_token_fast:
     mov [rbp + F_TOK_SYM], eax
     mov [rbp + F_TOK_START], edx
     mov [rbp + F_TOK_END], ecx
+    mov edi, eax
+    jmp .Laction_have_sym
 
 .Laction:
     mov edi, [rbp + F_TOK_SYM]
+.Laction_have_sym:
     test dword ptr [rbp + F_RUNTIME_FLAGS], 4
     jz .Lname_classified
     cmp dword ptr [rbp + F_CLASSIFIER_COUNT], 1
@@ -833,6 +878,68 @@ ENTRY(ironoak_parse_ambiguous):
 .Laction_classified_fast:
     /* edi = classified_sym; load top-of-stack state */
     mov r9d, [r14 + r15*8 - 8]      /* state */
+    test dword ptr [rbp + F_RUNTIME_FLAGS], 512
+    jz .Laction_slow
+    /* FastTables comb action lookup: cached act_meta/act_comb, ZERO multiply! */
+    mov rax, [rbp + F_ACT_META]
+    mov rcx, [rax + r9*8]           /* lo32 = base, hi32 = check_id */
+    mov eax, ecx
+    add eax, edi                    /* comb_idx = base + sym (ZERO multiply!) */
+    mov rdx, [rbp + F_ACT_COMB]
+    mov r10d, [rdx + rax*4]         /* hi16 = check, lo16 = enc */
+    shr rcx, 32
+    mov eax, r10d
+    shr eax, 16
+    cmp eax, ecx
+    jne .Lft_action_zero
+    test r10d, 0x8000
+    jnz .Lft_reduce                 /* ~70%: REDUCE(enc & 0x7FFF) */
+    and r10d, 0xffff
+    cmp r10d, 0x4000
+    jae .Lft_action_high
+    /* ~29%: SHIFT_NO_SCOPE(target = r10d). Zero scope_actions or conflict_lookup fetch! */
+    mov dword ptr [rbp + F_SHIFT_SCOPE], 0
+    jmp .Lshift_no_scope
+.Lft_action_high:
+    cmp r10d, 0x7000
+    jae .Lft_conflict_or_accept
+    /* SHIFT_WITH_SCOPE: target = r10d - 0x4000 */
+    sub r10d, 0x4000
+    mov eax, [rbp + F_TERMINAL_COUNT]
+    imul r9, rax
+    add r9, rdi
+    mov rax, [rbp + F_CACHED_SCOPE_ACT]
+    mov eax, [rax + r9*4]
+    mov [rbp + F_SHIFT_SCOPE], eax
+    jmp .Lshift_no_scope
+.Lft_conflict_or_accept:
+    lea r8d, [r10d - 0x7000]
+    cmp r8d, 0xfff
+    je .Laccept
+    /* CONFLICT: r8d = conflict_idx (skips 5.7 MB conflict_lookup table!) */
+    mov eax, [rbp + F_TERMINAL_COUNT]
+    imul r9, rax
+    add r9, rdi
+    test dword ptr [rbp + F_RUNTIME_FLAGS], 1
+    jnz .Lambiguity_conflict_decoded
+    /* Fallback mode: execute primary choice[0] directly. */
+    mov rax, [r12 + 160]
+    mov rcx, r8
+    shl rcx, 4
+    mov eax, [rax + rcx + 8]
+    mov rdx, [r12 + 168]
+    mov r10d, [rdx + rax*4]
+    jmp .Laction_ready
+.Lft_action_zero:
+    test dword ptr [rbp + F_RUNTIME_FLAGS], 8
+    jz .Lsyntax_error
+    mov eax, [rbp + F_TERMINAL_COUNT]
+    imul r9, rax
+    add r9, rdi
+    mov rsi, [rbp + F_PARSE_ACTIONS]
+    xor r10d, r10d
+    jmp .Lprefix_check_abi5
+.Laction_slow:
     mov eax, [rbp + F_TERMINAL_COUNT]
     imul r9, rax
     add r9, rdi                     /* r9 = action cell index */
@@ -844,6 +951,7 @@ ENTRY(ironoak_parse_ambiguous):
     jnz .Lprefix_checked
     test dword ptr [rbp + F_RUNTIME_FLAGS], 8
     jz .Lprefix_checked
+.Lprefix_check_abi5:
     cmp edi, [rbp + F_TOK_SYM]
     jne .Lprefix_checked
     mov rax, [r12 + 176]            /* prefix_alternatives */
@@ -959,6 +1067,7 @@ ENTRY(ironoak_parse_ambiguous):
 
     /* Active ambiguity conflict cell. */
     dec r8d                         /* r8d = conflict_idx */
+.Lambiguity_conflict_decoded:
     mov [rbp + F_ACTION_IDX], r9
     mov r11, [r12 + 160]            /* conflicts */
     mov rax, r8
@@ -1003,8 +1112,8 @@ ENTRY(ironoak_parse_ambiguous):
     mov rdx, [rbp + F_CP_BASE_PTR]
     test rdx, rdx
     jnz .Lambiguity_cp_have_buf
-    /* Lazily allocate 57,344B (8192B checkpoints + 49152B stack undo) with 4KB probing. */
-    mov ecx, 14
+    /* Lazily allocate 73,728B (8192B 64-entry cp ring + 65536B 4096x16B undo ring) with 4KB probing. */
+    mov ecx, 18
 .Lprobe_cp_stack:
     sub rsp, 4096
     test [rsp], eax
@@ -1015,13 +1124,17 @@ ENTRY(ironoak_parse_ambiguous):
     lea rsi, [rdx + 8192]
     mov [rbp + F_UNDO_BASE_PTR], rsi
 .Lambiguity_cp_have_buf:
-    mov ecx, [rbp + F_CP_COUNT]
-    cmp ecx, 64
+    mov ecx, [rbp + F_CP_COUNT]     /* cp_tail */
+    mov esi, [rbp + F_CP_HEAD]      /* cp_head */
+    mov r10d, ecx
+    sub r10d, esi
+    cmp r10d, 64
     jb .Lambiguity_cp_slot
-    xor ecx, ecx
-    mov dword ptr [rbp + F_UNDO_COUNT], 0
+    inc esi                         /* ring evict oldest checkpoint only */
+    mov [rbp + F_CP_HEAD], esi
 .Lambiguity_cp_slot:
-    mov rsi, rcx
+    mov esi, ecx
+    and esi, 63
     shl rsi, 7
     add rsi, rdx                    /* rsi = cp slot (128B) */
     mov [rsi], eax                  /* decision_idx */
@@ -1109,6 +1222,7 @@ ENTRY(ironoak_parse_ambiguous):
     jae .Laction_special
 
     /* Shift path: load scope_actions only on shifts. */
+    mov dword ptr [rbp + F_SHIFT_SCOPE], 0
     test dword ptr [rbp + F_RUNTIME_FLAGS], 2
     jz .Lshift_no_scope
     mov rax, [rbp + F_CACHED_SCOPE_ACT]
@@ -1166,6 +1280,22 @@ ENTRY(ironoak_parse_ambiguous):
 /* =========================================================================
  * Reduce Path
  * ========================================================================= */
+.Lft_reduce:
+    and r10d, 0x7fff                /* validated production index */
+    test dword ptr [rbp + F_RUNTIME_FLAGS], 2
+    jz .Lft_reduce_no_prod_store
+    mov [rbp + F_REDUCE_PROD], r10d
+.Lft_reduce_no_prod_store:
+    mov rax, [rbp + F_CACHED_PRODS]
+    mov edi, [rax + r10*8]          /* edi = lhs */
+    mov esi, [rax + r10*8 + 4]      /* esi = rhs_len */
+    cmp esi, r15d
+    jae .Lbad_table
+    mov r9d, r15d
+    sub r9d, esi                    /* r9d = new base index on stack */
+    lea r11, [r14 + r9*8]           /* r11 = &stack[stack_len - rhs_len] */
+    jmp .Lreduce_undo_check
+
 .Lreduce:
     not r10d                        /* r10d = -(action + 1) = production index */
     cmp r10d, [r12 + 20]            /* production_count */
@@ -1186,21 +1316,22 @@ ENTRY(ironoak_parse_ambiguous):
     mov r9d, r15d
     sub r9d, esi                    /* r9d = new base index on stack */
     lea r11, [r14 + r9*8]           /* r11 = &stack[stack_len - rhs_len] */
+.Lreduce_undo_check:
 
-    /* Log popped stack entries only when an ambiguity checkpoint is live (bit 7). */
+    /* Log popped stack entries into the 4096x16B circular undo ring when cp_active (bit 7). */
     test dword ptr [rbp + F_RUNTIME_FLAGS], 128
     jz .Lreduce_undo_done
     test esi, esi
     jz .Lreduce_undo_done
     mov ecx, [rbp + F_UNDO_COUNT]
     lea edx, [ecx + esi]
-    cmp edx, 4096
-    ja .Lreduce_undo_overflow
-    lea rax, [rcx + rcx*2]
-    shl rax, 2
-    add rax, [rbp + F_UNDO_BASE_PTR]
+    mov r8, [rbp + F_UNDO_BASE_PTR]
     cmp esi, 1
     jne .Lreduce_undo_multi
+    mov eax, ecx
+    and eax, 4095
+    shl rax, 4
+    add rax, r8
     mov r10d, [r11]
     mov [rax], r9d
     mov [rax + 4], r10d
@@ -1209,24 +1340,24 @@ ENTRY(ironoak_parse_ambiguous):
     mov [rbp + F_UNDO_COUNT], edx
     jmp .Lreduce_single
 .Lreduce_undo_multi:
-    xor ecx, ecx
+    mov [rbp + F_SCRATCH0], rdx     /* save new undo_seq */
+    xor edx, edx
 .Lreduce_undo_loop:
-    lea r8d, [r9d + ecx]
-    mov r10d, [r11 + rcx*8]
-    mov [rax], r8d
+    lea eax, [ecx + edx]
+    and eax, 4095
+    shl rax, 4
+    add rax, r8
+    lea r10d, [r9d + edx]
+    mov [rax], r10d
+    mov r10d, [r11 + rdx*8]
     mov [rax + 4], r10d
-    mov r10d, [r11 + rcx*8 + 4]
+    mov r10d, [r11 + rdx*8 + 4]
     mov [rax + 8], r10d
-    add rax, 12
-    inc ecx
-    cmp ecx, esi
+    inc edx
+    cmp edx, esi
     jb .Lreduce_undo_loop
+    mov edx, [rbp + F_SCRATCH0]
     mov [rbp + F_UNDO_COUNT], edx
-    jmp .Lreduce_undo_done
-.Lreduce_undo_overflow:
-    mov dword ptr [rbp + F_CP_COUNT], 0
-    mov dword ptr [rbp + F_UNDO_COUNT], 0
-    and dword ptr [rbp + F_RUNTIME_FLAGS], -129
 .Lreduce_undo_done:
     cmp esi, 1
     je .Lreduce_single
@@ -1308,6 +1439,22 @@ ENTRY(ironoak_parse_ambiguous):
     /* edi = lhs, esi = rhs_len, r10d = parent node id, r11 = &stack[stack_len - rhs_len] */
     mov eax, [r11 - 8]              /* uncovered state */
     sub edi, [rbp + F_TERMINAL_COUNT]
+    test dword ptr [rbp + F_RUNTIME_FLAGS], 512
+    jz .Lreduce_goto_slow
+    mov rcx, [rbp + F_GOTO_META]
+    mov rcx, [rcx + rax*8]          /* lo32 = base, hi32 = check_id */
+    mov eax, ecx
+    add eax, edi                    /* comb_idx = base + nonterm_idx */
+    mov rdx, [rbp + F_GOTO_COMB]
+    mov eax, [rdx + rax*4]          /* hi16 = check, lo16 = goto_state */
+    shr rcx, 32
+    mov edx, eax
+    shr edx, 16
+    cmp edx, ecx
+    jne .Lbad_table
+    and eax, 0xffff
+    jmp .Lreduce_goto_ready
+.Lreduce_goto_slow:
     mov ecx, [rbp + F_NONTERM_COUNT]
     imul rax, rcx
     add rax, rdi
@@ -1315,6 +1462,7 @@ ENTRY(ironoak_parse_ambiguous):
     mov eax, [rdx + rax*4]          /* goto state */
     cmp eax, [r12 + 16]             /* state_count */
     jae .Lbad_table
+.Lreduce_goto_ready:
     sub r15d, esi
     mov [r11], eax
     mov [r11 + 4], r10d
@@ -1389,54 +1537,269 @@ ENTRY(ironoak_parse_ambiguous):
     mov [rbp + F_NODE_COUNT], ecx
     jmp .Lreduce_goto_nonempty
 
-/* Unit productions (rhs_len == 1): hoist goto load and skip stack_len update. */
+/* Unit productions (rhs_len == 1): link first child, then enter fused unit-reduction chain
+ * keeping (start|end, node_count, state, node, goto_row/meta) in registers with ZERO
+ * intermediate stack writes and ZERO redundant undo-log entries across back-to-back units! */
 .Lreduce_single:
-    /* Hoist parse_gotos load into esi before node allocation to hide L2 latency. */
+    /* Hoist goto load into esi before node allocation to hide L2 latency. */
     mov eax, [r11 - 8]              /* uncovered state */
     mov ecx, edi
     sub ecx, [rbp + F_TERMINAL_COUNT]
+    test dword ptr [rbp + F_RUNTIME_FLAGS], 512
+    jz .Lreduce_single_goto_slow
+    mov r8, [rbp + F_GOTO_META]
+    mov r8, [r8 + rax*8]            /* lo32 = base, hi32 = check_id (also invariant for chain!) */
+    mov eax, r8d
+    add eax, ecx
+    mov rdx, [rbp + F_GOTO_COMB]
+    mov esi, [rdx + rax*4]
+    mov rax, r8
+    shr rax, 32
+    mov edx, esi
+    shr edx, 16
+    cmp edx, eax
+    jne .Lbad_table
+    and esi, 0xffff
+    jmp .Lreduce_single_goto_ready
+.Lreduce_single_goto_slow:
     mov edx, [rbp + F_NONTERM_COUNT]
     imul rax, rdx
     add rax, rcx
     mov rdx, [rbp + F_CACHED_GOTOS]
     mov esi, [rdx + rax*4]          /* esi = preloaded goto_state */
+.Lreduce_single_goto_ready:
     mov edx, [r11 + 4]              /* child id */
     mov r10d, [rbp + F_NODE_COUNT]
     cmp edx, r10d
     jae .Lbad_table
     cmp r10d, [rbx + 32]
     jae .Lnodes_full
-    mov r8, rdx
-    shl r8, 5
-    add r8, r13                     /* child ptr */
-    mov rax, [rbp + F_SYMBOL_FLAGS]
-    mov ecx, [rax + rdi*4]
+    mov rax, rdx
+    shl rax, 5
+    add rax, r13                    /* child ptr */
+    mov rcx, [rbp + F_SYMBOL_FLAGS]
+    mov ecx, [rcx + rdi*4]
     and ecx, 1
-    test dword ptr [r8 + 4], 6
+    mov dword ptr [rbp + F_SCRATCH0], 0 /* invariant err_bit = 0 */
+    test dword ptr [rax + 4], 6
     jz .Lreduce_single_no_err
+    mov dword ptr [rbp + F_SCRATCH0], 4 /* invariant err_bit = 4 */
     or ecx, 4
 .Lreduce_single_no_err:
+    mov r9, [rax + 8]               /* start_byte | (end_byte << 32) (invariant!) */
+    mov [rax + 28], r10d            /* child.parent = parent */
     mov rax, r10
     shl rax, 5
     add rax, r13                    /* parent ptr */
     mov [rax], edi
     mov [rax + 4], ecx
-    mov r9, [r8 + 8]                /* start_byte & end_byte together */
     mov [rax + 8], r9
     mov [rax + 16], edx             /* first_child */
     mov [rax + 20], edx             /* last_child */
     mov qword ptr [rax + 24], -1    /* next_sibling, parent */
-    mov [r8 + 28], r10d             /* child.parent = parent */
-    lea ecx, [r10d + 1]
-    mov [rbp + F_NODE_COUNT], ecx
+    lea ecx, [r10d + 1]             /* new node_count */
+    mov eax, [rbp + F_RUNTIME_FLAGS]
+    test eax, 512
+    jnz .Lreduce_single_comb_check
     cmp esi, [r12 + 16]             /* state_count */
-    jae .Lbad_table
+    jae .Lreduce_single_bad_table
+    test eax, 2
+    jnz .Lreduce_single_ctx_flush
+    test eax, 15                    /* conflicts, context, classifiers, or ABI5? */
+    jnz .Lreduce_single_slow_flush
+    test eax, 256                   /* fast_prods available? */
+    jz .Lreduce_single_slow_flush
+    /* Enter fused dense unit-reduction chain (Go, Python, Bash, JSON, TOML, HTML, SQL).
+     * Registers: esi=state, edi=classified_sym, r8=&parse_gotos[uncovered*nt],
+     * r9=start|end<<32, r10d=cur_node, r11d=node_count. */
+    mov eax, [r11 - 8]              /* uncovered_state (INVARIANT!) */
+    mov edx, [rbp + F_NONTERM_COUNT]
+    imul rax, rdx
+    shl rax, 2
+    add rax, [rbp + F_CACHED_GOTOS]
+    mov r8, rax                     /* r8 = &parse_gotos[uncovered_state * nonterm_count] */
+    mov r11d, ecx                   /* r11d = node_count */
+    mov eax, [rbx + 32]
+    mov [rbp + F_SCRATCH1], eax     /* node_capacity */
+    mov eax, [r12 + 16]
+    mov [rbp + F_SCRATCH2], eax     /* state_count */
+    mov edi, [rbp + F_CLASSIFIED_SYM]
+.Ldense_unit_chain:
+    mov eax, [rbp + F_TERMINAL_COUNT]
+    imul rax, rsi
+    add rax, rdi
+    mov rdx, [rbp + F_PARSE_ACTIONS]
+    mov eax, [rdx + rax*4]
+    test eax, eax
+    jns .Ldense_chain_exit_nonreduce
+    not eax                         /* prod */
+    mov rdx, [rbp + F_FAST_PRODS]
+    mov ecx, [rdx + rax*4]          /* fast_prods[prod] */
+    mov edx, ecx
+    shr edx, 15
+    cmp edx, 2                      /* rhs_len == 1 && !has_reduce_action? */
+    jne .Ldense_chain_exit_multi
+    cmp r11d, [rbp + F_SCRATCH1]
+    jae .Lchain_nodes_full
+    mov eax, ecx
+    and eax, 0x3fff                 /* nonterm_idx */
+    mov esi, [r8 + rax*4]           /* 1-load goto_state (overlaps node writes!) */
+    add eax, [rbp + F_TERMINAL_COUNT] /* lhs */
+    shr ecx, 14
+    and ecx, 1                      /* is_named (ZERO symbol_flags load!) */
+    or ecx, [rbp + F_SCRATCH0]
+    mov rdx, r11
+    shl rdx, 5
+    add rdx, r13
+    mov [rdx], eax
+    mov [rdx + 4], ecx
+    mov [rdx + 8], r9
+    mov [rdx + 16], r10d
+    mov [rdx + 20], r10d
+    mov qword ptr [rdx + 24], -1
+    mov rdx, r10
+    shl rdx, 5
+    mov [r13 + rdx + 28], r11d
+    cmp esi, [rbp + F_SCRATCH2]
+    jae .Lchain_bad_table
+    mov r10d, r11d
+    inc r11d
+    jmp .Ldense_unit_chain
+.Ldense_chain_exit_nonreduce:
+    mov [rbp + F_NODE_COUNT], r11d
+    mov [r14 + r15*8 - 8], esi
+    mov [r14 + r15*8 - 4], r10d
+    mov r10d, eax
+    jmp .Laction_ready
+.Ldense_chain_exit_multi:
+    mov [rbp + F_NODE_COUNT], r11d
+    mov [r14 + r15*8 - 8], esi
+    mov [r14 + r15*8 - 4], r10d
+    mov r10d, eax
+    not r10d
+    jmp .Lreduce
+
+.Lreduce_single_bad_table:
+    mov [rbp + F_NODE_COUNT], ecx
+    jmp .Lbad_table
+.Lreduce_single_slow_flush:
+    mov [rbp + F_NODE_COUNT], ecx
     mov [r11], esi
     mov [r11 + 4], r10d
-    test dword ptr [rbp + F_RUNTIME_FLAGS], 2
-    jnz .Lreduce_single_ctx
     mov edi, [rbp + F_CLASSIFIED_SYM]
     jmp .Laction_classified_fast
+.Lreduce_single_ctx_flush:
+    mov [rbp + F_NODE_COUNT], ecx
+    mov [r11], esi
+    mov [r11 + 4], r10d
+    jmp .Lreduce_single_ctx
+
+.Lreduce_single_comb_check:
+    /* Comb grammar (C, C++, TS, Rust, PHP, Java, C#): check context on first unit reduce. */
+    test eax, 2
+    jz .Lft_unit_chain_enter
+    mov eax, [rbp + F_REDUCE_PROD]
+    mov rdx, [rbp + F_CACHED_REDUCE_ACT]
+    shl rax, 4
+    mov r11, [rdx + rax]
+    or r11, [rdx + rax + 8]
+    jnz .Lreduce_single_comb_ctx_flush
+.Lft_unit_chain_enter:
+    /* Software-pipelined comb unit-reduction chain:
+     * r8 = goto_meta[uncovered_state] (already loaded!), r9 = start|end<<32,
+     * r10d = cur_node, r11d = node_count, esi = state, edi = classified_sym. */
+    mov r11d, ecx                   /* r11d = node_count */
+    mov eax, [rbx + 32]
+    mov [rbp + F_SCRATCH1], eax     /* node_capacity */
+    mov edi, [rbp + F_CLASSIFIED_SYM]
+.Lft_unit_chain:
+    mov rax, [rbp + F_ACT_META]
+    mov rcx, [rax + rsi*8]          /* lo32 = base, hi32 = check */
+    mov eax, ecx
+    add eax, edi                    /* comb_idx = base + sym */
+    mov rdx, [rbp + F_ACT_COMB]
+    mov eax, [rdx + rax*4]          /* hi16 = check, lo16 = enc */
+    shr rcx, 32
+    mov edx, eax
+    shr edx, 16
+    cmp edx, ecx
+    jne .Lft_chain_exit_zero
+    test eax, 0x8000
+    jz .Lft_chain_exit_nonreduce
+    and eax, 0x7fff                 /* prod */
+    mov rdx, [rbp + F_FAST_PRODS]
+    mov ecx, [rdx + rax*4]          /* fast_prods[prod] */
+    mov edx, ecx
+    shr edx, 15
+    cmp edx, 2                      /* rhs_len == 1 && !has_reduce_action? */
+    jne .Lft_chain_exit_multi
+    cmp r11d, [rbp + F_SCRATCH1]
+    jae .Lchain_nodes_full
+    mov eax, ecx
+    and eax, 0x3fff                 /* nonterm_idx */
+    mov edx, r8d                    /* goto_base */
+    add edx, eax                    /* goto_comb_idx */
+    mov rsi, [rbp + F_GOTO_COMB]
+    mov esi, [rsi + rdx*4]          /* goto_comb[idx] (overlaps node writes!) */
+    add eax, [rbp + F_TERMINAL_COUNT] /* lhs */
+    shr ecx, 14
+    and ecx, 1                      /* is_named (ZERO symbol_flags load!) */
+    or ecx, [rbp + F_SCRATCH0]
+    mov rdx, r11
+    shl rdx, 5
+    add rdx, r13
+    mov [rdx], eax
+    mov [rdx + 4], ecx
+    mov [rdx + 8], r9
+    mov [rdx + 16], r10d
+    mov [rdx + 20], r10d
+    mov qword ptr [rdx + 24], -1
+    mov rdx, r10
+    shl rdx, 5
+    mov [r13 + rdx + 28], r11d
+    mov rax, r8
+    shr rax, 32
+    mov edx, esi
+    shr edx, 16
+    cmp edx, eax
+    jne .Lchain_bad_table
+    and esi, 0xffff
+    mov r10d, r11d
+    inc r11d
+    jmp .Lft_unit_chain
+.Lft_chain_exit_nonreduce:
+    mov [rbp + F_NODE_COUNT], r11d
+    mov [r14 + r15*8 - 8], esi
+    mov [r14 + r15*8 - 4], r10d
+    mov r9d, esi                    /* state for .Lft_action_high */
+    mov r10d, eax
+    and r10d, 0xffff
+    cmp r10d, 0x4000
+    jae .Lft_action_high
+    mov dword ptr [rbp + F_SHIFT_SCOPE], 0
+    jmp .Lshift_no_scope
+.Lft_chain_exit_zero:
+    mov [rbp + F_NODE_COUNT], r11d
+    mov [r14 + r15*8 - 8], esi
+    mov [r14 + r15*8 - 4], r10d
+    mov r9d, esi                    /* state for .Lft_action_zero -> ABI5 */
+    jmp .Lft_action_zero
+.Lft_chain_exit_multi:
+    mov [rbp + F_NODE_COUNT], r11d
+    mov [r14 + r15*8 - 8], esi
+    mov [r14 + r15*8 - 4], r10d
+    mov r10d, eax
+    jmp .Lft_reduce
+.Lchain_nodes_full:
+    mov [rbp + F_NODE_COUNT], r11d
+    jmp .Lnodes_full
+.Lchain_bad_table:
+    mov [rbp + F_NODE_COUNT], r11d
+    jmp .Lbad_table
+.Lreduce_single_comb_ctx_flush:
+    mov [rbp + F_NODE_COUNT], ecx
+    mov [r14 + r15*8 - 8], esi
+    mov [r14 + r15*8 - 4], r10d
 .Lreduce_single_ctx:
     mov eax, [rbp + F_REDUCE_PROD]
     mov rdx, [rbp + F_CACHED_REDUCE_ACT]
@@ -1466,13 +1829,25 @@ ENTRY(ironoak_parse_ambiguous):
     jz .Lsyntax_recover
 
     /* Try O(rollback_distance) in-place checkpoint rollback before full restart. */
-    mov ecx, [rbp + F_CP_COUNT]
-    test ecx, ecx
-    jz .Lsyntax_full_restart
+    mov ecx, [rbp + F_CP_COUNT]     /* cp_tail */
+    cmp ecx, [rbp + F_CP_HEAD]
+    je .Lsyntax_full_restart
     dec ecx
-    mov rsi, rcx
+    mov esi, ecx
+    and esi, 63
     shl rsi, 7
     add rsi, [rbp + F_CP_BASE_PTR]  /* rsi = top checkpoint */
+    mov edx, [rbp + F_UNDO_COUNT]   /* current undo_seq */
+    mov eax, [rbp + F_UNDO_HWM]
+    cmp edx, eax
+    cmova eax, edx
+    mov [rbp + F_UNDO_HWM], eax
+    xor r8d, r8d
+    sub eax, 4096
+    cmovbe eax, r8d                 /* valid_from = hwm.saturating_sub(4096) */
+    mov edi, [rsi + 72]             /* saved undo_seq */
+    cmp edi, eax
+    jb .Lsyntax_full_restart
     mov eax, [r9 + 24]              /* attempts */
     cmp eax, [r9 + 20]              /* attempt_capacity */
     jae .Lambiguity_capacity
@@ -1496,9 +1871,8 @@ ENTRY(ironoak_parse_ambiguous):
     mov [r9 + 12], eax              /* decision_count */
     mov [r9 + 16], eax              /* active_depth */
 
-    /* Rewind popped stack entries and clear parent/next_sibling on pre-checkpoint nodes. */
-    mov edx, [rbp + F_UNDO_COUNT]
-    mov edi, [rsi + 72]             /* saved undo_count */
+    /* Unified LIFO undo loop: restores stack, node links, scopes, bindings, and mode frames. */
+    mov edx, [rbp + F_UNDO_COUNT]   /* current undo_seq */
     mov r10d, [rsi + 24]            /* saved node_count */
     mov [rbp + F_NODE_COUNT], r10d
     mov r11, [rbp + F_UNDO_BASE_PTR]
@@ -1506,72 +1880,158 @@ ENTRY(ironoak_parse_ambiguous):
     cmp edx, edi
     jbe .Lrollback_undo_done
     dec edx
-    lea rax, [rdx + rdx*2]
-    shl rax, 2
+    mov eax, edx
+    and eax, 4095
+    shl rax, 4
     add rax, r11
-    mov r9d, [rax]                  /* stack_idx */
-    mov eax, [rax + 4]              /* state */
-    mov [r14 + r9*8], eax
-    lea rax, [rdx + rdx*2]
-    shl rax, 2
-    mov eax, [r11 + rax + 8]        /* node */
+    mov r9d, [rax]                  /* tagged idx */
+    test r9d, 0xe0000000
+    jnz .Lrollback_undo_special
+    mov r8d, [rax + 4]              /* state */
+    mov [r14 + r9*8], r8d
+    mov eax, [rax + 8]              /* node */
     mov [r14 + r9*8 + 4], eax
     cmp eax, r10d
     jae .Lrollback_undo_loop
     shl rax, 5
     mov qword ptr [r13 + rax + 24], -1
     jmp .Lrollback_undo_loop
+.Lrollback_undo_special:
+    mov ecx, r9d
+    shr ecx, 29                     /* tag 1..6 */
+    and r9d, 0x1fffffff             /* idx */
+    cmp ecx, 1
+    je .Lrollback_undo_scope
+    cmp ecx, 2
+    je .Lrollback_undo_bind_push
+    cmp ecx, 3
+    je .Lrollback_undo_bind_pop
+    cmp ecx, 4
+    je .Lrollback_undo_mode_lo
+    cmp ecx, 5
+    je .Lrollback_undo_mode_hi
+    /* tag 6: UNDO_MODE_BODY */
+    mov r8d, [rax + 4]
+    mov [rbp + F_MODE_BODY_STARTS + r9*4], r8d
+    jmp .Lrollback_undo_loop
+.Lrollback_undo_scope:
+    mov r8d, [rax + 4]
+    mov rax, [rbp + F_NAMES_PTR]
+    mov rax, [rax + 16]
+    mov [rax + r9*4], r8d
+    jmp .Lrollback_undo_loop
+.Lrollback_undo_bind_push:
+    mov rcx, [rbp + F_HASH_TABLE_PTR]
+    test rcx, rcx
+    jz .Lrollback_undo_loop
+    mov rax, [rbp + F_NAMES_PTR]
+    mov rax, [rax]                  /* bindings base */
+    shl r9, 4
+    add rax, r9
+    mov r8d, [rax]                  /* start */
+    mov r9d, [rax + 4]              /* end */
+    mov eax, [rax + 12]             /* prev_idx */
+    mov [rbp + F_SCRATCH0], rax
+    mov rax, [rbx + 8]              /* source base */
+    mov [rbp + F_SCRATCH1], rdx     /* preserve undo_seq */
+    mov edx, r9d
+    sub edx, r8d                    /* len */
+    movzx r8d, byte ptr [rax + r8]
+    dec r9d
+    movzx r9d, byte ptr [rax + r9]
+    xor r8d, edx
+    shl r9d, 3
+    xor r8d, r9d
+    and r8d, 255
+    mov eax, [rbp + F_SCRATCH0]
+    mov [rcx + r8*4], eax
+    mov rdx, [rbp + F_SCRATCH1]
+    jmp .Lrollback_undo_loop
+.Lrollback_undo_bind_pop:
+    mov r8d, [rax + 4]              /* start */
+    mov [rbp + F_SCRATCH0], r8
+    mov r8d, [rax + 8]              /* end */
+    mov [rbp + F_SCRATCH1], r8
+    mov r8d, [rax + 12]             /* symbol */
+    mov [rbp + F_SCRATCH2], r8
+    mov rax, [rbp + F_NAMES_PTR]
+    mov rax, [rax]                  /* bindings base */
+    mov rcx, r9
+    shl rcx, 4
+    add rax, rcx                    /* &bindings[bind_idx] */
+    mov r8d, [rbp + F_SCRATCH0]     /* start */
+    mov [rax], r8d
+    mov ecx, [rbp + F_SCRATCH1]     /* end */
+    mov [rax + 4], ecx
+    mov ecx, [rbp + F_SCRATCH2]     /* symbol */
+    mov [rax + 8], ecx
+    mov rcx, [rbp + F_HASH_TABLE_PTR]
+    test rcx, rcx
+    jz .Lrollback_undo_bind_pop_nohash
+    push rdx                        /* preserve undo_seq */
+    push r10                        /* preserve node_count */
+    mov r10d, [rbp + F_SCRATCH1]    /* end */
+    mov edx, r10d
+    sub edx, r8d                    /* len */
+    mov rcx, [rbx + 8]              /* source base */
+    movzx r8d, byte ptr [rcx + r8]
+    dec r10d
+    movzx r10d, byte ptr [rcx + r10]
+    xor r8d, edx
+    shl r10d, 3
+    xor r8d, r10d
+    and r8d, 255
+    mov rcx, [rbp + F_HASH_TABLE_PTR]
+    mov edx, [rcx + r8*4]           /* old head */
+    mov [rax + 12], edx
+    mov [rcx + r8*4], r9d           /* hash_table[bucket] = bind_idx */
+    pop r10
+    pop rdx
+    jmp .Lrollback_undo_loop
+.Lrollback_undo_bind_pop_nohash:
+    mov dword ptr [rax + 12], 0
+    jmp .Lrollback_undo_loop
+.Lrollback_undo_mode_lo:
+    lea rcx, [r9 + r9*2]
+    shl rcx, 3
+    lea rcx, [rbp + F_MODE_FRAMES + rcx]
+    mov r8d, [rax + 4]
+    mov [rcx], r8d
+    mov r8d, [rax + 8]
+    mov [rcx + 4], r8d
+    mov r8d, [rax + 12]
+    mov [rcx + 8], r8d
+    jmp .Lrollback_undo_loop
+.Lrollback_undo_mode_hi:
+    lea rcx, [r9 + r9*2]
+    shl rcx, 3
+    lea rcx, [rbp + F_MODE_FRAMES + rcx]
+    mov r8d, [rax + 4]
+    mov [rcx + 12], r8d
+    mov r8d, [rax + 8]
+    mov [rcx + 16], r8d
+    mov r8d, [rax + 12]
+    mov [rcx + 20], r8d
+    jmp .Lrollback_undo_loop
 .Lrollback_undo_done:
-    test ecx, ecx
-    jz .Lrollback_zero_undo
+    mov ecx, [rbp + F_CP_COUNT]
+    cmp ecx, [rbp + F_CP_HEAD]
+    je .Lrollback_zero_undo
     mov [rbp + F_UNDO_COUNT], edi
     jmp .Lrollback_names
 .Lrollback_zero_undo:
+    mov dword ptr [rbp + F_CP_COUNT], 0
+    mov dword ptr [rbp + F_CP_HEAD], 0
     mov dword ptr [rbp + F_UNDO_COUNT], 0
+    mov dword ptr [rbp + F_UNDO_HWM], 0
     and dword ptr [rbp + F_RUNTIME_FLAGS], -129
 
 .Lrollback_names:
     mov rdi, [rbp + F_NAMES_PTR]
     test rdi, rdi
     jz .Lrollback_modes
-    mov r10d, [rdi + 12]            /* current binding_count */
     mov ecx, [rsi + 64]             /* saved binding_count */
     mov r9d, [rsi + 68]             /* saved scope_count */
-    mov r11, [rbp + F_HASH_TABLE_PTR]
-    test r11, r11
-    jz .Lrollback_names_store
-    cmp r10d, ecx
-    jbe .Lrollback_names_store
-    mov [rbp + F_SCRATCH0], r8      /* preserve r8d (choice_idx) */
-    mov [rbp + F_SCRATCH1], r9      /* preserve r9d (saved scope_count) */
-    mov r8, [rdi]                   /* bindings base */
-    mov r9, [rbx + 8]               /* source base */
-.Lrollback_hash_unlink:
-    dec r10d
-    mov rax, r10
-    shl rax, 4
-    add rax, r8
-    mov edx, [rax]                  /* start */
-    mov edi, [rax + 4]              /* end */
-    mov eax, [rax + 12]             /* prev_idx */
-    mov [rbp + F_SCRATCH2], rax
-    mov eax, edi
-    sub eax, edx                    /* len */
-    movzx edx, byte ptr [r9 + rdx]  /* src[start] */
-    dec edi
-    movzx edi, byte ptr [r9 + rdi]  /* src[end - 1] */
-    xor edx, eax
-    shl edi, 3
-    xor edx, edi
-    and edx, 255
-    mov eax, [rbp + F_SCRATCH2]
-    mov [r11 + rdx*4], eax
-    cmp r10d, ecx
-    ja .Lrollback_hash_unlink
-    mov r8, [rbp + F_SCRATCH0]
-    mov r9, [rbp + F_SCRATCH1]
-    mov rdi, [rbp + F_NAMES_PTR]
-.Lrollback_names_store:
     mov [rdi + 12], ecx
     mov [rdi + 28], r9d
 
@@ -1655,7 +2115,7 @@ ENTRY(ironoak_parse_ambiguous):
     mov [rbx + 92], eax
     mov r9, [rsi + 56]              /* action_idx */
     mov eax, [rsi + 16]             /* first_choice */
-    add eax, r8d                    /* + new choice_idx */
+    add eax, [rsi + 8]              /* + new choice_idx */
     mov rdx, [r12 + 168]            /* choices */
     mov r10d, [rdx + rax*4]
     jmp .Laction_ready
@@ -2250,6 +2710,19 @@ ENTRY(ironoak_parse_ambiguous):
     mov [rdx + 8], r9d
     mov dword ptr [rdx + 12], 0
 .Lname_bind_done:
+    test dword ptr [rbp + F_RUNTIME_FLAGS], 128
+    jz .Lname_bind_finish
+    mov eax, [rbp + F_UNDO_COUNT]
+    mov r8d, eax
+    and r8d, 4095
+    shl r8, 4
+    add r8, [rbp + F_UNDO_BASE_PTR]
+    mov edx, ecx
+    or edx, 0x40000000              /* tag 2: UNDO_BIND_PUSH */
+    mov [r8], edx
+    inc eax
+    mov [rbp + F_UNDO_COUNT], eax
+.Lname_bind_finish:
     inc ecx
     mov [rsi + 12], ecx
     xor eax, eax
@@ -2288,15 +2761,15 @@ ENTRY(ironoak_parse_ambiguous):
     mov r11d, [r9 + rax*4]          /* target binding_count */
     cmp r11d, r10d
     ja .Lname_invalid
-    /* Unlink popped bindings from O(1) hash table in LIFO order. */
-    mov rdi, [rbp + F_HASH_TABLE_PTR]
-    test rdi, rdi
-    jz .Lname_scope_cp_check
-    cmp r10d, r11d
-    jbe .Lname_scope_cp_check
+    /* Unlink popped bindings in LIFO order and log UNDO_BIND_POP when cp_active. */
     mov [rbp + F_SCRATCH0], rax     /* save after_pop */
     mov [rbp + F_SCRATCH1], r8      /* save new_scope_count */
     mov [rbp + F_SCRATCH2], r9      /* save scopes ptr */
+    lea edx, [eax + ecx]            /* old scope_count */
+    mov [rbp + F_ACTION_IDX], rdx   /* temp save old scope_count */
+    cmp r10d, r11d
+    jbe .Lname_scope_undo_scopes
+    mov rdi, [rbp + F_HASH_TABLE_PTR]
     mov r8, [rsi]                   /* bindings base */
     mov r9, [rbx + 8]               /* source base */
 .Lname_scope_unlink:
@@ -2304,10 +2777,34 @@ ENTRY(ironoak_parse_ambiguous):
     mov rax, r10
     shl rax, 4
     add rax, r8
+    test dword ptr [rbp + F_RUNTIME_FLAGS], 128
+    jz .Lname_scope_unlink_hash
+    push rax
+    mov ecx, [rbp + F_UNDO_COUNT]
+    mov edx, ecx
+    and edx, 4095
+    shl rdx, 4
+    add rdx, [rbp + F_UNDO_BASE_PTR]
+    mov eax, r10d
+    or eax, 0x60000000              /* tag 3: UNDO_BIND_POP */
+    mov [rdx], eax
+    pop rax
+    push rcx
+    mov ecx, [rax]                  /* start */
+    mov [rdx + 4], ecx
+    mov ecx, [rax + 4]              /* end */
+    mov [rdx + 8], ecx
+    mov ecx, [rax + 8]              /* symbol */
+    mov [rdx + 12], ecx
+    pop rcx
+    inc ecx
+    mov [rbp + F_UNDO_COUNT], ecx
+.Lname_scope_unlink_hash:
+    test rdi, rdi
+    jz .Lname_scope_unlink_next
     mov ecx, [rax]                  /* start */
     mov edx, [rax + 4]              /* end */
-    mov eax, [rax + 12]             /* prev_idx */
-    mov [rbp + F_ACTION_IDX], rax   /* temp save prev_idx */
+    push qword ptr [rax + 12]       /* save prev_idx */
     mov eax, edx
     sub eax, ecx                    /* len */
     movzx ecx, byte ptr [r9 + rcx]
@@ -2317,26 +2814,36 @@ ENTRY(ironoak_parse_ambiguous):
     shl edx, 3
     xor ecx, edx
     and ecx, 255
-    mov eax, [rbp + F_ACTION_IDX]
+    pop rax
     mov [rdi + rcx*4], eax
+.Lname_scope_unlink_next:
     cmp r10d, r11d
     ja .Lname_scope_unlink
-    mov rax, [rbp + F_SCRATCH0]
-    mov r8,  [rbp + F_SCRATCH1]
-    mov r9,  [rbp + F_SCRATCH2]
-.Lname_scope_cp_check:
-    /* If top checkpoint was inside a popped scope, clear all checkpoints. */
-    mov ecx, [rbp + F_CP_COUNT]
-    test ecx, ecx
+.Lname_scope_undo_scopes:
+    mov rax, [rbp + F_SCRATCH0]     /* after_pop */
+    mov r8,  [rbp + F_SCRATCH1]     /* new_scope_count */
+    mov r9,  [rbp + F_SCRATCH2]     /* scopes ptr */
+    test dword ptr [rbp + F_RUNTIME_FLAGS], 128
     jz .Lname_scope_apply_pop
+    mov ecx, [rbp + F_ACTION_IDX]   /* old scope_count */
+    mov edx, [rbp + F_UNDO_COUNT]
+    mov rdi, [rbp + F_UNDO_BASE_PTR]
+.Lname_scope_undo_loop:
     dec ecx
-    shl rcx, 7
-    add rcx, [rbp + F_CP_BASE_PTR]
-    cmp [rcx + 68], eax             /* cp.scope_count > after_pop? */
-    jbe .Lname_scope_apply_pop
-    mov dword ptr [rbp + F_CP_COUNT], 0
-    mov dword ptr [rbp + F_UNDO_COUNT], 0
-    and dword ptr [rbp + F_RUNTIME_FLAGS], -129
+    mov r10d, edx
+    and r10d, 4095
+    shl r10, 4
+    add r10, rdi
+    mov [r10], ecx
+    or dword ptr [r10], 0x20000000  /* tag 1: UNDO_SCOPE_POP */
+    mov [rbp + F_SCRATCH0], rax
+    mov eax, [r9 + rcx*4]
+    mov [r10 + 4], eax
+    mov rax, [rbp + F_SCRATCH0]
+    inc edx
+    cmp ecx, eax
+    ja .Lname_scope_undo_loop
+    mov [rbp + F_UNDO_COUNT], edx
 .Lname_scope_apply_pop:
     mov r10d, r11d
     mov [rsi + 12], r10d
@@ -2592,6 +3099,8 @@ ENTRY(ironoak_parse_ambiguous):
 .Llex_delimiter_miss:
     /* Fall through to DFA while preserving F_DYN_LOOKAHEAD_HI. */
 .Llex_dfa:
+    test dword ptr [rbp + F_RUNTIME_FLAGS], 256
+    jnz .Llex_dfa16
     mov rsi, [rbx + 8]              /* rsi = source */
     mov rdi, [r12 + 32]             /* rdi = lex_transitions */
     mov r8,  [r12 + 40]             /* r8  = lex_accepts */
@@ -2843,6 +3352,8 @@ ENTRY(ironoak_parse_ambiguous):
     cmp dword ptr [r10 + 20], 2     /* active heredoc body delimiter? */
     je .Llex_scan_from_fast
     mov [rbp + F_DYN_LOOKAHEAD_HI], ecx
+    test dword ptr [rbp + F_RUNTIME_FLAGS], 256
+    jnz .Llex_dfa16
     jmp .Llex_dfa_fast
 .Llex_scan_from_fast:
     mov esi, ecx
@@ -2856,9 +3367,304 @@ ENTRY(ironoak_parse_ambiguous):
     cmp ecx, [rbp + F_SOURCE_LEN]
     jae .Llex_eof
     mov [rbp + F_DYN_LOOKAHEAD_HI], ecx
+    test dword ptr [rbp + F_RUNTIME_FLAGS], 256
+    jnz .Llex_dfa16
     jmp .Llex_dfa_fast
 .Llex_ret_fast:
+    test dword ptr [rbp + F_RUNTIME_FLAGS], 16
+    jz .Lconsumed_token_fast
     ret
+
+/* FastTables 16-bit DFA lexer: 2x smaller lex_trans16 (512B/state) & fused lex_accept_loop,
+ * hoisted mode state, deferred ctx.token_count/lexed_bytes flush, zero bounds checks! */
+.Llex_dfa16:
+    mov rsi, [rbx + 8]              /* rsi = source */
+    mov rdi, [rbp + F_LEX_TRANS16]
+    mov r8,  [rbp + F_LEX_ACCEPT_LOOP]
+    mov dword ptr [rbp + F_LEX_BYTES_ACC], 0
+    cmp dword ptr [rbp + F_MODE_COUNT], 0
+    jz .Llex16_nomode_setup
+    mov eax, [rbp + F_MODE_FRAME_IDX]
+    lea rcx, [rax + rax*2]
+    shl rcx, 3
+    lea rcx, [rbp + F_MODE_FRAMES + rcx]
+    mov eax, [rcx]                  /* current mode_id */
+    mov edx, [rcx + 20]             /* delim_state */
+    mov r10, [r12 + 96]             /* mode_start_states */
+    mov r10d, [r10 + rax*4]
+    mov [rbp + F_LEX_START_STATE], r10d
+    mov [rbp + F_LEX_DELIM_STATE], edx
+    mov edx, [rbp + F_TERMINAL_COUNT]
+    imul rax, rdx
+    shl rax, 3
+    add rax, [r12 + 104]            /* hoisted &mode_actions[mode_id * term_count] */
+    mov [rbp + F_LEX_MODE_ROW], rax
+    jmp .Llex_dfa16_fast
+.Llex16_nomode_setup:
+    mov qword ptr [rbp + F_LEX_MODE_ROW], 0
+    mov dword ptr [rbp + F_LEX_START_STATE], 0
+.Llex_dfa16_fast:
+    mov r10d, [rbp + F_SRC_POS]
+    mov [rbp + F_LEX_START], r10d
+    mov r11d, [rbp + F_LEX_START_STATE]
+    mov ecx, -1                     /* best_sym = -1 */
+    mov edx, r10d                   /* best_end = start */
+    mov dword ptr [rbp + F_LEX_PREV_STATE], -1
+.Llex16_byte:
+    cmp r10d, [rbp + F_SOURCE_LEN]
+    jae .Llex16_matched
+    movzx eax, byte ptr [rsi + r10]
+    inc r10d
+    shl r11, 9                      /* state * 512 bytes (u16[256]) */
+    add r11, rdi
+    movsx r11d, word ptr [r11 + rax*2]
+    test r11d, r11d
+    js .Llex16_matched              /* 0xFFFF -> -1 */
+.Llex16_after_trans:
+    mov eax, [r8 + r11*4]           /* lo16 = accept (0xFFFF=NONE), hi16 = self_loop_idx */
+    test eax, 0x8000
+    jnz .Llex16_byte
+    movzx ecx, ax
+    mov edx, r10d
+    cmp r11d, [rbp + F_LEX_PREV_STATE]
+    je .Llex16_same_state
+    mov [rbp + F_LEX_PREV_STATE], r11d
+    jmp .Llex16_byte
+.Llex16_same_state:
+    mov [rbp + F_SCRATCH0], r8
+    mov [rbp + F_SCRATCH1], rcx
+    mov r8, r11
+    shl r8, 9
+    add r8, rdi                     /* &lex_trans16[state * 256] */
+    mov eax, [rbp + F_SOURCE_LEN]
+    sub eax, r10d
+    cmp eax, 4
+    jb .Llex16_same_to_byte
+    mov eax, [rsi + r10]
+    movzx ecx, al
+    movsx ecx, word ptr [r8 + rcx*2]
+    cmp ecx, r11d
+    jne .Llex16_same_miss0
+    movzx ecx, ah
+    movsx ecx, word ptr [r8 + rcx*2]
+    cmp ecx, r11d
+    jne .Llex16_same_miss1
+    shr eax, 16
+    movzx ecx, al
+    movsx ecx, word ptr [r8 + rcx*2]
+    cmp ecx, r11d
+    jne .Llex16_same_miss2
+    movzx ecx, ah
+    movsx ecx, word ptr [r8 + rcx*2]
+    cmp ecx, r11d
+    jne .Llex16_same_miss3
+    add r10d, 4
+.Llex16_same_loop8:
+    mov eax, [rbp + F_SOURCE_LEN]
+    sub eax, r10d
+    cmp eax, 8
+    jb .Llex16_same_tail4
+    mov rax, [rsi + r10]
+    movzx ecx, al
+    movzx ecx, word ptr [r8 + rcx*2]
+    xor ecx, r11d
+    movzx edx, ah
+    movzx edx, word ptr [r8 + rdx*2]
+    xor edx, r11d
+    or ecx, edx
+    shr rax, 16
+    movzx edx, al
+    movzx edx, word ptr [r8 + rdx*2]
+    xor edx, r11d
+    or ecx, edx
+    movzx edx, ah
+    movzx edx, word ptr [r8 + rdx*2]
+    xor edx, r11d
+    or ecx, edx
+    test ecx, ecx
+    jnz .Llex16_same_break4_sync
+    shr rax, 16
+    movzx ecx, al
+    movzx ecx, word ptr [r8 + rcx*2]
+    xor ecx, r11d
+    movzx edx, ah
+    movzx edx, word ptr [r8 + rdx*2]
+    xor edx, r11d
+    or ecx, edx
+    shr rax, 16
+    movzx edx, al
+    movzx edx, word ptr [r8 + rdx*2]
+    xor edx, r11d
+    or ecx, edx
+    movzx edx, ah
+    movzx edx, word ptr [r8 + rdx*2]
+    xor edx, r11d
+    or ecx, edx
+    test ecx, ecx
+    jnz .Llex16_same_adv4_break
+    add r10d, 8
+    jmp .Llex16_same_loop8
+.Llex16_same_adv4_break:
+    add r10d, 4
+.Llex16_same_break4_sync:
+    mov edx, r10d
+    jmp .Llex16_same_break4
+.Llex16_same_tail4:
+    mov edx, r10d
+    cmp eax, 4
+    jb .Llex16_same_to_byte
+.Llex16_same_break4:
+    mov eax, [rsi + r10]
+    movzx ecx, al
+    movsx ecx, word ptr [r8 + rcx*2]
+    cmp ecx, r11d
+    jne .Llex16_same_miss0
+    movzx ecx, ah
+    movsx ecx, word ptr [r8 + rcx*2]
+    cmp ecx, r11d
+    jne .Llex16_same_miss1
+    shr eax, 16
+    movzx ecx, al
+    movsx ecx, word ptr [r8 + rcx*2]
+    cmp ecx, r11d
+    jne .Llex16_same_miss2
+    movzx ecx, ah
+    movsx ecx, word ptr [r8 + rcx*2]
+    cmp ecx, r11d
+    jne .Llex16_same_miss3
+    add r10d, 4
+    mov edx, r10d
+.Llex16_same_to_byte:
+    mov r8, [rbp + F_SCRATCH0]
+    mov rcx, [rbp + F_SCRATCH1]
+    jmp .Llex16_byte
+.Llex16_same_miss3:
+    add r10d, 3
+    jmp .Llex16_same_finish_miss
+.Llex16_same_miss2:
+    add r10d, 2
+    jmp .Llex16_same_finish_miss
+.Llex16_same_miss1:
+    inc r10d
+.Llex16_same_finish_miss:
+    mov edx, r10d
+.Llex16_same_miss0:
+    inc r10d
+    mov r11d, ecx
+    mov r8, [rbp + F_SCRATCH0]
+    mov rcx, [rbp + F_SCRATCH1]
+    test r11d, r11d
+    js .Llex16_matched
+    jmp .Llex16_after_trans
+
+.Llex16_matched:
+    mov eax, r10d
+    sub eax, [rbp + F_LEX_START]
+    add eax, [rbp + F_LEX_BYTES_ACC]
+    sbb r11d, r11d
+    or eax, r11d
+    mov [rbp + F_LEX_BYTES_ACC], eax
+    cmp ecx, -1
+    jne .Llex16_save
+    mov ecx, 1
+    mov edx, [rbp + F_LEX_START]
+    inc edx
+.Llex16_save:
+    mov r9, [rbp + F_LEX_MODE_ROW]
+    mov eax, r10d
+    test r9, r9
+    jz .Llex16_store_tok
+    cmp eax, [rbp + F_DYN_LOOKAHEAD_HI]
+    cmovb eax, [rbp + F_DYN_LOOKAHEAD_HI]
+.Llex16_store_tok:
+    mov r11d, [rbp + F_TOK_IDX]
+    cmp r11d, [rbx + 64]
+    jae .Llex16_full
+    mov r10, r11
+    shl r10, 4
+    add r10, [rbx + 56]
+    mov [r10], ecx                  /* symbol */
+    mov r11d, [rbp + F_LEX_START]
+    mov [r10 + 4], r11d             /* start_byte */
+    mov [r10 + 8], edx              /* end_byte */
+    mov [r10 + 12], eax             /* lookahead_end */
+    mov eax, ecx                    /* eax = sym */
+    mov ecx, edx                    /* ecx = end */
+    mov edx, r11d                   /* edx = start */
+    test r9, r9
+    jz .Llex16_skip_nomode
+    /* Hoisted mode_action_row: ONE load, ZERO imul, ZERO frame_idx*24! */
+    cmp qword ptr [r9 + rax*8], 0
+    jne .Llex16_mode_nonzero
+    mov [rbp + F_SRC_POS], ecx
+    inc dword ptr [rbp + F_TOK_IDX]
+    mov r10, [rbp + F_SYMBOL_FLAGS]
+    test dword ptr [r10 + rax*4], 2 /* SYMBOL_SKIP */
+    jz .Llex16_ret_flush
+    cmp ecx, [rbp + F_SOURCE_LEN]
+    jae .Llex16_eof_flush
+    cmp dword ptr [rbp + F_LEX_DELIM_STATE], 2
+    je .Llex16_delim_flush
+    mov [rbp + F_DYN_LOOKAHEAD_HI], ecx
+    jmp .Llex_dfa16_fast
+.Llex16_skip_nomode:
+    mov [rbp + F_SRC_POS], ecx
+    inc dword ptr [rbp + F_TOK_IDX]
+    mov r10, [rbp + F_SYMBOL_FLAGS]
+    test dword ptr [r10 + rax*4], 2 /* SYMBOL_SKIP */
+    jz .Llex16_ret_flush
+    cmp ecx, [rbp + F_SOURCE_LEN]
+    jae .Llex16_eof_flush
+    jmp .Llex_dfa16_fast
+.Llex16_ret_flush:
+    mov r10d, [rbp + F_TOK_IDX]
+    mov [rbx + 68], r10d
+    mov r10d, [rbp + F_LEX_BYTES_ACC]
+    add r10d, [rbx + 84]
+    sbb r11d, r11d
+    or r10d, r11d
+    mov [rbx + 84], r10d
+    test dword ptr [rbp + F_RUNTIME_FLAGS], 16
+    jz .Lconsumed_token_fast
+    ret
+.Llex16_eof_flush:
+    mov r10d, [rbp + F_TOK_IDX]
+    mov [rbx + 68], r10d
+    mov r10d, [rbp + F_LEX_BYTES_ACC]
+    add r10d, [rbx + 84]
+    sbb r11d, r11d
+    or r10d, r11d
+    mov [rbx + 84], r10d
+    jmp .Llex_eof
+.Llex16_delim_flush:
+    mov r10d, [rbp + F_TOK_IDX]
+    mov [rbx + 68], r10d
+    mov r10d, [rbp + F_LEX_BYTES_ACC]
+    add r10d, [rbx + 84]
+    sbb r11d, r11d
+    or r10d, r11d
+    mov [rbx + 84], r10d
+    mov esi, ecx
+    jmp .Llex_scan
+.Llex16_full:
+    mov r10d, [rbp + F_TOK_IDX]
+    mov [rbx + 68], r10d
+    mov r10d, [rbp + F_LEX_BYTES_ACC]
+    add r10d, [rbx + 84]
+    sbb r11d, r11d
+    or r10d, r11d
+    mov [rbx + 84], r10d
+    jmp .Llex_full
+.Llex16_mode_nonzero:
+    mov r10d, [rbp + F_TOK_IDX]
+    inc r10d
+    mov [rbx + 68], r10d
+    mov r10d, [rbp + F_LEX_BYTES_ACC]
+    add r10d, [rbx + 84]
+    sbb r11d, r11d
+    or r10d, r11d
+    mov [rbx + 84], r10d
+    jmp .Llex_deliver
 
 .Llex_deliver:
     /* eax = sym, edx = start, ecx = end */
@@ -2901,6 +3707,11 @@ ENTRY(ironoak_parse_ambiguous):
     mov rax, [rbp + F_SCRATCH0]
 .Llex_mode_dispatch:
     /* eax=sym, edx=start, ecx=end, r9d=op, r8d=target, r10d=mode_count, r11d=frame_idx, rsi=frame */
+    test dword ptr [rbp + F_RUNTIME_FLAGS], 128
+    jz .Llex_mode_dispatch_go
+    mov edi, r11d
+    call .Lundo_save_mode_frame
+.Llex_mode_dispatch_go:
     cmp r9d, 1
     je .Llex_mode_push
     cmp r9d, 5
@@ -2936,17 +3747,6 @@ ENTRY(ironoak_parse_ambiguous):
     jz .Llex_bad_table
     dec r11d
     mov [rbp + F_MODE_FRAME_IDX], r11d
-    mov edi, [rbp + F_CP_COUNT]
-    test edi, edi
-    jz .Llex_mode_applied
-    dec edi
-    shl rdi, 7
-    add rdi, [rbp + F_CP_BASE_PTR]
-    cmp [rdi + 84], r11d            /* cp.mode_frame_idx > new_idx? */
-    jbe .Llex_mode_applied
-    mov dword ptr [rbp + F_CP_COUNT], 0
-    mov dword ptr [rbp + F_UNDO_COUNT], 0
-    and dword ptr [rbp + F_RUNTIME_FLAGS], -129
     jmp .Llex_mode_applied
 .Llex_mode_open:
     mov edi, [rsi + 4]
@@ -3016,15 +3816,19 @@ ENTRY(ironoak_parse_ambiguous):
     sub rsi, 24                     /* parent frame */
     cmp dword ptr [rsi + 20], 0
     jnz .Llex_mode_full
+    test dword ptr [rbp + F_RUNTIME_FLAGS], 128
+    jz .Llex_mode_capture_write
+    push rdi
+    lea edi, [r11d - 1]
+    call .Lundo_save_mode_frame
+    pop rdi
+.Llex_mode_capture_write:
     mov [rsi + 8], edi
     mov [rsi + 12], r9d
     mov [rsi + 16], r8d
     mov dword ptr [rsi + 20], 1
     dec r11d
     mov [rbp + F_MODE_FRAME_IDX], r11d
-    mov dword ptr [rbp + F_CP_COUNT], 0
-    mov dword ptr [rbp + F_UNDO_COUNT], 0
-    and dword ptr [rbp + F_RUNTIME_FLAGS], -129
     jmp .Llex_mode_applied
 .Llex_mode_begin:
     cmp r8d, r10d
@@ -3053,15 +3857,80 @@ ENTRY(ironoak_parse_ambiguous):
     mov dword ptr [rsi + 20], 0
     mov [rbp + F_MODE_FRAME_IDX], r11d
     mov [rbp + F_MODE_BODY_STARTS + r11*4], ecx
-    mov dword ptr [rbp + F_CP_COUNT], 0
-    mov dword ptr [rbp + F_UNDO_COUNT], 0
-    and dword ptr [rbp + F_RUNTIME_FLAGS], -129
+    jmp .Llex_mode_applied
+
+/* Save mode frame edi (24B + 4B body_start) into 3 undo ring entries (tags 4, 5, 6).
+ * Preserves all registers except edi. */
+.Lundo_save_mode_frame:
+    push rax
+    push rcx
+    push rdx
+    push r8
+    push r9
+    push r10
+    lea r8, [rdi + rdi*2]
+    shl r8, 3
+    lea r8, [rbp + F_MODE_FRAMES + r8]  /* &frames[edi] */
+    mov ecx, [rbp + F_UNDO_COUNT]
+    mov r9, [rbp + F_UNDO_BASE_PTR]
+    /* Entry 0: tag 4 = UNDO_MODE_LO */
+    mov eax, ecx
+    and eax, 4095
+    shl rax, 4
+    add rax, r9
+    mov edx, edi
+    or edx, 0x80000000
+    mov [rax], edx
+    mov r10d, [r8]
+    mov [rax + 4], r10d
+    mov r10d, [r8 + 4]
+    mov [rax + 8], r10d
+    mov r10d, [r8 + 8]
+    mov [rax + 12], r10d
+    /* Entry 1: tag 5 = UNDO_MODE_HI */
+    inc ecx
+    mov eax, ecx
+    and eax, 4095
+    shl rax, 4
+    add rax, r9
+    mov edx, edi
+    or edx, 0xa0000000
+    mov [rax], edx
+    mov r10d, [r8 + 12]
+    mov [rax + 4], r10d
+    mov r10d, [r8 + 16]
+    mov [rax + 8], r10d
+    mov r10d, [r8 + 20]
+    mov [rax + 12], r10d
+    /* Entry 2: tag 6 = UNDO_MODE_BODY */
+    inc ecx
+    mov eax, ecx
+    and eax, 4095
+    shl rax, 4
+    add rax, r9
+    mov edx, edi
+    or edx, 0xc0000000
+    mov [rax], edx
+    mov r10d, [rbp + F_MODE_BODY_STARTS + rdi*4]
+    mov [rax + 4], r10d
+    inc ecx
+    mov [rbp + F_UNDO_COUNT], ecx
+.Lundo_save_mode_ret:
+    pop r10
+    pop r9
+    pop r8
+    pop rdx
+    pop rcx
+    pop rax
+    ret
 .Llex_mode_applied:
     mov [rbp + F_SRC_POS], ecx
     inc dword ptr [rbp + F_TOK_IDX]
     mov r10, [rbp + F_SYMBOL_FLAGS]
     test dword ptr [r10 + rax*4], 2 /* SYMBOL_SKIP */
     jnz .Lnext_token
+    test dword ptr [rbp + F_RUNTIME_FLAGS], 16
+    jz .Lconsumed_token_fast
     ret
 
 .Llex_mode_full:
@@ -3071,6 +3940,8 @@ ENTRY(ironoak_parse_ambiguous):
     xor eax, eax
     mov edx, [rbp + F_SOURCE_LEN]
     mov ecx, edx
+    test dword ptr [rbp + F_RUNTIME_FLAGS], 16
+    jz .Lconsumed_token_fast
     ret
 .Llex_full:
     mov eax, 5
@@ -3089,6 +3960,8 @@ ENTRY(ironoak_parse_ambiguous):
 .Llex_failure:
     mov [rbx + 80], eax
     mov eax, -1
+    test dword ptr [rbp + F_RUNTIME_FLAGS], 16
+    jz .Lreturn_status
     ret
 
 /* =========================================================================

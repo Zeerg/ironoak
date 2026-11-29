@@ -8,7 +8,8 @@
 #define ENTRY(name) name
 #endif
 
-/* Fixed frame offsets relative to rbp (all fit in disp8). */
+/* Fixed frame offsets relative to rbp.
+ * PI_C* 16B SSE2 constants are strictly 16B-aligned (rbp % 16 == 0). */
 #define PI_INDENT         -48
 #define PI_LINE_START     -52
 #define PI_BRACKETS       -56
@@ -19,7 +20,13 @@
 #define PI_PENDING_LINE   -76
 #define PI_PENDING_START  -80
 #define PI_STMT_START     -84
-#define PI_FRAME_SUB      56  /* 6 pushes (48B) + 56B = 104B -> rsp 16B aligned */
+#define PI_C31            -112
+#define PI_C34            -128
+#define PI_C7             -144
+#define PI_C91            -160
+#define PI_C2             -176
+#define PI_C123           -192
+#define PI_FRAME_SUB      152  /* 6 pushes (48B) + 152B = 200B -> rbp - 192 (16B aligned) */
 
 .text
 .p2align 4
@@ -86,9 +93,42 @@ ENTRY(ironoak_python_index):
     mov dword ptr [rbp + PI_PENDING_START], 0
     mov dword ptr [rbp + PI_STMT_START], 1
 
+    /* Preload 16B SSE2 range-filter constants into 16B-aligned stack slots (xmm0 only). */
+    mov eax, 0x1f1f1f1f
+    movd xmm0, eax
+    pshufd xmm0, xmm0, 0
+    movdqa [rbp + PI_C31], xmm0
+    mov eax, 0x22222222
+    movd xmm0, eax
+    pshufd xmm0, xmm0, 0
+    movdqa [rbp + PI_C34], xmm0
+    mov eax, 0x07070707
+    movd xmm0, eax
+    pshufd xmm0, xmm0, 0
+    movdqa [rbp + PI_C7], xmm0
+    mov eax, 0x5b5b5b5b
+    movd xmm0, eax
+    pshufd xmm0, xmm0, 0
+    movdqa [rbp + PI_C91], xmm0
+    mov eax, 0x02020202
+    movd xmm0, eax
+    pshufd xmm0, xmm0, 0
+    movdqa [rbp + PI_C2], xmm0
+    mov eax, 0x7b7b7b7b
+    movd xmm0, eax
+    pshufd xmm0, xmm0, 0
+    movdqa [rbp + PI_C123], xmm0
+
 .Lpi_loop:
     cmp rsi, r13
     jae .Lpi_eof
+    /* Mid-line non-declaration body fast path: 16B SSE2 pminub range filter skips all
+     * ordinary identifiers, operators, numbers, and spaces straight to the next special byte! */
+    mov eax, [rbp + PI_LINE_START]
+    or eax, [rbp + PI_PENDING_KIND]
+    or eax, [rbp + PI_STMT_START]
+    jz .Lpi_body_fast
+.Lpi_dispatch_one:
     movzx eax, byte ptr [r12 + rsi]
     /* Frequency-ordered dispatch: spaces, mid-line ASCII letters, newline first. */
     cmp eax, 32
@@ -143,6 +183,110 @@ ENTRY(ironoak_python_index):
     mov [rbp + PI_LAST_LINE], r9d
     jmp .Lpi_loop
 
+/* 16B SSE2 pminub range-filter body scanner (Win64-safe: xmm0..xmm4 volatile only!).
+ * Zero false negatives for all 13 special Python bytes {0,10,13,34,35,39,40,41,91,92,93,123,125}. */
+.Lpi_body_fast:
+    mov rcx, r13
+    sub rcx, rsi
+    cmp rcx, 16
+    jb .Lpi_dispatch_one
+    mov r10, rsi
+    pxor xmm4, xmm4
+.Lpi_body_simd:
+    movdqu xmm0, [r12 + rsi]
+    movdqa xmm1, xmm0
+    psubusb xmm1, [rbp + PI_C31]    /* 0 iff 0..31 (covers \0, \n, \r) */
+    movdqa xmm2, xmm0
+    psubb xmm2, [rbp + PI_C34]
+    psubusb xmm2, [rbp + PI_C7]     /* 0 iff 34..41 (covers ", #, ', (, )) */
+    pminub xmm1, xmm2
+    movdqa xmm3, xmm0
+    psubb xmm3, [rbp + PI_C91]
+    psubusb xmm3, [rbp + PI_C2]     /* 0 iff 91..93 (covers [, \, ]) */
+    pminub xmm1, xmm3
+    psubb xmm0, [rbp + PI_C123]
+    psubusb xmm0, [rbp + PI_C2]     /* 0 iff 123..125 (covers {, }) */
+    pminub xmm1, xmm0
+    pcmpeqb xmm1, xmm4              /* 0xFF iff hit */
+    pmovmskb eax, xmm1
+    test eax, eax
+    jnz .Lpi_body_hit
+    add rsi, 16
+    sub rcx, 16
+    cmp rcx, 16
+    jae .Lpi_body_simd
+    /* Reached within 15 bytes of EOF: sync last_end/last_line from [r10..rsi). */
+    mov r11, rsi
+.Lpi_body_eof_trim:
+    cmp r11, r10
+    jbe .Lpi_body_tail
+    dec r11
+    movzx eax, byte ptr [r12 + r11]
+    cmp eax, 32
+    je .Lpi_body_eof_trim
+    cmp eax, 9
+    je .Lpi_body_eof_trim
+    cmp eax, 12
+    je .Lpi_body_eof_trim
+    lea eax, [r11d + 1]
+    mov [rbp + PI_LAST_END], eax
+    mov [rbp + PI_LAST_LINE], r9d
+.Lpi_body_tail:
+    cmp rsi, r13
+    jae .Lpi_eof
+    jmp .Lpi_dispatch_one
+.Lpi_body_hit:
+    bsf eax, eax
+    add rsi, rax
+    mov r11, rsi
+.Lpi_body_trim:
+    cmp r11, r10
+    jbe .Lpi_body_special
+    dec r11
+    movzx eax, byte ptr [r12 + r11]
+    cmp eax, 32
+    je .Lpi_body_trim
+    cmp eax, 9
+    je .Lpi_body_trim
+    cmp eax, 12
+    je .Lpi_body_trim
+    lea eax, [r11d + 1]
+    mov [rbp + PI_LAST_END], eax
+    mov [rbp + PI_LAST_LINE], r9d
+.Lpi_body_special:
+    movzx eax, byte ptr [r12 + rsi]
+    cmp eax, 10
+    je .Lpi_newline
+    cmp eax, 40
+    je .Lpi_open
+    cmp eax, 41
+    je .Lpi_close
+    cmp eax, 39
+    je .Lpi_string
+    cmp eax, 34
+    je .Lpi_string
+    cmp eax, 35
+    je .Lpi_comment
+    cmp eax, 91
+    je .Lpi_open
+    cmp eax, 93
+    je .Lpi_close
+    cmp eax, 123
+    je .Lpi_open
+    cmp eax, 125
+    je .Lpi_close
+    cmp eax, 13
+    je .Lpi_carriage
+    cmp eax, 92
+    je .Lpi_backslash
+    test eax, eax
+    jz .Lpi_argument
+    cmp eax, 9
+    je .Lpi_skip
+    cmp eax, 12
+    je .Lpi_skip
+    jmp .Lpi_punctuation
+
 .Lpi_at_line_start:
     cmp eax, 10
     je .Lpi_newline
@@ -174,6 +318,19 @@ ENTRY(ironoak_python_index):
     jmp .Lpi_close_scopes
 .Lpi_line_ready:
     mov dword ptr [rbp + PI_LINE_START], 0
+    /* Only 'd'(100), 'c'(99), 'a'(97) can start def/class/async at stmt_start!
+     * Any other byte jumps straight into 16B SSE2 .Lpi_body_fast. */
+    cmp dword ptr [rbp + PI_PENDING_KIND], 0
+    jne .Lpi_line_check_word
+    cmp eax, 100
+    je .Lpi_word
+    cmp eax, 99
+    je .Lpi_word
+    cmp eax, 97
+    je .Lpi_word
+    mov dword ptr [rbp + PI_STMT_START], 0
+    jmp .Lpi_body_fast
+.Lpi_line_check_word:
     mov ecx, eax
     or ecx, 32
     sub ecx, 97
@@ -205,26 +362,18 @@ ENTRY(ironoak_python_index):
     jmp .Lpi_punctuation
 
 .Lpi_space:
-    /* Batch-scan consecutive ASCII spaces (16B SSE2 + scalar tail; uses xmm0..xmm1 only). */
+    /* Fast 4-space loop (Python 4-space indents with zero SSE2 domain crossing!). */
     mov r10, rsi
     inc rsi
+.Lpi_space_4:
     mov rcx, r13
     sub rcx, rsi
-    cmp rcx, 16
+    cmp rcx, 4
     jb .Lpi_space_scalar
-    mov eax, 0x20202020
-    movd xmm0, eax
-    pshufd xmm0, xmm0, 0
-.Lpi_space_simd:
-    movdqu xmm1, [r12 + rsi]
-    pcmpeqb xmm1, xmm0
-    pmovmskb eax, xmm1
-    cmp eax, 0xffff
+    cmp dword ptr [r12 + rsi], 0x20202020
     jne .Lpi_space_scalar
-    add rsi, 16
-    sub rcx, 16
-    cmp rcx, 16
-    jae .Lpi_space_simd
+    add rsi, 4
+    jmp .Lpi_space_4
 .Lpi_space_scalar:
     cmp rsi, r13
     jae .Lpi_space_done
@@ -275,11 +424,18 @@ ENTRY(ironoak_python_index):
     por xmm2, xmm3
     pmovmskb eax, xmm2
     test eax, eax
-    jnz .Lpi_comment_loop
+    jnz .Lpi_comment_hit
     add rsi, 16
     sub rcx, 16
     cmp rcx, 16
     jae .Lpi_comment_simd
+    jmp .Lpi_comment_loop
+.Lpi_comment_hit:
+    bsf eax, eax
+    add rsi, rax
+    cmp byte ptr [r12 + rsi], 10
+    je .Lpi_newline
+    jmp .Lpi_carriage
 .Lpi_comment_loop:
     cmp rsi, r13
     jae .Lpi_eof
@@ -501,11 +657,15 @@ ENTRY(ironoak_python_index):
     por xmm1, xmm0
     pmovmskb eax, xmm1
     test eax, eax
-    jnz .Lpi_string_scalar
+    jnz .Lpi_string_hit
     add rsi, 16
     sub rcx, 16
     cmp rcx, 16
     jae .Lpi_string_simd
+    jmp .Lpi_string_scalar
+.Lpi_string_hit:
+    bsf eax, eax
+    add rsi, rax
 .Lpi_string_scalar:
     cmp rsi, r13
     jae .Lpi_argument

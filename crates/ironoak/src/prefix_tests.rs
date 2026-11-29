@@ -319,7 +319,7 @@ fn prefix_language_images_keep_maps_modes_and_conflicts() {
             assert_eq!(image, fixture.owned.to_bytes());
             let restored = PrecompiledGrammar::from_bytes(&image).unwrap();
             assert_eq!(restored.language().to_bytes(), image);
-            let restored = restored.0.as_prefix_abi().unwrap();
+            let restored = restored.owned.as_prefix_abi().unwrap();
             assert_eq!(
                 restored.ambiguity.conflict_count,
                 fixture.descriptor().ambiguity.conflict_count

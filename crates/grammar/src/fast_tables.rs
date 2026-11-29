@@ -1,0 +1,714 @@
+//! Cache-resident comb-compressed action/goto tables and 16-bit DFA tables
+//! for the assembly runtime (`FastTablesAbi`), passed via `ResumeControl`.
+
+use std::collections::HashMap;
+use std::slice;
+
+use ironoak_abi::{
+    ACCEPT, AMBIGUITY_ABI_VERSION, AmbiguityGrammar, ContextGrammar, Grammar, NONE,
+    PREFIX_ABI_VERSION,
+};
+
+use crate::OwnedGrammar;
+
+/// C-ABI sidecar passed to the assembly runtime via `ResumeControl.reserved1`.
+/// All pointers remain valid and immutable for the lifetime of `OwnedFastTables`.
+#[repr(C)]
+pub struct FastTablesAbi {
+    /// `[u64; state_count]`: low 32 bits = comb base offset, high 32 bits = check_id (u16).
+    pub act_meta: *const u64,
+    /// `[u32; act_comb_len]`: low 16 bits = encoded action, high 16 bits = check_id (0xFFFF = empty).
+    pub act_comb: *const u32,
+    /// `[u64; state_count]`: low 32 bits = comb base offset, high 32 bits = check_id (u16).
+    pub goto_meta: *const u64,
+    /// `[u32; goto_comb_len]`: low 16 bits = goto state, high 16 bits = check_id (0xFFFF = empty).
+    pub goto_comb: *const u32,
+    /// `[u16; lexer_state_count * 256]`: 0xFFFF = NONE, else next DFA state.
+    pub lex_trans16: *const u16,
+    /// `[u32; lexer_state_count]`: low 16 bits = accept (0xFFFF = NONE), high 16 bits = self_loop_idx (0xFFFF = none).
+    pub lex_accept_loop: *const u32,
+    /// `[[u8; 32]; mask_count]`: 256-bit byte-membership masks for 16-byte SIMD self-loop scanning.
+    pub self_loop_masks: *const [u8; 32],
+    /// Feature flags: bit 0 = use comb action/goto tables (set when dense parse tables exceed 2 MB).
+    pub flags: u64,
+    /// `[u32; production_count]`: packed production metadata:
+    /// bits 0..13 = nonterm_idx (`lhs - terminal_count`),
+    /// bit 14 = `is_named` (`symbol_flags[lhs] & 1`),
+    /// bit 15 = `has_reduce_action` (`reduction_actions[p].operation != 0`),
+    /// bits 16..31 = `rhs_len`.
+    pub fast_prods: *const u32,
+}
+
+unsafe impl Send for FastTablesAbi {}
+unsafe impl Sync for FastTablesAbi {}
+
+const _: () = {
+    assert!(core::mem::size_of::<FastTablesAbi>() == 72);
+    assert!(core::mem::offset_of!(FastTablesAbi, act_meta) == 0);
+    assert!(core::mem::offset_of!(FastTablesAbi, act_comb) == 8);
+    assert!(core::mem::offset_of!(FastTablesAbi, goto_meta) == 16);
+    assert!(core::mem::offset_of!(FastTablesAbi, goto_comb) == 24);
+    assert!(core::mem::offset_of!(FastTablesAbi, lex_trans16) == 32);
+    assert!(core::mem::offset_of!(FastTablesAbi, lex_accept_loop) == 40);
+    assert!(core::mem::offset_of!(FastTablesAbi, self_loop_masks) == 48);
+    assert!(core::mem::offset_of!(FastTablesAbi, flags) == 56);
+    assert!(core::mem::offset_of!(FastTablesAbi, fast_prods) == 64);
+};
+
+const EMPTY_CHECK_ID: u16 = 0xfffe;
+const UNUSED_COMB_CELL: u32 = 0xffff_0000;
+const FT_MAGIC: &[u8; 8] = b"IRONFT01";
+
+/// Owns all backing allocations for [`FastTablesAbi`]. Moving this struct does
+/// not move its tables or ABI header.
+pub struct OwnedFastTables {
+    abi: Box<FastTablesAbi>,
+    _act_meta: Box<[u64]>,
+    _act_comb: Box<[u32]>,
+    _goto_meta: Box<[u64]>,
+    _goto_comb: Box<[u32]>,
+    _lex_trans16: Box<[u16]>,
+    _lex_accept_loop: Box<[u32]>,
+    _self_loop_masks: Box<[[u8; 32]]>,
+    _fast_prods: Box<[u32]>,
+}
+
+unsafe impl Send for OwnedFastTables {}
+unsafe impl Sync for OwnedFastTables {}
+
+impl OwnedFastTables {
+    pub fn as_abi(&self) -> &FastTablesAbi {
+        &self.abi
+    }
+
+    /// Build a compressed `IRONFT01` comb blob (`act_meta`, `act_comb`, `goto_meta`, `goto_comb`)
+    /// at build time so runtime cold boot skips comb packing completely.
+    pub fn build_comb_blob(owned: &OwnedGrammar) -> Option<Vec<u8>> {
+        let g = if let Some(p) = owned.as_prefix_abi() {
+            &p.ambiguity.context.modes.common
+        } else if let Some(a) = owned.as_ambiguity_abi() {
+            &a.context.modes.common
+        } else if let Some(c) = owned.as_context_abi() {
+            &c.modes.common
+        } else {
+            owned.as_abi()
+        };
+        let ctx = owned
+            .as_ambiguity_abi()
+            .map(|a| &a.context)
+            .or_else(|| owned.as_context_abi());
+        let has_ctx = ctx.is_some_and(|c| {
+            let scopes = unsafe {
+                slice::from_raw_parts(
+                    c.scope_actions,
+                    g.state_count as usize * g.terminal_count as usize,
+                )
+            };
+            scopes.iter().any(|&s| s != 0)
+        });
+        let (act_meta, act_comb, goto_meta, goto_comb) =
+            unsafe { build_comb_tables(g, ctx, has_ctx)? };
+        Some(encode_comb_blob(
+            &act_meta, &act_comb, &goto_meta, &goto_comb,
+        ))
+    }
+
+    /// Fast cold-boot loader: decodes a precompiled `IRONFT01` comb blob and
+    /// builds the 16-bit lexer/self-loop tables in a single linear pass (< 1 ms).
+    ///
+    /// # Safety
+    /// `g` must point to a validated, immutable `Grammar` whose lexer arrays match its dimensions.
+    pub unsafe fn from_grammar_and_blob(
+        g: &Grammar,
+        context: Option<&ContextGrammar>,
+        blob: &[u8],
+    ) -> Option<Self> {
+        let (act_meta, act_comb, goto_meta, goto_comb) = decode_comb_blob(blob)?;
+        if act_meta.len() != g.state_count as usize || goto_meta.len() != g.state_count as usize {
+            return None;
+        }
+        let (lex_trans16, lex_accept_loop, self_loop_masks) = unsafe { build_lexer_tables(g)? };
+        let fast_prods = unsafe { build_fast_prods(g, context)? };
+        let flags = compute_fast_flags(g);
+        Some(Self::from_parts(
+            act_meta,
+            act_comb,
+            goto_meta,
+            goto_comb,
+            lex_trans16,
+            lex_accept_loop,
+            self_loop_masks,
+            fast_prods,
+            flags,
+        ))
+    }
+
+    /// Dynamically builds `OwnedFastTables` from a validated foreign or precompiled grammar.
+    /// Returns `None` if dimensions exceed the 16-bit fast encoding limits.
+    ///
+    /// # Safety
+    /// `g` (and optional `context`) must point to validated, immutable grammar tables.
+    pub unsafe fn from_raw_grammar(
+        g: &Grammar,
+        context: Option<&ContextGrammar>,
+        has_context_actions: bool,
+    ) -> Option<Self> {
+        let (act_meta, act_comb, goto_meta, goto_comb) =
+            unsafe { build_comb_tables(g, context, has_context_actions)? };
+        let (lex_trans16, lex_accept_loop, self_loop_masks) = unsafe { build_lexer_tables(g)? };
+        let fast_prods = unsafe { build_fast_prods(g, context)? };
+        let flags = compute_fast_flags(g);
+        Some(Self::from_parts(
+            act_meta,
+            act_comb,
+            goto_meta,
+            goto_comb,
+            lex_trans16,
+            lex_accept_loop,
+            self_loop_masks,
+            fast_prods,
+            flags,
+        ))
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn from_parts(
+        act_meta: Vec<u64>,
+        act_comb: Vec<u32>,
+        goto_meta: Vec<u64>,
+        goto_comb: Vec<u32>,
+        lex_trans16: Vec<u16>,
+        lex_accept_loop: Vec<u32>,
+        self_loop_masks: Vec<[u8; 32]>,
+        fast_prods: Vec<u32>,
+        flags: u64,
+    ) -> Self {
+        let act_meta = act_meta.into_boxed_slice();
+        let act_comb = act_comb.into_boxed_slice();
+        let goto_meta = goto_meta.into_boxed_slice();
+        let goto_comb = goto_comb.into_boxed_slice();
+        let lex_trans16 = lex_trans16.into_boxed_slice();
+        let lex_accept_loop = lex_accept_loop.into_boxed_slice();
+        let self_loop_masks = self_loop_masks.into_boxed_slice();
+        let fast_prods = fast_prods.into_boxed_slice();
+        let abi = Box::new(FastTablesAbi {
+            act_meta: act_meta.as_ptr(),
+            act_comb: act_comb.as_ptr(),
+            goto_meta: goto_meta.as_ptr(),
+            goto_comb: goto_comb.as_ptr(),
+            lex_trans16: lex_trans16.as_ptr(),
+            lex_accept_loop: lex_accept_loop.as_ptr(),
+            self_loop_masks: self_loop_masks.as_ptr(),
+            flags,
+            fast_prods: fast_prods.as_ptr(),
+        });
+        Self {
+            abi,
+            _act_meta: act_meta,
+            _act_comb: act_comb,
+            _goto_meta: goto_meta,
+            _goto_comb: goto_comb,
+            _lex_trans16: lex_trans16,
+            _lex_accept_loop: lex_accept_loop,
+            _self_loop_masks: self_loop_masks,
+            _fast_prods: fast_prods,
+        }
+    }
+}
+
+unsafe fn build_fast_prods(g: &Grammar, context: Option<&ContextGrammar>) -> Option<Vec<u32>> {
+    if g.nonterminal_count > 0x3fff {
+        return None;
+    }
+    let prod_count = g.production_count as usize;
+    let prods = unsafe { slice::from_raw_parts(g.productions, prod_count) };
+    let sym_flags = unsafe { slice::from_raw_parts(g.symbol_flags, g.symbol_count as usize) };
+    let red_actions =
+        context.map(|c| unsafe { slice::from_raw_parts(c.reduction_actions, prod_count) });
+    let mut out = Vec::with_capacity(prod_count);
+    for (i, p) in prods.iter().enumerate() {
+        if p.rhs_len > 0xffff {
+            return None;
+        }
+        let nt_idx = p.lhs - g.terminal_count;
+        let is_named = (sym_flags[p.lhs as usize] & 1) << 14;
+        let has_act = if red_actions.is_some_and(|ra| ra[i].operation != 0) {
+            1u32 << 15
+        } else {
+            0
+        };
+        out.push(nt_idx | is_named | has_act | (p.rhs_len << 16));
+    }
+    Some(out)
+}
+
+fn compute_fast_flags(g: &Grammar) -> u64 {
+    let act_bytes = (g.state_count as usize) * (g.terminal_count as usize) * 4;
+    let goto_bytes = (g.state_count as usize) * (g.nonterminal_count as usize) * 4;
+    let confl_bytes = if matches!(g.abi_version, AMBIGUITY_ABI_VERSION | PREFIX_ABI_VERSION) {
+        act_bytes
+    } else {
+        0
+    };
+    let dense_bytes = act_bytes + goto_bytes + confl_bytes;
+    // Enable comb action/goto tables when dense parse tables exceed 2 MB (L2 pressure threshold);
+    // smaller grammars stay on direct 1-load dense tables while still using 16B SIMD fast lexer.
+    u64::from(dense_bytes >= 2 * 1024 * 1024)
+}
+
+type LexerTables = (Vec<u16>, Vec<u32>, Vec<[u8; 32]>);
+type CombTables = (Vec<u64>, Vec<u32>, Vec<u64>, Vec<u32>);
+
+unsafe fn build_lexer_tables(g: &Grammar) -> Option<LexerTables> {
+    if g.lexer_state_count >= 0x7fff || g.terminal_count >= 0x7fff {
+        return None;
+    }
+    let lex_states = g.lexer_state_count as usize;
+    let trans32 = unsafe { slice::from_raw_parts(g.lex_transitions, lex_states * 256) };
+    let accepts32 = unsafe { slice::from_raw_parts(g.lex_accepts, lex_states) };
+
+    let mut lex_trans16 = Vec::with_capacity(trans32.len());
+    for &t in trans32 {
+        lex_trans16.push(if t == NONE { 0xffffu16 } else { t as u16 });
+    }
+    let mut lex_accept_loop = Vec::with_capacity(lex_states);
+    let mut mask_map: HashMap<[u8; 32], u16> = HashMap::new();
+    let mut self_loop_masks: Vec<[u8; 32]> = Vec::new();
+    for s in 0..lex_states {
+        let a = accepts32[s];
+        let acc16 = if a == NONE { 0xffffu16 } else { a as u16 };
+        let mut loop_id = 0xffffu16;
+        if acc16 != 0xffff {
+            let row = &lex_trans16[s * 256..(s + 1) * 256];
+            let s16 = s as u16;
+            let mut mask = [0u8; 32];
+            let mut count = 0u32;
+            for (b, &next) in row.iter().enumerate() {
+                if next == s16 {
+                    mask[b >> 3] |= 1u8 << (b & 7);
+                    count += 1;
+                }
+            }
+            if count > 0 {
+                loop_id = if let Some(&existing) = mask_map.get(&mask) {
+                    existing
+                } else {
+                    if self_loop_masks.len() >= 0x7fff {
+                        return None;
+                    }
+                    let next_id = self_loop_masks.len() as u16;
+                    self_loop_masks.push(mask);
+                    mask_map.insert(mask, next_id);
+                    next_id
+                };
+            }
+        }
+        lex_accept_loop.push(u32::from(acc16) | (u32::from(loop_id) << 16));
+    }
+    if self_loop_masks.is_empty() {
+        self_loop_masks.push([0u8; 32]);
+    }
+    Some((lex_trans16, lex_accept_loop, self_loop_masks))
+}
+
+unsafe fn build_comb_tables(
+    g: &Grammar,
+    context: Option<&ContextGrammar>,
+    has_context_actions: bool,
+) -> Option<CombTables> {
+    let states = g.state_count as usize;
+    let terms = g.terminal_count as usize;
+    let nonterms = g.nonterminal_count as usize;
+
+    let max_states = if has_context_actions { 0x3000 } else { 0x4000 };
+    if states > max_states
+        || g.production_count >= 0x8000
+        || g.lexer_state_count >= 0xffff
+        || g.terminal_count >= 0xffff
+    {
+        return None;
+    }
+
+    let actions = unsafe { slice::from_raw_parts(g.parse_actions, states * terms) };
+    let gotos = unsafe { slice::from_raw_parts(g.parse_gotos, states * nonterms) };
+    let scopes = if has_context_actions {
+        context.map(|c| unsafe { slice::from_raw_parts(c.scope_actions, states * terms) })
+    } else {
+        None
+    };
+    let conflicts = if matches!(g.abi_version, AMBIGUITY_ABI_VERSION | PREFIX_ABI_VERSION) {
+        let ambig = unsafe { &*(g as *const Grammar as *const AmbiguityGrammar) };
+        if ambig.conflict_count >= 0x0fff {
+            return None;
+        }
+        if ambig.conflict_count > 0 {
+            Some(unsafe { slice::from_raw_parts(ambig.conflict_lookup, states * terms) })
+        } else {
+            None
+        }
+    } else {
+        None
+    };
+
+    // Build deduplicated action rows.
+    let mut act_unique: HashMap<Vec<(usize, u16)>, u16> = HashMap::new();
+    let mut act_rows: Vec<(u16, Vec<(usize, u16)>)> = Vec::new();
+    let mut state_act_row = vec![EMPTY_CHECK_ID; states];
+    for (s, slot) in state_act_row.iter_mut().enumerate() {
+        let mut entries = Vec::new();
+        let row_base = s * terms;
+        for t in 0..terms {
+            let idx = row_base + t;
+            let c = conflicts.map_or(0, |cl| cl[idx]);
+            let a = actions[idx];
+            if c != 0 {
+                entries.push((t, 0x7000u16 + (c - 1) as u16));
+            } else if a != 0 {
+                let enc = if a < 0 {
+                    let prod = (a.unsigned_abs() - 1) as u16;
+                    0x8000u16 | prod
+                } else if a == ACCEPT {
+                    0x7fffu16
+                } else {
+                    let target = (a - 1) as u16;
+                    if scopes.is_some_and(|sc| sc[idx] != 0) {
+                        0x4000u16 + target
+                    } else {
+                        target
+                    }
+                };
+                entries.push((t, enc));
+            }
+        }
+        if entries.is_empty() {
+            continue;
+        }
+        let id = if let Some(&existing) = act_unique.get(&entries) {
+            existing
+        } else {
+            if act_rows.len() >= EMPTY_CHECK_ID as usize {
+                return None;
+            }
+            let new_id = act_rows.len() as u16;
+            act_unique.insert(entries.clone(), new_id);
+            act_rows.push((new_id, entries));
+            new_id
+        };
+        *slot = id;
+    }
+
+    let (act_row_bases, act_comb) = pack_comb(act_rows, terms);
+    let mut act_meta = Vec::with_capacity(states);
+    for &rid in &state_act_row {
+        if rid == EMPTY_CHECK_ID {
+            act_meta.push((u64::from(EMPTY_CHECK_ID)) << 32);
+        } else {
+            act_meta.push(((u64::from(rid)) << 32) | u64::from(act_row_bases[rid as usize]));
+        }
+    }
+
+    // Build deduplicated goto rows.
+    let mut goto_unique: HashMap<Vec<(usize, u16)>, u16> = HashMap::new();
+    let mut goto_rows: Vec<(u16, Vec<(usize, u16)>)> = Vec::new();
+    let mut state_goto_row = vec![EMPTY_CHECK_ID; states];
+    for (s, slot) in state_goto_row.iter_mut().enumerate() {
+        let mut entries = Vec::new();
+        let row_base = s * nonterms;
+        for nt in 0..nonterms {
+            let target = gotos[row_base + nt];
+            if target != NONE {
+                entries.push((nt, target as u16));
+            }
+        }
+        if entries.is_empty() {
+            continue;
+        }
+        let id = if let Some(&existing) = goto_unique.get(&entries) {
+            existing
+        } else {
+            if goto_rows.len() >= EMPTY_CHECK_ID as usize {
+                return None;
+            }
+            let new_id = goto_rows.len() as u16;
+            goto_unique.insert(entries.clone(), new_id);
+            goto_rows.push((new_id, entries));
+            new_id
+        };
+        *slot = id;
+    }
+
+    let (goto_row_bases, goto_comb) = pack_comb(goto_rows, nonterms);
+    let mut goto_meta = Vec::with_capacity(states);
+    for &rid in &state_goto_row {
+        if rid == EMPTY_CHECK_ID {
+            goto_meta.push((u64::from(EMPTY_CHECK_ID)) << 32);
+        } else {
+            goto_meta.push(((u64::from(rid)) << 32) | u64::from(goto_row_bases[rid as usize]));
+        }
+    }
+
+    Some((act_meta, act_comb, goto_meta, goto_comb))
+}
+
+/// Fast `u64`-bitset greedy comb packer with `trailing_zeros` free-slot skipping.
+fn pack_comb(mut rows: Vec<(u16, Vec<(usize, u16)>)>, col_count: usize) -> (Vec<u32>, Vec<u32>) {
+    let row_count = rows.len();
+    let mut row_bases = vec![0u32; row_count];
+    rows.sort_by(|a, b| {
+        b.1.len()
+            .cmp(&a.1.len())
+            .then_with(|| a.1[0].0.cmp(&b.1[0].0))
+    });
+
+    let mut used: Vec<u64> = vec![0u64; 128];
+    let mut comb: Vec<u32> = Vec::new();
+    let mut first_free_word = 0usize;
+    let mut max_base = 0usize;
+    // Start-search cursor per row-width bucket prevents O(N^2) rescanning of tiny holes
+    // on huge grammars (e.g. C with 9,028 unique action rows) while keeping near-optimal packing.
+    let mut bucket_cursor = [0usize; 64];
+
+    let mut rel_masks: Vec<u64> = Vec::new();
+    for (row_id, entries) in &rows {
+        let min_c = entries[0].0;
+        let max_c = entries.last().unwrap().0;
+        let span = max_c - min_c + 1;
+
+        let bucket = entries.len().min(63);
+        let mut search_p = bucket_cursor[bucket].max(first_free_word * 64).max(min_c);
+        let use_word_mask = entries.len() > 6;
+        let mask_words = if use_word_mask {
+            let n = span.div_ceil(64);
+            rel_masks.clear();
+            rel_masks.resize(n, 0);
+            for &(c, _) in entries {
+                let r = c - min_c;
+                rel_masks[r >> 6] |= 1u64 << (r & 63);
+            }
+            n
+        } else {
+            0
+        };
+
+        let placed_base = loop {
+            let mut w = search_p >> 6;
+            let bit_start = search_p & 63;
+            let needed_words = w + span.div_ceil(64) + 2;
+            if needed_words > used.len() {
+                used.resize(needed_words.next_power_of_two(), 0);
+            }
+            let mut avail = (!used[w]) & (u64::MAX << bit_start);
+            while avail == 0 {
+                w += 1;
+                let need = w + span.div_ceil(64) + 2;
+                if need > used.len() {
+                    used.resize(need.next_power_of_two(), 0);
+                }
+                avail = !used[w];
+            }
+            let bit = avail.trailing_zeros() as usize;
+            let cand_p = (w << 6) | bit;
+            let base = cand_p - min_c;
+
+            let fits = if use_word_mask {
+                let sh = cand_p & 63;
+                if sh == 0 {
+                    (0..mask_words).all(|i| (used[w + i] & rel_masks[i]) == 0)
+                } else {
+                    let rsh = 64 - sh;
+                    let mut ok = true;
+                    let mut prev = 0u64;
+                    for (i, &m) in rel_masks.iter().enumerate() {
+                        let shifted = (m << sh) | prev;
+                        if (used[w + i] & shifted) != 0 {
+                            ok = false;
+                            break;
+                        }
+                        prev = m >> rsh;
+                    }
+                    if ok && prev != 0 && (used[w + mask_words] & prev) != 0 {
+                        ok = false;
+                    }
+                    ok
+                }
+            } else {
+                entries[1..].iter().all(|&(c, _)| {
+                    let pos = base + c;
+                    (used[pos >> 6] & (1u64 << (pos & 63))) == 0
+                })
+            };
+
+            if fits {
+                if use_word_mask {
+                    let sh = cand_p & 63;
+                    if sh == 0 {
+                        for (i, &m) in rel_masks.iter().enumerate() {
+                            used[w + i] |= m;
+                        }
+                    } else {
+                        let rsh = 64 - sh;
+                        let mut prev = 0u64;
+                        for (i, &m) in rel_masks.iter().enumerate() {
+                            used[w + i] |= (m << sh) | prev;
+                            prev = m >> rsh;
+                        }
+                        if prev != 0 {
+                            used[w + mask_words] |= prev;
+                        }
+                    }
+                } else {
+                    for &(c, _) in entries {
+                        let pos = base + c;
+                        used[pos >> 6] |= 1u64 << (pos & 63);
+                    }
+                }
+                while first_free_word < used.len() && used[first_free_word] == u64::MAX {
+                    first_free_word += 1;
+                }
+                bucket_cursor[bucket] = cand_p + 1;
+                break base;
+            }
+            search_p = cand_p + 1;
+        };
+
+        row_bases[*row_id as usize] = placed_base as u32;
+        if placed_base > max_base {
+            max_base = placed_base;
+        }
+        let end_needed = placed_base + max_c + 1;
+        if end_needed > comb.len() {
+            comb.resize(end_needed, UNUSED_COMB_CELL);
+        }
+        let hi = (u32::from(*row_id)) << 16;
+        for &(c, enc) in entries {
+            comb[placed_base + c] = hi | u32::from(enc);
+        }
+    }
+
+    let final_len = (max_base + col_count).max(col_count.max(1));
+    if comb.len() < final_len {
+        comb.resize(final_len, UNUSED_COMB_CELL);
+    }
+    (row_bases, comb)
+}
+
+fn encode_comb_blob(
+    act_meta: &[u64],
+    act_comb: &[u32],
+    goto_meta: &[u64],
+    goto_comb: &[u32],
+) -> Vec<u8> {
+    let mut raw = Vec::with_capacity(
+        16 + (act_meta.len() + goto_meta.len()) * 8 + (act_comb.len() + goto_comb.len()) * 4,
+    );
+    for len in [
+        act_meta.len() as u32,
+        act_comb.len() as u32,
+        goto_meta.len() as u32,
+        goto_comb.len() as u32,
+    ] {
+        raw.extend_from_slice(&len.to_le_bytes());
+    }
+    for &v in act_meta {
+        raw.extend_from_slice(&v.to_le_bytes());
+    }
+    for &v in act_comb {
+        raw.extend_from_slice(&v.to_le_bytes());
+    }
+    for &v in goto_meta {
+        raw.extend_from_slice(&v.to_le_bytes());
+    }
+    for &v in goto_comb {
+        raw.extend_from_slice(&v.to_le_bytes());
+    }
+
+    let word_count = raw.len() / 4;
+    let mut out = Vec::with_capacity(raw.len() / 2 + 16);
+    out.extend_from_slice(FT_MAGIC);
+    out.extend_from_slice(&(word_count as u32).to_le_bytes());
+    let word_at = |i: usize| u32::from_le_bytes(raw[i * 4..i * 4 + 4].try_into().unwrap());
+    let mut i = 0usize;
+    while i < word_count {
+        let val = word_at(i);
+        let mut run = 1usize;
+        while i + run < word_count && run < 0x7fff_ffff && word_at(i + run) == val {
+            run += 1;
+        }
+        if run >= 3 {
+            out.extend_from_slice(&(0x8000_0000u32 | run as u32).to_le_bytes());
+            out.extend_from_slice(&val.to_le_bytes());
+            i += run;
+        } else {
+            let start = i;
+            i += run;
+            while i < word_count && (i - start) < 0x7fff_ffff {
+                let v = word_at(i);
+                if i + 2 < word_count && word_at(i + 1) == v && word_at(i + 2) == v {
+                    break;
+                }
+                i += 1;
+            }
+            out.extend_from_slice(&((i - start) as u32).to_le_bytes());
+            out.extend_from_slice(&raw[start * 4..i * 4]);
+        }
+    }
+    out
+}
+
+fn decode_comb_blob(bytes: &[u8]) -> Option<CombTables> {
+    if bytes.len() < 12 || &bytes[..8] != FT_MAGIC {
+        return None;
+    }
+    let total_words = u32::from_le_bytes(bytes[8..12].try_into().ok()?) as usize;
+    let mut words = Vec::with_capacity(total_words);
+    let mut pos = 12usize;
+    while words.len() < total_words {
+        let tag = u32::from_le_bytes(bytes.get(pos..pos + 4)?.try_into().ok()?);
+        pos += 4;
+        let count = (tag & 0x7fff_ffff) as usize;
+        if count == 0 || words.len() + count > total_words {
+            return None;
+        }
+        if tag & 0x8000_0000 != 0 {
+            let val = u32::from_le_bytes(bytes.get(pos..pos + 4)?.try_into().ok()?);
+            pos += 4;
+            words.resize(words.len() + count, val);
+        } else {
+            let slice = bytes.get(pos..pos + count * 4)?;
+            pos += count * 4;
+            for chunk in slice.chunks_exact(4) {
+                words.push(u32::from_le_bytes(chunk.try_into().ok()?));
+            }
+        }
+    }
+    if pos != bytes.len() || words.len() < 4 {
+        return None;
+    }
+    let am_len = words[0] as usize;
+    let ac_len = words[1] as usize;
+    let gm_len = words[2] as usize;
+    let gc_len = words[3] as usize;
+    let expected = 4 + am_len * 2 + ac_len + gm_len * 2 + gc_len;
+    if words.len() != expected {
+        return None;
+    }
+    let mut cur = 4usize;
+    let mut act_meta = Vec::with_capacity(am_len);
+    for _ in 0..am_len {
+        let lo = u64::from(words[cur]);
+        let hi = u64::from(words[cur + 1]);
+        act_meta.push(lo | (hi << 32));
+        cur += 2;
+    }
+    let act_comb = words[cur..cur + ac_len].to_vec();
+    cur += ac_len;
+    let mut goto_meta = Vec::with_capacity(gm_len);
+    for _ in 0..gm_len {
+        let lo = u64::from(words[cur]);
+        let hi = u64::from(words[cur + 1]);
+        goto_meta.push(lo | (hi << 32));
+        cur += 2;
+    }
+    let goto_comb = words[cur..cur + gc_len].to_vec();
+    Some((act_meta, act_comb, goto_meta, goto_comb))
+}

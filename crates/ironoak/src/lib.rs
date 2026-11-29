@@ -140,12 +140,14 @@ pub struct Language<'g> {
     grammar: &'g abi::Grammar,
     context: Option<&'g abi::ContextGrammar>,
     has_context_actions: bool,
+    fast_tables: Option<&'g ironoak_grammar::FastTablesAbi>,
 }
 
 macro_rules! builtin_precompiled {
-    ($fn_name:ident, $file:literal, $label:literal) => {
+    ($fn_name:ident, $file:literal, $ft_file:literal, $label:literal) => {
         pub fn $fn_name() -> Self {
             static OWNED: OnceLock<ironoak_grammar::OwnedGrammar> = OnceLock::new();
+            static FAST: OnceLock<Option<ironoak_grammar::OwnedFastTables>> = OnceLock::new();
             static LANGUAGE: OnceLock<Language<'static>> = OnceLock::new();
             *LANGUAGE.get_or_init(|| {
                 let owned = OWNED.get_or_init(|| {
@@ -156,29 +158,67 @@ macro_rules! builtin_precompiled {
                     )))
                     .expect(concat!("valid precompiled ", $label, " grammar"))
                 });
-                Self::from_grammar(owned).expect(concat!("valid built-in ", $label, " grammar"))
+                let mut lang = Self::from_grammar(owned).expect(concat!(
+                    "valid built-in ",
+                    $label,
+                    " grammar"
+                ));
+                let fast = FAST.get_or_init(|| unsafe {
+                    ironoak_grammar::OwnedFastTables::from_grammar_and_blob(
+                        lang.grammar,
+                        lang.context,
+                        include_bytes!(concat!(env!("OUT_DIR"), "/", $ft_file)),
+                    )
+                });
+                lang.fast_tables = fast.as_ref().map(|f| f.as_abi());
+                lang
             })
         }
     };
 }
 
 impl Language<'static> {
-    builtin_precompiled!(java, "precompiled_java.ir2", "Java");
-    builtin_precompiled!(cpp, "precompiled_cpp.ir2", "C++");
-    builtin_precompiled!(csharp, "precompiled_csharp.ir2", "C#");
-    builtin_precompiled!(php, "precompiled_php.ir2", "PHP");
-    builtin_precompiled!(php_only, "precompiled_php_only.ir2", "PHP-only");
-    builtin_precompiled!(typescript, "precompiled_typescript.ir2", "TypeScript");
-    builtin_precompiled!(javascript, "precompiled_javascript.ir2", "JavaScript");
-    builtin_precompiled!(python, "precompiled_python.ir2", "Python");
-    builtin_precompiled!(rust, "precompiled_rust.ir2", "Rust");
-    builtin_precompiled!(bash, "precompiled_bash.ir2", "Bash");
-    builtin_precompiled!(json, "precompiled_json.ir2", "JSON");
-    builtin_precompiled!(go, "precompiled_go.ir2", "Go");
-    builtin_precompiled!(c, "precompiled_c.ir2", "C");
-    builtin_precompiled!(sql, "precompiled_sql.ir2", "SQL");
-    builtin_precompiled!(html, "precompiled_html.ir2", "HTML");
-    builtin_precompiled!(toml, "precompiled_toml.ir2", "TOML");
+    builtin_precompiled!(java, "precompiled_java.ir2", "precompiled_java.ft2", "Java");
+    builtin_precompiled!(cpp, "precompiled_cpp.ir2", "precompiled_cpp.ft2", "C++");
+    builtin_precompiled!(
+        csharp,
+        "precompiled_csharp.ir2",
+        "precompiled_csharp.ft2",
+        "C#"
+    );
+    builtin_precompiled!(php, "precompiled_php.ir2", "precompiled_php.ft2", "PHP");
+    builtin_precompiled!(
+        php_only,
+        "precompiled_php_only.ir2",
+        "precompiled_php_only.ft2",
+        "PHP-only"
+    );
+    builtin_precompiled!(
+        typescript,
+        "precompiled_typescript.ir2",
+        "precompiled_typescript.ft2",
+        "TypeScript"
+    );
+    builtin_precompiled!(
+        javascript,
+        "precompiled_javascript.ir2",
+        "precompiled_javascript.ft2",
+        "JavaScript"
+    );
+    builtin_precompiled!(
+        python,
+        "precompiled_python.ir2",
+        "precompiled_python.ft2",
+        "Python"
+    );
+    builtin_precompiled!(rust, "precompiled_rust.ir2", "precompiled_rust.ft2", "Rust");
+    builtin_precompiled!(bash, "precompiled_bash.ir2", "precompiled_bash.ft2", "Bash");
+    builtin_precompiled!(json, "precompiled_json.ir2", "precompiled_json.ft2", "JSON");
+    builtin_precompiled!(go, "precompiled_go.ir2", "precompiled_go.ft2", "Go");
+    builtin_precompiled!(c, "precompiled_c.ir2", "precompiled_c.ft2", "C");
+    builtin_precompiled!(sql, "precompiled_sql.ir2", "precompiled_sql.ft2", "SQL");
+    builtin_precompiled!(html, "precompiled_html.ir2", "precompiled_html.ft2", "HTML");
+    builtin_precompiled!(toml, "precompiled_toml.ir2", "precompiled_toml.ft2", "TOML");
 
     pub fn by_name(name: &str) -> Option<Self> {
         match name {
@@ -204,14 +244,20 @@ impl Language<'static> {
 }
 
 /// Owns a precompiled binary grammar image (`IRONOAK1`) loaded without NFA/DFA or LR(1) compilation.
-pub struct PrecompiledGrammar(ironoak_grammar::OwnedGrammar);
+pub struct PrecompiledGrammar {
+    owned: ironoak_grammar::OwnedGrammar,
+    fast_tables: OnceLock<Option<ironoak_grammar::OwnedFastTables>>,
+}
 
 impl PrecompiledGrammar {
     pub fn from_bytes(bytes: &[u8]) -> Result<Self, Error> {
         let owned =
             ironoak_grammar::OwnedGrammar::from_bytes(bytes).map_err(|e| Error(e.to_string()))?;
         let _ = Language::from_grammar(&owned)?;
-        Ok(Self(owned))
+        Ok(Self {
+            owned,
+            fast_tables: OnceLock::new(),
+        })
     }
 
     pub fn load(path: impl AsRef<std::path::Path>) -> Result<Self, Error> {
@@ -220,11 +266,20 @@ impl PrecompiledGrammar {
     }
 
     pub fn save(&self, path: impl AsRef<std::path::Path>) -> Result<(), Error> {
-        std::fs::write(path, self.0.to_bytes()).map_err(|e| Error(e.to_string()))
+        std::fs::write(path, self.owned.to_bytes()).map_err(|e| Error(e.to_string()))
     }
 
     pub fn language(&self) -> Language<'_> {
-        Language::from_grammar(&self.0).expect("validated on construction")
+        let mut lang = Language::from_grammar(&self.owned).expect("validated on construction");
+        let fast = self.fast_tables.get_or_init(|| unsafe {
+            ironoak_grammar::OwnedFastTables::from_raw_grammar(
+                lang.grammar,
+                lang.context,
+                lang.has_context_actions,
+            )
+        });
+        lang.fast_tables = fast.as_ref().map(|f| f.as_abi());
+        lang
     }
 }
 
@@ -280,6 +335,7 @@ impl<'g> Language<'g> {
             grammar: &grammar.modes.common,
             context: Some(grammar),
             has_context_actions,
+            fast_tables: None,
         })
     }
 
@@ -295,6 +351,7 @@ impl<'g> Language<'g> {
             grammar: &grammar.context.modes.common,
             context: Some(&grammar.context),
             has_context_actions,
+            fast_tables: None,
         })
     }
 
@@ -364,6 +421,7 @@ impl<'g> Language<'g> {
             grammar: common,
             context: Some(context),
             has_context_actions,
+            fast_tables: None,
         })
     }
 
@@ -654,6 +712,7 @@ impl<'g> Language<'g> {
             grammar,
             context: None,
             has_context_actions: false,
+            fast_tables: None,
         })
     }
 
@@ -1114,7 +1173,10 @@ impl<'g> Parser<'g> {
             reserved0: u64::from(
                 self.language.context.is_some() && !self.language.has_context_actions,
             ),
-            reserved1: 0,
+            reserved1: self
+                .language
+                .fast_tables
+                .map_or(0, |ft| ft as *const ironoak_grammar::FastTablesAbi as u64),
         };
         if let Some(edit) = edit
             && nodes_intact

@@ -34,6 +34,10 @@
 //! extension. Keep its owner alive while the host uses the tables. No runtime
 //! lexer or parser callbacks are needed. Unannotated conflicts are errors.
 
+mod fast_tables;
+
+pub use fast_tables::{FastTablesAbi, OwnedFastTables};
+
 use std::collections::BTreeSet;
 use std::fmt;
 

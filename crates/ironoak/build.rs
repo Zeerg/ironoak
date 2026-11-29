@@ -183,9 +183,15 @@ fn precompile_grammars(out: &std::path::Path) {
     std::thread::scope(|s| {
         for &(name, build_fn) in jobs {
             s.spawn(move || {
-                let bytes = build_fn().to_compressed_bytes();
+                let owned = build_fn();
+                let bytes = owned.to_compressed_bytes();
                 let path = out.join(format!("precompiled_{name}.ir2"));
                 fs::write(&path, bytes).unwrap_or_else(|e| panic!("write {}: {e}", path.display()));
+                let ft_bytes = ironoak_grammar::OwnedFastTables::build_comb_blob(owned)
+                    .unwrap_or_else(|| panic!("build fast tables for {name}"));
+                let ft_path = out.join(format!("precompiled_{name}.ft2"));
+                fs::write(&ft_path, ft_bytes)
+                    .unwrap_or_else(|e| panic!("write {}: {e}", ft_path.display()));
             });
         }
     });

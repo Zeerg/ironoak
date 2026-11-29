@@ -50,10 +50,36 @@ ENTRY(ironoak_python_index):
     mov w8, #0                   /* last_line = 0 */
     stp wzr, wzr, [sp, #124]
     str wzr, [sp, #136]
+    /* Preload NEON constants for 16B single-reg tbl body-line scanner:
+     *   v16 = 128-bit bitmap of the 13 special Python bytes {0,10,13,34,35,39,40,41,91,92,93,123,125}
+     *   v18 = {1,2,4,8,16,32,64,128, 1,2,4,8,16,32,64,128}
+     *   v19 = {7,7,...,7} */
+    movz x9, #0x2401
+    movk x9, #0x0000, lsl #16
+    movk x9, #0x038c, lsl #32
+    movk x9, #0x0000, lsl #48
+    movz x10, #0x0000
+    movk x10, #0x3800, lsl #16
+    movk x10, #0x0000, lsl #32
+    movk x10, #0x2800, lsl #48
+    ins v16.d[0], x9
+    ins v16.d[1], x10
+    movz x9, #0x0201
+    movk x9, #0x0804, lsl #16
+    movk x9, #0x2010, lsl #32
+    movk x9, #0x8040, lsl #48
+    dup v18.2d, x9
+    movi v19.16b, #7
 
 .Lpi_loop:
     cmp x22, x21
     b.hs .Lpi_eof
+    /* Mid-line non-declaration body fast path: 16B single-reg NEON tbl skips all
+     * ordinary identifiers, operators, numbers, and spaces straight to the next special byte! */
+    orr w10, w28, w16
+    orr w10, w10, w17
+    cbz w10, .Lpi_body_fast
+.Lpi_dispatch_one:
     ldrb w9, [x20, x22]
     /* Frequency-ordered dispatch: spaces, ASCII letters (mid-line), newline first. */
     cmp w9, #32
@@ -105,6 +131,92 @@ ENTRY(ironoak_python_index):
     mov w8, w27
     b .Lpi_loop
 
+.Lpi_body_fast:
+    sub x12, x21, x22
+    cmp x12, #16
+    b.lo .Lpi_dispatch_one
+    mov x10, x22
+.Lpi_body_simd:
+    ldr q0, [x20, x22]
+    ushr v1.16b, v0.16b, #3
+    and v2.16b, v0.16b, v19.16b
+    tbl v1.16b, {v16.16b}, v1.16b    /* single-reg tbl: bytes >= 128 auto-zero! */
+    tbl v2.16b, {v18.16b}, v2.16b
+    cmtst v1.16b, v1.16b, v2.16b     /* 0xFF if one of the 13 special bytes */
+    shrn v1.8b, v1.8h, #4
+    fmov x0, d1
+    cbnz x0, .Lpi_body_hit
+    add x22, x22, #16
+    sub x12, x21, x22
+    cmp x12, #16
+    b.hs .Lpi_body_simd
+    /* Reached within 15 bytes of EOF: sync last_end/last_line from [x10..x22). */
+    mov x11, x22
+.Lpi_body_eof_trim:
+    cmp x11, x10
+    b.ls .Lpi_body_tail
+    sub x11, x11, #1
+    ldrb w9, [x20, x11]
+    cmp w9, #32
+    b.eq .Lpi_body_eof_trim
+    cmp w9, #9
+    b.eq .Lpi_body_eof_trim
+    cmp w9, #12
+    b.eq .Lpi_body_eof_trim
+    add w13, w11, #1
+    mov w8, w27
+.Lpi_body_tail:
+    cmp x22, x21
+    b.hs .Lpi_eof
+    b .Lpi_dispatch_one
+.Lpi_body_hit:
+    rbit x0, x0
+    clz x0, x0
+    lsr x0, x0, #2                   /* exact offset 0..15 of special byte */
+    add x22, x22, x0
+    /* Sync last_end/last_line to last non-ws byte in [x10..x22) (usually 1 byte check!). */
+    mov x11, x22
+.Lpi_body_trim:
+    cmp x11, x10
+    b.ls .Lpi_body_special
+    sub x11, x11, #1
+    ldrb w9, [x20, x11]
+    cmp w9, #32
+    b.eq .Lpi_body_trim
+    cmp w9, #9
+    b.eq .Lpi_body_trim
+    cmp w9, #12
+    b.eq .Lpi_body_trim
+    add w13, w11, #1
+    mov w8, w27
+.Lpi_body_special:
+    ldrb w9, [x20, x22]
+    cmp w9, #10
+    b.eq .Lpi_newline
+    cmp w9, #40
+    b.eq .Lpi_open
+    cmp w9, #41
+    b.eq .Lpi_close
+    cmp w9, #39
+    b.eq .Lpi_string
+    cmp w9, #34
+    b.eq .Lpi_string
+    cmp w9, #35
+    b.eq .Lpi_comment
+    cmp w9, #91
+    b.eq .Lpi_open
+    cmp w9, #93
+    b.eq .Lpi_close
+    cmp w9, #123
+    b.eq .Lpi_open
+    cmp w9, #125
+    b.eq .Lpi_close
+    cmp w9, #13
+    b.eq .Lpi_carriage
+    cmp w9, #92
+    b.eq .Lpi_backslash
+    b .Lpi_argument
+
 .Lpi_at_line_start:
     cmp w9, #10
     b.eq .Lpi_newline
@@ -131,6 +243,18 @@ ENTRY(ironoak_python_index):
     b .Lpi_close_scopes
 .Lpi_line_ready:
     mov w28, #0
+    /* Only 'd'(100), 'c'(99), 'a'(97) can start def/class/async at stmt_start!
+     * Any other byte jumps straight into 16B NEON .Lpi_body_fast (which handles all 13 special bytes). */
+    cbnz w16, .Lpi_line_check_word
+    cmp w9, #100
+    b.eq .Lpi_word
+    cmp w9, #99
+    b.eq .Lpi_word
+    cmp w9, #97
+    b.eq .Lpi_word
+    mov w17, #0
+    b .Lpi_body_fast
+.Lpi_line_check_word:
     orr w10, w9, #32
     sub w10, w10, #97
     cmp w10, #25
@@ -161,23 +285,20 @@ ENTRY(ironoak_python_index):
     b .Lpi_punctuation
 
 .Lpi_space:
-    /* Batch-scan consecutive ASCII spaces (16B NEON + 1B tail). */
+    /* Fast 4-space loop (Python 4-space indents with zero GP<->NEON domain crossing!). */
     mov x11, x22
     add x22, x22, #1
+    mov w10, #0x2020
+    movk w10, #0x2020, lsl #16
+.Lpi_space_4:
     sub x12, x21, x22
-    cmp x12, #16
+    cmp x12, #4
     b.lo .Lpi_space_scalar
-    movi v0.16b, #32
-.Lpi_space_simd:
-    ldr q1, [x20, x22]
-    cmeq v1.16b, v1.16b, v0.16b
-    uminv b2, v1.16b
-    fmov w10, s2
-    cbz w10, .Lpi_space_scalar
-    add x22, x22, #16
-    sub x12, x21, x22
-    cmp x12, #16
-    b.hs .Lpi_space_simd
+    ldr w9, [x20, x22]
+    cmp w9, w10
+    b.ne .Lpi_space_scalar
+    add x22, x22, #4
+    b .Lpi_space_4
 .Lpi_space_scalar:
     cmp x22, x21
     b.hs .Lpi_space_done
@@ -213,13 +334,22 @@ ENTRY(ironoak_python_index):
     cmeq v3.16b, v2.16b, v0.16b
     cmeq v2.16b, v2.16b, v1.16b
     orr v2.16b, v2.16b, v3.16b
-    umaxv b2, v2.16b
-    fmov w10, s2
-    cbnz w10, .Lpi_comment_loop
+    shrn v2.8b, v2.8h, #4
+    fmov x10, d2
+    cbnz x10, .Lpi_comment_hit
     add x22, x22, #16
     sub x12, x21, x22
     cmp x12, #16
     b.hs .Lpi_comment_simd
+    b .Lpi_comment_loop
+.Lpi_comment_hit:
+    rbit x10, x10
+    clz x10, x10
+    add x22, x22, x10, lsr #2
+    ldrb w9, [x20, x22]
+    cmp w9, #10
+    b.eq .Lpi_newline
+    b .Lpi_carriage
 .Lpi_comment_loop:
     cmp x22, x21
     b.hs .Lpi_eof
@@ -435,13 +565,18 @@ ENTRY(ironoak_python_index):
     orr v6.16b, v6.16b, v7.16b
     cmeq v7.16b, v5.16b, v4.16b
     orr v6.16b, v6.16b, v7.16b
-    umaxv b6, v6.16b
-    fmov w9, s6
-    cbnz w9, .Lpi_string_scalar
+    shrn v6.8b, v6.8h, #4
+    fmov x9, d6
+    cbnz x9, .Lpi_string_simd_hit
     add x22, x22, #16
     sub x12, x21, x22
     cmp x12, #16
     b.hs .Lpi_string_simd
+    b .Lpi_string_scalar
+.Lpi_string_simd_hit:
+    rbit x9, x9
+    clz x9, x9
+    add x22, x22, x9, lsr #2
 .Lpi_string_scalar:
     cmp x22, x21
     b.hs .Lpi_argument
