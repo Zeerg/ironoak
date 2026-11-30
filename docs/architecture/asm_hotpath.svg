@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 680" width="1120" height="680" role="img" aria-label="Assembly Runtime Control-Flow &amp; Hot-Loop Graph (aarch64.S &amp; x86_64.S)">
+<defs>
+  <marker id="arrowHot" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#ea580c"/>
+  </marker>
+  <marker id="arrowTeal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e"/>
+  </marker>
+  <marker id="arrowBlue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+  </marker>
+  <marker id="arrowSlate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/>
+  </marker>
+</defs>
+<rect x="0.5" y="0.5" width="1119" height="679" rx="12" fill="#ffffff" stroke="#e2e8f0"/>
+<text x="28" y="34" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#0f172a">Assembly Runtime Control-Flow &amp; Hot-Loop Graph (aarch64.S &amp; x86_64.S)</text>
+<text x="28" y="54" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#475569">Extracted directly by Ironoak&#x27;s own `asm` parser · aarch64.S (335 labels, 483 branches) · x86_64.S (352 labels, 157 branches) · 8/8 ABI exports identical</text>
+<rect x="28" y="74" width="1064" height="64" rx="9" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.3"/>
+<text x="42" y="94" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#0f172a">Verified Public C-ABI Entrypoints (8/8 Identical on AArch64 &amp; x86_64 · SysV + Win64 Thunks)</text>
+<rect x="42.0" y="104" width="114.8" height="22" rx="11" fill="#f0fdfa" stroke="#5eead4"/>
+<text x="99.4" y="118.5" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="8.6" font-weight="700" fill="#115e59">ironoak_invalidate</text>
+<rect x="162.8" y="104" width="114.8" height="22" rx="11" fill="#f0fdfa" stroke="#5eead4"/>
+<text x="220.2" y="118.5" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="8.6" font-weight="700" fill="#115e59">ironoak_node_child</text>
+<rect x="283.6" y="104" width="86.8" height="22" rx="11" fill="#f0fdfa" stroke="#5eead4"/>
+<text x="327.0" y="118.5" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="8.6" font-weight="700" fill="#115e59">ironoak_parse</text>
+<rect x="376.4" y="104" width="142.8" height="22" rx="11" fill="#f0fdfa" stroke="#5eead4"/>
+<text x="447.8" y="118.5" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="8.6" font-weight="700" fill="#115e59">ironoak_parse_ambiguous</text>
+<rect x="525.2" y="104" width="131.6" height="22" rx="11" fill="#f0fdfa" stroke="#5eead4"/>
+<text x="591.0" y="118.5" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="8.6" font-weight="700" fill="#115e59">ironoak_parse_context</text>
+<rect x="662.8" y="104" width="120.4" height="22" rx="11" fill="#f0fdfa" stroke="#5eead4"/>
+<text x="723.0" y="118.5" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="8.6" font-weight="700" fill="#115e59">ironoak_parse_modes</text>
+<rect x="789.2" y="104" width="154.0" height="22" rx="11" fill="#f0fdfa" stroke="#5eead4"/>
+<text x="866.2" y="118.5" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="8.6" font-weight="700" fill="#115e59">ironoak_parse_with_resume</text>
+<rect x="949.2" y="104" width="126.0" height="22" rx="11" fill="#f0fdfa" stroke="#5eead4"/>
+<text x="1012.2" y="118.5" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="8.6" font-weight="700" fill="#115e59">ironoak_python_index</text>
+<rect x="28" y="164" width="666" height="458" rx="11" fill="#fff7ed" stroke="#fb923c" stroke-width="1.8"/>
+<text x="44" y="185" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#c2410c">INNER HOT EXECUTION ZONE (PER-BYTE / PER-TOKEN ZERO-ALLOC LOOP)</text>
+<rect x="714" y="164" width="378" height="458" rx="11" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4" stroke-dasharray="6 3"/>
+<text x="730" y="185" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#475569">COLD / SLOW-PATH ZONE (OFF HOT LOOP)</text>
+<rect x="48" y="204" width="290" height="74" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.8"/>
+<rect x="48" y="204" width="6" height="74" rx="3" fill="#475569"/>
+<text x="62" y="226" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">Table Validation &amp; Init</text>
+<text x="62" y="244" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.6" fill="#475569">AArch64: 65 labels · x86_64: 71 labels</text>
+<text x="62" y="260" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.2" fill="#64748b">ABI version, table bounds &amp; FastTables init</text>
+<rect x="258" y="212" width="72" height="17" rx="8.5" fill="#475569"/>
+<text x="294" y="223.8" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="8.8" font-weight="700" fill="#ffffff">loop: 65 br</text>
+<rect x="384" y="204" width="290" height="74" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.8"/>
+<rect x="384" y="204" width="6" height="74" rx="3" fill="#d97706"/>
+<text x="398" y="226" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">NEON/SSE2 Prefix Resume</text>
+<text x="398" y="244" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.6" fill="#475569">AArch64: 20 labels · x86_64: 21 labels</text>
+<text x="398" y="260" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.2" fill="#64748b">NEON/SSE2 invalidate + 640B snapshot restore</text>
+<rect x="594" y="212" width="72" height="17" rx="8.5" fill="#d97706"/>
+<text x="630" y="223.8" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="8.8" font-weight="700" fill="#ffffff">loop: 14 br</text>
+<rect x="48" y="348" width="290" height="94" rx="9" fill="#ffffff" stroke="#ea580c" stroke-width="1.8"/>
+<rect x="48" y="348" width="6" height="94" rx="3" fill="#ea580c"/>
+<text x="62" y="370" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">Byte-DFA Lexer &amp; Modes</text>
+<text x="62" y="388" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.6" fill="#475569">AArch64: 88 labels · x86_64: 89 labels</text>
+<text x="62" y="404" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.2" fill="#64748b">Flat 256-byte DFA + ABI v2 mode/capture stack</text>
+<rect x="258" y="356" width="72" height="17" rx="8.5" fill="#ea580c"/>
+<text x="294" y="367.8" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="8.8" font-weight="700" fill="#ffffff">loop: 134 br</text>
+<rect x="384" y="348" width="290" height="94" rx="9" fill="#ffffff" stroke="#ea580c" stroke-width="1.8"/>
+<rect x="384" y="348" width="6" height="94" rx="3" fill="#ea580c"/>
+<text x="398" y="370" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">LR(1) Core &amp; FastTables</text>
+<text x="398" y="388" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.6" fill="#475569">AArch64: 43 labels · x86_64: 50 labels</text>
+<text x="398" y="404" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.2" fill="#64748b">Shift/Reduce/Goto + FastTables + 24B Node push</text>
+<rect x="594" y="356" width="72" height="17" rx="8.5" fill="#ea580c"/>
+<text x="630" y="367.8" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="8.8" font-weight="700" fill="#ffffff">loop: 35 br</text>
+<rect x="48" y="512" width="626" height="84" rx="9" fill="#ffffff" stroke="#f97316" stroke-width="1.8"/>
+<rect x="48" y="512" width="6" height="84" rx="3" fill="#f97316"/>
+<text x="62" y="534" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">Python/YAML Indentation Layout</text>
+<text x="62" y="552" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.6" fill="#475569">AArch64: 33 labels · x86_64: 33 labels</text>
+<text x="62" y="568" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.2" fill="#64748b">SIMD newline scan + Python/YAML INDENT/DEDENT emission (reused in ABI v5 snapshot)</text>
+<rect x="594" y="520" width="72" height="17" rx="8.5" fill="#f97316"/>
+<text x="630" y="531.8" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="8.8" font-weight="700" fill="#ffffff">loop: 29 br</text>
+<rect x="734" y="204" width="338" height="106" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.8"/>
+<rect x="734" y="204" width="6" height="106" rx="3" fill="#2563eb"/>
+<text x="748" y="226" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">ABI v3 Scope Bindings</text>
+<text x="748" y="244" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.6" fill="#475569">AArch64: 40 labels · x86_64: 41 labels</text>
+<text x="748" y="260" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.2" fill="#64748b">ABI v3 lexical scope &amp; type-name classifier hash</text>
+<rect x="992" y="212" width="72" height="17" rx="8.5" fill="#2563eb"/>
+<text x="1028" y="223.8" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="8.8" font-weight="700" fill="#ffffff">loop: 39 br</text>
+<rect x="734" y="348" width="338" height="114" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.8"/>
+<rect x="734" y="348" width="6" height="114" rx="3" fill="#7c3aed"/>
+<text x="748" y="370" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">ABI v4 Disambiguation</text>
+<text x="748" y="388" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.6" fill="#475569">AArch64: 32 labels · x86_64: 33 labels</text>
+<text x="748" y="404" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.2" fill="#64748b">ABI v4 bounded conflict decision log &amp; rollback</text>
+<rect x="992" y="356" width="72" height="17" rx="8.5" fill="#7c3aed"/>
+<text x="1028" y="367.8" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="8.8" font-weight="700" fill="#ffffff">loop: 22 br</text>
+<rect x="734" y="502" width="338" height="94" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.8"/>
+<rect x="734" y="502" width="6" height="94" rx="3" fill="#64748b"/>
+<text x="748" y="524" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">Error Recovery &amp; Guards</text>
+<text x="748" y="542" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.6" fill="#475569">AArch64: 8 labels · x86_64: 8 labels</text>
+<text x="748" y="558" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.2" fill="#64748b">Token-deletion recovery + capacity guard exits</text>
+<rect x="992" y="510" width="72" height="17" rx="8.5" fill="#64748b"/>
+<text x="1028" y="521.8" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="8.8" font-weight="700" fill="#ffffff">loop: 3 br</text>
+<line x1="193" y1="138" x2="193" y2="204" stroke="#475569" stroke-width="2.2" marker-end="url(#arrowSlate)"/>
+<rect x="195.0" y="147.0" width="44.0" height="14" rx="4" fill="#ffffff" opacity="0.94"/>
+<text x="217.0" y="157.0" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.2" font-weight="700" fill="#475569">entry</text>
+<line x1="529" y1="138" x2="529" y2="204" stroke="#d97706" stroke-width="2.2" marker-end="url(#arrowHot)"/>
+<rect x="531.6" y="147.0" width="50.8" height="14" rx="4" fill="#ffffff" opacity="0.94"/>
+<text x="557.0" y="157.0" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.2" font-weight="700" fill="#d97706">ABI v5</text>
+<line x1="338" y1="241" x2="384" y2="241" stroke="#d97706" stroke-width="2.2" marker-end="url(#arrowHot)"/>
+<rect x="328.8" y="222.0" width="64.4" height="14" rx="4" fill="#ffffff" opacity="0.94"/>
+<text x="361.0" y="232.0" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.2" font-weight="700" fill="#d97706">dispatch</text>
+<line x1="193" y1="278" x2="193" y2="348" stroke="#ea580c" stroke-width="2.2" marker-end="url(#arrowHot)"/>
+<rect x="202.4" y="307.0" width="37.2" height="14" rx="4" fill="#ffffff" opacity="0.94"/>
+<text x="221.0" y="317.0" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.2" font-weight="700" fill="#ea580c">4 br</text>
+<line x1="529" y1="278" x2="529" y2="348" stroke="#ea580c" stroke-width="2.2" marker-end="url(#arrowHot)"/>
+<rect x="538.4" y="307.0" width="37.2" height="14" rx="4" fill="#ffffff" opacity="0.94"/>
+<text x="557.0" y="317.0" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.2" font-weight="700" fill="#ea580c">2 br</text>
+<line x1="338" y1="395" x2="384" y2="395" stroke="#ea580c" stroke-width="2.2" marker-start="url(#arrowHot)" marker-end="url(#arrowHot)"/>
+<rect x="342.4" y="375.0" width="37.2" height="14" rx="4" fill="#ffffff" opacity="0.94"/>
+<text x="361.0" y="385.0" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.2" font-weight="700" fill="#ea580c">9 br</text>
+<line x1="193" y1="442" x2="193" y2="512" stroke="#ea580c" stroke-width="2.2" marker-start="url(#arrowHot)" marker-end="url(#arrowHot)"/>
+<rect x="202.4" y="471.0" width="37.2" height="14" rx="4" fill="#ffffff" opacity="0.94"/>
+<text x="221.0" y="481.0" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.2" font-weight="700" fill="#ea580c">5 br</text>
+<line x1="529" y1="442" x2="529" y2="512" stroke="#ea580c" stroke-width="2.2" marker-start="url(#arrowHot)" marker-end="url(#arrowHot)"/>
+<rect x="538.4" y="471.0" width="37.2" height="14" rx="4" fill="#ffffff" opacity="0.94"/>
+<text x="557.0" y="481.0" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.2" font-weight="700" fill="#ea580c">2 br</text>
+<line x1="674" y1="368" x2="734" y2="256" stroke="#2563eb" stroke-width="2.2" stroke-dasharray="5 3" marker-end="url(#arrowBlue)"/>
+<rect x="680.0" y="294.0" width="44.0" height="14" rx="4" fill="#ffffff" opacity="0.94"/>
+<text x="702.0" y="304.0" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.2" font-weight="700" fill="#2563eb">10 br</text>
+<line x1="674" y1="396" x2="734" y2="396" stroke="#64748b" stroke-width="2.2" stroke-dasharray="5 3" marker-end="url(#arrowSlate)"/>
+<rect x="685.4" y="377.0" width="37.2" height="14" rx="4" fill="#ffffff" opacity="0.94"/>
+<text x="704.0" y="387.0" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.2" font-weight="700" fill="#64748b">3 br</text>
+<line x1="674" y1="424" x2="734" y2="542" stroke="#64748b" stroke-width="2.2" stroke-dasharray="5 3" marker-end="url(#arrowSlate)"/>
+<rect x="678.0" y="487.0" width="44.0" height="14" rx="4" fill="#ffffff" opacity="0.94"/>
+<text x="700.0" y="497.0" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.2" font-weight="700" fill="#64748b">19 br</text>
+<line x1="28" y1="646" x2="1092" y2="646" stroke="#e2e8f0" stroke-width="1"/>
+<text x="28" y="665" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#64748b">Branch counts (`br`) are direct Ironoak-extracted label transitions in aarch64.S · Both AArch64 and x86_64 runtimes maintain identical state machines &amp; zero heap allocations</text>
+<text x="1092" y="665" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.5" fill="#64748b">ironoak self-hosted IR · docs/architecture</text>
+</svg>

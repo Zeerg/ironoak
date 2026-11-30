@@ -148,11 +148,13 @@ Source UTF-8 bytes
        ▼
 ┌──────────────────────────────────────────────────────────┐
 │  Safe Rust Host (crates/ironoak)                         │
-│  • Embedded IRONOAK2 Precompiled Tables (17 languages)   │
+│  • Embedded IRONOAK2 Precompiled Tables (23 modes)       │
 │  • Tree / NodeRef / TreeCursor / Query / ParallelParser  │
 │  • Dynamic Extension Loader & PythonIndexer              │
 └──────────────────────────────────────────────────────────┘
 ```
+
+See [docs/architecture.md](docs/architecture.md) for self-hosted DSM (Dependency Structure Matrix) graphs, hot-path pipelines, assembly control-flow diagrams, and Martin stability telemetry extracted directly by Ironoak over its own codebase.
 
 ### Workspace Layout
 
@@ -162,14 +164,16 @@ Source UTF-8 bytes
 | `crates/grammar` | Byte-regex NFA/DFA + LR(1) table compiler and `IRONOAK1`/`IRONOAK2` serializer |
 | `crates/ironoak/asm` | AArch64 and x86_64 assembly runtimes (`aarch64.S`, `x86_64.S`, `python_index*.S`) |
 | `crates/ironoak/src` | Safe Rust host, buffer management, `Tree`/`Query` API, extension loader, and CLI |
-| `grammars/*` | 15 language grammar crates, corpora, docs, and `extension/` `cdylib` crates |
+| `crates/ir` | Unified polyglot Semantic IR, per-function CFG + taint engine, 23 extractors, and `.ioq` DSL |
+| `grammars/*` | 21 language grammar crates (23 modes), corpora, docs, and `extension/` `cdylib` crates |
 | `include/ironoak.h` | C header matching `crates/abi` |
 | `dataset/` | Pinned 30,160-file golden corpus and frozen coverage baselines |
-| `tools/` | Dataset verification, Tree-sitter parity harness, and isolated benchmark suite |
+| `tools/` | Dataset verification, Tree-sitter parity harness, architecture graph renderer, and benchmark suite |
 
 ## Documentation
 
 - [AGENTS.md](AGENTS.md) — Engineering specification, architecture invariants, and contributor/agent guide
+- [docs/architecture.md](docs/architecture.md) — Self-hosted DSM architecture matrices, execution hot-path graphs, and assembly control-flow diagrams
 - [docs/abi.md](docs/abi.md) — Assembly ABI specification and caller obligations
 - [dataset/README.md](dataset/README.md) & [dataset/RESULTS.md](dataset/RESULTS.md) — Golden dataset index and verified coverage results
 - [tools/GRAMMAR_COVERAGE.md](tools/GRAMMAR_COVERAGE.md) & [tools/parity/README.md](tools/parity/README.md) — Grammar coverage suites and Tree-sitter parity methodology

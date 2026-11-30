@@ -1,0 +1,171 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 740" width="1140" height="740" role="img" aria-label="Ironoak Core Architecture &amp; Execution Hot Paths (Ironoak-Sourced Metrics)">
+<defs>
+  <marker id="arrowHot" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#ea580c"/>
+  </marker>
+  <marker id="arrowTeal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e"/>
+  </marker>
+  <marker id="arrowBlue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+  </marker>
+  <marker id="arrowSlate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/>
+  </marker>
+</defs>
+<rect x="0.5" y="0.5" width="1139" height="739" rx="12" fill="#ffffff" stroke="#e2e8f0"/>
+<text x="28" y="34" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#0f172a">Ironoak Core Architecture &amp; Execution Hot Paths (Ironoak-Sourced Metrics)</text>
+<text x="28" y="54" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#475569">4 architectural pipelines derived from self-analysis of 210 files (3.75 MB) · 3,720 symbols · 41,299 calls · 1,993 CFGs · 0 parse errors</text>
+<line x1="28" y1="73" x2="48" y2="73" stroke="#ea580c" stroke-width="3"/>
+<text x="54" y="77" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.8" font-weight="600" fill="#0f172a">Path A: Runtime Zero-Alloc Assembly Parse Hot Path (85–530 MB/s)</text>
+<line x1="430" y1="73" x2="450" y2="73" stroke="#d97706" stroke-width="3"/>
+<text x="456" y="77" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.8" font-weight="600" fill="#0f172a">Path B: ABI v5 Incremental Prefix-Resume</text>
+<line x1="714" y1="73" x2="734" y2="73" stroke="#0f766e" stroke-width="3"/>
+<text x="740" y="77" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.8" font-weight="600" fill="#0f172a">Path C: Multi-Core Polyglot IR &amp; SAST</text>
+<line x1="954" y1="73" x2="974" y2="73" stroke="#2563eb" stroke-width="3"/>
+<text x="980" y="77" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.8" font-weight="600" fill="#0f172a">Path D: AOT Build Pipeline</text>
+<rect x="28" y="96" width="1084" height="122" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-dasharray="5 3"/>
+<text x="42" y="114" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#1d4ed8">PATH D · BUILD-TIME AOT PIPELINE (ZERO RUNTIME GRAMMAR COMPILATION)</text>
+<rect x="44" y="126" width="232" height="74" rx="9" fill="#f5f3ff" stroke="#c4b5fd" stroke-width="1.6"/>
+<rect x="44" y="126" width="6" height="74" rx="3" fill="#6d28d9"/>
+<text x="58" y="148" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">21 Grammar Crates (23 Modes)</text>
+<text x="58" y="165" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.6" fill="#475569">21 files · 42,007 LOC</text>
+<text x="58" y="180" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.2" fill="#64748b">344 symbols · 0 errors</text>
+<rect x="322" y="126" width="250" height="74" rx="9" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.6"/>
+<rect x="322" y="126" width="6" height="74" rx="3" fill="#2563eb"/>
+<text x="336" y="148" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">ironoak-grammar Compiler</text>
+<text x="336" y="165" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.6" fill="#475569">regex → NFA/DFA → LR(1) + FastTables</text>
+<text x="336" y="180" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.2" fill="#64748b">4,237 LOC · IRONOAK2 word-RLE</text>
+<rect x="618" y="126" width="224" height="74" rx="9" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.6"/>
+<rect x="618" y="126" width="6" height="74" rx="3" fill="#2563eb"/>
+<text x="632" y="148" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">crates/ironoak/build.rs</text>
+<text x="632" y="165" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.6" fill="#475569">Parallel compile 21 .ir2 images</text>
+<text x="632" y="180" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.2" fill="#64748b">clang + ar → libironoak_runtime.a</text>
+<rect x="888" y="126" width="208" height="74" rx="9" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.6"/>
+<rect x="888" y="126" width="6" height="74" rx="3" fill="#2563eb"/>
+<text x="902" y="148" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">Embedded Binary Assets</text>
+<text x="902" y="165" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.6" fill="#475569">21 × include_bytes!(*.ir2)</text>
+<text x="902" y="180" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.2" fill="#64748b">LazyLock RLE decompress (0.5–31ms)</text>
+<rect x="1046" y="134" width="42" height="17" rx="8.5" fill="#2563eb"/>
+<text x="1067.0" y="145.8" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9" font-weight="700" fill="#ffffff">AOT</text>
+<line x1="276" y1="163" x2="322" y2="163" stroke="#2563eb" stroke-width="2.2" marker-end="url(#arrowBlue)"/>
+<rect x="284.4" y="147.0" width="29.2" height="14" rx="4" fill="#ffffff" opacity="0.92"/>
+<text x="299.0" y="157.0" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.2" font-weight="700" fill="#2563eb">21×</text>
+<line x1="572" y1="163" x2="618" y2="163" stroke="#2563eb" stroke-width="2.2" marker-end="url(#arrowBlue)"/>
+<rect x="577.2" y="147.0" width="35.6" height="14" rx="4" fill="#ffffff" opacity="0.92"/>
+<text x="595.0" y="157.0" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.2" font-weight="700" fill="#2563eb">.ir2</text>
+<line x1="842" y1="163" x2="888" y2="163" stroke="#2563eb" stroke-width="2.2" marker-end="url(#arrowBlue)"/>
+<rect x="840.8" y="147.0" width="48.4" height="14" rx="4" fill="#ffffff" opacity="0.92"/>
+<text x="865.0" y="157.0" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.2" font-weight="700" fill="#2563eb">static</text>
+<rect x="28" y="236" width="1084" height="248" rx="10" fill="#fff7ed" stroke="#fdba74" stroke-width="1.5"/>
+<text x="42" y="255" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#c2410c">PATH A &amp; B · RUNTIME ZERO-ALLOC ASSEMBLY HOT PATH (5.73× REAL-WORLD / 8.73× SYNTHETIC SPEEDUP)</text>
+<rect x="44" y="270" width="246" height="78" rx="9" fill="#ffffff" stroke="#fb923c" stroke-width="1.6"/>
+<rect x="44" y="270" width="6" height="78" rx="3" fill="#ea580c"/>
+<text x="58" y="292" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">ironoak Host (lib.rs)</text>
+<text x="58" y="309" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.6" fill="#475569">2,816 LOC · 169 syms · 987 calls</text>
+<text x="58" y="324" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.2" fill="#64748b">Parser::parse / reparse + RECYCLED_ARENA</text>
+<rect x="240" y="278" width="42" height="17" rx="8.5" fill="#ea580c"/>
+<text x="261.0" y="289.8" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9" font-weight="700" fill="#ffffff">HOT</text>
+<rect x="336" y="270" width="280" height="78" rx="9" fill="#ffffff" stroke="#ea580c" stroke-width="1.6"/>
+<rect x="336" y="270" width="6" height="78" rx="3" fill="#ea580c"/>
+<text x="350" y="292" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">Assembly Runtime Core</text>
+<text x="350" y="309" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.6" fill="#475569">aarch64.S (3,473L, 335 labels)</text>
+<text x="350" y="324" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.2" fill="#64748b">x86_64.S (4,335L, 352 labels) · 0 alloc</text>
+<rect x="566" y="278" width="42" height="17" rx="8.5" fill="#ea580c"/>
+<text x="587.0" y="289.8" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9" font-weight="700" fill="#ffffff">ASM</text>
+<rect x="662" y="270" width="214" height="78" rx="9" fill="#ffffff" stroke="#fb923c" stroke-width="1.6"/>
+<rect x="662" y="270" width="6" height="78" rx="3" fill="#ea580c"/>
+<text x="676" y="292" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">Flat Contiguous Arena</text>
+<text x="676" y="309" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.6" fill="#475569">24-byte Node · 16-byte Token</text>
+<text x="676" y="324" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.2" fill="#64748b">Zero heap churn · TreeCursor</text>
+<rect x="912" y="270" width="184" height="78" rx="9" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/>
+<rect x="912" y="270" width="6" height="78" rx="3" fill="#475569"/>
+<text x="926" y="292" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">Query &amp; Extensions</text>
+<text x="926" y="309" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.6" fill="#475569">S-expr Query matcher</text>
+<text x="926" y="324" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.2" fill="#64748b">cdylib dlopen (18 ext)</text>
+<rect x="44" y="384" width="274" height="80" rx="9" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.6"/>
+<rect x="44" y="384" width="6" height="80" rx="3" fill="#d97706"/>
+<text x="58" y="406" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">ABI v5 Prefix Resume</text>
+<text x="58" y="423" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.6" fill="#475569">NEON / SSE2 ironoak_invalidate</text>
+<text x="58" y="438" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.2" fill="#64748b">640-byte PrefixSnapshot · suffix parse</text>
+<rect x="268" y="392" width="42" height="17" rx="8.5" fill="#d97706"/>
+<text x="289.0" y="403.8" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9" font-weight="700" fill="#ffffff">v5</text>
+<rect x="366" y="384" width="344" height="80" rx="9" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6"/>
+<rect x="366" y="384" width="6" height="80" rx="3" fill="#475569"/>
+<text x="380" y="406" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">C-ABI v1–v5 Contract</text>
+<text x="380" y="423" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.6" fill="#475569">ironoak-abi (455L) + include/ironoak.h</text>
+<text x="380" y="438" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.2" fill="#64748b">8/8 AArch64 ↔ x86_64 ABI exports identical</text>
+<rect x="660" y="392" width="42" height="17" rx="8.5" fill="#475569"/>
+<text x="681.0" y="403.8" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9" font-weight="700" fill="#ffffff">ABI</text>
+<rect x="758" y="384" width="338" height="80" rx="9" fill="#ffffff" stroke="#fb923c" stroke-width="1.6"/>
+<rect x="758" y="384" width="6" height="80" rx="3" fill="#ea580c"/>
+<text x="772" y="406" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">Fast Python Indexer</text>
+<text x="772" y="423" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.6" fill="#475569">python_index*.S (690L / 784L)</text>
+<text x="772" y="438" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.2" fill="#64748b">Direct class/def scanner (no expr AST)</text>
+<rect x="1046" y="392" width="42" height="17" rx="8.5" fill="#ea580c"/>
+<text x="1067.0" y="403.8" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9" font-weight="700" fill="#ffffff">ASM</text>
+<line x1="290" y1="309" x2="336" y2="309" stroke="#ea580c" stroke-width="2.2" marker-end="url(#arrowHot)"/>
+<rect x="298.4" y="293.0" width="29.2" height="14" rx="4" fill="#ffffff" opacity="0.92"/>
+<text x="313.0" y="303.0" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.2" font-weight="700" fill="#ea580c">FFI</text>
+<line x1="616" y1="309" x2="662" y2="309" stroke="#ea580c" stroke-width="2.2" marker-end="url(#arrowHot)"/>
+<rect x="618.0" y="293.0" width="42.0" height="14" rx="4" fill="#ffffff" opacity="0.92"/>
+<text x="639.0" y="303.0" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.2" font-weight="700" fill="#ea580c">Arena</text>
+<line x1="876" y1="309" x2="912" y2="309" stroke="#64748b" stroke-width="2.2" marker-end="url(#arrowSlate)"/>
+<path d="M 992 200 L 992 224 L 166 224 L 166 270" fill="none" stroke="#2563eb" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#arrowBlue)"/>
+<rect x="520" y="216" width="136" height="15" rx="4" fill="#ffffff"/>
+<text x="588" y="226.5" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.2" font-weight="700" fill="#2563eb">LazyLock .ir2 load</text>
+<line x1="166" y1="348" x2="166" y2="384" stroke="#d97706" stroke-width="2.2" marker-end="url(#arrowHot)"/>
+<rect x="170.6" y="358.0" width="54.8" height="14" rx="4" fill="#ffffff" opacity="0.92"/>
+<text x="198.0" y="368.0" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.2" font-weight="700" fill="#d97706">reparse</text>
+<line x1="318" y1="424" x2="366" y2="424" stroke="#64748b" stroke-width="2.2" marker-end="url(#arrowSlate)"/>
+<line x1="475" y1="384" x2="475" y2="348" stroke="#64748b" stroke-width="2.2" marker-end="url(#arrowSlate)"/>
+<rect x="478.0" y="359.0" width="74.0" height="14" rx="4" fill="#ffffff" opacity="0.92"/>
+<text x="515.0" y="369.0" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.2" font-weight="700" fill="#64748b">ABI layout</text>
+<rect x="28" y="510" width="1084" height="184" rx="10" fill="#f0fdfa" stroke="#5eead4" stroke-width="1.5"/>
+<text x="42" y="529" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#0f766e">PATH C · MULTI-CORE POLYGLOT INDEXING, SEMANTIC IR, CFG &amp; SAST ENGINE (IRONOAK-IR)</text>
+<rect x="44" y="544" width="224" height="78" rx="9" fill="#ffffff" stroke="#5eead4" stroke-width="1.6"/>
+<rect x="44" y="544" width="6" height="78" rx="3" fill="#0f766e"/>
+<text x="58" y="566" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">parallel.rs Scheduler</text>
+<text x="58" y="583" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.6" fill="#475569">378 LOC · LPT work stealing</text>
+<text x="58" y="598" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.2" fill="#64748b">Per-worker Parser reuse (0 alloc)</text>
+<rect x="218" y="552" width="42" height="17" rx="8.5" fill="#0f766e"/>
+<text x="239.0" y="563.8" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9" font-weight="700" fill="#ffffff">LPT</text>
+<rect x="314" y="544" width="240" height="78" rx="9" fill="#ffffff" stroke="#0f766e" stroke-width="1.6"/>
+<rect x="314" y="544" width="6" height="78" rx="3" fill="#0f766e"/>
+<text x="328" y="566" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">CST → IR Extractors</text>
+<text x="328" y="583" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.6" fill="#475569">12 files · 5,635 LOC · 2,934 calls</text>
+<text x="328" y="598" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.2" fill="#64748b">Symbols, Imports, Calls, Scopes</text>
+<rect x="504" y="552" width="42" height="17" rx="8.5" fill="#0f766e"/>
+<text x="525.0" y="563.8" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9" font-weight="700" fill="#ffffff">23×</text>
+<rect x="600" y="544" width="224" height="78" rx="9" fill="#ffffff" stroke="#0f766e" stroke-width="1.6"/>
+<rect x="600" y="544" width="6" height="78" rx="3" fill="#0f766e"/>
+<text x="614" y="566" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">CFG &amp; Intra Taint</text>
+<text x="614" y="583" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.6" fill="#475569">cfg.rs (350L) · 1,993 CFGs</text>
+<text x="614" y="598" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.2" fill="#64748b">Def-use · source → sanitizer → sink</text>
+<rect x="772" y="552" width="44" height="17" rx="8.5" fill="#0f766e"/>
+<text x="794.0" y="563.8" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9" font-weight="700" fill="#ffffff">SAST</text>
+<rect x="870" y="544" width="226" height="78" rx="9" fill="#ffffff" stroke="#0f766e" stroke-width="1.6"/>
+<rect x="870" y="544" width="6" height="78" rx="3" fill="#0f766e"/>
+<text x="884" y="566" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">.ioq Query &amp; Rule DSL</text>
+<text x="884" y="583" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.6" fill="#475569">dsl.rs (1,546L) · 70 syms</text>
+<text x="884" y="598" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.2" fill="#64748b">Code-graph queries · SARIF rules</text>
+<rect x="1046" y="552" width="42" height="17" rx="8.5" fill="#0f766e"/>
+<text x="1067.0" y="563.8" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9" font-weight="700" fill="#ffffff">DSL</text>
+<rect x="314" y="640" width="782" height="38" rx="7" fill="#ccfbf1" stroke="#14b8a6" stroke-width="1.2"/>
+<text x="705" y="663" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.8" font-weight="700" fill="#115e59">Unified WorkspaceIr / FileIr Model (ir/model.rs · 487 LOC · Exact (FileId, start_byte, end_byte) spans everywhere)</text>
+<line x1="268" y1="583" x2="314" y2="583" stroke="#0f766e" stroke-width="2.2" marker-end="url(#arrowTeal)"/>
+<rect x="270.0" y="567.0" width="42.0" height="14" rx="4" fill="#ffffff" opacity="0.92"/>
+<text x="291.0" y="577.0" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.2" font-weight="700" fill="#0f766e">Trees</text>
+<line x1="554" y1="583" x2="600" y2="583" stroke="#0f766e" stroke-width="2.2" marker-end="url(#arrowTeal)"/>
+<rect x="565.6" y="567.0" width="22.8" height="14" rx="4" fill="#ffffff" opacity="0.92"/>
+<text x="577.0" y="577.0" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.2" font-weight="700" fill="#0f766e">IR</text>
+<line x1="824" y1="583" x2="870" y2="583" stroke="#0f766e" stroke-width="2.2" marker-end="url(#arrowTeal)"/>
+<rect x="826.0" y="567.0" width="42.0" height="14" rx="4" fill="#ffffff" opacity="0.92"/>
+<text x="847.0" y="577.0" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.2" font-weight="700" fill="#0f766e">Flows</text>
+<path d="M 734 348 L 734 494 L 156 494 L 156 544" fill="none" stroke="#0f766e" stroke-width="2" stroke-dasharray="6 3" marker-end="url(#arrowTeal)"/>
+<rect x="380" y="486" width="144" height="15" rx="4" fill="#ffffff"/>
+<text x="452" y="496.5" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.2" font-weight="700" fill="#0f766e">parse_polyglot_map</text>
+<line x1="28" y1="706" x2="1112" y2="706" stroke="#e2e8f0" stroke-width="1"/>
+<text x="28" y="725" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#64748b">100% self-sourced by Ironoak (210 Rust/ASM/C/TOML files analyzed in 127.9 ms) · Regenerate: cargo run --profile ci -p ironoak-ir --example arch_graph &amp;&amp; python3 tools/render_arch_graphs.py</text>
+<text x="1112" y="725" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.5" fill="#64748b">ironoak self-hosted IR · docs/architecture</text>
+</svg>
