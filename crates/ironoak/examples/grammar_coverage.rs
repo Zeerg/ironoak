@@ -79,6 +79,7 @@ fn run() -> Result<bool, Box<dyn Error>> {
         "typescript" => &["ts"],
         "php" => &["php"],
         "bash" => &["sh", "bash"],
+        "yaml" => &["yml", "yaml"],
         _ => return Err("unsupported corpus extension".into()),
     };
     let mut extensions: Vec<String> = defaults

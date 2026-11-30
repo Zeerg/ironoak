@@ -1,0 +1,114 @@
+%YAML 1.2
+---
+# GitHub Actions + GitLab CI combined YAML corpus fixture
+name: CI Pipeline
+
+on:
+  push:
+    branches: [main, "release/*"]
+  pull_request:
+    paths-ignore:
+      - "**/*.md"
+      - "docs/**"
+  workflow_dispatch:
+    inputs:
+      dry-run:
+        description: "Run without publishing"
+        required: false
+        default: "true"
+
+permissions:
+  contents: read
+  security-events: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  RUSTFLAGS: "-D warnings"
+
+jobs:
+  build-linux:
+    name: Build (${{ matrix.os }} / ${{ matrix.arch }})
+    runs-on: ${{ matrix.os }}
+    if: ${{ !cancelled() && (github.event_name == 'push' || github.event.pull_request.draft == false) }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15]
+        arch: [x86_64, arm64]
+        include:
+          - os: ubuntu-24.04
+            arch: x86_64
+            target: x86_64-unknown-linux-gnu
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Cache Cargo dependencies
+        id: cargo-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            target
+          key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
+      - name: Run build and tests
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title || '' }}
+          DRY_RUN: ${{ inputs.dry-run == 'true' && 1 || 0 }}
+        run: |
+          set -euo pipefail
+          # Apostrophes and brackets inside shell blocks: don't break YAML lexing
+          if [ -n "${PR_TITLE}" ]; then
+            echo "Building PR: ${{ github.event.pull_request.number }}"
+          fi
+          cargo test --workspace --profile ci
+      - name: Inspect needs results
+        if: ${{ contains(needs.*.result, 'failure') && format('{0}-{1}', matrix.os, matrix.arch) != '' }}
+        run: echo "done"
+
+---
+# GitLab CI features: anchors, aliases, merge keys, hidden templates, !reference tags
+include:
+  - local: .gitlab/ci/base.gitlab-ci.yml
+  - template: Security/SAST.gitlab-ci.yml
+
+stages:
+  - test
+  - deploy
+
+.default_rules: &default_rules
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+
+.rust_template: &rust_base
+  image: rust:1.85-slim
+  before_script:
+    - rustc --version
+    - cargo --version
+  script:
+    - cargo test --workspace
+
+test:rust:
+  <<: *rust_base
+  stage: test
+  variables:
+    RUST_BACKTRACE: "1"
+    DEPLOY_ENV: staging
+  rules: !reference [.default_rules, rules]
+  script:
+    - !reference [.rust_template, before_script]
+    - |
+      set -e
+      cargo clippy --workspace --all-targets -- -D warnings
+      echo "All checks passed for $CI_COMMIT_SHA"
+  artifacts:
+    when: always
+    paths:
+      - target/report.sarif
+...

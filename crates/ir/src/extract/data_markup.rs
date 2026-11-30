@@ -1,12 +1,14 @@
-//! SQL, HCL, TOML, JSON, and HTML CST -> Unified Semantic IR extractors (iterative, stack-safe).
+//! SQL, HCL, TOML, JSON, HTML, and YAML (GitHub Actions / GitLab CI) CST -> Unified Semantic IR extractors (iterative, stack-safe).
 
 use ironoak::NodeRef;
 
 use super::{
-    ExtractCtx, collect_args_from_list, collect_identifiers, extract_literal, find_first,
-    flatten_spine, is_list_spine, is_string_kind, unquote_string,
+    ExtractCtx, child_of_kind, collect_args_from_list, collect_identifiers, extract_literal,
+    find_first, flatten_spine, is_list_spine, is_string_kind, make_arg, unquote_string,
 };
-use crate::model::{BindingKind, ScopeKind, SymbolKind, SymbolModifiers, Visibility};
+use crate::model::{
+    ArgExpr, BindingKind, ImportKind, ScopeKind, SymbolKind, SymbolModifiers, Visibility,
+};
 
 // ============================================================================
 // SQL (iterative)
@@ -272,4 +274,364 @@ pub(crate) fn extract_html<'t, 'g>(ctx: &mut ExtractCtx<'t, 'g>, root: NodeRef<'
         kids.reverse();
         stack.extend(kids);
     }
+}
+
+// ============================================================================
+// YAML / GitHub Actions / GitLab CI (column-aware, iterative)
+// ============================================================================
+
+struct YamlSectionFrame {
+    indent: usize,
+    key: String,
+    pushed_context: bool,
+}
+
+fn unquote_yaml_scalar(raw: &str) -> String {
+    let s = raw.trim();
+    if let Some(inner) = s.strip_prefix('"').and_then(|t| t.strip_suffix('"')) {
+        return inner.to_string();
+    }
+    if let Some(inner) = s.strip_prefix('\'').and_then(|t| t.strip_suffix('\'')) {
+        return inner.replace("''", "'");
+    }
+    s.to_string()
+}
+
+fn unwrap_yaml_line_inner<'t, 'g>(node: NodeRef<'t, 'g>) -> Option<NodeRef<'t, 'g>> {
+    for child in node.children() {
+        match child.kind() {
+            "block_mapping_pair" | "block_sequence_item" | "block_line" | "explicit_key_item" => {
+                return Some(child);
+            }
+            "_line_content" => {
+                if let Some(found) = unwrap_yaml_line_inner(child) {
+                    return Some(found);
+                }
+            }
+            _ => {}
+        }
+    }
+    None
+}
+
+fn pop_yaml_sections(
+    ctx: &mut ExtractCtx<'_, '_>,
+    sections: &mut Vec<YamlSectionFrame>,
+    indent: usize,
+) {
+    while let Some(top) = sections.last() {
+        if top.indent >= indent {
+            let popped = sections.pop().unwrap();
+            if popped.pushed_context {
+                ctx.pop_scope();
+                ctx.pop_symbol_context();
+            }
+        } else {
+            break;
+        }
+    }
+}
+
+fn extract_yaml_expr_and_strings<'t, 'g>(ctx: &mut ExtractCtx<'t, 'g>, root: NodeRef<'t, 'g>) {
+    let mut stack = vec![root];
+    while let Some(node) = stack.pop() {
+        match node.kind() {
+            "double_quoted_scalar" | "single_quoted_scalar" => {
+                ctx.emit_string(node);
+                // Continue descending so embedded `${{ ... }}` expressions inside quotes are extracted.
+            }
+            "expr_string" => {
+                ctx.emit_string(node);
+                continue;
+            }
+            "call_expression" => {
+                let kids: Vec<_> = node.children().collect();
+                if let Some(&callee_node) = kids.first() {
+                    let callee = ctx.text(callee_node).trim().to_string();
+                    let args = if let Some(arg_list) = child_of_kind(node, "argument_list") {
+                        collect_args_from_list(ctx, arg_list, &["_expr"])
+                    } else {
+                        Vec::new()
+                    };
+                    ctx.emit_call(callee, args, ctx.span(node), false);
+                }
+            }
+            _ => {}
+        }
+        let mut kids: Vec<_> = node.children().collect();
+        kids.reverse();
+        stack.extend(kids);
+    }
+}
+
+fn emit_gitlab_reference_if_present<'t, 'g>(
+    ctx: &mut ExtractCtx<'t, 'g>,
+    container: NodeRef<'t, 'g>,
+) {
+    let mut saw_ref_tag = false;
+    let mut stack = vec![container];
+    while let Some(node) = stack.pop() {
+        match node.kind() {
+            "tag" if ctx.text(node).trim() == "!reference" => {
+                saw_ref_tag = true;
+                continue;
+            }
+            "flow_sequence" if saw_ref_tag => {
+                saw_ref_tag = false;
+                let mut args = Vec::new();
+                let mut seq_stack = vec![node];
+                while let Some(cur) = seq_stack.pop() {
+                    if cur.kind() == "flow_value" {
+                        args.push(make_arg(ctx, cur));
+                        continue;
+                    }
+                    let mut kids: Vec<_> = cur.children().collect();
+                    kids.reverse();
+                    seq_stack.extend(kids);
+                }
+                if let Some(first) = args.first() {
+                    ctx.emit_import(
+                        ImportKind::Include,
+                        unquote_yaml_scalar(&first.text),
+                        Vec::new(),
+                        ctx.span(node),
+                    );
+                }
+                ctx.emit_call("!reference".into(), args, ctx.span(node), false);
+                continue;
+            }
+            _ => {}
+        }
+        let mut kids: Vec<_> = node.children().collect();
+        kids.reverse();
+        stack.extend(kids);
+    }
+}
+
+fn collect_yaml_lines<'t, 'g>(root: NodeRef<'t, 'g>) -> Vec<NodeRef<'t, 'g>> {
+    let mut lines = Vec::new();
+    let mut stack = vec![root];
+    while let Some(node) = stack.pop() {
+        match node.kind() {
+            "block_mapping_pair"
+            | "block_sequence_item"
+            | "block_line"
+            | "explicit_key_item"
+            | "document_start" => {
+                lines.push(node);
+                continue;
+            }
+            _ => {}
+        }
+        let mut kids: Vec<_> = node.children().collect();
+        kids.reverse();
+        stack.extend(kids);
+    }
+    lines
+}
+
+pub(crate) fn extract_yaml<'t, 'g>(ctx: &mut ExtractCtx<'t, 'g>, root: NodeRef<'t, 'g>) {
+    let mut sections: Vec<YamlSectionFrame> = Vec::new();
+    let lines = collect_yaml_lines(root);
+
+    for line in lines {
+        let mut cur = line;
+        let line_indent = cur.start_position().column;
+
+        let mut from_sequence = false;
+        loop {
+            match cur.kind() {
+                "document_start" => {
+                    pop_yaml_sections(ctx, &mut sections, 0);
+                    if let Some(inner) = unwrap_yaml_line_inner(cur) {
+                        cur = inner;
+                    } else {
+                        break;
+                    }
+                }
+                "block_sequence_item" | "explicit_key_item" => {
+                    from_sequence = cur.kind() == "block_sequence_item";
+                    if let Some(inner) = unwrap_yaml_line_inner(cur) {
+                        cur = inner;
+                    } else {
+                        break;
+                    }
+                }
+                _ => break,
+            }
+        }
+
+        match cur.kind() {
+            "block_mapping_pair" => {
+                let pair_indent = if from_sequence {
+                    line_indent
+                } else {
+                    cur.start_position().column
+                };
+                pop_yaml_sections(ctx, &mut sections, pair_indent);
+
+                let Some(key_node) = child_of_kind(cur, "mapping_key") else {
+                    if let Some(val_node) = child_of_kind(cur, "mapping_value") {
+                        extract_yaml_expr_and_strings(ctx, val_node);
+                    }
+                    continue;
+                };
+                let key = unquote_yaml_scalar(ctx.text(key_node));
+                let val_opt = child_of_kind(cur, "mapping_value");
+                let parent_key = sections.last().map(|s| s.key.as_str()).unwrap_or("");
+                let is_anchor_only = val_opt.is_some_and(|v| {
+                    let t = ctx.text(v).trim();
+                    t.starts_with('&') && !t.contains(char::is_whitespace)
+                });
+
+                match val_opt {
+                    None => {
+                        let role = if parent_key == "jobs" {
+                            "job"
+                        } else if key.starts_with('.') {
+                            "template"
+                        } else {
+                            "section"
+                        };
+                        let sym_id = ctx.emit_symbol(
+                            SymbolKind::Block,
+                            key.clone(),
+                            Visibility::Public,
+                            SymbolModifiers::NONE,
+                            ctx.span(cur),
+                            ctx.span(key_node),
+                            Vec::new(),
+                            None,
+                            vec![role.into()],
+                        );
+                        ctx.push_symbol_context(sym_id, key.clone());
+                        ctx.push_scope(ScopeKind::Block, Some(sym_id), ctx.span(cur));
+                        sections.push(YamlSectionFrame {
+                            indent: pair_indent,
+                            key,
+                            pushed_context: true,
+                        });
+                    }
+                    Some(val_node) if is_anchor_only => {
+                        let role = if parent_key == "jobs" {
+                            "job"
+                        } else if key.starts_with('.') {
+                            "template"
+                        } else {
+                            "anchor"
+                        };
+                        let sym_id = ctx.emit_symbol(
+                            SymbolKind::Block,
+                            key.clone(),
+                            Visibility::Public,
+                            SymbolModifiers::NONE,
+                            ctx.span(cur),
+                            ctx.span(key_node),
+                            Vec::new(),
+                            None,
+                            vec![role.into(), ctx.text(val_node).trim().to_string()],
+                        );
+                        ctx.push_symbol_context(sym_id, key.clone());
+                        ctx.push_scope(ScopeKind::Block, Some(sym_id), ctx.span(cur));
+                        sections.push(YamlSectionFrame {
+                            indent: pair_indent,
+                            key,
+                            pushed_context: true,
+                        });
+                    }
+                    Some(val_node) => {
+                        let val_text = ctx.text(val_node).trim();
+                        let is_block_scalar =
+                            find_first(val_node, |n| n.kind() == "block_scalar_header").is_some();
+
+                        emit_gitlab_reference_if_present(ctx, val_node);
+                        extract_yaml_expr_and_strings(ctx, val_node);
+
+                        // GitHub Actions `uses:` and GitLab CI `include:` / `extends:` / `local:` / `template:` / `file:`
+                        if matches!(
+                            key.as_str(),
+                            "uses" | "extends" | "include" | "local" | "template" | "file"
+                        ) && !is_block_scalar
+                            && !val_text.is_empty()
+                            && !val_text.starts_with('!')
+                        {
+                            let target = unquote_yaml_scalar(val_text);
+                            if !target.is_empty() {
+                                ctx.emit_import(
+                                    ImportKind::Include,
+                                    target,
+                                    Vec::new(),
+                                    ctx.span(cur),
+                                );
+                            }
+                        }
+
+                        // Shell execution sinks (`run:`, `script:`, `before_script:`, `after_script:`)
+                        if matches!(
+                            key.as_str(),
+                            "run" | "script" | "before_script" | "after_script"
+                        ) {
+                            let arg = ArgExpr {
+                                text: val_text.to_string(),
+                                span: ctx.span(val_node),
+                                is_literal: !val_text.contains("${{"),
+                                literal_value: (!is_block_scalar && !val_text.contains("${{"))
+                                    .then(|| unquote_yaml_scalar(val_text)),
+                                identifiers: collect_identifiers(ctx, val_node),
+                            };
+                            ctx.emit_call(key.clone(), vec![arg], ctx.span(cur), false);
+                        }
+
+                        let rhs_ids = collect_identifiers(ctx, val_node);
+                        let rhs_lit = if is_block_scalar || val_text.contains("${{") {
+                            None
+                        } else {
+                            extract_literal(ctx, val_node)
+                                .or_else(|| Some(unquote_yaml_scalar(val_text)))
+                        };
+                        let rhs_call = ctx.last_call_in(val_node);
+                        ctx.emit_binding(
+                            key.clone(),
+                            BindingKind::Const,
+                            val_text.to_string(),
+                            rhs_ids,
+                            rhs_lit,
+                            rhs_call,
+                            ctx.span(cur),
+                        );
+
+                        if is_block_scalar {
+                            sections.push(YamlSectionFrame {
+                                indent: pair_indent,
+                                key,
+                                pushed_context: false,
+                            });
+                        }
+                    }
+                }
+            }
+            "block_line" => {
+                emit_gitlab_reference_if_present(ctx, cur);
+                extract_yaml_expr_and_strings(ctx, cur);
+                if from_sequence {
+                    let parent_key = sections.last().map(|s| s.key.as_str()).unwrap_or("");
+                    let text = ctx.text(cur).trim();
+                    if matches!(parent_key, "include" | "extends")
+                        && !text.is_empty()
+                        && !text.starts_with('!')
+                    {
+                        ctx.emit_import(
+                            ImportKind::Include,
+                            unquote_yaml_scalar(text),
+                            Vec::new(),
+                            ctx.span(cur),
+                        );
+                    }
+                }
+            }
+            _ => {}
+        }
+    }
+
+    pop_yaml_sections(ctx, &mut sections, 0);
 }

@@ -43,6 +43,11 @@ fn expanded_grammars_keep_complete_trees_after_image_round_trips() {
             ".text\nmain:\n    stp x29, x30, [sp, #-16]!\n    ret\n",
             "main:\n    mov x0, [sp\n",
         ),
+        (
+            "yaml",
+            "name: CI\njobs:\n  test:\n    runs-on: [ubuntu-24.04]\n    if: ${{ github.ref == 'refs/heads/main' }}\n",
+            "runs-on: [ubuntu-24.04\n",
+        ),
     ] {
         let builtin = Language::by_name(name).unwrap();
         let image = builtin.to_bytes();

@@ -1,4 +1,4 @@
-//! Polyglot CST -> Unified Semantic IR lowering for all 18 Ironoak languages.
+//! Polyglot CST -> Unified Semantic IR lowering for all 19 Ironoak languages.
 
 mod c_family;
 mod data_markup;
@@ -44,6 +44,7 @@ pub fn lower_tree(
         "toml" => data_markup::extract_toml(&mut ctx, root),
         "json" => data_markup::extract_json(&mut ctx, root),
         "html" => data_markup::extract_html(&mut ctx, root),
+        "yaml" => data_markup::extract_yaml(&mut ctx, root),
         _ => {}
     }
     ctx.finish()
@@ -749,6 +750,9 @@ pub(crate) fn is_string_kind(kind: &str) -> bool {
             | "template_string"
             | "quoted_template"
             | "encoded_string"
+            | "double_quoted_scalar"
+            | "single_quoted_scalar"
+            | "expr_string"
             | "char"
             | "char_literal"
     )
@@ -764,10 +768,13 @@ pub(crate) fn is_literal_kind(kind: &str) -> bool {
                 | "number"
                 | "number_literal"
                 | "numeric_lit"
+                | "expr_number"
                 | "boolean"
                 | "bool_lit"
+                | "expr_boolean"
                 | "null"
                 | "null_lit"
+                | "expr_null"
                 | "true"
                 | "false"
                 | "keyword_true"
@@ -786,6 +793,7 @@ pub(crate) fn is_ident_kind(kind: &str) -> bool {
         "identifier"
             | "ordinary_identifier"
             | "identifier_token"
+            | "expr_identifier"
             | "variable_name"
             | "preprocessor_identifier"
             | "bare_key"

@@ -314,4 +314,83 @@ rule cmd_injection:
         assert!(fns.contains(&"unsafe_endpoint"));
         assert!(!fns.contains(&"safe_endpoint"));
     }
+
+    #[test]
+    fn yaml_github_actions_and_gitlab_ci_semantic_ir() {
+        let gha_src = r#"
+name: CI
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Cache
+        with:
+          key: ${{ hashFiles('**/Cargo.lock') }}
+      - name: Test
+        run: |
+          echo "PR: ${{ github.event.pull_request.title }}"
+"#;
+        let gitlab_src = r#"
+include:
+  - local: .gitlab/ci/base.gitlab-ci.yml
+
+.rust_template: &rust_base
+  script:
+    - cargo test
+
+test:rust:
+  <<: *rust_base
+  rules: !reference [.default_rules, rules]
+  script:
+    - cargo clippy
+"#;
+
+        let gha = lower_source(FileId(10), ".github/workflows/ci.yml", "yaml", gha_src).unwrap();
+        assert_eq!(gha.parse_errors, 0);
+        assert!(
+            gha.symbols
+                .iter()
+                .any(|s| s.name == "build" && s.attributes.iter().any(|a| a == "job")),
+            "expected GitHub Actions job symbol `build`"
+        );
+        assert!(
+            gha.imports
+                .iter()
+                .any(|i| i.module == "actions/checkout@v4"),
+            "expected `uses: actions/checkout@v4` import"
+        );
+        assert!(
+            gha.calls.iter().any(|c| c.callee_name == "hashFiles"),
+            "expected `${{{{ hashFiles(...) }}}}` call"
+        );
+        assert!(
+            gha.calls.iter().any(|c| c.callee_name == "run"),
+            "expected `run:` execution sink call"
+        );
+
+        let gl = lower_source(FileId(11), ".gitlab-ci.yml", "yaml", gitlab_src).unwrap();
+        assert_eq!(gl.parse_errors, 0);
+        assert!(
+            gl.symbols
+                .iter()
+                .any(|s| s.name == ".rust_template" && s.attributes.iter().any(|a| a == "template")),
+            "expected GitLab CI hidden template symbol `.rust_template`"
+        );
+        assert!(
+            gl.imports
+                .iter()
+                .any(|i| i.module == ".gitlab/ci/base.gitlab-ci.yml"),
+            "expected GitLab CI `local:` include import"
+        );
+        assert!(
+            gl.imports.iter().any(|i| i.module == ".default_rules"),
+            "expected GitLab CI `!reference` target import"
+        );
+        assert!(
+            gl.calls.iter().any(|c| c.callee == "!reference"),
+            "expected GitLab CI `!reference` call"
+        );
+    }
 }

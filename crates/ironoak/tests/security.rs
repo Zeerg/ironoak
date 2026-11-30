@@ -327,6 +327,10 @@ fn c_ffi_supports_all_abi_versions_and_rejects_oversized_inputs() {
         ("rust", "fn main() { let x = 1; }"),
         ("hcl", "resource \"null\" \"a\" { x = 1 }\n"),
         ("asm", ".text\nmain:\n    ret\n"),
+        (
+            "yaml",
+            "name: CI\njobs:\n  build:\n    runs-on: ubuntu-24.04\n",
+        ),
     ];
 
     for (name, sample) in cases {

@@ -24,6 +24,7 @@ dependencies = [
  "ironoak-sql",
  "ironoak-toml",
  "ironoak-typescript",
+ "ironoak-yaml",
 ]
 
 [[package]]
@@ -279,6 +280,22 @@ version = "0.1.0"
 dependencies = [
  "ironoak-abi",
  "ironoak-typescript",
+]
+
+[[package]]
+name = "ironoak-yaml"
+version = "0.1.0"
+dependencies = [
+ "ironoak-abi",
+ "ironoak-grammar",
+]
+
+[[package]]
+name = "ironoak-yaml-extension"
+version = "0.1.0"
+dependencies = [
+ "ironoak-abi",
+ "ironoak-yaml",
 ]
 
 [[package]]
