@@ -456,3 +456,51 @@ fn bitwise_or_precedence_associativity_and_missing_operands() {
         );
     }
 }
+
+#[test]
+fn modern_csharp_framework_parity_constructs_parse_cleanly() {
+    let mut parser = parser();
+    let cases = [
+        // C# 12-15 collection expressions, spreads, casts, and `[with(...)]` arguments.
+        "class C { List<int> a = [with(1024)]; List<int> b = [with(cmp), 1, .. items ?? []]; int[] M(bool f) => f ? [1, 2] : []; IReadOnlyList<int> P => (IReadOnlyList<int>)[]; void Q() { var d = ((IEnumerable<int>)[1, 2,]).ToList(); } }",
+        // Nullable, multi-rank, pointer, and tuple arrays + tuple out args + tuple local functions.
+        "class C { object?[,] Values { get; set; } = null!; unsafe void M(int n, (string A, string? B)[]? errs = null) { var a = new object?[n]; var b = new object?[] { null }; var c = new object?[]?[] { new object?[] { 1 } }; var d = new void*[n]; var e = typeof(int?[,]); (int A, string? B)[] f = new (int, string?)[n]; if (map.TryGetValue(1, out (string K, int V) entry)) { var (x, y) = ((Foo, Task[]?))entry!; } (Func<int, string>?, int) Local(int v) => (null, v); } }",
+        // Attributes on local functions, minimal API lambdas, explicit-return-type lambdas, scoped, fixed, file, C# 13-14.
+        "static file class Helpers { extension(EF) { public static T Echo<T>(T x) where T : allows ref struct => x; } } file record XmlComment(string? Summary); class C { private fixed char buf[16]; void M(scoped ReadOnlySpan<byte> data) { scoped Span<byte> tmp = []; [MethodImpl(Inline)] static int Local(int x) => x; app.MapPost(\"/x\", [Auth] ([FromBody] Req r, [FromServices] Svc s) => r); app.MapGet(\"/y\", Shape () => new Shape()); app.MapGet(\"/z\", long? (Entry e) => e.Id); var f = void (Form x) => {}; var g = string? (_) => null; var h = ((Type a, string b) k) => k.a; } }",
+        // Contextual keywords in expressions, casts, lambdas, and patterns.
+        "class C { void M(bool async, int required, object record, object global, Scope scoped, Part partial, Ext extension, Group group, Eq equals, Sel select) { if (!async && required > 0 && global is not null) { var a = record.ToString(); var b = scoped.ServiceProvider; var c = partial.Length; var d = ((JsonElement)extension.Value).GetInt32(); var e = ((IB)group).Count; var f = (Func<int, bool>)equals.Compile(); var g = (Proj)select.Get(); var h = xs.ToDictionary(group => group.Key); var j = tbl is JoinExpr join ? join.Table : tbl; var k = x is { A: null } select || select.B; } } }",
+        // Constant expressions & casts in patterns and switch arms + tuple array type pattern.
+        "class C { string M(int x, Flags f, object o) { switch (x) { case (int)Code.Ok: case Types.A + \"<>\": return \"a\"; default: break; } if (x is 4 * 0xff or 0 && o is not (string?, string?)[] arr) return \"b\"; return f switch { Flags.A or Flags.A | Flags.B => \"ab\", (Flags)4 => \"4\", (uint)Flags.C => \"c\", _ => \"_\" }; } }",
+        // Multiline `?.`, ternary assignment, query RHS of `=`, nested generic & tuple base types.
+        "class D<A, B> : Base<Row<A, B>, (A, B)> {} class E : Outer<float>.Inner { void M(object? o, bool flag, IEnumerable<int> xs) { var x = o?\n    .ToString()?\n    .Length; var y = flag ? .5 : 1; var z = flag ? a : b = 2; var q = new { items = from p in xs orderby p select p }; } }",
+        // Lexer edge cases: verbatim interpolated strings with inner quotes and `/*** ... ***/` block comments.
+        "class C { /*** doc comment ***/ void M(string s, string[] xs) { var a = $@\"pre {string.Join(\", \", xs)} post\"; var b = @$\"{s.Replace(\"\\n\", \"\\t\")}\"; /* second comment */ var c = ((ISnapshot)(new Snapshot<int>(((ValueComparer<int>)(((IProperty)s).Get())).Snap(((object)(s)))))); } }",
+    ];
+
+    for source in cases {
+        let tree = parser.parse(source).expect("parse modern C# fixture");
+        assert!(
+            !tree.root().has_error(),
+            "expected clean parse for:\n{source}\nsexp:\n{}",
+            tree.sexp()
+        );
+        assert_eq!(tree.root().text(), source.as_bytes());
+    }
+
+    // Ensure malformed inputs are still rejected.
+    for malformed in [
+        "class C { List<int> a = [with()]; void M() { var x = [1, , 2]; } }",
+        "class C { void M() { var x = new object?[]; } }",
+        "class C { extension() {} }",
+    ] {
+        let tree = parser
+            .parse(malformed)
+            .expect("error recovery returns a tree");
+        assert!(
+            tree.root().has_error(),
+            "expected syntax error for:\n{malformed}\nsexp:\n{}",
+            tree.sexp()
+        );
+        assert_eq!(tree.root().text(), malformed.as_bytes());
+    }
+}

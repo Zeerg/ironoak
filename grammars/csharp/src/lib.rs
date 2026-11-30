@@ -42,14 +42,18 @@ fn build() -> OwnedGrammar {
         Regex::sequence([Regex::byte(b'#'), not_nl.zero_or_more()]),
     );
     let not_star = Regex::Bytes(vec![(0x00, b'*' - 1), (b'*' + 1, 0xff)]);
-    let not_slash = Regex::Bytes(vec![(0x00, b'/' - 1), (b'/' + 1, 0xff)]);
+    let not_star_or_slash = Regex::Bytes(vec![
+        (0x00, b'*' - 1),
+        (b'*' + 1, b'/' - 1),
+        (b'/' + 1, 0xff),
+    ]);
     b.skip(
         "block_comment",
         Regex::sequence([
             Regex::literal("/*"),
             Regex::choice([
                 not_star,
-                Regex::sequence([Regex::byte(b'*').one_or_more(), not_slash]),
+                Regex::sequence([Regex::byte(b'*').one_or_more(), not_star_or_slash]),
             ])
             .zero_or_more(),
             Regex::byte(b'*').one_or_more(),
@@ -261,6 +265,7 @@ fn build() -> OwnedGrammar {
         k_by,
         k_ascending,
         k_descending,
+        k_extension,
     ) = (
         kw(&mut b, "async"),
         kw(&mut b, "await"),
@@ -294,6 +299,7 @@ fn build() -> OwnedGrammar {
         kw(&mut b, "by"),
         kw(&mut b, "ascending"),
         kw(&mut b, "descending"),
+        kw(&mut b, "extension"),
     );
 
     // Punctuation & operators (keep `>` single-token so nested generics never collide with shifts).
@@ -395,7 +401,20 @@ fn build() -> OwnedGrammar {
         punct(&mut b, "!"),
         punct(&mut b, "~"),
         punct(&mut b, "?"),
-        punct(&mut b, "?."),
+        b.terminal(
+            "?.",
+            Regex::choice([
+                Regex::literal("?."),
+                Regex::sequence([
+                    Regex::byte(b'?'),
+                    Regex::bytes(b" \t").zero_or_more(),
+                    Regex::bytes(b"\r\n").one_or_more(),
+                    Regex::bytes(b" \t\r\n").zero_or_more(),
+                    Regex::byte(b'.'),
+                ]),
+            ]),
+            false,
+        ),
         punct(&mut b, "?["),
         punct(&mut b, "??"),
         punct(&mut b, "=>"),
@@ -406,6 +425,17 @@ fn build() -> OwnedGrammar {
     );
 
     let q_empty_brackets = b.terminal("?[]", Regex::literal("?[]"), false);
+    let q_multi_rank = b.terminal(
+        "?[,]",
+        Regex::sequence([
+            Regex::literal("?["),
+            Regex::bytes(b" \t\r\n").zero_or_more(),
+            Regex::sequence([Regex::byte(b','), Regex::bytes(b" \t\r\n").zero_or_more()])
+                .one_or_more(),
+            Regex::byte(b']'),
+        ]),
+        false,
+    );
     let empty_brackets = b.terminal(
         "[]",
         Regex::sequence([
@@ -567,13 +597,12 @@ fn build() -> OwnedGrammar {
     // - `pat_id`: excludes `and`/`or`/`when` and LINQ clause keywords so `x is int or string` and `from a in s where a is int select a` never conflict.
     // - `id`: includes every contextual keyword (safe after `.`, types, `:`, etc.).
     let non_linq_id = nt_u(&mut b, "non_linq_ident");
-    for tok in [
-        raw_id, k_get, k_set, k_init, k_add, k_remove, k_yield, k_file, k_scoped,
-    ] {
+    for tok in [raw_id, k_get, k_set, k_init, k_add, k_remove, k_yield] {
         b.production(non_linq_id, [tok]);
     }
+    let p_non_linq_file = b.production_id(non_linq_id, [k_file]);
     let linq_id = nt_u(&mut b, "linq_ident");
-    for tok in [
+    let linq_id_rules: Vec<_> = [
         k_where,
         k_select,
         k_group,
@@ -586,20 +615,30 @@ fn build() -> OwnedGrammar {
         k_by,
         k_ascending,
         k_descending,
-    ] {
-        b.production(linq_id, [tok]);
-    }
+    ]
+    .into_iter()
+    .map(|tok| (tok, b.production_id(linq_id, [tok])))
+    .collect();
     b.production(stmt_id, [non_linq_id]);
     b.production(stmt_id, [linq_id]);
-    for tok in [k_and, k_or, k_when] {
+    for tok in [k_and, k_or, k_when, k_required, k_extension] {
         b.production(stmt_id, [tok]);
     }
     b.production(pat_id, [non_linq_id]);
-    for tok in [k_async, k_await, k_record, k_partial, k_global, k_required] {
+    b.production(pat_id, [linq_id]);
+    for tok in [
+        k_async,
+        k_await,
+        k_record,
+        k_partial,
+        k_global,
+        k_required,
+        k_scoped,
+        k_extension,
+    ] {
         b.production(pat_id, [tok]);
     }
     b.production(id, [pat_id]);
-    b.production(id, [linq_id]);
     for tok in [k_and, k_or, k_when, k_from, k_not] {
         b.production(id, [tok]);
     }
@@ -642,7 +681,10 @@ fn build() -> OwnedGrammar {
     let p_stmt_type_name = b.production_id(stmt_type_name, [stmt_name]);
     let p_stmt_type_name_gen = b.production_id(stmt_type_name, [stmt_gen_name]);
 
-    // Rank specifiers.
+    // Rank specifiers (`q_rank_spec` handles nullable-element array suffixes `?[]` and `?[,]`).
+    let q_rank_spec = nt_u(&mut b, "q_rank_specifier");
+    b.production(q_rank_spec, [q_empty_brackets]);
+    b.production(q_rank_spec, [q_multi_rank]);
     b.production(rank_spec, [empty_brackets]);
     b.production(rank_spec, [multi_rank]);
     b.production(rank_specs, [rank_spec]);
@@ -695,25 +737,33 @@ fn build() -> OwnedGrammar {
     b.production(non_tuple_base_ty, [k_void]);
     b.production(non_tuple_base_ty, [fn_ptr_ty]);
     b.production(non_tuple_base_ty, [non_tuple_base_ty, rank_spec]);
-    b.production(non_tuple_base_ty, [non_tuple_base_ty, q_empty_brackets]);
+    b.production(non_tuple_base_ty, [non_tuple_base_ty, q_rank_spec]);
     b.production(non_tuple_base_ty, [non_tuple_base_ty, star]);
     b.production(non_tuple_base_ty, [nullable_ty, rank_spec]);
+    b.production(non_tuple_base_ty, [nullable_ty, q_rank_spec]);
     b.production(non_tuple_base_ty, [nullable_ty, star]);
     let p_nullable_ty = b.production_id(nullable_ty, [non_tuple_base_ty, question]);
     let p_non_tuple_ty_base = b.production_id(non_tuple_ty, [non_tuple_base_ty]);
     b.allow_conflict(p_nullable_ty, p_non_tuple_ty_base, question);
     b.production(non_tuple_ty, [nullable_ty]);
 
+    let tuple_base_ty = nt_u(&mut b, "tuple_base_type");
+    let nullable_tuple_ty = nt_u(&mut b, "nullable_tuple_type");
+    b.production(tuple_base_ty, [tuple_ty]);
+    b.production(tuple_base_ty, [tuple_base_ty, rank_spec]);
+    b.production(tuple_base_ty, [tuple_base_ty, q_rank_spec]);
+    b.production(tuple_base_ty, [tuple_base_ty, star]);
+    b.production(tuple_base_ty, [nullable_tuple_ty, rank_spec]);
+    b.production(tuple_base_ty, [nullable_tuple_ty, q_rank_spec]);
+    b.production(tuple_base_ty, [nullable_tuple_ty, star]);
+    let p_nullable_tuple_ty = b.production_id(nullable_tuple_ty, [tuple_base_ty, question]);
+    let p_ty_tuple = b.production_id(ty, [tuple_base_ty]);
+    b.allow_conflict(p_nullable_tuple_ty, p_ty_tuple, question);
+
     b.production(base_non_null_ty, [non_tuple_base_ty]);
-    b.production(base_non_null_ty, [tuple_ty]);
-    b.production(base_non_null_ty, [tuple_ty, rank_spec]);
-    b.production(base_non_null_ty, [tuple_ty, star]);
+    b.production(base_non_null_ty, [tuple_base_ty]);
     b.production(ty, [non_tuple_ty]);
-    let p_ty_tuple = b.production_id(ty, [tuple_ty]);
-    let p_ty_tuple_q = b.production_id(ty, [tuple_ty, question]);
-    b.allow_conflict(p_ty_tuple, p_ty_tuple_q, question);
-    b.production(ty, [tuple_ty, rank_spec]);
-    b.production(ty, [tuple_ty, star]);
+    b.production(ty, [nullable_tuple_ty]);
 
     // Member-start names exclude contextual member modifiers (`async`, `partial`, `file`, `scoped`, `required`, `record`)
     // so `public async Task M()` never conflicts with a type/constructor literally named `async`.
@@ -742,9 +792,10 @@ fn build() -> OwnedGrammar {
     b.production(member_non_null_ty, [tuple_ty]);
     b.production(member_non_null_ty, [fn_ptr_ty]);
     b.production(member_non_null_ty, [member_non_null_ty, rank_spec]);
-    b.production(member_non_null_ty, [member_non_null_ty, q_empty_brackets]);
+    b.production(member_non_null_ty, [member_non_null_ty, q_rank_spec]);
     b.production(member_non_null_ty, [member_non_null_ty, star]);
     b.production(member_non_null_ty, [nullable_member_ty, rank_spec]);
+    b.production(member_non_null_ty, [nullable_member_ty, q_rank_spec]);
     b.production(member_non_null_ty, [nullable_member_ty, star]);
     b.production(nullable_member_ty, [member_non_null_ty, question]);
     b.production(member_ty, [member_non_null_ty]);
@@ -820,6 +871,7 @@ fn build() -> OwnedGrammar {
         k_new,
         k_ref,
         k_required,
+        k_fixed,
     ] {
         b.production(modifier, [m]);
     }
@@ -887,22 +939,32 @@ fn build() -> OwnedGrammar {
     b.production(constraint, [k_struct]);
     b.production(constraint, [k_default]);
     b.production(constraint, [k_new, lp, rp]);
+    b.production(constraint, [id, k_ref, k_struct]);
 
     // Base lists (`: Base<T>, IWorker`, plus primary constructor base call `: Base(a, b)`).
+    let base_gen_tail = nt_u(&mut b, "base_gen_tail");
+    b.production(base_gen_tail, [dot, id]);
+    b.production(base_gen_tail, [dot, id, lt, base_args, gt]);
+    b.production(base_gen_tail, [base_gen_tail, dot, id]);
+    b.production(base_gen_tail, [base_gen_tail, dot, id, lt, base_args, gt]);
     b.production(bases, []);
     b.production(bases, [colon, base_items]);
     b.production(base_items, [base_ty]);
     b.production(base_items, [base_items, comma, base_ty]);
     b.production(base_ty, [name]);
     b.production(base_ty, [name, lt, base_args, gt]);
+    b.production(base_ty, [name, lt, base_args, gt, base_gen_tail]);
     b.production(base_ty, [predefined_ty]);
     b.production(base_ty, [base_ty, question]);
     b.production(base_ty, [base_ty, rank_spec]);
-    b.production(base_ty, [base_ty, q_empty_brackets]);
+    b.production(base_ty, [base_ty, q_rank_spec]);
     b.production(base_ty, [name, args]);
     b.production(base_ty, [name, lt, base_args, gt, args]);
+    b.production(base_ty, [name, lt, base_args, gt, base_gen_tail, args]);
     b.production(base_args, [base_ty]);
+    b.production(base_args, [tuple_ty]);
     b.production(base_args, [base_args, comma, base_ty]);
+    b.production(base_args, [base_args, comma, tuple_ty]);
 
     // Type declarations (`ty_decl` = `[mods, ty_decl_bare]` inside namespaces/classes).
     let opt_primary_params = nt_u(&mut b, "opt_primary_params");
@@ -996,6 +1058,35 @@ fn build() -> OwnedGrammar {
             ],
         );
     }
+    let p_file_record = b.production_id(
+        file_ty_decl_bare,
+        [
+            k_record,
+            id,
+            opt_type_params,
+            opt_primary_params,
+            bases,
+            where_clauses,
+            type_body,
+        ],
+    );
+    for rk in [k_class, k_struct] {
+        let p_frk = b.production_id(
+            file_ty_decl_bare,
+            [
+                k_record,
+                rk,
+                id,
+                opt_type_params,
+                opt_primary_params,
+                bases,
+                where_clauses,
+                type_body,
+            ],
+        );
+        b.allow_conflict(p_non_linq_file, p_frk, k_record);
+    }
+    b.allow_conflict(p_non_linq_file, p_file_record, k_record);
     b.production(file_ty_decl_bare, [k_enum, id, opt_enum_base, lb, rb]);
     b.production(
         file_ty_decl_bare,
@@ -1011,6 +1102,8 @@ fn build() -> OwnedGrammar {
     b.production(ty_decl, [top_mods_ne, ty_decl_bare]);
     b.production(ty_decl, [k_file, file_ty_decl_bare]);
     b.production(ty_decl, [k_file, file_mods_ne, ty_decl_bare]);
+    b.production(ty_decl, [top_mods_ne, k_file, file_ty_decl_bare]);
+    b.production(ty_decl, [top_mods_ne, k_file, file_mods_ne, ty_decl_bare]);
     b.production(member_ty_decl, [mods, ty_decl_bare]);
 
     // Delegate declarations.
@@ -1066,6 +1159,7 @@ fn build() -> OwnedGrammar {
     b.production(members, [members, member]);
     b.production(member, [attributes, member_core]);
     b.production(member, [semi]);
+    let extension_decl = nt(&mut b, "extension_declaration");
     for mc in [
         method,
         constructor,
@@ -1077,6 +1171,7 @@ fn build() -> OwnedGrammar {
         event,
         member_ty_decl,
         member_delegate_decl,
+        extension_decl,
     ] {
         b.production(member_core, [mc]);
     }
@@ -1292,20 +1387,14 @@ fn build() -> OwnedGrammar {
     b.production(event, [mods, k_event, member_ty, vars, semi]);
     b.production(event, [mods, k_event, member_ty, member_name, accessors]);
 
-    // Parameters (supporting `ref`/`out`/`in`/`params`/`this`/`readonly`, `scoped ref`, and optional leading `[Attr]`).
+    // Parameters (supporting `ref`/`out`/`in`/`params`/`this`/`readonly`/`scoped` and optional leading `[Attr]`).
     let param_mods_ne = nt_u(&mut b, "param_mods_ne");
     let param_mod = nt_u(&mut b, "param_mod");
-    for pm in [k_ref, k_out, k_in, k_params, k_this, k_readonly] {
+    for pm in [k_ref, k_out, k_in, k_params, k_this, k_readonly, k_scoped] {
         b.production(param_mod, [pm]);
     }
     b.production(param_mods_ne, [param_mod]);
     b.production(param_mods_ne, [param_mods_ne, param_mod]);
-    b.production(param_mods_ne, [k_scoped, k_ref]);
-    b.production(param_mods_ne, [k_scoped, k_in]);
-    b.production(param_mods_ne, [k_scoped, k_out]);
-    b.production(param_mods_ne, [param_mods_ne, k_scoped, k_ref]);
-    b.production(param_mods_ne, [param_mods_ne, k_scoped, k_in]);
-    b.production(param_mods_ne, [param_mods_ne, k_scoped, k_out]);
     b.production(params, [lp, rp]);
     b.production(params, [lp, param_items, rp]);
     b.production(bracket_params, [ls, param_items, rs]);
@@ -1326,10 +1415,34 @@ fn build() -> OwnedGrammar {
     }
     b.production(param, [k_arglist]);
 
+    // C# 14 `extension(...)` blocks inside static classes.
+    let ext_receiver = nt_u(&mut b, "extension_receiver");
+    for rx in [
+        vec![attributes, ty],
+        vec![attributes, ty, id],
+        vec![attributes, param_mods_ne, ty],
+        vec![attributes, param_mods_ne, ty, id],
+    ] {
+        b.production(ext_receiver, rx);
+    }
+    b.production(
+        extension_decl,
+        [
+            k_extension,
+            opt_type_params,
+            lp,
+            ext_receiver,
+            rp,
+            where_clauses,
+            class_body,
+        ],
+    );
+
     // Statements.
     b.production(stmt_block, [lb, stmts, rb]);
     b.production(stmts, []);
     b.production(stmts, [stmts, stmt]);
+    b.production(stmts, [stmts, attributes_ne, top_method]);
     b.production(stmt, [closed_stmt]);
     b.production(stmt, [open_stmt]);
     b.production(closed_stmt, [simple_stmt]);
@@ -1350,11 +1463,12 @@ fn build() -> OwnedGrammar {
     b.production(scoped_qual_ty, [scoped_qual_ty, dot, id]);
     b.production(scoped_qual_ty, [scoped_qual_ty, type_args]);
     b.production(scoped_qual_ty, [scoped_qual_ty, rank_spec]);
-    b.production(scoped_qual_ty, [scoped_qual_ty, q_empty_brackets]);
+    b.production(scoped_qual_ty, [scoped_qual_ty, q_rank_spec]);
     b.production(scoped_qual_ty, [scoped_qual_ty, question]);
     b.production(local, [non_tuple_ty, vars, semi]);
     b.production(local, [non_tuple_ty, scoped_qual_ty, vars, semi]);
     b.production(local, [top_mods_ne, ty, vars, semi]);
+    b.production(local, [k_scoped, ty, vars, semi]);
     b.production(local, [k_scoped, k_ref, ty, vars, semi]);
     b.production(local, [k_scoped, k_ref, k_readonly, ty, vars, semi]);
     b.production(local, [k_using, non_tuple_ty, vars, semi]);
@@ -1404,12 +1518,15 @@ fn build() -> OwnedGrammar {
     let switch_label = nt_u(&mut b, "switch_label");
     let stmts_ne = nt_u(&mut b, "statements_nonempty");
     b.production(stmts_ne, [stmt]);
+    b.production(stmts_ne, [attributes_ne, top_method]);
     b.production(stmts_ne, [stmts_ne, stmt]);
+    b.production(stmts_ne, [stmts_ne, attributes_ne, top_method]);
     let guard_cond = nt_u(&mut b, "guard_cond");
     let opt_case_when = nt_u(&mut b, "opt_case_when");
     b.production(opt_case_when, []);
     b.production(opt_case_when, [k_when, guard_cond]);
-    b.production(switch_label, [k_case, pattern, opt_case_when, colon]);
+    let case_pattern = nt_u(&mut b, "case_pattern");
+    b.production(switch_label, [k_case, case_pattern, opt_case_when, colon]);
     b.production(switch_label, [k_default, colon]);
     let p_switch_empty = b.production_id(switch_section, [switch_label]);
     let p_switch_stmts = b.production_id(switch_section, [switch_label, stmts_ne]);
@@ -1520,6 +1637,7 @@ fn build() -> OwnedGrammar {
         b.production(stmt_expr, [unary, aop, assign_expr]);
     }
     b.production(stmt_expr, [unary, assign, k_ref, assign_expr]);
+    b.production(stmt_expr, [unary, assign, query_expr]);
 
     b.production(assign_expr, [conditional]);
     b.production(assign_expr, [lambda]);
@@ -1527,7 +1645,7 @@ fn build() -> OwnedGrammar {
     b.production(assign_expr, [k_delegate, stmt_block]);
     b.production(assign_expr, [k_delegate, params, stmt_block]);
     b.production(assign_expr, [unary, dotdot]);
-    b.production(assign_expr, [dotdot, unary]);
+    b.production(assign_expr, [dotdot, expr]);
     b.production(assign_expr, [dotdot]);
     for aop in [
         assign, plus_eq, minus_eq, star_eq, slash_eq, percent_eq, amp_eq, pipe_eq, caret_eq,
@@ -1536,6 +1654,7 @@ fn build() -> OwnedGrammar {
         b.production(assign_expr, [unary, aop, assign_expr]);
     }
     b.production(assign_expr, [unary, assign, k_ref, assign_expr]);
+    b.production(assign_expr, [unary, assign, query_expr]);
 
     // Lambdas & anonymous methods (unified with `tuple_lit_items` so `(var a, var b) = c`,
     // `(int a, int b) => ...`, `(a, b) => ...`, and `(c, d: "e")` share ONE clean `(` spine!).
@@ -1553,7 +1672,7 @@ fn build() -> OwnedGrammar {
 
     let lambda_param_mod = nt_u(&mut b, "lambda_param_mod");
     let lambda_param_mods_ne = nt_u(&mut b, "lambda_param_mods_ne");
-    for pm in [k_ref, k_out, k_in, k_params, k_readonly] {
+    for pm in [k_ref, k_out, k_in, k_params, k_readonly, k_scoped] {
         b.production(lambda_param_mod, [pm]);
     }
     b.production(lambda_param_mods_ne, [lambda_param_mod]);
@@ -1561,18 +1680,60 @@ fn build() -> OwnedGrammar {
         lambda_param_mods_ne,
         [lambda_param_mods_ne, lambda_param_mod],
     );
-    b.production(lambda_param_mods_ne, [k_scoped, k_ref]);
-    b.production(lambda_param_mods_ne, [k_scoped, k_in]);
-    b.production(lambda_param_mods_ne, [k_scoped, k_out]);
+    let coll_items = nt_u(&mut b, "coll_items");
+    let lambda_attr = nt_u(&mut b, "lambda_attr");
+    let lambda_attrs_ne = nt_u(&mut b, "lambda_attrs_ne");
+    b.production(lambda_attr, [ls, coll_items, rs]);
+    b.production(lambda_attr, [ls, coll_items, comma, rs]);
+    b.production(lambda_attr, [ls, attr_target, attribute_items, rs]);
+    b.production(lambda_attr, [ls, attr_target, attribute_items, comma, rs]);
+    b.production(lambda_attrs_ne, [lambda_attr]);
+    b.production(lambda_attrs_ne, [lambda_attrs_ne, lambda_attr]);
+
     let typed_param = nt_u(&mut b, "typed_lambda_param");
     b.production(typed_param, [non_tuple_ty, id]);
     b.production(typed_param, [non_tuple_ty, id, assign, expr]);
     b.production(typed_param, [lambda_param_mods_ne, ty, id]);
     b.production(typed_param, [lambda_param_mods_ne, ty, id, assign, expr]);
+    b.production(typed_param, [lp, tuple_lit_items, rp, id]);
+    b.production(typed_param, [lp, tuple_lit_items, rp, id, assign, expr]);
+    b.production(typed_param, [lambda_attrs_ne, non_tuple_ty, id]);
+    b.production(
+        typed_param,
+        [lambda_attrs_ne, non_tuple_ty, id, assign, expr],
+    );
+    b.production(typed_param, [lambda_attrs_ne, lambda_param_mods_ne, ty, id]);
+    b.production(
+        typed_param,
+        [lambda_attrs_ne, lambda_param_mods_ne, ty, id, assign, expr],
+    );
+    b.production(typed_param, [lambda_attrs_ne, lp, tuple_lit_items, rp, id]);
+    b.production(
+        typed_param,
+        [lambda_attrs_ne, lp, tuple_lit_items, rp, id, assign, expr],
+    );
 
     let simple_typed_param = nt_u(&mut b, "simple_typed_lambda_param");
     b.production(simple_typed_param, [non_tuple_ty, id]);
     b.production(simple_typed_param, [non_tuple_ty, id, assign, expr]);
+    b.production(simple_typed_param, [lp, tuple_lit_items, rp, id]);
+    b.production(
+        simple_typed_param,
+        [lp, tuple_lit_items, rp, id, assign, expr],
+    );
+    b.production(simple_typed_param, [lambda_attrs_ne, non_tuple_ty, id]);
+    b.production(
+        simple_typed_param,
+        [lambda_attrs_ne, non_tuple_ty, id, assign, expr],
+    );
+    b.production(
+        simple_typed_param,
+        [lambda_attrs_ne, lp, tuple_lit_items, rp, id],
+    );
+    b.production(
+        simple_typed_param,
+        [lambda_attrs_ne, lp, tuple_lit_items, rp, id, assign, expr],
+    );
     let typed_param_only_list = nt_u(&mut b, "typed_lambda_param_list");
     b.production(typed_param_only_list, [simple_typed_param]);
     b.production(
@@ -1580,14 +1741,31 @@ fn build() -> OwnedGrammar {
         [typed_param_only_list, comma, simple_typed_param],
     );
 
+    let non_expr_cast_ty = nt_u(&mut b, "non_expr_cast_ty");
     let tuple_lit_item = nt_u(&mut b, "tuple_lit_item");
     b.production(tuple_lit_item, [expr]);
     b.production(tuple_lit_item, [predefined_ty]);
+    b.production(tuple_lit_item, [non_expr_cast_ty]);
     b.production(tuple_lit_item, [id, colon, expr]);
     b.production(tuple_lit_item, [typed_param]);
     b.production(tuple_lit_items, [tuple_lit_item, comma, tuple_lit_item]);
     b.production(tuple_lit_items, [tuple_lit_items, comma, tuple_lit_item]);
     b.production(local, [lp, tuple_lit_items, rp, vars, semi]);
+    b.production(local, [lp, tuple_lit_items, rp, rank_specs, vars, semi]);
+    b.production(
+        local,
+        [lp, tuple_lit_items, rp, rank_specs, question, vars, semi],
+    );
+    let p_local_tuple_q = b.production_id(local, [lp, tuple_lit_items, rp, question, vars, semi]);
+    let p_local_tuple_q_rank = b.production_id(
+        local,
+        [lp, tuple_lit_items, rp, question, rank_specs, vars, semi],
+    );
+    b.production(local, [lp, tuple_lit_items, rp, q_rank_spec, vars, semi]);
+    b.production(
+        local,
+        [lp, tuple_lit_items, rp, q_rank_spec, question, vars, semi],
+    );
     b.production(
         top_method,
         [
@@ -1602,7 +1780,6 @@ fn build() -> OwnedGrammar {
         ],
     );
 
-    let coll_items = nt_u(&mut b, "coll_items");
     let coll_item = nt_u(&mut b, "coll_item");
     b.production(coll_item, [expr]);
     b.production(coll_items, [coll_item]);
@@ -1610,19 +1787,29 @@ fn build() -> OwnedGrammar {
 
     let coll_expr = nt_u(&mut b, "collection_expression");
     b.production(coll_expr, [empty_brackets]);
-    b.production(coll_expr, [ls, coll_items, rs]);
-    b.production(coll_expr, [ls, coll_items, comma, rs]);
+    let p_coll_items = b.production_id(coll_expr, [ls, coll_items, rs]);
+    let p_coll_items_trail = b.production_id(coll_expr, [ls, coll_items, comma, rs]);
+    let p_coll_with = b.production_id(coll_expr, [ls, k_with, args, rs]);
+    let p_coll_with_trail = b.production_id(coll_expr, [ls, k_with, args, comma, rs]);
+    let p_coll_with_items = b.production_id(coll_expr, [ls, k_with, args, comma, coll_items, rs]);
+    let p_coll_with_items_trail =
+        b.production_id(coll_expr, [ls, k_with, args, comma, coll_items, comma, rs]);
     b.production(assign_expr, [coll_expr]);
 
     for lpfx in [
         vec![],
         vec![lambda_mods],
-        vec![ls, coll_items, rs],
-        vec![ls, coll_items, rs, lambda_mods],
+        vec![lambda_attrs_ne],
+        vec![lambda_attrs_ne, lambda_mods],
     ] {
         let mut r1 = lpfx.clone();
-        r1.extend([non_linq_id, arrow, lambda_body]);
+        r1.extend([stmt_id, arrow, lambda_body]);
         b.production(lambda, r1);
+        for extra_lp in [k_record, k_global, k_partial, k_scoped, k_from] {
+            let mut r1x = lpfx.clone();
+            r1x.extend([extra_lp, arrow, lambda_body]);
+            b.production(lambda, r1x);
+        }
         let mut r2 = lpfx.clone();
         r2.extend([lp, rp, arrow, lambda_body]);
         b.production(lambda, r2);
@@ -1635,9 +1822,12 @@ fn build() -> OwnedGrammar {
         let mut r5 = lpfx.clone();
         r5.extend([lp, tuple_lit_items, rp, arrow, lambda_body]);
         b.production(lambda, r5);
-        // Explicit return type on lambda: `RetType (A a, B b) => ...`, `int (int a) => ...`, `RetType () => ...`.
-        let mut r6 = lpfx.clone();
-        r6.extend([
+        // Explicit return type on lambda: `RetType () => ...`, `RetType (A a, B b) => ...`, `long? (_) => ...`, `void (T x) => ...`.
+        let mut r_ep_empty = lpfx.clone();
+        r_ep_empty.extend([expr_postfix, lp, rp, arrow, lambda_body]);
+        b.production(lambda, r_ep_empty);
+        let mut r_ep_typed = lpfx.clone();
+        r_ep_typed.extend([
             expr_postfix,
             lp,
             typed_param_only_list,
@@ -1645,20 +1835,21 @@ fn build() -> OwnedGrammar {
             arrow,
             lambda_body,
         ]);
-        b.production(lambda, r6);
-        let mut r7 = lpfx.clone();
-        r7.extend([predefined_ty, lp, rp, arrow, lambda_body]);
-        b.production(lambda, r7);
-        let mut r8 = lpfx;
-        r8.extend([
-            predefined_ty,
-            lp,
-            typed_param_only_list,
-            rp,
-            arrow,
-            lambda_body,
-        ]);
-        b.production(lambda, r8);
+        b.production(lambda, r_ep_typed);
+        for ret_ty in [predefined_ty, non_expr_cast_ty, k_void] {
+            let mut r_empty = lpfx.clone();
+            r_empty.extend([ret_ty, lp, rp, arrow, lambda_body]);
+            b.production(lambda, r_empty);
+            let mut r_expr = lpfx.clone();
+            r_expr.extend([ret_ty, lp, expr, rp, arrow, lambda_body]);
+            b.production(lambda, r_expr);
+            let mut r_typed = lpfx.clone();
+            r_typed.extend([ret_ty, lp, typed_param, rp, arrow, lambda_body]);
+            b.production(lambda, r_typed);
+            let mut r_multi = lpfx.clone();
+            r_multi.extend([ret_ty, lp, tuple_lit_items, rp, arrow, lambda_body]);
+            b.production(lambda, r_multi);
+        }
     }
 
     // Guard condition (without trailing bare lambda so `when c ? a : b => ...` never conflicts on `=>`).
@@ -1667,18 +1858,14 @@ fn build() -> OwnedGrammar {
         guard_cond,
         [null_coalesce, question, expr, colon, guard_cond],
     );
+    b.production(
+        guard_cond,
+        [null_coalesce, question, expr, colon, coll_expr],
+    );
 
     // Conditional (ternary) & null coalescing.
     b.production(conditional, [null_coalesce]);
-    b.production(
-        conditional,
-        [null_coalesce, question, expr, colon, conditional],
-    );
-    b.production(conditional, [null_coalesce, question, expr, colon, lambda]);
-    b.production(
-        conditional,
-        [null_coalesce, question, expr, colon, k_throw, expr],
-    );
+    b.production(conditional, [null_coalesce, question, expr, colon, expr]);
     b.production(
         conditional,
         [
@@ -1742,7 +1929,7 @@ fn build() -> OwnedGrammar {
     // `switch` expression & `with` expression.
     let switch_arms = nt_u(&mut b, "switch_arms");
     let switch_arm = nt_u(&mut b, "switch_arm");
-    b.production(switch_arm, [pattern, opt_case_when, arrow, expr]);
+    b.production(switch_arm, [case_pattern, opt_case_when, arrow, expr]);
     b.production(switch_arms, [switch_arm]);
     b.production(switch_arms, [switch_arms, comma, switch_arm]);
     let switch_expr_body = nt_u(&mut b, "switch_expr_body");
@@ -1759,12 +1946,12 @@ fn build() -> OwnedGrammar {
     b.production(range_expr, [unary, dotdot, unary]);
 
     // Unary & cast expressions (sharing `(expr)` to eliminate `(A)x` vs `(a)` conflicts!).
-    let non_expr_cast_ty = nt_u(&mut b, "non_expr_cast_ty");
     b.production(non_expr_cast_ty, [non_tuple_base_ty, rank_spec]);
-    b.production(non_expr_cast_ty, [non_tuple_base_ty, q_empty_brackets]);
+    b.production(non_expr_cast_ty, [non_tuple_base_ty, q_rank_spec]);
     b.production(non_expr_cast_ty, [non_tuple_base_ty, star]);
     b.production(non_expr_cast_ty, [nullable_ty]);
     b.production(non_expr_cast_ty, [nullable_ty, rank_spec]);
+    b.production(non_expr_cast_ty, [nullable_ty, q_rank_spec]);
     b.production(non_expr_cast_ty, [nullable_ty, star]);
     b.production(non_expr_cast_ty, [fn_ptr_ty]);
 
@@ -1781,6 +1968,8 @@ fn build() -> OwnedGrammar {
     // so `(source) where ...` inside a query expression never conflicts with a cast.
     let cast_name = nt_u(&mut b, "cast_name");
     b.production(cast_name, [non_linq_id]);
+    b.production(cast_name, [k_extension]);
+    b.production(cast_name, [linq_id]);
     b.production(cast_name, [k_global, scope, id]);
     b.production(cast_name, [non_linq_id, scope, id]);
     b.production(cast_name, [cast_name, dot, id]);
@@ -1788,6 +1977,7 @@ fn build() -> OwnedGrammar {
     let cast_nq_postfix = nt_u(&mut b, "cast_nq_postfix");
     let cast_unary = nt_u(&mut b, "cast_unary");
     b.production(cast_unary, [cast_postfix]);
+    b.production(cast_unary, [coll_expr]);
     b.production(cast_unary, [k_default]);
     let p_cast_bang = b.production_id(cast_unary, [bang, unary]);
     b.production(cast_unary, [tilde, unary]);
@@ -1798,6 +1988,21 @@ fn build() -> OwnedGrammar {
     let p_cast_postfix_name = b.production_id(cast_postfix, [cast_name]);
     b.production(cast_postfix, [cast_nq_postfix]);
     b.production(cast_nq_postfix, [primary]);
+    for ctx_id in [k_record, k_global, k_partial, k_scoped, k_required, k_async] {
+        b.production(cast_nq_postfix, [ctx_id]);
+    }
+    let p_cast_args_empty = b.production_id(cast_nq_postfix, [lp, rp]);
+    let p_cast_paren = b.production_id(cast_nq_postfix, [lp, expr, rp]);
+    let p_cast_multi_args = b.production_id(cast_nq_postfix, [lp, arg_items, comma, arg, rp]);
+    let p_cast_arg_named = b.production_id(cast_nq_postfix, [lp, id, colon, expr, rp]);
+    let p_cast_arg_ref = b.production_id(cast_nq_postfix, [lp, k_ref, expr, rp]);
+    let p_cast_arg_out = b.production_id(cast_nq_postfix, [lp, k_out, expr, rp]);
+    let p_cast_arg_in = b.production_id(cast_nq_postfix, [lp, k_in, expr, rp]);
+    let p_cast_arg_out_decl = b.production_id(cast_nq_postfix, [lp, k_out, non_tuple_ty, id, rp]);
+    let p_cast_arg_out_tuple = b.production_id(
+        cast_nq_postfix,
+        [lp, k_out, lp, tuple_lit_items, rp, id, rp],
+    );
     b.production(cast_nq_postfix, [cast_name, type_args]);
     let p_cast_dot = b.production_id(cast_nq_postfix, [cast_nq_postfix, dot, id]);
     b.production(cast_nq_postfix, [cast_nq_postfix, dot, id, type_args]);
@@ -1814,10 +2019,14 @@ fn build() -> OwnedGrammar {
     b.production(unary_not_pm, [expr_postfix]);
     let p_unary_default = b.production_id(unary_not_pm, [k_default]);
     let p_unary_default_bang = b.production_id(unary_not_pm, [k_default, bang]);
+    for ctx_u in [k_async, k_partial, k_scoped] {
+        b.production(unary_not_pm, [ctx_u]);
+    }
     b.production(unary_not_pm, [bang, unary]);
     b.production(unary_not_pm, [tilde, unary]);
     b.production(unary_not_pm, [k_await, unary]);
     b.production(unary_not_pm, [lp, predefined_ty, rp, unary]);
+    b.production(unary_not_pm, [lp, predefined_ty, rp, coll_expr]);
     b.production(unary_not_pm, [lp, non_expr_cast_ty, rp, unary]);
     b.production(unary_not_pm, [lp, non_expr_cast_ty, rp, coll_expr]);
     b.production(unary_not_pm, [lp, expr, rp, cast_unary]);
@@ -1828,13 +2037,47 @@ fn build() -> OwnedGrammar {
     let p_postfix_gen = b.production_id(expr_postfix, [stmt_gen_name]);
     b.production(expr_postfix, [postfix]);
     b.production(postfix, [primary]);
-    b.production(postfix, [k_from]);
+    for ctx_id in [k_from, k_record, k_global] {
+        b.production(postfix, [ctx_id]);
+    }
+    let mut ctx_dot_rules = Vec::new();
+    for ctx_dot in [k_scoped, k_partial] {
+        ctx_dot_rules.push(b.production_id(postfix, [ctx_dot, dot, id]));
+        b.production(postfix, [ctx_dot, dot, id, type_args]);
+        ctx_dot_rules.push(b.production_id(postfix, [ctx_dot, question_dot, id]));
+        b.production(postfix, [ctx_dot, question_dot, id, type_args]);
+    }
     let p_primary_paren = b.production_id(postfix, [lp, expr, rp]);
     let p_primary_tuple = b.production_id(postfix, [lp, tuple_lit_items, rp]);
-    for r in [p_cast_predef, p_cast_non_expr, p_cast_expr] {
-        b.allow_conflict(p_primary_paren, r, lp);
+    for paren_r in [p_primary_paren, p_cast_paren] {
+        for r in [
+            p_cast_predef,
+            p_cast_non_expr,
+            p_cast_expr,
+            p_cast_args_empty,
+            p_cast_paren,
+            p_cast_multi_args,
+            p_cast_arg_named,
+            p_cast_arg_ref,
+            p_cast_arg_out,
+            p_cast_arg_in,
+            p_cast_arg_out_decl,
+            p_cast_arg_out_tuple,
+        ] {
+            b.commit_shift(paren_r, r, lp);
+        }
+        b.allow_conflict(paren_r, p_cast_bang, bang);
+        for cr in [
+            p_coll_items,
+            p_coll_items_trail,
+            p_coll_with,
+            p_coll_with_trail,
+            p_coll_with_items,
+            p_coll_with_items_trail,
+        ] {
+            b.commit_shift(paren_r, cr, ls);
+        }
     }
-    b.allow_conflict(p_primary_paren, p_cast_bang, bang);
     let p_nq_dot = b.production_id(postfix, [postfix, dot, id]);
     b.production(postfix, [postfix, dot, id, type_args]);
     b.production(postfix, [expr_postfix, ptr_arrow, id]);
@@ -1867,21 +2110,37 @@ fn build() -> OwnedGrammar {
     let new_base_ty = nt_u(&mut b, "new_base_ty");
     b.production(new_base_ty, [type_name]);
     b.production(new_base_ty, [predefined_ty]);
+    b.production(new_base_ty, [k_void]);
     b.production(new_base_ty, [new_base_ty, question]);
     b.production(new_base_ty, [new_base_ty, star]);
 
-    let new_tuple_elems = nt_u(&mut b, "new_tuple_elems");
-    b.production(new_tuple_elems, [non_tuple_ty, id, comma, non_tuple_ty, id]);
-    b.production(new_tuple_elems, [new_tuple_elems, comma, non_tuple_ty, id]);
-    let new_tuple_ty = nt_u(&mut b, "new_tuple_ty");
-    b.production(new_tuple_ty, [lp, new_tuple_elems, rp]);
+    let new_arg_item = nt_u(&mut b, "new_arg_item");
+    let new_arg_items = nt_u(&mut b, "new_arg_items");
+    let new_args = nt_u(&mut b, "new_args");
+    b.production(new_arg_item, [arg]);
+    b.production(new_arg_item, [predefined_ty]);
+    b.production(new_arg_item, [non_expr_cast_ty]);
+    b.production(new_arg_item, [simple_typed_param]);
+    b.production(new_arg_items, [new_arg_item]);
+    b.production(new_arg_items, [new_arg_items, comma, new_arg_item]);
+    b.production(new_args, [lp, rp]);
+    b.production(new_args, [lp, new_arg_items, rp]);
+
+    let new_rank_specs = nt_u(&mut b, "new_rank_specs");
+    b.production(new_rank_specs, [rank_spec]);
+    b.production(new_rank_specs, [q_rank_spec]);
+    b.production(new_rank_specs, [new_rank_specs, rank_spec]);
+    b.production(new_rank_specs, [new_rank_specs, q_rank_spec]);
 
     b.production(primary, [k_new, new_base_ty, args]);
     b.production(primary, [k_new, new_base_ty, args, initializer]);
     b.production(primary, [k_new, new_base_ty, initializer]);
-    b.production(primary, [k_new, new_base_ty, rank_specs, initializer]);
+    b.production(primary, [k_new, new_base_ty, new_rank_specs, initializer]);
     b.production(primary, [k_new, new_base_ty, ls, arg_items, rs]);
-    b.production(primary, [k_new, new_base_ty, ls, arg_items, rs, rank_specs]);
+    b.production(
+        primary,
+        [k_new, new_base_ty, ls, arg_items, rs, new_rank_specs],
+    );
     b.production(
         primary,
         [k_new, new_base_ty, ls, arg_items, rs, initializer],
@@ -1894,22 +2153,41 @@ fn build() -> OwnedGrammar {
             ls,
             arg_items,
             rs,
-            rank_specs,
+            new_rank_specs,
             initializer,
         ],
     );
-    b.production(primary, [k_new, new_tuple_ty, ls, arg_items, rs]);
+    b.production(primary, [k_new, new_base_ty, question_ls, arg_items, rs]);
     b.production(
         primary,
-        [k_new, new_tuple_ty, ls, arg_items, rs, rank_specs],
+        [
+            k_new,
+            new_base_ty,
+            question_ls,
+            arg_items,
+            rs,
+            new_rank_specs,
+        ],
     );
     b.production(
         primary,
-        [k_new, new_tuple_ty, ls, arg_items, rs, initializer],
+        [k_new, new_base_ty, question_ls, arg_items, rs, initializer],
     );
-    b.production(primary, [k_new, new_tuple_ty, rank_specs, initializer]);
-    b.production(primary, [k_new, args]);
-    b.production(primary, [k_new, args, initializer]);
+    b.production(
+        primary,
+        [
+            k_new,
+            new_base_ty,
+            question_ls,
+            arg_items,
+            rs,
+            new_rank_specs,
+            initializer,
+        ],
+    );
+    b.production(primary, [k_new, new_args]);
+    b.production(primary, [k_new, new_args, initializer]);
+    b.production(primary, [k_new, new_args, new_rank_specs, initializer]);
     b.production(primary, [k_new, initializer]);
     b.production(primary, [k_new, rank_specs, initializer]);
 
@@ -1921,7 +2199,22 @@ fn build() -> OwnedGrammar {
     );
     b.production(
         primary,
-        [k_stackalloc, new_base_ty, rank_specs, initializer],
+        [k_stackalloc, new_base_ty, question_ls, arg_items, rs],
+    );
+    b.production(
+        primary,
+        [
+            k_stackalloc,
+            new_base_ty,
+            question_ls,
+            arg_items,
+            rs,
+            initializer,
+        ],
+    );
+    b.production(
+        primary,
+        [k_stackalloc, new_base_ty, new_rank_specs, initializer],
     );
     b.production(primary, [k_stackalloc, rank_specs, initializer]);
 
@@ -1962,12 +2255,33 @@ fn build() -> OwnedGrammar {
     b.production(arg, [k_out, expr]);
     b.production(arg, [k_in, expr]);
     b.production(arg, [k_out, non_tuple_ty, id]);
+    b.production(arg, [k_out, lp, tuple_lit_items, rp, id]);
     b.production(arg, [id, colon, k_ref, expr]);
     b.production(arg, [id, colon, k_out, expr]);
     b.production(arg, [id, colon, k_in, expr]);
     b.production(arg, [id, colon, k_out, non_tuple_ty, id]);
+    b.production(arg, [id, colon, k_out, lp, tuple_lit_items, rp, id]);
 
-    // Patterns (using `pat_id` so `and`/`or`/`when` never collide with pattern variable names!).
+    // Patterns (`case_pattern` adds constant bitwise `|`/`&`/`^` for `case` labels and `switch` arms
+    // without conflicting with `x is A | y is B` in expressions).
+    let pat_const_atom = nt_u(&mut b, "pattern_constant_atom");
+    let pat_const_expr = nt_u(&mut b, "pattern_constant_expr");
+    let case_pat_or = nt_u(&mut b, "case_or_pattern");
+    let case_pat_and = nt_u(&mut b, "case_and_pattern");
+    let case_pat_not = nt_u(&mut b, "case_not_pattern");
+    let case_pat_atom = nt_u(&mut b, "case_pattern_atom");
+    let pat_const_bin = nt_u(&mut b, "pattern_constant_bin");
+    let case_pat_bin = nt_u(&mut b, "case_pattern_bin");
+    b.production(case_pattern, [case_pat_or]);
+    b.production(case_pat_or, [case_pat_and]);
+    b.production(case_pat_or, [case_pat_or, k_or, case_pat_and]);
+    b.production(case_pat_and, [case_pat_not]);
+    b.production(case_pat_and, [case_pat_and, k_and, case_pat_not]);
+    b.production(case_pat_not, [case_pat_atom]);
+    b.production(case_pat_not, [k_not, case_pat_not]);
+    b.production(case_pat_atom, [pat_atom]);
+    b.production(case_pat_atom, [case_pat_bin]);
+
     b.production(pattern, [pat_or]);
     b.production(pat_or, [pat_and]);
     b.production(pat_or, [pat_or, k_or, pat_and]);
@@ -1986,7 +2300,20 @@ fn build() -> OwnedGrammar {
     b.production(pat_const, [k_default]);
     b.production(pat_const, [minus, number]);
     b.production(pat_const, [plus, number]);
+    b.production(pat_const, [tilde, number]);
+    b.production(pat_const, [minus, stmt_name]);
+    b.production(pat_const, [plus, stmt_name]);
+    b.production(pat_const, [tilde, stmt_name]);
     b.production(pat_const, [predefined_ty, dot, id]);
+    b.production(pat_const_atom, [pat_const]);
+    b.production(pat_const_atom, [stmt_name]);
+    b.production(pat_const_atom, [lp, pat_const_expr, rp]);
+    b.production(pat_const_expr, [pat_const_atom]);
+    for cop in [
+        star, slash, percent, plus, minus, shl, bit_or, bit_xor, bit_and,
+    ] {
+        b.production(pat_const_expr, [pat_const_expr, cop, pat_const_atom]);
+    }
 
     let sub_pats = nt_u(&mut b, "subpatterns");
     let sub_pat = nt_u(&mut b, "subpattern");
@@ -2013,33 +2340,60 @@ fn build() -> OwnedGrammar {
     b.production(list_pat_items, [list_pat_items, comma, list_pat_item]);
 
     let opt_pat_id = nt_u(&mut b, "opt_pat_id");
-    b.production(opt_pat_id, []);
-    b.production(opt_pat_id, [pat_id]);
+    let p_opt_pat_id_empty = b.production_id(opt_pat_id, []);
+    let p_opt_pat_id_some = b.production_id(opt_pat_id, [pat_id]);
 
     let pat_ty = nt_u(&mut b, "pat_type");
     b.production(pat_ty, [stmt_type_name]);
     b.production(pat_ty, [predefined_ty]);
     b.production(pat_ty, [pat_ty, rank_spec]);
-    b.production(pat_ty, [pat_ty, q_empty_brackets]);
+    b.production(pat_ty, [pat_ty, q_rank_spec]);
     b.production(pat_ty, [pat_ty, star]);
+    b.production(pat_ty, [pos_pat, rank_spec]);
+    b.production(pat_ty, [pos_pat, q_rank_spec]);
     let p_pat_ty_q = b.production_id(pat_ty, [pat_ty, question]);
 
     let p_pat_atom_ty = b.production_id(pat_atom, [pat_ty]);
     b.allow_conflict(p_pat_ty_q, p_pat_atom_ty, question);
-    b.production(pat_atom, [pat_ty, pat_id]);
+    let p_pat_atom_ty_id = b.production_id(pat_atom, [pat_ty, pat_id]);
     b.production(pat_atom, [pat_ty, pos_pat, opt_pat_id]);
     b.production(pat_atom, [pat_ty, prop_pat, opt_pat_id]);
     b.production(pat_atom, [pat_ty, pos_pat, prop_pat, opt_pat_id]);
+    let pat_dot_chain = nt_u(&mut b, "pat_dot_chain");
+    b.production(pat_dot_chain, [dot, id]);
+    b.production(pat_dot_chain, [pat_dot_chain, dot, id]);
     b.production(pat_atom, [pos_pat, opt_pat_id]);
+    b.production(pat_atom, [pos_pat, pat_id, pat_dot_chain]);
+    b.production(pat_atom, [pos_pat, pat_const]);
     b.production(pat_atom, [pos_pat, prop_pat, opt_pat_id]);
     b.production(pat_atom, [prop_pat, opt_pat_id]);
     b.production(pat_atom, [pat_const]);
+    b.production(pat_atom, [pat_const_bin]);
+    b.production(pat_const_bin, [pat_const, star, pat_const_atom]);
+    b.production(pat_const_bin, [pat_const_bin, star, pat_const_atom]);
+    for cop in [slash, percent, plus, minus, shl] {
+        b.production(pat_const_bin, [pat_ty, cop, pat_const_atom]);
+        b.production(pat_const_bin, [pat_const, cop, pat_const_atom]);
+        b.production(pat_const_bin, [pat_const_bin, cop, pat_const_atom]);
+    }
+    for bop in [bit_or, bit_xor, bit_and] {
+        b.production(case_pat_bin, [pat_ty, bop, pat_const_atom]);
+        b.production(case_pat_bin, [pat_const, bop, pat_const_atom]);
+        b.production(case_pat_bin, [pat_const_bin, bop, pat_const_atom]);
+        b.production(case_pat_bin, [case_pat_bin, bop, pat_const_atom]);
+    }
     for rel_op in [lt, gt, le, ge] {
         b.production(pat_atom, [rel_op, shift_expr]);
     }
     b.production(pat_atom, [empty_brackets, opt_pat_id]);
     b.production(pat_atom, [ls, list_pat_items, rs, opt_pat_id]);
     b.production(pat_atom, [ls, list_pat_items, comma, rs, opt_pat_id]);
+    for &(ltok, lrule) in &linq_id_rules {
+        b.allow_conflict(p_pat_atom_ty, lrule, ltok);
+        b.allow_conflict(p_opt_pat_id_empty, lrule, ltok);
+        b.allow_conflict(p_primary_paren, lrule, ltok);
+        b.allow_conflict(p_cast_paren, lrule, ltok);
+    }
 
     // LINQ query expressions (clause expressions use `query_val` so unparenthesized nested queries/lambdas never dangle `into`).
     let query_val = nt_u(&mut b, "query_val");
@@ -2113,11 +2467,17 @@ fn build() -> OwnedGrammar {
         p_predef_dot,
         p_cast_dot,
         p_cast_qdot,
-    ] {
+    ]
+    .into_iter()
+    .chain(ctx_dot_rules)
+    {
         b.allow_conflict(r, p_type_args_empty, lt);
         b.allow_conflict(r, p_type_args_list, lt);
         b.allow_conflict(r, p_type_args_unbound, lt);
     }
+
+    b.allow_conflict(p_primary_tuple, p_local_tuple_q, question);
+    b.allow_conflict(p_primary_tuple, p_local_tuple_q_rank, question);
 
     b.start(file);
     b.compile().expect("C# grammar tables compile")
@@ -2246,9 +2606,12 @@ fn string_literal() -> Regex {
 
     let interp_inner_char = Regex::choice([
         regular.clone(),
+        verbatim.clone(),
+        char_literal(),
         Regex::Bytes(vec![
             (0x00, b'"' - 1),
-            (b'"' + 1, b'{' - 1),
+            (b'"' + 1, b'\'' - 1),
+            (b'\'' + 1, b'{' - 1),
             (b'{' + 1, b'}' - 1),
             (b'}' + 1, 0xff),
         ]),
@@ -2259,7 +2622,7 @@ fn string_literal() -> Regex {
             interp_inner_char.clone(),
             Regex::sequence([
                 Regex::byte(b'{'),
-                interp_inner_char.zero_or_more(),
+                interp_inner_char.clone().zero_or_more(),
                 Regex::byte(b'}'),
             ]),
         ])
@@ -2269,7 +2632,7 @@ fn string_literal() -> Regex {
     let interp_body = Regex::choice([
         Regex::literal("{{"),
         Regex::literal("}}"),
-        interp_hole,
+        interp_hole.clone(),
         esc,
         Regex::Bytes(vec![
             (0x00, b'\n' - 1),
@@ -2287,9 +2650,20 @@ fn string_literal() -> Regex {
         u8_suf.clone(),
     ]);
 
+    let interp_verbatim_body = Regex::choice([
+        Regex::literal("\"\""),
+        Regex::literal("{{"),
+        Regex::literal("}}"),
+        interp_hole,
+        Regex::Bytes(vec![
+            (0x00, b'"' - 1),
+            (b'"' + 1, b'{' - 1),
+            (b'{' + 1, 0xff),
+        ]),
+    ]);
     let interp_verbatim = Regex::sequence([
         Regex::choice([Regex::literal("$@\""), Regex::literal("@$\"")]),
-        verbatim_char.zero_or_more(),
+        interp_verbatim_body.zero_or_more(),
         Regex::byte(b'"'),
         u8_suf.clone(),
     ]);
