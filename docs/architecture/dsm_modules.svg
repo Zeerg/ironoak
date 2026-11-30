@@ -15,7 +15,7 @@
 </defs>
 <rect x="0.5" y="0.5" width="1305" height="1053" rx="12" fill="#ffffff" stroke="#e2e8f0"/>
 <text x="28" y="34" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#0f172a">Ironoak Core Architecture — Dependency Structure Matrix (DSM) &amp; Hot Paths</text>
-<text x="28" y="54" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#475569">Self-extracted by Ironoak (214 files, 3,733 symbols, 41,363 calls in 155.9 ms, 0 errors) · Row depends on Column · 0 cross-layer violations</text>
+<text x="28" y="54" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#475569">Self-extracted by Ironoak (215 files, 3,747 symbols, 41,595 calls in 166.2 ms, 0 errors) · Row depends on Column · 0 cross-layer violations</text>
 <rect x="28" y="68" width="13" height="13" rx="3" fill="#ffedd5" stroke="#ea580c" stroke-width="1.6"/>
 <text x="47" y="79" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.2" font-weight="600" fill="#0f172a">Runtime ASM Hot Path</text>
 <rect x="194" y="68" width="13" height="13" rx="3" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.6"/>
@@ -605,8 +605,8 @@
 <rect x="1182" y="870" width="54" height="9" rx="3" fill="#e2e8f0"/>
 <rect x="1182" y="870" width="13.5" height="9" rx="3" fill="#0f766e"/>
 <text x="1242" y="878.5" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9" fill="#64748b">0.25</text>
-<text x="1060" y="904.5" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.8" fill="#0f172a">5,635</text>
-<text x="1104" y="904.5" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.8" fill="#475569">165</text>
+<text x="1060" y="904.5" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.8" fill="#0f172a">5,830</text>
+<text x="1104" y="904.5" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.8" fill="#475569">167</text>
 <text x="1138" y="904.5" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.8" font-weight="700" fill="#0f766e">1</text>
 <text x="1168" y="904.5" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.8" font-weight="700" fill="#2563eb">3</text>
 <rect x="1182" y="896" width="54" height="9" rx="3" fill="#e2e8f0"/>

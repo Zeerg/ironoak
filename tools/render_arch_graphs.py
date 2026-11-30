@@ -350,7 +350,7 @@ def render_architecture_hotpaths(data: dict) -> None:
     abi = mods["abi"]
     box(44, 270, 246, 78, "ironoak Host (lib.rs)", f"{iol['lines']:,} LOC · {iol['symbols']} syms · {iol['calls']:,} calls", "Parser::parse / reparse + RECYCLED_ARENA", "#ffffff", "#fb923c", "#ea580c", "HOT")
     box(336, 270, 280, 78, "Assembly Runtime Core", f"aarch64.S ({arm['lines']:,}L, {asm['aarch64_labels']} labels)", f"x86_64.S ({x86['lines']:,}L, {asm['x86_64_labels']} labels) · 0 alloc", "#ffffff", "#ea580c", "#ea580c", "ASM")
-    box(662, 270, 214, 78, "Flat Contiguous Arena", "24-byte Node · 16-byte Token", "Zero heap churn · TreeCursor", "#ffffff", "#fb923c", "#ea580c")
+    box(662, 270, 214, 78, "Flat Contiguous Arena", "32-byte Node · 16-byte Token", "Zero heap churn · TreeCursor", "#ffffff", "#fb923c", "#ea580c")
     box(912, 270, 184, 78, "Query & Extensions", "S-expr Query matcher", "cdylib dlopen (18 ext)", "#ffffff", "#cbd5e1", "#475569")
 
     # Path B + ABI Contract row inside middle swimlane

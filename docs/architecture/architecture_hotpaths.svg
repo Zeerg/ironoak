@@ -15,7 +15,7 @@
 </defs>
 <rect x="0.5" y="0.5" width="1139" height="739" rx="12" fill="#ffffff" stroke="#e2e8f0"/>
 <text x="28" y="34" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#0f172a">Ironoak Core Architecture &amp; Execution Hot Paths (Ironoak-Sourced Metrics)</text>
-<text x="28" y="54" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#475569">4 architectural pipelines derived from self-analysis of 214 files (3.76 MB) · 3,733 symbols · 41,363 calls · 1,998 CFGs · 0 parse errors</text>
+<text x="28" y="54" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#475569">4 architectural pipelines derived from self-analysis of 215 files (3.80 MB) · 3,747 symbols · 41,595 calls · 2,012 CFGs · 0 parse errors</text>
 <line x1="28" y1="73" x2="48" y2="73" stroke="#ea580c" stroke-width="3"/>
 <text x="54" y="77" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.8" font-weight="600" fill="#0f172a">Path A: Runtime Zero-Alloc Assembly Parse Hot Path (85–530 MB/s)</text>
 <line x1="430" y1="73" x2="450" y2="73" stroke="#d97706" stroke-width="3"/>
@@ -76,7 +76,7 @@
 <rect x="662" y="270" width="214" height="78" rx="9" fill="#ffffff" stroke="#fb923c" stroke-width="1.6"/>
 <rect x="662" y="270" width="6" height="78" rx="3" fill="#ea580c"/>
 <text x="676" y="292" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">Flat Contiguous Arena</text>
-<text x="676" y="309" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.6" fill="#475569">24-byte Node · 16-byte Token</text>
+<text x="676" y="309" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.6" fill="#475569">32-byte Node · 16-byte Token</text>
 <text x="676" y="324" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.2" fill="#64748b">Zero heap churn · TreeCursor</text>
 <rect x="912" y="270" width="184" height="78" rx="9" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/>
 <rect x="912" y="270" width="6" height="78" rx="3" fill="#475569"/>
@@ -133,14 +133,14 @@
 <rect x="314" y="544" width="240" height="78" rx="9" fill="#ffffff" stroke="#0f766e" stroke-width="1.6"/>
 <rect x="314" y="544" width="6" height="78" rx="3" fill="#0f766e"/>
 <text x="328" y="566" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">CST → IR Extractors</text>
-<text x="328" y="583" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.6" fill="#475569">12 files · 5,635 LOC · 2,934 calls</text>
+<text x="328" y="583" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.6" fill="#475569">12 files · 5,830 LOC · 3,046 calls</text>
 <text x="328" y="598" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.2" fill="#64748b">Symbols, Imports, Calls, Scopes</text>
 <rect x="504" y="552" width="42" height="17" rx="8.5" fill="#0f766e"/>
 <text x="525.0" y="563.8" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9" font-weight="700" fill="#ffffff">23×</text>
 <rect x="600" y="544" width="224" height="78" rx="9" fill="#ffffff" stroke="#0f766e" stroke-width="1.6"/>
 <rect x="600" y="544" width="6" height="78" rx="3" fill="#0f766e"/>
 <text x="614" y="566" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">CFG &amp; Intra Taint</text>
-<text x="614" y="583" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.6" fill="#475569">cfg.rs (350L) · 1,998 CFGs</text>
+<text x="614" y="583" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.6" fill="#475569">cfg.rs (350L) · 2,012 CFGs</text>
 <text x="614" y="598" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.2" fill="#64748b">Def-use · source → sanitizer → sink</text>
 <rect x="772" y="552" width="44" height="17" rx="8.5" fill="#0f766e"/>
 <text x="794.0" y="563.8" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9" font-weight="700" fill="#ffffff">SAST</text>
@@ -166,6 +166,6 @@
 <rect x="380" y="486" width="144" height="15" rx="4" fill="#ffffff"/>
 <text x="452" y="496.5" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.2" font-weight="700" fill="#0f766e">parse_polyglot_map</text>
 <line x1="28" y1="706" x2="1112" y2="706" stroke="#e2e8f0" stroke-width="1"/>
-<text x="28" y="725" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#64748b">100% self-sourced by Ironoak (214 Rust/ASM/C/TOML files analyzed in 155.9 ms) · Regenerate: cargo run --profile ci -p ironoak-ir --example arch_graph &amp;&amp; python3 tools/render_arch_graphs.py</text>
+<text x="28" y="725" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#64748b">100% self-sourced by Ironoak (215 Rust/ASM/C/TOML files analyzed in 166.2 ms) · Regenerate: cargo run --profile ci -p ironoak-ir --example arch_graph &amp;&amp; python3 tools/render_arch_graphs.py</text>
 <text x="1112" y="725" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.5" fill="#64748b">ironoak self-hosted IR · docs/architecture</text>
 </svg>

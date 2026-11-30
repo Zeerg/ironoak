@@ -1,19 +1,19 @@
 # `ironoak-ir`
 
-Zero-dependency **Unified Polyglot Semantic IR**, intra-procedural **CFG / Taint Engine**, and declarative **Query & Rule DSL** built on top of Ironoak's 18-language assembly CST engine.
+Zero-dependency **Unified Polyglot Semantic IR**, intra-procedural **CFG / Taint Engine**, and declarative **Query & Rule DSL** built on top of Ironoak's 23-language assembly CST engine.
 
 `ironoak-ir` is the shared semantic layer designed for downstream repositories under [`ironoak-sec`](https://github.com/ironoak-sec) — including code-graph indexers (`ironoak-index`) and polyglot SAST scanners (`ironoak-sast`).
 
 ## Architecture
 
 ```
-ironoak (assembly CST engine, 18 languages)
+ironoak (assembly CST engine, 23 built-in language modes)
    │
    ▼
 ironoak-ir (crates/ir — zero third-party deps)
    ├── model.rs     — FileIr, WorkspaceIr, Scope, Symbol, Import, CallSite, Binding, StringLiteral, Span
    ├── cfg.rs       — per-function BasicBlock CFG + worklist intra-procedural taint analyzer
-   ├── extract/     — CST → IR lowerers for all 18 Ironoak languages (iterative/stack-safe)
+   ├── extract/     — CST → IR lowerers for all 23 Ironoak languages (iterative/stack-safe)
    ├── dsl.rs       — declarative Query & Rule DSL (.ioq) lexer, parser, evaluator, table & JSON output
    └── main.rs      — `ironoak-ir` CLI (`stats`, `query`, `defs`, `callers`, `outline`)
 ```
@@ -67,4 +67,15 @@ cargo run --profile ci -p ironoak-ir --bin ironoak-ir -- callers ironoak_parse_w
 # Run a DSL query (table or --json)
 cargo run --profile ci -p ironoak-ir --bin ironoak-ir -- query \
   'match symbol where lang == "asm" and has_modifier(exported) select name' . --json
+
+# Regenerate Ironoak's self-hosted DSM & hot-path architecture graphs
+cargo run --profile ci -p ironoak-ir --example arch_graph
+python3 tools/render_arch_graphs.py
+```
+
+## Tests
+
+```sh
+# Unit tests, self-hosted dogfooding, and 23-language IR / CFG / taint / .ioq matrix
+cargo test -p ironoak-ir --profile ci
 ```

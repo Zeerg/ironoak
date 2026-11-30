@@ -11,6 +11,9 @@ uint32_t ironoak_parse(Context *context);
 uint32_t ironoak_parse_modes(Context *context);
 uint32_t ironoak_parse_context(Context *context, NameState *names);
 uint32_t ironoak_parse_ambiguous(Context *context, NameState *names, AmbiguityState *state);
+uint32_t ironoak_parse_with_resume(Context *context, NameState *names,
+                                   AmbiguityState *state, uint32_t mode_kind,
+                                   ResumeControl *resume);
 uint32_t ironoak_invalidate(Context *context, const Edit *edit);
 uint32_t ironoak_node_child(const Node *nodes, uint32_t node_count,
                           uint32_t node, uint32_t index);
@@ -313,6 +316,12 @@ ABI5 uses a 184-byte `PrefixGrammar` (prefixing `AmbiguityGrammar` with
 `common.abi_version = 5`) and adds `prefix_alternatives` at offset 176: a
 `terminal_count`-entry array of 8-byte `PrefixAlternative { symbol, prefix_bytes }`
 records allowing one-step prefix fallback when the raw terminal has action `0`.
+
+Incremental prefix-snapshot resume uses `ironoak_parse_with_resume` with a
+caller-owned 64-byte `ResumeControl` pointing to an array of 640-byte
+`PrefixSnapshot` checkpoints (capturing parser stack depth, node/token counts,
+indentation layout state, and mode frame 0) so reparses restore the nearest safe
+checkpoint before the edit and only re-lex/re-parse the modified suffix.
 
 ## Python Structural Indexer
 

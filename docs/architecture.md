@@ -1,6 +1,6 @@
 # Ironoak Core Architecture, DSM & Hot-Path Graphs
 
-> **100% self-hosted architectural analysis:** Every matrix cell, module metric, assembly control-flow edge, and crate dependency in this document was extracted by **Ironoak itself** (`ironoak` + `ironoak-ir`) parsing its own Rust, AArch64/x86_64 Assembly (`.S`), C (`include/ironoak.h`), and TOML (`Cargo.toml`) codebase — **214 files (3.76 MB), 3,733 symbols, 41,363 calls, and 1,998 CFGs in 155.9 ms with 0 parse errors**.
+> **100% self-hosted architectural analysis:** Every matrix cell, module metric, assembly control-flow edge, and crate dependency in this document was extracted by **Ironoak itself** (`ironoak` + `ironoak-ir`) parsing its own Rust, AArch64/x86_64 Assembly (`.S`), C (`include/ironoak.h`), and TOML (`Cargo.toml`) codebase — **215 files (3.80 MB), 3,747 symbols, 41,595 calls, and 2,012 CFGs in 166.2 ms with 0 parse errors**.
 
 Raw machine-readable graph data lives in [`docs/architecture/graph_data.json`](architecture/graph_data.json) and can be regenerated at any time with:
 
@@ -55,7 +55,7 @@ Instability is Robert C. Martin's metric $I = C_e / (C_a + C_e)$ where $C_a$ is 
 | 22 | L4 Host | `ironoak/main.rs (CLI)` | 308 | 6 | 142 | 0 | 3 | `1.00` | `tool` |
 | 23 | L5 Semantic IR | `ir/model.rs` | 487 | 68 | 95 | **4** | 0 | `0.00` | `ir_hot` |
 | 24 | L5 Semantic IR | `ir/cfg.rs (CFG+Taint)` | 350 | 14 | 108 | 3 | 1 | `0.25` | `ir_hot` |
-| 25 | L5 Semantic IR | `ir/extract/* (23 langs)` | 5,635 | 165 | 2,934 | 1 | 3 | `0.75` | `ir_hot` |
+| 25 | L5 Semantic IR | `ir/extract/* (23 langs)` | 5,830 | 167 | 3,046 | 1 | 3 | `0.75` | `ir_hot` |
 | 26 | L5 Semantic IR | `ir/dsl.rs (.ioq DSL)` | 1,546 | 70 | 719 | 2 | 2 | `0.50` | `ir_hot` |
 | 27 | L5 Semantic IR | `ir/lib.rs` | 440 | 16 | 119 | 1 | 6 | `0.86` | `ir_hot` |
 | 28 | L5 Semantic IR | `ir/main.rs (CLI)` | 228 | 3 | 100 | 0 | 2 | `1.00` | `tool` |
@@ -69,7 +69,7 @@ Instability is Robert C. Martin's metric $I = C_e / (C_a + C_e)$ where $C_a$ is 
 Ironoak separates **cold ahead-of-time compilation** from **zero-allocation runtime execution** across four distinct pipelines:
 
 1. **Path A — Runtime Zero-Alloc Assembly Parse Hot Path (`85–530 MB/s`):**
-   `Parser::parse` borrows a thread-local `RECYCLED_ARENA` (zero per-file heap allocation), validates limits, and crosses a single C-ABI call (`ironoak_parse*`) into `aarch64.S` or `x86_64.S`. The assembly core writes flat 24-byte `Node` and 16-byte `Token` records directly into caller-owned contiguous arrays and returns to `Tree` / `TreeCursor` / `Query`.
+   `Parser::parse` borrows a thread-local `RECYCLED_ARENA` (zero per-file heap allocation), validates limits, and crosses a single C-ABI call (`ironoak_parse*`) into `aarch64.S` or `x86_64.S`. The assembly core writes flat 32-byte `Node` and 16-byte `Token` records directly into caller-owned contiguous arrays and returns to `Tree` / `TreeCursor` / `Query`.
 2. **Path B — ABI v5 Incremental Prefix-Resume Hot Path:**
    `Parser::reparse` invokes NEON/SSE2 `ironoak_invalidate` to compute the safe unchanged token prefix, restores the nearest 640-byte `PrefixSnapshot` (including stack, Python/YAML layout state, and mode frame 0), and parses only the edited suffix.
 3. **Path C — Multi-Core Polyglot Indexing & Semantic IR Hot Path:**
@@ -89,7 +89,7 @@ Extracted directly by Ironoak's own `asm` parser (`Language::asm()`) over `crate
 | :--- | :--- | ---: | ---: | :--- |
 | **ABI v1–v5 Entrypoints** | `hot` | 6 | 6 | Public C-ABI entrypoints (+ 2 in `python_index*.S` = **8/8 verified identical**) |
 | **Byte-DFA Lexer & Mode Stack** | `hot_loop` | 88 | 89 | Flat 256-byte transition DFA, SIMD/word fast-paths, ABI v2 mode & capture frames |
-| **Canonical LR(1) Core & FastTables** | `hot_loop` | 43 | 50 | Action/Goto dispatch, `FastTables` combined shift/reduce, 24-byte `Node` arena push |
+| **Canonical LR(1) Core & FastTables** | `hot_loop` | 43 | 50 | Action/Goto dispatch, `FastTables` combined shift/reduce, 32-byte `Node` arena push |
 | **Python/YAML Indentation Layout** | `hot` | 33 | 33 | SIMD newline scan + `INDENT` / `DEDENT` emission (snapshotted in ABI v5) |
 | **NEON/SSE2 Invalidate & Prefix Resume** | `hot` | 20 | 21 | Vectorized token-offset invalidation + 640-byte `PrefixSnapshot` save/restore |
 | **Table Validation & Init** | `cold` | 65 | 71 | Upfront ABI version, pointer, capacity, and `FastTables` header validation |
@@ -115,9 +115,9 @@ Generated directly by Ironoak's own TOML parser (`Language::toml()`) reading all
 
 ```mermaid
 flowchart LR
-    SRC["Ironoak Workspace\n214 files · 3.76 MB\n(Rust + ASM + C + TOML)"]
-    IO["ironoak + ironoak-ir\nparse_polyglot_map()\n155.9 ms · 0 errors"]
-    JSON["docs/architecture/graph_data.json\n3,733 symbols · 41,363 calls · 1,998 CFGs"]
+    SRC["Ironoak Workspace\n215 files · 3.80 MB\n(Rust + ASM + C + TOML)"]
+    IO["ironoak + ironoak-ir\nparse_polyglot_map()\n166.2 ms · 0 errors"]
+    JSON["docs/architecture/graph_data.json\n3,747 symbols · 41,595 calls · 2,012 CFGs"]
     PY["tools/render_arch_graphs.py\n(zero-dep Python stdlib)"]
     SVG["4 SVG Graphs\ndsm_modules · architecture_hotpaths\nasm_hotpath · dsm_crates"]
 

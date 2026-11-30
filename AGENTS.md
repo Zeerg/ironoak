@@ -82,17 +82,18 @@ Violating any of these will break CI or core design guarantees:
 | Path | Purpose |
 | :--- | :--- |
 | `crates/abi` | `#![no_std]` C-layout ABI descriptors, status codes, flags, and records |
-| `crates/grammar` | Byte-regex NFA/DFA + canonical LR(1) compiler and `IRONOAK1`/`IRONOAK2` serializer |
+| `crates/grammar` | 9-module acyclic byte-regex NFA/DFA + canonical LR(1) + `FastTables` compiler and `IRONOAK1`/`IRONOAK2` serializer |
 | `crates/ironoak/asm/` | Hand-written AArch64 & x86_64 assembly runtimes (`aarch64.S`, `x86_64.S`, `python_index*.S`) |
 | `crates/ironoak/src/` | Safe Rust host, arena/lifecycle management, `Tree`/`Query`/`TreeCursor`, extension loader, CLI |
-| `crates/ironoak/tests/` | Runtime, incremental resume, layout, ambiguity, recovery, CLI, and language parity suites |
-| `crates/ir` | Zero-dependency polyglot Semantic IR, per-function CFG + intra-procedural taint engine, 23-language CST→IR extractors, declarative `.ioq` Query & Rule DSL, and `ironoak-ir` CLI |
+| `crates/ironoak/tests/` | Runtime, incremental resume, layout, ambiguity, recovery, CLI, and 23-language coverage/parity suites |
+| `crates/ir` | Zero-dependency polyglot Semantic IR, per-function CFG + intra-procedural taint engine, 23-language CST→IR extractors, declarative `.ioq` Query & Rule DSL, `ironoak-ir` CLI, and self-hosted `arch_graph` exporter |
 | `grammars/<lang>/` | 21 grammar crates (`asm`, `bash`, `c`, `cpp`, `csharp`, `dockerfile`, `go`, `hcl`, `html`, `java`, `json`, `kotlin`, `php`, `python`, `ruby`, `rust`, `sql`, `swift`, `toml`, `typescript`, `yaml`) + per-grammar `README.md` and corpora |
-| `grammars/<lang>/extension/` | `cdylib` loadable extension crates (`ironoak-*-extension`) |
+| `grammars/<lang>/extension/` | 18 `cdylib` loadable extension crates (`ironoak-*-extension`) |
 | `include/ironoak.h` | C header matching `crates/abi` |
 | `docs/abi.md` | Detailed assembly ABI specification and caller obligations |
+| `docs/architecture.md` | Self-hosted DSM matrices, execution hot-path graphs, assembly CFG, and Martin stability metrics |
 | `dataset/` | Pinned golden dataset (30,160 files across 24 upstream repos) + frozen coverage baselines |
-| `tools/` | Dataset verifier (`dataset.py`), Tree-sitter corpus fetcher/extractor (`parity/corpus.py`), parity report validator (`parity_report.py`) |
+| `tools/` | Dataset verifier (`dataset.py`), architecture graph SVG renderer (`render_arch_graphs.py`), Tree-sitter corpus fetcher/extractor (`parity/corpus.py`), parity report validator (`parity_report.py`) |
 | `tools/benchmark/` | Isolated Cargo workspace for Tree-sitter speed and parity benchmarks (`parity` binary) |
 
 ---
@@ -111,11 +112,20 @@ cargo run -p ironoak-bash --example generate_corpus -- --check
 # Full workspace tests (fast optimized profile)
 cargo test --workspace --profile ci
 
-# Build CLI, incremental example, and dynamic extensions
+# Build CLIs, incremental example, and all 18 dynamic extensions
 cargo build --profile ci -p ironoak --bin ironoak --example incremental
-cargo build --profile ci -p ironoak-json-extension -p ironoak-bash-extension \
-  -p ironoak-python-extension -p ironoak-rust-extension -p ironoak-go-extension \
-  -p ironoak-toml-extension -p ironoak-c-extension
+cargo build --profile ci -p ironoak-ir --bin ironoak-ir
+cargo build --profile ci \
+  -p ironoak-asm-extension -p ironoak-bash-extension -p ironoak-c-extension \
+  -p ironoak-dockerfile-extension -p ironoak-go-extension -p ironoak-hcl-extension \
+  -p ironoak-html-extension -p ironoak-json-extension -p ironoak-kotlin-extension \
+  -p ironoak-php-extension -p ironoak-python-extension -p ironoak-ruby-extension \
+  -p ironoak-rust-extension -p ironoak-sql-extension -p ironoak-swift-extension \
+  -p ironoak-toml-extension -p ironoak-typescript-extension -p ironoak-yaml-extension
+
+# Regenerate self-hosted architecture DSM & hot-path graphs
+cargo run --profile ci -p ironoak-ir --example arch_graph
+python3 tools/render_arch_graphs.py
 
 # Pinned dataset & Tree-sitter parity verification
 python3 -m unittest discover -s tools -p 'test_*.py' -v
@@ -127,7 +137,7 @@ cargo test --manifest-path tools/benchmark/Cargo.toml --profile ci --bin parity
 ```
 
 ### CI/CD Notes (`.github/workflows/ci.yml` & `release.yml`)
-- CI runs 8 parallel jobs: `fmt & clippy`, `test` across 5 OS/CPU pairs (`macOS arm64`, `macOS x86_64 (Rosetta)`, `Linux x86_64`, `Linux arm64`, `Windows x86_64`), and `corpus & parity` on `ubuntu-24.04` + `ubuntu-24.04-arm`.
+- CI runs 8 parallel jobs: `fmt & clippy`, `test` across 5 OS/CPU pairs (`macOS arm64`, `macOS x86_64 (Rosetta)`, `Linux x86_64`, `Linux arm64`, `Windows x86_64` covering all 21 grammar crates, `ironoak-ir`, and pure-Rust test suites), and `corpus & parity` on `ubuntu-24.04` + `ubuntu-24.04-arm`. Every `test` job builds and smoke-tests all 18 `cdylib` extensions and `ironoak-ir`.
 - `paths-ignore` skips CI on markdown/docs-only commits (`**/*.md`, `docs/**`).
 - `corpus & parity` overrides nested vendored `.gitattributes` via `.git/info/attributes` (`dataset/** -text`) so SHA-256 dataset locks remain exact across OSes.
 
@@ -138,15 +148,14 @@ cargo test --manifest-path tools/benchmark/Cargo.toml --profile ci --bin parity
 When building the **Code Graph Indexer** and **SAST Engine** on top of Ironoak, keep the assembly runtime lean and push semantics into layered Rust crates:
 
 ```
-ironoak (assembly CST engine, 16 languages, zero-alloc arenas)
+ironoak (assembly CST engine, 23 language modes, zero-alloc arenas)
    │
    ▼
-Unified Semantic IR (language extractors → uniform Symbols, Imports, Calls, Scopes, Statements)
+ironoak-ir (Unified Semantic IR, 23 extractors, per-function CFG, intra taint, .ioq DSL)
    ├──► Code Graph Indexer (parallel repo walker, file-hash incremental index,
    │        def/ref/caller/callee/impact queries for AI agents)
-   └──► Polyglot SAST Engine (per-function CFG, def-use, constant prop,
-            inter-procedural taint source→sanitizer→sink, embedded SQL/Bash/HTML
-            sink parsing, declarative rule matcher, SARIF output)
+   └──► Polyglot SAST Engine (def-use, constant prop, inter-procedural taint
+            source→sanitizer→sink, embedded SQL/Bash/HTML sink parsing, SARIF output)
 ```
 
 Design principles for these layers:

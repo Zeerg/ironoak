@@ -29,9 +29,9 @@ Ironoak compiles byte-regex lexers and deterministic canonical LR(1) grammars in
 
 Ironoak is built in three layers:
 
-1. **Assembly Parsing Core *(built)*** — Hand-written AArch64 + x86_64 runtime, 23 precompiled languages, ABI v1–v5 (lexer modes, lexical scope bindings, bounded disambiguation, incremental prefix resume), structural `Query` API, host-adaptive `ParallelParser`, and dynamic `.dylib`/`.so`/`.dll` grammar extensions.
-2. **Agent Code-Graph Indexer *(next)*** — Parallel, file-level incremental repo indexer lowering Ironoak CSTs into a unified symbol, import, reference, and call graph so AI coding agents can query definitions, callers, callees, and diff impact in milliseconds instead of grepping raw files.
-3. **Polyglot SAST Foundation *(planned)*** — Control-flow graphs, def-use chains, constant propagation, inter-procedural taint tracking (`source → sanitizer → sink`), polyglot SQL/Bash/HTML sink inspection, declarative rules, and SARIF reporting.
+1. **Assembly Parsing Core *(built)*** — Hand-written AArch64 + x86_64 runtime, 23 precompiled languages, ABI v1–v5 (lexer modes, lexical scope bindings, bounded disambiguation, incremental prefix resume), structural `Query` API, host-adaptive `ParallelParser`, and 18 loadable `.dylib`/`.so`/`.dll` grammar extensions.
+2. **Unified Semantic IR & Intra-Procedural Taint (`crates/ir`) *(built)*** — Zero-dependency polyglot Semantic IR (`WorkspaceIr` / `FileIr`), iterative CST→IR lowerers across all 23 languages, per-function CFGs, worklist intra-procedural taint analysis (`source → sanitizer → sink`), declarative `.ioq` Query & Rule DSL, and the `ironoak-ir` CLI.
+3. **Cross-File Code-Graph Indexer & Inter-Procedural SAST *(next)*** — File-hash incremental repo indexing, cross-file definition/caller/impact resolution for AI coding agents, inter-procedural taint tracking, secondary parsing of embedded SQL/Bash/HTML sinks, and SARIF reporting.
 
 ## Supported Languages
 
@@ -150,7 +150,15 @@ Source UTF-8 bytes
 │  Safe Rust Host (crates/ironoak)                         │
 │  • Embedded IRONOAK2 Precompiled Tables (23 modes)       │
 │  • Tree / NodeRef / TreeCursor / Query / ParallelParser  │
-│  • Dynamic Extension Loader & PythonIndexer              │
+│  • Dynamic Extension Loader (18 cdylibs) & PythonIndexer │
+└──────────────────────────────────────────────────────────┘
+       │
+       ▼
+┌──────────────────────────────────────────────────────────┐
+│  Polyglot Semantic IR & SAST Core (crates/ir)            │
+│  • 23-Language CST → IR Extractors (Symbols/Calls/Scopes)│
+│  • Per-Function CFG + Intra-Procedural Taint Engine      │
+│  • Declarative .ioq Query & Rule DSL + ironoak-ir CLI    │
 └──────────────────────────────────────────────────────────┘
 ```
 
@@ -175,6 +183,8 @@ See [docs/architecture.md](docs/architecture.md) for self-hosted DSM (Dependency
 - [AGENTS.md](AGENTS.md) — Engineering specification, architecture invariants, and contributor/agent guide
 - [docs/architecture.md](docs/architecture.md) — Self-hosted DSM architecture matrices, execution hot-path graphs, and assembly control-flow diagrams
 - [docs/abi.md](docs/abi.md) — Assembly ABI specification and caller obligations
+- [crates/ir/README.md](crates/ir/README.md) — Unified 23-language Semantic IR, CFG/taint engine, and `.ioq` Query & Rule DSL
+- [ironoak-bench](https://github.com/ironoak-sec/ironoak-bench) — Reproducible 23-language speed benchmarks, adversarial audit, and 35,344-file Tree-sitter parity suite
 - [dataset/README.md](dataset/README.md) & [dataset/RESULTS.md](dataset/RESULTS.md) — Golden dataset index and verified coverage results
 - [tools/GRAMMAR_COVERAGE.md](tools/GRAMMAR_COVERAGE.md) & [tools/parity/README.md](tools/parity/README.md) — Grammar coverage suites and Tree-sitter parity methodology
 - [tools/CORE_BENCHMARK.md](tools/CORE_BENCHMARK.md) & [tools/FRAMEWORK_BENCHMARK.md](tools/FRAMEWORK_BENCHMARK.md) — Runtime and framework benchmark methodology

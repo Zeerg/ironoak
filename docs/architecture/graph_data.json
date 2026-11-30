@@ -1,14 +1,14 @@
 {
   "generated_by": "ironoak-ir (self-hosted Ironoak Rust + ASM + C + TOML parsers)",
   "workspace_summary": {
-    "files": 214,
-    "bytes": 3764793,
-    "symbols": 3733,
-    "imports": 376,
-    "calls": 41363,
-    "cfgs": 1998,
+    "files": 215,
+    "bytes": 3799717,
+    "symbols": 3747,
+    "imports": 377,
+    "calls": 41595,
+    "cfgs": 2012,
     "parse_errors": 0,
-    "parse_ms": 155.88,
+    "parse_ms": 166.25,
     "crates_total": 43,
     "external_dependencies": 2,
     "cross_layer_violations": 0,
@@ -17,7 +17,7 @@
   "languages": {
     "asm": {"files": 5, "bytes": 259912, "symbols": 929, "imports": 1, "calls": 840},
     "c": {"files": 3, "bytes": 7507, "symbols": 10, "imports": 5, "calls": 1},
-    "rust": {"files": 160, "bytes": 3477867, "symbols": 2665, "imports": 370, "calls": 40522},
+    "rust": {"files": 161, "bytes": 3512791, "symbols": 2679, "imports": 371, "calls": 40754},
     "toml": {"files": 46, "bytes": 19507, "symbols": 129, "imports": 0, "calls": 0}
   },
   "modules": [
@@ -45,7 +45,7 @@
     {"index": 21, "id": "io_cli", "label": "ironoak/main.rs (CLI)", "layer": 4, "layer_name": "L4 Host", "kind": "rust", "hot_role": "tool", "files": 1, "lines": 308, "bytes": 11313, "symbols": 6, "pub_symbols": 0, "functions": 5, "imports": 2, "calls": 142, "cfgs": 5, "fan_in": 0, "fan_out": 3, "instability": 1.000},
     {"index": 22, "id": "ir_model", "label": "ir/model.rs", "layer": 5, "layer_name": "L5 Semantic IR", "kind": "rust", "hot_role": "ir_hot", "files": 1, "lines": 487, "bytes": 13626, "symbols": 68, "pub_symbols": 55, "functions": 23, "imports": 2, "calls": 95, "cfgs": 23, "fan_in": 4, "fan_out": 0, "instability": 0.000},
     {"index": 23, "id": "ir_cfg", "label": "ir/cfg.rs (CFG+Taint)", "layer": 5, "layer_name": "L5 Semantic IR", "kind": "rust", "hot_role": "ir_hot", "files": 1, "lines": 350, "bytes": 13716, "symbols": 14, "pub_symbols": 13, "functions": 5, "imports": 2, "calls": 108, "cfgs": 5, "fan_in": 3, "fan_out": 1, "instability": 0.250},
-    {"index": 24, "id": "ir_extract", "label": "ir/extract/* (23 langs)", "layer": 5, "layer_name": "L5 Semantic IR", "kind": "rust", "hot_role": "ir_hot", "files": 12, "lines": 5635, "bytes": 186956, "symbols": 165, "pub_symbols": 1, "functions": 151, "imports": 37, "calls": 2934, "cfgs": 151, "fan_in": 1, "fan_out": 3, "instability": 0.750},
+    {"index": 24, "id": "ir_extract", "label": "ir/extract/* (23 langs)", "layer": 5, "layer_name": "L5 Semantic IR", "kind": "rust", "hot_role": "ir_hot", "files": 12, "lines": 5830, "bytes": 194372, "symbols": 167, "pub_symbols": 1, "functions": 153, "imports": 37, "calls": 3046, "cfgs": 153, "fan_in": 1, "fan_out": 3, "instability": 0.750},
     {"index": 25, "id": "ir_dsl", "label": "ir/dsl.rs (.ioq DSL)", "layer": 5, "layer_name": "L5 Semantic IR", "kind": "rust", "hot_role": "ir_hot", "files": 1, "lines": 1546, "bytes": 50144, "symbols": 70, "pub_symbols": 19, "functions": 45, "imports": 3, "calls": 719, "cfgs": 45, "fan_in": 2, "fan_out": 2, "instability": 0.500},
     {"index": 26, "id": "ir_lib", "label": "ir/lib.rs", "layer": 5, "layer_name": "L5 Semantic IR", "kind": "rust", "hot_role": "ir_hot", "files": 1, "lines": 440, "bytes": 14111, "symbols": 16, "pub_symbols": 8, "functions": 8, "imports": 8, "calls": 119, "cfgs": 8, "fan_in": 1, "fan_out": 6, "instability": 0.857},
     {"index": 27, "id": "ir_cli", "label": "ir/main.rs (CLI)", "layer": 5, "layer_name": "L5 Semantic IR", "kind": "rust", "hot_role": "tool", "files": 1, "lines": 228, "bytes": 7922, "symbols": 3, "pub_symbols": 0, "functions": 3, "imports": 6, "calls": 100, "cfgs": 3, "fan_in": 0, "fan_out": 2, "instability": 1.000}
