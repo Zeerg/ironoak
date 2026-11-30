@@ -529,7 +529,7 @@ fn captured_delimiters_match_lines_and_replay_after_edits() {
         let mut actions = original_actions.to_vec();
         let action = &mut actions[capture.id() as usize * token_count + delimiter_id];
         match case {
-            0 => action.target |= 1 << 28,
+            0 => action.target |= 1 << 29,
             1 => action.target = (action.target & !255) | descriptor.mode_count,
             2 => action.target = (action.target & !0xffff00) | (token_count as u32) << 8,
             3 => action.target &= !0xffff00,

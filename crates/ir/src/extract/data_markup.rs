@@ -635,3 +635,138 @@ pub(crate) fn extract_yaml<'t, 'g>(ctx: &mut ExtractCtx<'t, 'g>, root: NodeRef<'
 
     pop_yaml_sections(ctx, &mut sections, 0);
 }
+
+// ============================================================================
+// Dockerfile / BuildKit (iterative)
+// ============================================================================
+
+pub(crate) fn extract_dockerfile<'t, 'g>(ctx: &mut ExtractCtx<'t, 'g>, root: NodeRef<'t, 'g>) {
+    let mut stack = vec![root];
+    while let Some(node) = stack.pop() {
+        match node.kind() {
+            "double_quoted_string"
+            | "single_quoted_string"
+            | "json_string"
+            | "kv_val_dquote"
+            | "kv_val_squote" => {
+                ctx.emit_string(node);
+                continue;
+            }
+            "from_instruction" => {
+                let mut image_parts = Vec::new();
+                let mut stage: Option<(String, NodeRef<'t, 'g>)> = None;
+                let mut walk = vec![node];
+                while let Some(cur) = walk.pop() {
+                    match cur.kind() {
+                        "stage_name" => {
+                            stage = Some((ctx.text(cur).trim().to_string(), cur));
+                            continue;
+                        }
+                        "_from_image" => {
+                            image_parts.push(ctx.text(cur).trim().to_string());
+                            continue;
+                        }
+                        _ => {}
+                    }
+                    let mut kids: Vec<_> = cur.children().collect();
+                    kids.reverse();
+                    walk.extend(kids);
+                }
+                if let Some(image) = image_parts.first() {
+                    ctx.emit_import(
+                        ImportKind::Include,
+                        image.clone(),
+                        Vec::new(),
+                        ctx.span(node),
+                    );
+                }
+                if let Some((stage_name, stage_node)) = stage {
+                    ctx.emit_symbol(
+                        SymbolKind::Block,
+                        stage_name,
+                        Visibility::Public,
+                        SymbolModifiers::NONE,
+                        ctx.span(node),
+                        ctx.span(stage_node),
+                        Vec::new(),
+                        None,
+                        vec!["stage".into()],
+                    );
+                }
+                continue;
+            }
+            "run_instruction"
+            | "cmd_instruction"
+            | "entrypoint_instruction"
+            | "copy_instruction"
+            | "add_instruction"
+            | "healthcheck_instruction" => {
+                let callee = match node.kind() {
+                    "run_instruction" => "RUN",
+                    "cmd_instruction" => "CMD",
+                    "entrypoint_instruction" => "ENTRYPOINT",
+                    "copy_instruction" => "COPY",
+                    "add_instruction" => "ADD",
+                    _ => "HEALTHCHECK",
+                };
+                let full_text = ctx.text(node).trim();
+                let arg_text = full_text
+                    .split_once(char::is_whitespace)
+                    .map(|(_, rest)| rest.trim())
+                    .unwrap_or("");
+                let arg = ArgExpr {
+                    text: arg_text.to_string(),
+                    span: ctx.span(node),
+                    is_literal: !arg_text.contains('$'),
+                    literal_value: (!arg_text.contains('$')).then(|| arg_text.to_string()),
+                    identifiers: collect_identifiers(ctx, node),
+                };
+                ctx.emit_call(callee.into(), vec![arg], ctx.span(node), false);
+            }
+            "pair" => {
+                let kids: Vec<_> = node.children().collect();
+                if let Some(&key_node) = kids.first() {
+                    let k = unquote_yaml_scalar(ctx.text(key_node));
+                    let v_text = kids
+                        .get(2)
+                        .map(|n| ctx.text(*n).trim().to_string())
+                        .unwrap_or_default();
+                    ctx.emit_binding(
+                        k,
+                        BindingKind::Const,
+                        v_text.clone(),
+                        Vec::new(),
+                        (!v_text.is_empty()).then(|| unquote_yaml_scalar(&v_text)),
+                        None,
+                        ctx.span(node),
+                    );
+                }
+            }
+            "user_instruction" | "workdir_instruction" | "expose_instruction" => {
+                let name = match node.kind() {
+                    "user_instruction" => "USER",
+                    "workdir_instruction" => "WORKDIR",
+                    _ => "EXPOSE",
+                };
+                let full_text = ctx.text(node).trim();
+                let val = full_text
+                    .split_once(char::is_whitespace)
+                    .map(|(_, rest)| rest.trim())
+                    .unwrap_or("");
+                ctx.emit_binding(
+                    name.into(),
+                    BindingKind::Const,
+                    val.to_string(),
+                    Vec::new(),
+                    Some(val.to_string()),
+                    None,
+                    ctx.span(node),
+                );
+            }
+            _ => {}
+        }
+        let mut kids: Vec<_> = node.children().collect();
+        kids.reverse();
+        stack.extend(kids);
+    }
+}

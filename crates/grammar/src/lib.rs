@@ -643,7 +643,8 @@ impl GrammarBuilder {
                     & !(ironoak_abi::CAPTURE_TRIM_PAIR
                         | ironoak_abi::CAPTURE_STRIP_TABS
                         | ironoak_abi::CAPTURE_IDENTIFIER_BOUNDARY
-                        | ironoak_abi::CAPTURE_VALIDATE_INDENT)
+                        | ironoak_abi::CAPTURE_VALIDATE_INDENT
+                        | ironoak_abi::CAPTURE_STRIP_WHITESPACE)
                     != 0
             {
                 return Err(invalid("invalid delimiter capture configuration".into()));
@@ -678,7 +679,7 @@ impl GrammarBuilder {
                         || (action.target >> 16) >= self.modes.len() as u32))
                 || (operation == ironoak_abi::MODE_BEGIN && action.target > self.modes.len() as u32)
                 || (operation == ironoak_abi::MODE_CAPTURE
-                    && ((action.target & 0xf000_0000) != 0
+                    && ((action.target & 0xe000_0000) != 0
                         || (action.target & 0xff) >= self.modes.len() as u32
                         || ((action.target >> 8) & 0xffff) < 2
                         || ((action.target >> 8) & 0xffff) as usize >= terminal_count
@@ -1709,7 +1710,7 @@ impl OwnedGrammar {
                             || (action.target >> 16) >= mode_count))
                     || (op == ironoak_abi::MODE_BEGIN && action.target > mode_count)
                     || (op == ironoak_abi::MODE_CAPTURE
-                        && ((action.target & 0xf000_0000) != 0
+                        && ((action.target & 0xe000_0000) != 0
                             || (action.target & 0xff) >= mode_count
                             || ((action.target >> 8) & 0xffff) < 2
                             || ((action.target >> 8) & 0xffff) >= terminal_count

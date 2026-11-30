@@ -1,0 +1,16 @@
+[package]
+name = "ironoak-kotlin-extension"
+description = "Dynamic Kotlin grammar extension for the Ironoak assembly AST engine"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+ironoak-abi.workspace = true
+ironoak-kotlin = { path = ".." }

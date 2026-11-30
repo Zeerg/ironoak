@@ -1,0 +1,288 @@
+//! Ruby CST -> Unified Semantic IR extractor (iterative, stack-safe).
+
+use ironoak::NodeRef;
+
+use super::{ExtractCtx, collect_identifiers, find_first, unquote_string};
+use crate::model::{
+    ArgExpr, BindingKind, ImportKind, ScopeKind, SymbolKind, SymbolModifiers, Visibility,
+};
+
+fn flatten_body_items<'t, 'g>(node: NodeRef<'t, 'g>) -> Vec<NodeRef<'t, 'g>> {
+    let mut items = Vec::new();
+    let mut stack = vec![node];
+    while let Some(cur) = stack.pop() {
+        match cur.kind() {
+            "_body_opt" | "_body_items" | "_body_item" | "program" => {
+                let mut kids: Vec<_> = cur.children().collect();
+                kids.reverse();
+                stack.extend(kids);
+            }
+            _ => items.push(cur),
+        }
+    }
+    items
+}
+
+pub(crate) fn extract<'t, 'g>(ctx: &mut ExtractCtx<'t, 'g>, root: NodeRef<'t, 'g>) {
+    let items = flatten_body_items(root);
+    extract_items(ctx, &items);
+}
+
+fn extract_items<'t, 'g>(ctx: &mut ExtractCtx<'t, 'g>, items: &[NodeRef<'t, 'g>]) {
+    let mut i = 0;
+    while i < items.len() {
+        let node = items[i];
+        match node.kind() {
+            "module_definition" => {
+                let inner = collect_block_inner(node);
+                let name_info = extract_const_path(ctx, &inner);
+                let (name, name_span, body_start) =
+                    name_info.unwrap_or_else(|| ("<module>".into(), ctx.span(node), 0));
+                let sym_id = ctx.emit_symbol(
+                    SymbolKind::Module,
+                    name.clone(),
+                    Visibility::Public,
+                    SymbolModifiers::NONE,
+                    ctx.span(node),
+                    name_span,
+                    Vec::new(),
+                    None,
+                    Vec::new(),
+                );
+                ctx.push_symbol_context(sym_id, name);
+                ctx.push_scope(ScopeKind::Module, Some(sym_id), ctx.span(node));
+                extract_items(ctx, &inner[body_start..]);
+                ctx.pop_scope();
+                ctx.pop_symbol_context();
+            }
+            "class_definition" => {
+                let inner = collect_block_inner(node);
+                let (name, name_span, body_start) = extract_const_path(ctx, &inner)
+                    .unwrap_or_else(|| ("<singleton>".into(), ctx.span(node), 0));
+                let sym_id = ctx.emit_symbol(
+                    SymbolKind::Class,
+                    name.clone(),
+                    Visibility::Public,
+                    SymbolModifiers::NONE,
+                    ctx.span(node),
+                    name_span,
+                    Vec::new(),
+                    None,
+                    Vec::new(),
+                );
+                ctx.push_symbol_context(sym_id, name);
+                ctx.push_scope(ScopeKind::Type, Some(sym_id), ctx.span(node));
+                extract_items(ctx, &inner[body_start..]);
+                ctx.pop_scope();
+                ctx.pop_symbol_context();
+            }
+            "method_definition" => {
+                let mut name = String::new();
+                let mut name_span = ctx.span(node);
+                let mut modifiers = SymbolModifiers::NONE;
+                let mut params = Vec::new();
+                if let Some(target) = find_first(node, |n| n.kind() == "_def_target") {
+                    let target_text = ctx.text(target).trim();
+                    if target_text.starts_with("self.") || target_text.contains('.') {
+                        modifiers.insert(SymbolModifiers::STATIC);
+                    }
+                    name = target_text
+                        .rsplit_once('.')
+                        .map(|(_, m)| m)
+                        .unwrap_or(target_text)
+                        .to_string();
+                    name_span = ctx.span(target);
+                }
+                if let Some(pnode) = find_first(node, |n| n.kind() == "method_parameters") {
+                    let pitems = flatten_body_items(pnode);
+                    for p in pitems {
+                        if p.kind() == "identifier" {
+                            let t = ctx.text(p).trim().to_string();
+                            if !params.contains(&t) {
+                                params.push(t);
+                            }
+                        }
+                    }
+                }
+                let sym_kind = if ctx.current_symbol().is_some() {
+                    SymbolKind::Method
+                } else {
+                    SymbolKind::Function
+                };
+                let sym_id = ctx.emit_symbol(
+                    sym_kind,
+                    name.clone(),
+                    Visibility::Public,
+                    modifiers,
+                    ctx.span(node),
+                    name_span,
+                    params,
+                    None,
+                    Vec::new(),
+                );
+                ctx.push_symbol_context(sym_id, name);
+                ctx.push_scope(ScopeKind::Function, Some(sym_id), ctx.span(node));
+                if let Some(body) = node.children().find(|c| c.kind() == "_body_opt") {
+                    let inner = flatten_body_items(body);
+                    extract_items(ctx, &inner);
+                }
+                ctx.pop_scope();
+                ctx.pop_symbol_context();
+            }
+            "string" | "heredoc_body" | "subshell" | "percent_string" | "regex" => {
+                ctx.emit_string(node);
+                // Descend into `interpolation` children inside strings/heredocs.
+                let mut walk = vec![node];
+                while let Some(cur) = walk.pop() {
+                    if cur.kind() == "interpolation" {
+                        let inner = collect_block_inner(cur);
+                        extract_items(ctx, &inner);
+                        continue;
+                    }
+                    let mut kids: Vec<_> = cur.children().collect();
+                    kids.reverse();
+                    walk.extend(kids);
+                }
+            }
+            "if_expression" | "unless_expression" | "case_expression" | "while_expression"
+            | "until_expression" | "for_expression" | "begin_expression" | "do_block" | "block"
+            | "parenthesized" | "array" => {
+                let inner = collect_block_inner(node);
+                extract_items(ctx, &inner);
+            }
+            "identifier" => {
+                let text = ctx.text(node).trim();
+                // Ruby imports: `require`, `require_relative`, `include`, `extend`, `prepend`
+                if matches!(
+                    text,
+                    "require" | "require_relative" | "include" | "extend" | "prepend"
+                ) && i + 1 < items.len()
+                {
+                    let next = items[i + 1];
+                    let target = if next.kind() == "parenthesized" {
+                        let arg_text = ctx.text(next).trim();
+                        unquote_string(arg_text.trim_start_matches('(').trim_end_matches(')'))
+                    } else if next.kind() == "string" {
+                        unquote_string(ctx.text(next))
+                    } else if next.kind() == "constant" {
+                        extract_const_path(ctx, &items[i + 1..])
+                            .map(|(p, _, _)| p)
+                            .unwrap_or_else(|| ctx.text(next).trim().to_string())
+                    } else {
+                        String::new()
+                    };
+                    if !target.is_empty() {
+                        let kind = if text.starts_with("require") {
+                            ImportKind::Import
+                        } else {
+                            ImportKind::Include
+                        };
+                        ctx.emit_import(kind, target, Vec::new(), ctx.span(node));
+                    }
+                }
+                // Parenthesized call `foo(...)`
+                if i + 1 < items.len() && items[i + 1].kind() == "parenthesized" {
+                    let arg_node = items[i + 1];
+                    let callee = if i >= 2 && matches!(items[i - 1].kind(), "." | "&.") {
+                        format!("{}.{}", ctx.text(items[i - 2]).trim(), text)
+                    } else {
+                        text.to_string()
+                    };
+                    let arg_text = ctx.text(arg_node).trim();
+                    let inner_text = arg_text
+                        .strip_prefix('(')
+                        .and_then(|s| s.strip_suffix(')'))
+                        .unwrap_or(arg_text)
+                        .trim();
+                    let args = if inner_text.is_empty() {
+                        Vec::new()
+                    } else {
+                        vec![ArgExpr {
+                            text: inner_text.to_string(),
+                            span: ctx.span(arg_node),
+                            is_literal: false,
+                            literal_value: None,
+                            identifiers: collect_identifiers(ctx, arg_node),
+                        }]
+                    };
+                    ctx.emit_call(
+                        callee,
+                        args,
+                        ctx.span(node),
+                        i >= 2 && items[i - 1].kind() == ".",
+                    );
+                }
+                // Assignment `x = expr`
+                if i + 2 < items.len()
+                    && items[i + 1].kind() == "assign_op"
+                    && ctx.text(items[i + 1]).trim() == "="
+                {
+                    let rhs = items[i + 2];
+                    ctx.emit_binding(
+                        text.to_string(),
+                        BindingKind::Assign,
+                        ctx.text(rhs).trim().to_string(),
+                        collect_identifiers(ctx, rhs),
+                        (rhs.kind() == "string").then(|| unquote_string(ctx.text(rhs))),
+                        None,
+                        ctx.span(node),
+                    );
+                }
+            }
+            "dot_identifier" => {
+                let text = ctx.text(node).trim();
+                if i + 1 < items.len() && items[i + 1].kind() == "parenthesized" {
+                    let arg_node = items[i + 1];
+                    let callee = if i >= 2 {
+                        format!("{}.{}", ctx.text(items[i - 2]).trim(), text)
+                    } else {
+                        text.to_string()
+                    };
+                    let args = vec![ArgExpr {
+                        text: ctx.text(arg_node).trim().to_string(),
+                        span: ctx.span(arg_node),
+                        is_literal: false,
+                        literal_value: None,
+                        identifiers: collect_identifiers(ctx, arg_node),
+                    }];
+                    ctx.emit_call(callee, args, ctx.span(node), true);
+                }
+            }
+            _ => {}
+        }
+        i += 1;
+    }
+}
+
+fn collect_block_inner<'t, 'g>(node: NodeRef<'t, 'g>) -> Vec<NodeRef<'t, 'g>> {
+    if let Some(body) = node.children().find(|c| c.kind() == "_body_opt") {
+        flatten_body_items(body)
+    } else {
+        Vec::new()
+    }
+}
+
+fn extract_const_path<'t, 'g>(
+    ctx: &ExtractCtx<'t, 'g>,
+    items: &[NodeRef<'t, 'g>],
+) -> Option<(String, crate::model::Span, usize)> {
+    let mut idx = 0;
+    if idx < items.len() && items[idx].kind() == "::" {
+        idx += 1;
+    }
+    if idx >= items.len() || !matches!(items[idx].kind(), "constant" | "dot_constant") {
+        return None;
+    }
+    let start_span = ctx.span(items[idx]);
+    let mut path = ctx.text(items[idx]).trim().to_string();
+    idx += 1;
+    while idx + 1 < items.len()
+        && items[idx].kind() == "::"
+        && matches!(items[idx + 1].kind(), "constant" | "dot_constant")
+    {
+        path.push_str("::");
+        path.push_str(ctx.text(items[idx + 1]).trim());
+        idx += 2;
+    }
+    Some((path, start_span, idx))
+}

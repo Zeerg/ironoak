@@ -192,6 +192,10 @@ fn precompile_grammars(out: &std::path::Path) {
         ("hcl", ironoak_hcl::tables),
         ("asm", ironoak_asm::tables),
         ("yaml", ironoak_yaml::tables),
+        ("dockerfile", ironoak_dockerfile::tables),
+        ("ruby", ironoak_ruby::tables),
+        ("kotlin", ironoak_kotlin::tables),
+        ("swift", ironoak_swift::tables),
         ("json", ironoak_json::tables),
     ];
 

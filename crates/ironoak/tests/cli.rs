@@ -173,6 +173,26 @@ fn go_c_sql_html_and_toml_language_selection() {
         "name: CI\njobs:\n  build:\n    runs-on: ${{ matrix.os }}\n",
         "runs-on: [ubuntu-latest\n",
     );
+    assert_language_selection(
+        "dockerfile",
+        "FROM rust:1.85 AS builder\nRUN cargo test\n",
+        "CMD [\"echo\", \"unterminated\"\n",
+    );
+    assert_language_selection(
+        "ruby",
+        "class App\n  def run = puts('ok')\nend\n",
+        "class App\n  def run\n",
+    );
+    assert_language_selection(
+        "kotlin",
+        "package demo\nfun main() { println(\"hi\") }\n",
+        "fun main( {\n",
+    );
+    assert_language_selection(
+        "swift",
+        "struct App { func run() { print(\"ok\") } }\n",
+        "func run( {\n",
+    );
 }
 
 #[test]

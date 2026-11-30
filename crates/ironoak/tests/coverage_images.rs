@@ -48,6 +48,22 @@ fn expanded_grammars_keep_complete_trees_after_image_round_trips() {
             "name: CI\njobs:\n  test:\n    runs-on: [ubuntu-24.04]\n    if: ${{ github.ref == 'refs/heads/main' }}\n",
             "runs-on: [ubuntu-24.04\n",
         ),
+        (
+            "dockerfile",
+            "FROM alpine:3.20 AS base\nRUN echo ok\n",
+            "CMD [\"echo\", \"unterminated\"\n",
+        ),
+        ("ruby", "module M\n  def f(x) = x + 1\nend\n", "class M\n"),
+        (
+            "kotlin",
+            "class Foo(val x: Int) { fun get() = \"$x\" }\n",
+            "fun broken( {\n",
+        ),
+        (
+            "swift",
+            "struct Foo { func greet(_ s: String) -> String { \"Hi \\(s)\" } }\n",
+            "func broken( {\n",
+        ),
     ] {
         let builtin = Language::by_name(name).unwrap();
         let image = builtin.to_bytes();

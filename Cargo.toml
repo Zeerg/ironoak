@@ -35,6 +35,14 @@ members = [
     "grammars/asm/extension",
     "grammars/yaml",
     "grammars/yaml/extension",
+    "grammars/dockerfile",
+    "grammars/dockerfile/extension",
+    "grammars/ruby",
+    "grammars/ruby/extension",
+    "grammars/kotlin",
+    "grammars/kotlin/extension",
+    "grammars/swift",
+    "grammars/swift/extension",
 ]
 resolver = "2"
 
@@ -67,6 +75,10 @@ ironoak-toml = { version = "0.1.0", path = "grammars/toml" }
 ironoak-hcl = { version = "0.1.0", path = "grammars/hcl" }
 ironoak-asm = { version = "0.1.0", path = "grammars/asm" }
 ironoak-yaml = { version = "0.1.0", path = "grammars/yaml" }
+ironoak-dockerfile = { version = "0.1.0", path = "grammars/dockerfile" }
+ironoak-ruby = { version = "0.1.0", path = "grammars/ruby" }
+ironoak-kotlin = { version = "0.1.0", path = "grammars/kotlin" }
+ironoak-swift = { version = "0.1.0", path = "grammars/swift" }
 
 [profile.dev.build-override]
 opt-level = 3

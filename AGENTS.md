@@ -4,7 +4,7 @@ This document is the authoritative guide for AI coding agents and contributors w
 
 ## 1. What Ironoak Is
 
-Ironoak is a **zero-dependency, hand-written assembly AST engine** (AArch64 and x86_64) with Rust grammar compilation and host bindings. It ships **19 built-in language modes** across 17 grammar crates, precompiled at build time for millisecond cold boot.
+Ironoak is a **zero-dependency, hand-written assembly AST engine** (AArch64 and x86_64) with Rust grammar compilation and host bindings. It ships **23 built-in language modes** across 21 grammar crates, precompiled at build time for millisecond cold boot.
 
 ### Product Direction
 Ironoak is the parsing foundation for two primary systems:
@@ -49,8 +49,8 @@ Violating any of these will break CI or core design guarantees:
 
 ### Build Pipeline (`crates/ironoak/build.rs`)
 1. Assembles the host/target `.S` files via `clang` / `clang-cl` and archives them into `libironoak_runtime.a` (`ar` / `llvm-lib` / `lib.exe`).
-2. Compiles all 17 built-in grammars in parallel using `ironoak-grammar` (byte-regex NFA → DFA + canonical LR(1) tables), compresses each into a 32-bit word-RLE **`IRONOAK2`** binary image, and writes them to `OUT_DIR`.
-3. `crates/ironoak` embeds all 17 `.ir2` images via `include_bytes!` and lazily decompresses each on first use (millisecond cold boot, zero runtime NFA/LR compilation).
+2. Compiles all 21 built-in grammars in parallel using `ironoak-grammar` (byte-regex NFA → DFA + canonical LR(1) tables), compresses each into a 32-bit word-RLE **`IRONOAK2`** binary image, and writes them to `OUT_DIR`.
+3. `crates/ironoak` embeds all 21 `.ir2` images via `include_bytes!` and lazily decompresses each on first use (millisecond cold boot, zero runtime NFA/LR compilation).
 
 ### Versioned ABI Tiers (`crates/abi`, `docs/abi.md`)
 | ABI | Constant | Capabilities |
@@ -61,12 +61,12 @@ Violating any of these will break CI or core design guarantees:
 | v4 | `AMBIGUITY_ABI_VERSION = 4` | Bounded lookahead/ambiguity disambiguation state |
 | v5 | `PREFIX_ABI_VERSION = 5` | 640-byte `PrefixSnapshot` incremental resume (including Python indentation layout state & mode frame 0) + NEON/SSE2 `ironoak_invalidate` |
 
-### Supported Languages (19 Built-In Modes)
+### Supported Languages (23 Built-In Modes)
 | Category | `Language::by_name` Keys |
 | :--- | :--- |
-| Systems | `asm`, `c`, `cpp`, `rust`, `go` |
-| Backend / Web | `python`, `typescript`, `javascript`, `php`, `php_only`, `java`, `csharp` |
-| Shell / Query / Markup / Config | `bash`, `sql`, `html`, `json`, `toml`, `hcl`, `yaml` |
+| Systems | `asm`, `c`, `cpp`, `rust`, `go`, `swift` |
+| Backend / Web | `python`, `typescript`, `javascript`, `php`, `php_only`, `java`, `csharp`, `kotlin`, `ruby` |
+| Shell / Query / Markup / Config | `bash`, `sql`, `html`, `json`, `toml`, `hcl`, `yaml`, `dockerfile` |
 
 ### Host API (`crates/ironoak/src/lib.rs`)
 - **Parsing:** `Language::by_name` / `Language::<lang>()`, `Parser::new` / `with_limits`, `parse(&str)`, `reparse(&str, Edit)`
@@ -86,8 +86,8 @@ Violating any of these will break CI or core design guarantees:
 | `crates/ironoak/asm/` | Hand-written AArch64 & x86_64 assembly runtimes (`aarch64.S`, `x86_64.S`, `python_index*.S`) |
 | `crates/ironoak/src/` | Safe Rust host, arena/lifecycle management, `Tree`/`Query`/`TreeCursor`, extension loader, CLI |
 | `crates/ironoak/tests/` | Runtime, incremental resume, layout, ambiguity, recovery, CLI, and language parity suites |
-| `crates/ir` | Zero-dependency polyglot Semantic IR, per-function CFG + intra-procedural taint engine, 19-language CST→IR extractors, declarative `.ioq` Query & Rule DSL, and `ironoak-ir` CLI |
-| `grammars/<lang>/` | 17 grammar crates (`asm`, `bash`, `c`, `cpp`, `csharp`, `go`, `hcl`, `html`, `java`, `json`, `php`, `python`, `rust`, `sql`, `toml`, `typescript`, `yaml`) + per-grammar `README.md` and corpora |
+| `crates/ir` | Zero-dependency polyglot Semantic IR, per-function CFG + intra-procedural taint engine, 23-language CST→IR extractors, declarative `.ioq` Query & Rule DSL, and `ironoak-ir` CLI |
+| `grammars/<lang>/` | 21 grammar crates (`asm`, `bash`, `c`, `cpp`, `csharp`, `dockerfile`, `go`, `hcl`, `html`, `java`, `json`, `kotlin`, `php`, `python`, `ruby`, `rust`, `sql`, `swift`, `toml`, `typescript`, `yaml`) + per-grammar `README.md` and corpora |
 | `grammars/<lang>/extension/` | `cdylib` loadable extension crates (`ironoak-*-extension`) |
 | `include/ironoak.h` | C header matching `crates/abi` |
 | `docs/abi.md` | Detailed assembly ABI specification and caller obligations |

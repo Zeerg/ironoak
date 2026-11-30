@@ -156,7 +156,8 @@ Bit 24 removes one byte from each end of the captured token. Bit 25 permits lead
 Bit 26 accepts a following nonidentifier byte instead of requiring a newline.
 Identifier bytes are ASCII letters, digits, underscore, and bytes 128..255.
 Bit 27 checks uniform closing indentation and each body line's prefix.
-Bits 28..31 must be zero. The closing terminal must be a non-skip user terminal.
+Bit 28 permits arbitrary leading ASCII spaces or tabs on the closing line without checking body indentation.
+Bits 29..31 must be zero. The closing terminal must be a non-skip user terminal.
 CAPTURE requires a nested frame and a nonempty captured span.
 The parent can hold one pending delimiter. A second capture returns status 7 without replacing it.
 BEGIN copies that pending delimiter into a new active body frame, then clears the parent's pending state.

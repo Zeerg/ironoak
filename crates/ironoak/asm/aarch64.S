@@ -2364,6 +2364,7 @@ ENTRY(ironoak_parse_ambiguous):
     ldr w8, [x0, #16]
     mov x11, x25
     tbnz w8, #27, .Llex_delimiter_indent_start
+    tbnz w8, #28, .Llex_delimiter_ws
     tbz w8, #25, .Llex_delimiter_compare
 .Llex_delimiter_tabs:
     cmp x11, x28
@@ -2375,6 +2376,19 @@ ENTRY(ironoak_parse_ambiguous):
     b.ne .Llex_delimiter_compare
     add x11, x11, #1
     b .Llex_delimiter_tabs
+.Llex_delimiter_ws:
+    cmp x11, x28
+    b.hs .Llex_delimiter_miss
+    ldrb w9, [x4, x11]
+    add x10, x11, #1
+    str w10, [x29, #424]
+    cmp w9, #32
+    b.eq .Llex_delimiter_ws_next
+    cmp w9, #9
+    b.ne .Llex_delimiter_compare
+.Llex_delimiter_ws_next:
+    add x11, x11, #1
+    b .Llex_delimiter_ws
 .Llex_delimiter_indent_start:
     mov w12, #0
     mov w13, #0
@@ -3075,7 +3089,7 @@ ENTRY(ironoak_parse_ambiguous):
     b .Llex_mode_push
 .Llex_mode_capture:
     cbz w11, .Llex_bad_table
-    lsr w13, w14, #28
+    lsr w13, w14, #29
     cbnz w13, .Llex_bad_table
     and w13, w14, #255
     cmp w13, w10

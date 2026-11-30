@@ -12,16 +12,20 @@ dependencies = [
  "ironoak-c",
  "ironoak-cpp",
  "ironoak-csharp",
+ "ironoak-dockerfile",
  "ironoak-go",
  "ironoak-grammar",
  "ironoak-hcl",
  "ironoak-html",
  "ironoak-java",
  "ironoak-json",
+ "ironoak-kotlin",
  "ironoak-php",
  "ironoak-python",
+ "ironoak-ruby",
  "ironoak-rust",
  "ironoak-sql",
+ "ironoak-swift",
  "ironoak-toml",
  "ironoak-typescript",
  "ironoak-yaml",
@@ -96,6 +100,22 @@ dependencies = [
  "ironoak",
  "ironoak-abi",
  "ironoak-grammar",
+]
+
+[[package]]
+name = "ironoak-dockerfile"
+version = "0.1.0"
+dependencies = [
+ "ironoak-abi",
+ "ironoak-grammar",
+]
+
+[[package]]
+name = "ironoak-dockerfile-extension"
+version = "0.1.0"
+dependencies = [
+ "ironoak-abi",
+ "ironoak-dockerfile",
 ]
 
 [[package]]
@@ -187,6 +207,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "ironoak-kotlin"
+version = "0.1.0"
+dependencies = [
+ "ironoak-abi",
+ "ironoak-grammar",
+]
+
+[[package]]
+name = "ironoak-kotlin-extension"
+version = "0.1.0"
+dependencies = [
+ "ironoak-abi",
+ "ironoak-kotlin",
+]
+
+[[package]]
 name = "ironoak-php"
 version = "0.1.0"
 dependencies = [
@@ -219,6 +255,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "ironoak-ruby"
+version = "0.1.0"
+dependencies = [
+ "ironoak-abi",
+ "ironoak-grammar",
+]
+
+[[package]]
+name = "ironoak-ruby-extension"
+version = "0.1.0"
+dependencies = [
+ "ironoak-abi",
+ "ironoak-ruby",
+]
+
+[[package]]
 name = "ironoak-rust"
 version = "0.1.0"
 dependencies = [
@@ -248,6 +300,22 @@ version = "0.1.0"
 dependencies = [
  "ironoak-abi",
  "ironoak-sql",
+]
+
+[[package]]
+name = "ironoak-swift"
+version = "0.1.0"
+dependencies = [
+ "ironoak-abi",
+ "ironoak-grammar",
+]
+
+[[package]]
+name = "ironoak-swift-extension"
+version = "0.1.0"
+dependencies = [
+ "ironoak-abi",
+ "ironoak-swift",
 ]
 
 [[package]]

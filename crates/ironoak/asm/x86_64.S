@@ -3026,6 +3026,8 @@ ENTRY(ironoak_parse_ambiguous):
     mov r11d, [rbp + F_SOURCE_LEN]
     test r9d, 0x08000000            /* CAPTURE_VALIDATE_INDENT (bit 27) */
     jnz .Llex_delimiter_indent_start
+    test r9d, 0x10000000            /* CAPTURE_STRIP_WHITESPACE (bit 28) */
+    jnz .Llex_delimiter_ws
     test r9d, 0x02000000            /* CAPTURE_STRIP_TABS (bit 25) */
     jz .Llex_delimiter_compare
 .Llex_delimiter_tabs:
@@ -3038,6 +3040,19 @@ ENTRY(ironoak_parse_ambiguous):
     jne .Llex_delimiter_compare
     mov r10d, ecx
     jmp .Llex_delimiter_tabs
+.Llex_delimiter_ws:
+    cmp r10d, r11d
+    jae .Llex_delimiter_miss
+    movzx eax, byte ptr [r8 + r10]
+    lea ecx, [r10d + 1]
+    mov [rbp + F_DYN_LOOKAHEAD_HI], ecx
+    cmp eax, 32
+    je .Llex_delimiter_ws_next
+    cmp eax, 9
+    jne .Llex_delimiter_compare
+.Llex_delimiter_ws_next:
+    mov r10d, ecx
+    jmp .Llex_delimiter_ws
 .Llex_delimiter_indent_start:
     xor ecx, ecx                    /* indent byte kind (0, 32, or 9) */
     mov dword ptr [rbp + F_SCRATCH0], 0 /* mixed flag */
@@ -3860,7 +3875,7 @@ ENTRY(ironoak_parse_ambiguous):
     test r11d, r11d
     jz .Llex_bad_table
     mov edi, r8d
-    shr edi, 28
+    shr edi, 29
     jnz .Llex_bad_table
     mov edi, r8d
     and edi, 255

@@ -1,0 +1,16 @@
+[package]
+name = "ironoak-swift-extension"
+description = "Dynamic Swift grammar extension for the Ironoak assembly AST engine"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+ironoak-abi.workspace = true
+ironoak-swift = { path = ".." }

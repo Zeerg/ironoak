@@ -1,11 +1,13 @@
-//! Polyglot CST -> Unified Semantic IR lowering for all 19 Ironoak languages.
+//! Polyglot CST -> Unified Semantic IR lowering for all 23 Ironoak languages.
 
 mod c_family;
 mod data_markup;
 mod go;
 mod jvm_clr;
+mod kotlin_swift;
 mod php;
 mod python;
+mod ruby;
 mod rust;
 mod shell_asm;
 mod typescript;
@@ -45,6 +47,10 @@ pub fn lower_tree(
         "json" => data_markup::extract_json(&mut ctx, root),
         "html" => data_markup::extract_html(&mut ctx, root),
         "yaml" => data_markup::extract_yaml(&mut ctx, root),
+        "dockerfile" => data_markup::extract_dockerfile(&mut ctx, root),
+        "ruby" => ruby::extract(&mut ctx, root),
+        "kotlin" => kotlin_swift::extract_kotlin(&mut ctx, root),
+        "swift" => kotlin_swift::extract_swift(&mut ctx, root),
         _ => {}
     }
     ctx.finish()
@@ -753,6 +759,11 @@ pub(crate) fn is_string_kind(kind: &str) -> bool {
             | "double_quoted_scalar"
             | "single_quoted_scalar"
             | "expr_string"
+            | "raw_string_literal"
+            | "multiline_string_literal"
+            | "single_string"
+            | "percent_string"
+            | "json_string"
             | "char"
             | "char_literal"
     )

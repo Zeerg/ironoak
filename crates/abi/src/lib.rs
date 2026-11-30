@@ -28,6 +28,8 @@ pub const CAPTURE_STRIP_TABS: u32 = 1 << 25;
 pub const CAPTURE_IDENTIFIER_BOUNDARY: u32 = 1 << 26;
 /// Allow uniform closing indentation and check the same prefix on body lines.
 pub const CAPTURE_VALIDATE_INDENT: u32 = 1 << 27;
+/// Permit arbitrary leading ASCII spaces or tabs on the closing delimiter line (e.g. Ruby `<<-` / `<<~`).
+pub const CAPTURE_STRIP_WHITESPACE: u32 = 1 << 28;
 pub const NONE: u32 = u32::MAX;
 pub const EOF: u32 = 0;
 pub const ERROR: u32 = 1;

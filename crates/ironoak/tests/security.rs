@@ -331,6 +331,10 @@ fn c_ffi_supports_all_abi_versions_and_rejects_oversized_inputs() {
             "yaml",
             "name: CI\njobs:\n  build:\n    runs-on: ubuntu-24.04\n",
         ),
+        ("dockerfile", "FROM alpine:3.20\nRUN echo ok\n"),
+        ("ruby", "def hi = 'ok'\n"),
+        ("kotlin", "fun main() { println(1) }\n"),
+        ("swift", "struct S { let x = 1 }\n"),
     ];
 
     for (name, sample) in cases {

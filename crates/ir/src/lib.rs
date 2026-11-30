@@ -393,4 +393,48 @@ test:rust:
             "expected GitLab CI `!reference` call"
         );
     }
+
+    #[test]
+    fn dockerfile_ruby_kotlin_swift_semantic_ir() {
+        let df_src =
+            "FROM rust:1.85 AS builder\nENV RUSTFLAGS=\"-D warnings\"\nUSER root\nRUN cargo test\n";
+        let df = lower_source(FileId(20), "Dockerfile", "dockerfile", df_src).unwrap();
+        assert_eq!(df.parse_errors, 0);
+        assert!(df.imports.iter().any(|i| i.module == "rust:1.85"));
+        assert!(df.symbols.iter().any(|s| s.name == "builder"));
+        assert!(df.calls.iter().any(|c| c.callee == "RUN"));
+        assert!(
+            df.bindings
+                .iter()
+                .any(|b| b.name == "USER" && b.rhs_text == "root")
+        );
+
+        let rb_src = "require 'json'\nmodule App\n  class Service\n    def self.run(cmd)\n      system(cmd)\n    end\n  end\nend\n";
+        let rb = lower_source(FileId(21), "app/service.rb", "ruby", rb_src).unwrap();
+        assert_eq!(rb.parse_errors, 0);
+        assert!(rb.imports.iter().any(|i| i.module == "json"));
+        assert!(rb.symbols.iter().any(|s| s.name == "Service"));
+        assert!(rb.symbols.iter().any(|s| s.name == "run"));
+        assert!(rb.calls.iter().any(|c| c.callee == "system"));
+
+        let kt_src = "package demo\nimport kotlinx.coroutines.Dispatchers\nclass Repo {\n  suspend fun fetch(id: String) { println(id) }\n}\n";
+        let kt = lower_source(FileId(22), "Repo.kt", "kotlin", kt_src).unwrap();
+        assert_eq!(kt.parse_errors, 0);
+        assert!(
+            kt.imports
+                .iter()
+                .any(|i| i.module == "kotlinx.coroutines.Dispatchers")
+        );
+        assert!(kt.symbols.iter().any(|s| s.name == "Repo"));
+        assert!(kt.symbols.iter().any(|s| s.name == "fetch"));
+        assert!(kt.calls.iter().any(|c| c.callee == "println"));
+
+        let sw_src = "import Foundation\npublic actor Store {\n  public func load(key: String) async { print(key) }\n}\n";
+        let sw = lower_source(FileId(23), "Store.swift", "swift", sw_src).unwrap();
+        assert_eq!(sw.parse_errors, 0);
+        assert!(sw.imports.iter().any(|i| i.module == "Foundation"));
+        assert!(sw.symbols.iter().any(|s| s.name == "Store"));
+        assert!(sw.symbols.iter().any(|s| s.name == "load"));
+        assert!(sw.calls.iter().any(|c| c.callee == "print"));
+    }
 }

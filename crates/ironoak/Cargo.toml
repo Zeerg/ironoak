@@ -33,6 +33,10 @@ ironoak-toml.workspace = true
 ironoak-hcl.workspace = true
 ironoak-asm.workspace = true
 ironoak-yaml.workspace = true
+ironoak-dockerfile.workspace = true
+ironoak-ruby.workspace = true
+ironoak-kotlin.workspace = true
+ironoak-swift.workspace = true
 
 [dev-dependencies]
 ironoak-json.workspace = true
@@ -52,3 +56,7 @@ ironoak-toml.workspace = true
 ironoak-hcl.workspace = true
 ironoak-asm.workspace = true
 ironoak-yaml.workspace = true
+ironoak-dockerfile.workspace = true
+ironoak-ruby.workspace = true
+ironoak-kotlin.workspace = true
+ironoak-swift.workspace = true

@@ -895,7 +895,7 @@ fn symbolic_capture_rejects_unknown_flags() {
     builder.production(document, [token, close]);
     builder.start(document);
     let body = builder.lexer_mode("body");
-    builder.capture_delimiter(LexerMode::DEFAULT, token, body, close, 1 << 28);
+    builder.capture_delimiter(LexerMode::DEFAULT, token, body, close, 1 << 29);
     assert!(matches!(
         builder.compile(),
         Err(CompileError::InvalidGrammar(_))
@@ -904,7 +904,7 @@ fn symbolic_capture_rejects_unknown_flags() {
 
 #[test]
 fn raw_capture_action_checks_packed_fields() {
-    for target in [1, 2 | (1 << 28), 2 | (3 << 8), 2] {
+    for target in [1, 2 | (1 << 29), 2 | (3 << 8), 2] {
         let mut builder = GrammarBuilder::new();
         let token = builder.terminal("token", Regex::byte(b'a'), true);
         let document = builder.nonterminal("document", true);

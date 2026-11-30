@@ -80,6 +80,10 @@ fn run() -> Result<bool, Box<dyn Error>> {
         "php" => &["php"],
         "bash" => &["sh", "bash"],
         "yaml" => &["yml", "yaml"],
+        "dockerfile" => &["dockerfile"],
+        "ruby" => &["rb"],
+        "kotlin" => &["kt", "kts"],
+        "swift" => &["swift"],
         _ => return Err("unsupported corpus extension".into()),
     };
     let mut extensions: Vec<String> = defaults

@@ -318,7 +318,7 @@ macro_rules! builtin_precompiled {
 }
 
 impl Language<'static> {
-    /// All 19 built-in language names accepted by [`Language::by_name`].
+    /// All 23 built-in language names accepted by [`Language::by_name`].
     pub const ALL_NAMES: &'static [&'static str] = &[
         "json",
         "bash",
@@ -339,6 +339,10 @@ impl Language<'static> {
         "hcl",
         "asm",
         "yaml",
+        "dockerfile",
+        "ruby",
+        "kotlin",
+        "swift",
     ];
 
     builtin_precompiled!(java, "precompiled_java.ir2", "precompiled_java.ft2", "Java");
@@ -390,6 +394,25 @@ impl Language<'static> {
         "Assembly"
     );
     builtin_precompiled!(yaml, "precompiled_yaml.ir2", "precompiled_yaml.ft2", "YAML");
+    builtin_precompiled!(
+        dockerfile,
+        "precompiled_dockerfile.ir2",
+        "precompiled_dockerfile.ft2",
+        "Dockerfile"
+    );
+    builtin_precompiled!(ruby, "precompiled_ruby.ir2", "precompiled_ruby.ft2", "Ruby");
+    builtin_precompiled!(
+        kotlin,
+        "precompiled_kotlin.ir2",
+        "precompiled_kotlin.ft2",
+        "Kotlin"
+    );
+    builtin_precompiled!(
+        swift,
+        "precompiled_swift.ir2",
+        "precompiled_swift.ft2",
+        "Swift"
+    );
 
     pub fn by_name(name: &str) -> Option<Self> {
         match name {
@@ -412,6 +435,10 @@ impl Language<'static> {
             "hcl" => Some(Self::hcl()),
             "asm" => Some(Self::asm()),
             "yaml" => Some(Self::yaml()),
+            "dockerfile" => Some(Self::dockerfile()),
+            "ruby" => Some(Self::ruby()),
+            "kotlin" => Some(Self::kotlin()),
+            "swift" => Some(Self::swift()),
             _ => None,
         }
     }
@@ -438,6 +465,10 @@ impl Language<'static> {
             "toml" => Some("toml"),
             "hcl" | "tf" | "tfvars" => Some("hcl"),
             "yml" | "yaml" => Some("yaml"),
+            "dockerfile" => Some("dockerfile"),
+            "rb" | "rake" | "gemspec" => Some("ruby"),
+            "kt" | "kts" => Some("kotlin"),
+            "swift" => Some("swift"),
             _ => None,
         }
     }
@@ -447,10 +478,23 @@ impl Language<'static> {
         Self::name_for_extension(ext).and_then(Self::by_name)
     }
 
-    /// Resolves a built-in language key from a file path's extension.
+    /// Resolves a built-in language key from a file path's basename or extension.
     pub fn name_for_path(path: impl AsRef<std::path::Path>) -> Option<&'static str> {
-        path.as_ref()
-            .extension()
+        let path = path.as_ref();
+        if let Some(name) = path.file_name().and_then(|n| n.to_str()) {
+            let lower = name.to_ascii_lowercase();
+            if lower == "dockerfile"
+                || lower.starts_with("dockerfile.")
+                || lower == "containerfile"
+                || lower.starts_with("containerfile.")
+            {
+                return Some("dockerfile");
+            }
+            if matches!(lower.as_str(), "gemfile" | "rakefile" | "guardfile") {
+                return Some("ruby");
+            }
+        }
+        path.extension()
             .and_then(|e| e.to_str())
             .and_then(Self::name_for_extension)
     }
@@ -863,7 +907,7 @@ impl<'g> Language<'g> {
                             || (action.target >> 16) >= grammar.mode_count))
                     || (operation == abi::MODE_BEGIN && action.target > grammar.mode_count)
                     || (operation == abi::MODE_CAPTURE
-                        && (action.target >> 28 != 0
+                        && (action.target >> 29 != 0
                             || (action.target & 255) >= grammar.mode_count
                             || !(2..g.terminal_count).contains(&((action.target >> 8) & 0xffff))
                             || flags[((action.target >> 8) & 0xffff) as usize] & abi::SYMBOL_SKIP
