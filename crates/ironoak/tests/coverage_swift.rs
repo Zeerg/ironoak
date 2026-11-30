@@ -1,7 +1,7 @@
 use ironoak::{Edit, Language, ParallelConfig, ParallelParser, Parser, PrecompiledGrammar, Query};
 
 mod common;
-use common::assert_tree;
+use common::{assert_capacity_guards, assert_tree};
 
 fn parse_swift(source: &str) -> ironoak::Tree<'static> {
     let tree = Parser::new(Language::swift()).parse(source).unwrap();
@@ -105,4 +105,63 @@ fn swift_image_roundtrip_incremental_and_parallel() {
     for res in par.parse_all(&inputs) {
         assert!(!res.unwrap().root().has_error());
     }
+}
+
+#[test]
+fn swift_capacity_guards_utf8_nesting_and_sequential_reparses() {
+    let corpus = include_str!("../../../grammars/swift/corpus/valid.swift");
+    assert_capacity_guards(Language::swift(), corpus);
+
+    let utf8_and_nested = "\
+/* outer /* inner 日本語 🦅 */ outer */
+struct Container<T> {
+    let values: [[String: [T]]]
+    func format(_ tag: String = \"héllo\") -> String {
+        return #\"raw \"\\#(tag)\" — 世界\"#
+    }
+}
+";
+    let tree = parse_swift(utf8_and_nested);
+    assert!(
+        !tree.root().has_error(),
+        "UTF-8 / nested Swift had {} errors",
+        tree.statistics().errors
+    );
+
+    // Sequential multi-edit incremental reparse.
+    let mut parser = Parser::new(Language::swift());
+    let s0 = "func calc(_ x: Int) -> Int {\n    return x + 1\n}\n";
+    parser.parse(s0).unwrap();
+    let pos = s0.find("x + 1").unwrap();
+    let s1 = format!("{}(x * 10) + 5{}", &s0[..pos], &s0[pos + 5..]);
+    let t1 = parser
+        .reparse(
+            &s1,
+            Edit {
+                start_byte: pos as u32,
+                old_end_byte: (pos + 5) as u32,
+                new_end_byte: (pos + 12) as u32,
+            },
+        )
+        .unwrap();
+    assert_eq!(
+        t1.nodes(),
+        Parser::new(Language::swift()).parse(&s1).unwrap().nodes()
+    );
+
+    let s2 = format!("{}x - 3{}", &s1[..pos], &s1[pos + 12..]);
+    let t2 = parser
+        .reparse(
+            &s2,
+            Edit {
+                start_byte: pos as u32,
+                old_end_byte: (pos + 12) as u32,
+                new_end_byte: (pos + 5) as u32,
+            },
+        )
+        .unwrap();
+    assert_eq!(
+        t2.nodes(),
+        Parser::new(Language::swift()).parse(&s2).unwrap().nodes()
+    );
 }

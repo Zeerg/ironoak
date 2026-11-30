@@ -43,7 +43,7 @@ fn walk<'t, 'g>(ctx: &mut ExtractCtx<'t, 'g>, node: NodeRef<'t, 'g>) {
             extract_function(ctx, node);
             return;
         }
-        "assignment_expression" => {
+        "assignment_expression" | "assigned_operand" => {
             if extract_assignment(ctx, node) {
                 return;
             }
@@ -146,8 +146,9 @@ fn extract_function<'t, 'g>(ctx: &mut ExtractCtx<'t, 'g>, node: NodeRef<'t, 'g>)
         let mut stack = vec![pnode];
         while let Some(cur) = stack.pop() {
             if cur.kind() == "parameter_variable" || cur.kind() == "variable_name" {
-                let pname = ctx.text(cur).trim().to_string();
-                params.push(pname.clone());
+                let raw_name = ctx.text(cur).trim();
+                let pname = raw_name.trim_start_matches('$').to_string();
+                params.push(raw_name.to_string());
                 param_nodes.push((pname, ctx.span(cur)));
                 continue;
             }
@@ -198,7 +199,7 @@ fn extract_assignment<'t, 'g>(ctx: &mut ExtractCtx<'t, 'g>, node: NodeRef<'t, 'g
     let rhs = kids[2];
     walk(ctx, lhs);
     walk(ctx, rhs);
-    let var = ctx.text(lhs).trim().to_string();
+    let var = ctx.text(lhs).trim().trim_start_matches('$').to_string();
     if !var.is_empty() {
         ctx.emit_binding(
             var,

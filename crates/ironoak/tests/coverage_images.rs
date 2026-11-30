@@ -64,6 +64,51 @@ fn expanded_grammars_keep_complete_trees_after_image_round_trips() {
             "struct Foo { func greet(_ s: String) -> String { \"Hi \\(s)\" } }\n",
             "func broken( {\n",
         ),
+        (
+            "bash",
+            "if [ -n \"$HOME\" ]; then echo \"ok\"; fi\n",
+            "if [ -n \"$HOME\" ; then\n",
+        ),
+        (
+            "rust",
+            "fn add(a: i32, b: i32) -> i32 { a + b }\n",
+            "fn broken( {\n",
+        ),
+        (
+            "typescript",
+            "function add(a: number, b: number): number { return a + b; }\n",
+            "function broken( {\n",
+        ),
+        (
+            "javascript",
+            "function add(a, b) { return a + b; }\n",
+            "function broken( {\n",
+        ),
+        (
+            "php",
+            "<?php function add($a, $b) { return $a + $b; }\n",
+            "<?php function broken( {\n",
+        ),
+        (
+            "php_only",
+            "function add($a, $b) { return $a + $b; }\n",
+            "function broken( {\n",
+        ),
+        (
+            "cpp",
+            "namespace n { int add(int a, int b) { return a + b; } }\n",
+            "int x = ;\n",
+        ),
+        (
+            "java",
+            "class A { int add(int a, int b) { return a + b; } }\n",
+            "class A { int x = ; }\n",
+        ),
+        (
+            "csharp",
+            "class A { int Add(int a, int b) { return a + b; } }\n",
+            "class A { int x = ; }\n",
+        ),
     ] {
         let builtin = Language::by_name(name).unwrap();
         let image = builtin.to_bytes();

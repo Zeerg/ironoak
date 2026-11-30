@@ -3,7 +3,7 @@ use ironoak::{
 };
 
 mod common;
-use common::assert_tree;
+use common::{assert_capacity_guards, assert_tree};
 
 fn parse_yaml(source: &str) -> ironoak::Tree<'static> {
     let limits = if source.len() > 32_768 {
@@ -254,4 +254,63 @@ fn yaml_image_roundtrip_incremental_reparse_and_parallel_match() {
         let tree = res.unwrap();
         assert!(!tree.root().has_error(), "parallel parse failed:\n{input}");
     }
+}
+
+#[test]
+fn yaml_capacity_guards_utf8_nesting_and_sequential_reparses() {
+    let corpus = include_str!("../../../grammars/yaml/corpus/valid.yml");
+    assert_capacity_guards(Language::yaml(), corpus);
+
+    // Multibyte UTF-8 comments, scalars, and deeply nested flow collections.
+    let utf8_and_nested = "\
+# 日本語コメント 🚀
+title: \"héllo — 世界 — 🎉\"
+nested: {a: [1, {b: [2, {c: [3, {d: [true, false, null]}]}]}]}
+script: |
+  echo \"UTF-8: αβγδ\"
+  echo '${{ github.actor }}'
+";
+    let tree = parse_yaml(utf8_and_nested);
+    assert!(
+        !tree.root().has_error(),
+        "UTF-8 / nested YAML had {} errors",
+        tree.statistics().errors
+    );
+
+    // Sequential multi-edit incremental reparse (insert then delete).
+    let mut parser = Parser::new(Language::yaml());
+    let s0 = "name: ci\njobs:\n  build:\n    runs-on: ubuntu-24.04\n";
+    parser.parse(s0).unwrap();
+    let pos = s0.find("ubuntu-24.04").unwrap();
+    let s1 = format!("{}macos-15-large{}", &s0[..pos], &s0[pos + 12..]);
+    let t1 = parser
+        .reparse(
+            &s1,
+            Edit {
+                start_byte: pos as u32,
+                old_end_byte: (pos + 12) as u32,
+                new_end_byte: (pos + 14) as u32,
+            },
+        )
+        .unwrap();
+    assert_eq!(
+        t1.nodes(),
+        Parser::new(Language::yaml()).parse(&s1).unwrap().nodes()
+    );
+
+    let s2 = format!("{}ubuntu-24.04{}", &s1[..pos], &s1[pos + 14..]);
+    let t2 = parser
+        .reparse(
+            &s2,
+            Edit {
+                start_byte: pos as u32,
+                old_end_byte: (pos + 14) as u32,
+                new_end_byte: (pos + 12) as u32,
+            },
+        )
+        .unwrap();
+    assert_eq!(
+        t2.nodes(),
+        Parser::new(Language::yaml()).parse(&s2).unwrap().nodes()
+    );
 }

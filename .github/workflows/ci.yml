@@ -98,41 +98,71 @@ jobs:
       - name: Test workspace & assembly runtime (Windows)
         if: runner.os == 'Windows'
         run: |
-          cargo test --profile ci --target ${{ matrix.target }} -p ironoak-abi -p ironoak-grammar -p ironoak-json -p ironoak-bash -p ironoak-python -p ironoak-rust -p ironoak-php -p ironoak-typescript -p ironoak-java -p ironoak-cpp -p ironoak-csharp -p ironoak-go -p ironoak-c -p ironoak-sql -p ironoak-html -p ironoak-toml
-          cargo test --profile ci --target ${{ matrix.target }} -p ironoak --lib --test runtime --test ambiguity --test layout --test layout_modes --test modes --test names --test python_index --test cli --test coverage_cpp --test coverage_images --test parity_language_api --test parity_php --test parity_rust --test parity_typescript --test bash_dataset
+          cargo test --profile ci --target ${{ matrix.target }} -p ironoak-abi -p ironoak-grammar -p ironoak-ir -p ironoak-json -p ironoak-bash -p ironoak-python -p ironoak-rust -p ironoak-php -p ironoak-typescript -p ironoak-java -p ironoak-cpp -p ironoak-csharp -p ironoak-go -p ironoak-c -p ironoak-sql -p ironoak-html -p ironoak-toml -p ironoak-hcl -p ironoak-asm -p ironoak-yaml -p ironoak-dockerfile -p ironoak-ruby -p ironoak-kotlin -p ironoak-swift
+          cargo test --profile ci --target ${{ matrix.target }} -p ironoak --lib --test runtime --test ambiguity --test layout --test layout_modes --test modes --test names --test parallel --test python_index --test security --test cli --test coverage_asm --test coverage_cpp --test coverage_dockerfile --test coverage_hcl --test coverage_images --test coverage_kotlin --test coverage_ruby --test coverage_swift --test coverage_yaml --test parity_language_api --test parity_php --test parity_rust --test parity_typescript --test bash_dataset
       - name: Build CLI & dynamic extensions
         shell: bash
         run: |
-          cargo build --profile ci --target ${{ matrix.target }} -p ironoak --bin ironoak --example incremental
+          cargo build --profile ci --target ${{ matrix.target }} -p ironoak --bin ironoak --example incremental -p ironoak-ir --bin ironoak-ir
           cargo build --profile ci --target ${{ matrix.target }} \
-            -p ironoak-json-extension \
+            -p ironoak-asm-extension \
             -p ironoak-bash-extension \
-            -p ironoak-python-extension \
-            -p ironoak-rust-extension \
+            -p ironoak-c-extension \
+            -p ironoak-dockerfile-extension \
             -p ironoak-go-extension \
+            -p ironoak-hcl-extension \
+            -p ironoak-html-extension \
+            -p ironoak-json-extension \
+            -p ironoak-kotlin-extension \
+            -p ironoak-php-extension \
+            -p ironoak-python-extension \
+            -p ironoak-ruby-extension \
+            -p ironoak-rust-extension \
+            -p ironoak-sql-extension \
+            -p ironoak-swift-extension \
             -p ironoak-toml-extension \
-            -p ironoak-c-extension
+            -p ironoak-typescript-extension \
+            -p ironoak-yaml-extension
       - name: Smoke-test CLI, extensions, and incremental example
         shell: bash
         run: |
           OUT="./target/${{ matrix.target }}/ci"
           BIN="${OUT}/ironoak"
+          IR_BIN="${OUT}/ironoak-ir"
           INC="${OUT}/examples/incremental"
           if [ "${{ runner.os }}" = "Windows" ]; then
             BIN="${BIN}.exe"
+            IR_BIN="${IR_BIN}.exe"
             INC="${INC}.exe"
           fi
           "$BIN" examples/sample.json --stats
           "$BIN" --language bash examples/sample.bash --stats
           "$BIN" --language python grammars/python/corpus/valid.py --stats
           "$BIN" --language rust grammars/rust/corpus/valid.rs --stats
-          "$BIN" --grammar "${OUT}/${{ matrix.lib_prefix }}ironoak_json_extension.${{ matrix.ext }}" examples/sample.json
+          "$BIN" --language yaml grammars/yaml/corpus/valid.yml --stats
+          "$BIN" --language dockerfile grammars/dockerfile/corpus/valid.Dockerfile --stats
+          "$BIN" --language ruby grammars/ruby/corpus/valid.rb --stats
+          "$BIN" --language kotlin grammars/kotlin/corpus/valid.kt --stats
+          "$BIN" --language swift grammars/swift/corpus/valid.swift --stats
+          "$BIN" --grammar "${OUT}/${{ matrix.lib_prefix }}ironoak_asm_extension.${{ matrix.ext }}" grammars/asm/corpus/valid.S
           "$BIN" --grammar "${OUT}/${{ matrix.lib_prefix }}ironoak_bash_extension.${{ matrix.ext }}" examples/sample.bash
-          "$BIN" --grammar "${OUT}/${{ matrix.lib_prefix }}ironoak_python_extension.${{ matrix.ext }}" grammars/python/corpus/valid.py
-          "$BIN" --grammar "${OUT}/${{ matrix.lib_prefix }}ironoak_rust_extension.${{ matrix.ext }}" grammars/rust/corpus/valid.rs
-          "$BIN" --grammar "${OUT}/${{ matrix.lib_prefix }}ironoak_go_extension.${{ matrix.ext }}" grammars/go/corpus/valid.go
-          "$BIN" --grammar "${OUT}/${{ matrix.lib_prefix }}ironoak_toml_extension.${{ matrix.ext }}" grammars/toml/corpus/valid.toml
           "$BIN" --grammar "${OUT}/${{ matrix.lib_prefix }}ironoak_c_extension.${{ matrix.ext }}" grammars/c/corpus/valid.c
+          "$BIN" --grammar "${OUT}/${{ matrix.lib_prefix }}ironoak_dockerfile_extension.${{ matrix.ext }}" grammars/dockerfile/corpus/valid.Dockerfile
+          "$BIN" --grammar "${OUT}/${{ matrix.lib_prefix }}ironoak_go_extension.${{ matrix.ext }}" grammars/go/corpus/valid.go
+          "$BIN" --grammar "${OUT}/${{ matrix.lib_prefix }}ironoak_hcl_extension.${{ matrix.ext }}" grammars/hcl/corpus/valid.hcl
+          "$BIN" --grammar "${OUT}/${{ matrix.lib_prefix }}ironoak_html_extension.${{ matrix.ext }}" grammars/html/corpus/valid.html
+          "$BIN" --grammar "${OUT}/${{ matrix.lib_prefix }}ironoak_json_extension.${{ matrix.ext }}" examples/sample.json
+          "$BIN" --grammar "${OUT}/${{ matrix.lib_prefix }}ironoak_kotlin_extension.${{ matrix.ext }}" grammars/kotlin/corpus/valid.kt
+          "$BIN" --grammar "${OUT}/${{ matrix.lib_prefix }}ironoak_php_extension.${{ matrix.ext }}" grammars/php/corpus/valid.php
+          "$BIN" --grammar "${OUT}/${{ matrix.lib_prefix }}ironoak_python_extension.${{ matrix.ext }}" grammars/python/corpus/valid.py
+          "$BIN" --grammar "${OUT}/${{ matrix.lib_prefix }}ironoak_ruby_extension.${{ matrix.ext }}" grammars/ruby/corpus/valid.rb
+          "$BIN" --grammar "${OUT}/${{ matrix.lib_prefix }}ironoak_rust_extension.${{ matrix.ext }}" grammars/rust/corpus/valid.rs
+          "$BIN" --grammar "${OUT}/${{ matrix.lib_prefix }}ironoak_sql_extension.${{ matrix.ext }}" grammars/sql/corpus/valid.sql
+          "$BIN" --grammar "${OUT}/${{ matrix.lib_prefix }}ironoak_swift_extension.${{ matrix.ext }}" grammars/swift/corpus/valid.swift
+          "$BIN" --grammar "${OUT}/${{ matrix.lib_prefix }}ironoak_toml_extension.${{ matrix.ext }}" grammars/toml/corpus/valid.toml
+          "$BIN" --grammar "${OUT}/${{ matrix.lib_prefix }}ironoak_typescript_extension.${{ matrix.ext }}" grammars/typescript/corpus/valid.ts
+          "$BIN" --grammar "${OUT}/${{ matrix.lib_prefix }}ironoak_yaml_extension.${{ matrix.ext }}" grammars/yaml/corpus/valid.yml
+          "$IR_BIN" stats crates/abi
           "$INC"
 
   corpus-and-parity:

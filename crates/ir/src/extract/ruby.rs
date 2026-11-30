@@ -12,7 +12,7 @@ fn flatten_body_items<'t, 'g>(node: NodeRef<'t, 'g>) -> Vec<NodeRef<'t, 'g>> {
     let mut stack = vec![node];
     while let Some(cur) = stack.pop() {
         match cur.kind() {
-            "_body_opt" | "_body_items" | "_body_item" | "program" => {
+            "_body_opt" | "_body_items" | "_body_item" | "program" | "method_parameters" => {
                 let mut kids: Vec<_> = cur.children().collect();
                 kids.reverse();
                 stack.extend(kids);
@@ -93,13 +93,15 @@ fn extract_items<'t, 'g>(ctx: &mut ExtractCtx<'t, 'g>, items: &[NodeRef<'t, 'g>]
                         .to_string();
                     name_span = ctx.span(target);
                 }
+                let mut param_nodes = Vec::new();
                 if let Some(pnode) = find_first(node, |n| n.kind() == "method_parameters") {
                     let pitems = flatten_body_items(pnode);
                     for p in pitems {
                         if p.kind() == "identifier" {
                             let t = ctx.text(p).trim().to_string();
                             if !params.contains(&t) {
-                                params.push(t);
+                                params.push(t.clone());
+                                param_nodes.push((t, ctx.span(p)));
                             }
                         }
                     }
@@ -122,9 +124,21 @@ fn extract_items<'t, 'g>(ctx: &mut ExtractCtx<'t, 'g>, items: &[NodeRef<'t, 'g>]
                 );
                 ctx.push_symbol_context(sym_id, name);
                 ctx.push_scope(ScopeKind::Function, Some(sym_id), ctx.span(node));
+                for (pname, pspan) in param_nodes {
+                    ctx.emit_binding(
+                        pname,
+                        BindingKind::Param,
+                        String::new(),
+                        Vec::new(),
+                        None,
+                        None,
+                        pspan,
+                    );
+                }
                 if let Some(body) = node.children().find(|c| c.kind() == "_body_opt") {
                     let inner = flatten_body_items(body);
                     extract_items(ctx, &inner);
+                    ctx.build_function_cfg(sym_id, body);
                 }
                 ctx.pop_scope();
                 ctx.pop_symbol_context();
@@ -179,6 +193,37 @@ fn extract_items<'t, 'g>(ctx: &mut ExtractCtx<'t, 'g>, items: &[NodeRef<'t, 'g>]
                         };
                         ctx.emit_import(kind, target, Vec::new(), ctx.span(node));
                     }
+                }
+                // Local variable assignment: `q = expr`
+                if i + 2 < items.len() && ctx.text(items[i + 1]).trim() == "=" {
+                    let mut rhs_ids = Vec::new();
+                    let mut rhs_end = i + 2;
+                    let assign_line = ctx.span(node).start_line;
+                    while rhs_end < items.len()
+                        && ctx.span(items[rhs_end]).start_line == assign_line
+                        && ctx.text(items[rhs_end]).trim() != ";"
+                    {
+                        rhs_ids.extend(collect_identifiers(ctx, items[rhs_end]));
+                        rhs_end += 1;
+                    }
+                    let rhs_start_byte = items[i + 2].byte_range().start;
+                    let rhs_end_byte = items[rhs_end.saturating_sub(1)].byte_range().end;
+                    let rhs_text = ctx
+                        .tree
+                        .source()
+                        .get(rhs_start_byte..rhs_end_byte)
+                        .unwrap_or("")
+                        .trim()
+                        .to_string();
+                    ctx.emit_binding(
+                        text.to_string(),
+                        BindingKind::Assign,
+                        rhs_text,
+                        rhs_ids,
+                        None,
+                        None,
+                        ctx.span(node),
+                    );
                 }
                 // Parenthesized call `foo(...)`
                 if i + 1 < items.len() && items[i + 1].kind() == "parenthesized" {

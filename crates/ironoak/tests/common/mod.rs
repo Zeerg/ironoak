@@ -1,4 +1,4 @@
-use ironoak::Tree;
+use ironoak::{Language, Limits, Parser, Tree};
 use ironoak_abi::NONE;
 
 pub fn assert_tree(tree: &Tree<'_>) {
@@ -53,4 +53,68 @@ pub fn assert_tree(tree: &Tree<'_>) {
         pending.extend(children);
     }
     assert!(visited.iter().all(|&seen| seen), "unreachable arena node");
+
+    // Verify TreeCursor preorder walk visits every arena node exactly once.
+    let mut cursor = tree.walk();
+    let mut cursor_seen = vec![false; nodes.len()];
+    let mut cursor_count = 0usize;
+    loop {
+        let id = cursor.node().id() as usize;
+        assert!(!cursor_seen[id], "TreeCursor visited node {id} twice");
+        cursor_seen[id] = true;
+        cursor_count += 1;
+        if cursor.goto_first_child() {
+            continue;
+        }
+        if cursor.goto_next_sibling() {
+            continue;
+        }
+        let mut advanced = false;
+        while cursor.goto_parent() {
+            if cursor.goto_next_sibling() {
+                advanced = true;
+                break;
+            }
+        }
+        if !advanced {
+            break;
+        }
+    }
+    assert_eq!(
+        cursor_count,
+        nodes.len(),
+        "TreeCursor visited {cursor_count} nodes, arena has {}",
+        nodes.len()
+    );
+}
+
+#[allow(dead_code)]
+pub fn assert_capacity_guards(language: Language<'_>, source: &str) {
+    for limits in [
+        Limits {
+            nodes: 4,
+            stack: 1024,
+            tokens: 1024,
+        },
+        Limits {
+            nodes: 1024,
+            stack: 2,
+            tokens: 1024,
+        },
+        Limits {
+            nodes: 1024,
+            stack: 1024,
+            tokens: 4,
+        },
+    ] {
+        let mut parser = Parser::with_limits(language, limits);
+        assert!(
+            parser.parse(source).is_err(),
+            "expected capacity error for tight limits {limits:?}"
+        );
+    }
+
+    // Confirm normal parsing remains completely clean after capacity rejections.
+    let tree = Parser::new(language).parse(source).unwrap();
+    assert_tree(&tree);
 }

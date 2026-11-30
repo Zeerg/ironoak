@@ -1,7 +1,7 @@
 use ironoak::{Edit, Language, ParallelConfig, ParallelParser, Parser, PrecompiledGrammar, Query};
 
 mod common;
-use common::assert_tree;
+use common::{assert_capacity_guards, assert_tree};
 
 fn parse_kotlin(source: &str) -> ironoak::Tree<'static> {
     let tree = Parser::new(Language::kotlin()).parse(source).unwrap();
@@ -102,4 +102,62 @@ fn kotlin_image_roundtrip_incremental_and_parallel() {
     for res in par.parse_all(&inputs) {
         assert!(!res.unwrap().root().has_error());
     }
+}
+
+#[test]
+fn kotlin_capacity_guards_utf8_nesting_and_sequential_reparses() {
+    let corpus = include_str!("../../../grammars/kotlin/corpus/valid.kt");
+    assert_capacity_guards(Language::kotlin(), corpus);
+
+    let utf8_and_nested = "\
+/* outer /* inner 日本語 */ outer */
+class Box<T>(val items: List<Map<String, List<T>>>) {
+    fun label(prefix: String = \"héllo 🚀\"): String {
+        return \"$prefix: ${items.map { it.keys.joinToString(\",\") }}\"
+    }
+}
+";
+    let tree = parse_kotlin(utf8_and_nested);
+    assert!(
+        !tree.root().has_error(),
+        "UTF-8 / nested Kotlin had {} errors",
+        tree.statistics().errors
+    );
+
+    // Sequential multi-edit incremental reparse.
+    let mut parser = Parser::new(Language::kotlin());
+    let s0 = "fun add(a: Int, b: Int): Int { return a + b }\n";
+    parser.parse(s0).unwrap();
+    let pos = s0.find("a + b").unwrap();
+    let s1 = format!("{}(a * 2) + (b * 3){}", &s0[..pos], &s0[pos + 5..]);
+    let t1 = parser
+        .reparse(
+            &s1,
+            Edit {
+                start_byte: pos as u32,
+                old_end_byte: (pos + 5) as u32,
+                new_end_byte: (pos + 17) as u32,
+            },
+        )
+        .unwrap();
+    assert_eq!(
+        t1.nodes(),
+        Parser::new(Language::kotlin()).parse(&s1).unwrap().nodes()
+    );
+
+    let s2 = format!("{}a - b{}", &s1[..pos], &s1[pos + 17..]);
+    let t2 = parser
+        .reparse(
+            &s2,
+            Edit {
+                start_byte: pos as u32,
+                old_end_byte: (pos + 17) as u32,
+                new_end_byte: (pos + 5) as u32,
+            },
+        )
+        .unwrap();
+    assert_eq!(
+        t2.nodes(),
+        Parser::new(Language::kotlin()).parse(&s2).unwrap().nodes()
+    );
 }

@@ -72,7 +72,8 @@ fn walk<'t, 'g>(
                 return;
             }
         }
-        "postfix_expression" | "expr_postfix" | "non_qual_postfix"
+        "postfix_expression" | "expr_postfix" | "non_qual_postfix" | "s_postfix"
+        | "s_nq_postfix"
             if extract_call_if_present(ctx, node) =>
         {
             return;
@@ -357,21 +358,53 @@ fn extract_assignment<'t, 'g>(ctx: &mut ExtractCtx<'t, 'g>, node: NodeRef<'t, 'g
 
 fn extract_call_if_present<'t, 'g>(ctx: &mut ExtractCtx<'t, 'g>, node: NodeRef<'t, 'g>) -> bool {
     let kids: Vec<_> = node.children().collect();
-    if kids.len() >= 2 && kids.last().is_some_and(|k| k.kind() == "arguments") {
-        let args_node = *kids.last().unwrap();
-        let callee_end = args_node.byte_range().start;
-        let callee_start = node.byte_range().start;
-        for &k in &kids[..kids.len() - 1] {
+    if kids.len() < 2 {
+        return false;
+    }
+    // C#: `(postfix_expression <callee> (argument_list "(" (arguments ...) ")"))`
+    // Java: `(s_nq_postfix <callee> "(" (arguments ...) ")")` or `(postfix_expression <callee> (arguments ...))`
+    let (args_idx, open_paren_pos) = if let Some(last) = kids.last()
+        && matches!(last.kind(), "arguments" | "argument_list")
+    {
+        (kids.len() - 1, last.byte_range().start)
+    } else if kids.len() >= 3
+        && ctx.text(*kids.last().unwrap()).trim() == ")"
+        && let Some(pos) = kids.iter().rposition(|k| ctx.text(*k).trim() == "(")
+        && pos > 0
+    {
+        let args_i = (pos + 1..kids.len() - 1)
+            .find(|&i| matches!(kids[i].kind(), "arguments" | "argument_list"))
+            .unwrap_or(pos);
+        (args_i, kids[pos].byte_range().start)
+    } else {
+        return false;
+    };
+
+    let callee_start = node.byte_range().start;
+    if open_paren_pos <= callee_start {
+        return false;
+    }
+    for &k in &kids {
+        if k.byte_range().end <= open_paren_pos {
             walk(ctx, k, Visibility::Unknown, SymbolModifiers::NONE);
         }
-        walk(ctx, args_node, Visibility::Unknown, SymbolModifiers::NONE);
-        let callee = ctx.tree.source()[callee_start..callee_end]
-            .trim()
-            .to_string();
-        let args = collect_args_from_list(ctx, args_node, &["argument", "expression"]);
-        let is_method = callee.contains('.');
-        ctx.emit_call(callee, args, ctx.span(node), is_method);
-        return true;
     }
-    false
+    let args_node = kids[args_idx];
+    if matches!(args_node.kind(), "arguments" | "argument_list") {
+        walk(ctx, args_node, Visibility::Unknown, SymbolModifiers::NONE);
+    }
+    let callee = ctx.tree.source()[callee_start..open_paren_pos]
+        .trim()
+        .to_string();
+    if callee.is_empty() {
+        return false;
+    }
+    let args = if matches!(args_node.kind(), "arguments" | "argument_list") {
+        collect_args_from_list(ctx, args_node, &["argument", "expression"])
+    } else {
+        Vec::new()
+    };
+    let is_method = callee.contains('.');
+    ctx.emit_call(callee, args, ctx.span(node), is_method);
+    true
 }

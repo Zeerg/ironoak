@@ -451,7 +451,7 @@ impl<'t, 'g> ExtractCtx<'t, 'g> {
             return Some(exit_blk);
         }
 
-        if is_return_kind(kind) {
+        if is_return_node(node) {
             let ret_blk = cfg.add_block(BlockKind::Return, span);
             cfg.connect(cur, ret_blk, EdgeKind::Fallthrough);
             attach_events_in_span(cfg.block_mut(ret_blk), span, bindings, calls);
@@ -535,11 +535,22 @@ fn is_loop_kind(kind: &str) -> bool {
     )
 }
 
-fn is_return_kind(kind: &str) -> bool {
-    matches!(
+fn is_return_node(node: NodeRef<'_, '_>) -> bool {
+    let kind = node.kind();
+    if matches!(
         kind,
-        "return_statement" | "throw_statement" | "raise_statement"
-    )
+        "return_statement" | "return_stmt" | "throw_statement" | "raise_statement"
+    ) {
+        return true;
+    }
+    // Python wraps `return` / `raise` inside `(simple_statement (return) ...)`
+    if kind == "simple_statement" {
+        return node
+            .children()
+            .next()
+            .is_some_and(|c| matches!(c.kind(), "return" | "raise" | "throw"));
+    }
+    false
 }
 
 fn is_block_container(kind: &str) -> bool {
@@ -590,7 +601,7 @@ fn flatten_stmt_wrappers<'t, 'g>(root: NodeRef<'t, 'g>) -> Vec<NodeRef<'t, 'g>> 
     let mut out = Vec::new();
     let mut stack = vec![root];
     while let Some(cur) = stack.pop() {
-        if is_stmt_wrapper_kind(cur.kind()) {
+        if is_stmt_wrapper_kind(cur.kind()) && !is_return_node(cur) {
             let mut kids: Vec<_> = cur.children().collect();
             kids.reverse();
             stack.extend(kids);

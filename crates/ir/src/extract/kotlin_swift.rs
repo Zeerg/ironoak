@@ -163,6 +163,10 @@ fn extract_kotlin_items<'t, 'g>(ctx: &mut ExtractCtx<'t, 'g>, items: &[NodeRef<'
                     if i > 0 && ctx.text(items[i - 1]).trim() == "suspend" {
                         modifiers.insert(SymbolModifiers::ASYNC);
                     }
+                    let param_nodes = paren_idx
+                        .map(|pidx| extract_colon_params(ctx, items[pidx]))
+                        .unwrap_or_default();
+                    let params: Vec<String> = param_nodes.iter().map(|(p, _)| p.clone()).collect();
                     let sym_kind = if ctx.current_symbol().is_some() {
                         SymbolKind::Method
                     } else {
@@ -175,7 +179,7 @@ fn extract_kotlin_items<'t, 'g>(ctx: &mut ExtractCtx<'t, 'g>, items: &[NodeRef<'
                         modifiers,
                         ctx.span(node),
                         ctx.span(name_node),
-                        Vec::new(),
+                        params,
                         None,
                         Vec::new(),
                     );
@@ -188,8 +192,20 @@ fn extract_kotlin_items<'t, 'g>(ctx: &mut ExtractCtx<'t, 'g>, items: &[NodeRef<'
                             Some(sym_id),
                             ctx.span(items[body_idx]),
                         );
+                        for (pname, pspan) in param_nodes {
+                            ctx.emit_binding(
+                                pname,
+                                BindingKind::Param,
+                                String::new(),
+                                Vec::new(),
+                                None,
+                                None,
+                                pspan,
+                            );
+                        }
                         let inner = block_inner(items[body_idx]);
                         extract_kotlin_items(ctx, &inner);
+                        ctx.build_function_cfg(sym_id, items[body_idx]);
                         ctx.pop_scope();
                         ctx.pop_symbol_context();
                         i = body_idx + 1;
@@ -221,12 +237,13 @@ fn extract_kotlin_items<'t, 'g>(ctx: &mut ExtractCtx<'t, 'g>, items: &[NodeRef<'
                     } else {
                         BindingKind::Local
                     };
+                    let (rhs_text, rhs_ids, rhs_lit) = collect_same_line_rhs(ctx, items, i + 2);
                     ctx.emit_binding(
                         ctx.text(name_node).trim().to_string(),
                         bkind,
-                        String::new(),
-                        Vec::new(),
-                        None,
+                        rhs_text,
+                        rhs_ids,
+                        rhs_lit,
                         None,
                         ctx.span(node),
                     );
@@ -378,6 +395,14 @@ fn extract_swift_items<'t, 'g>(ctx: &mut ExtractCtx<'t, 'g>, items: &[NodeRef<'t
                 {
                     modifiers.insert(SymbolModifiers::ASYNC);
                 }
+                let paren_node = items[search_start..end_scan]
+                    .iter()
+                    .find(|n| n.kind() == "parenthesized")
+                    .copied();
+                let param_nodes = paren_node
+                    .map(|p| extract_colon_params(ctx, p))
+                    .unwrap_or_default();
+                let params: Vec<String> = param_nodes.iter().map(|(p, _)| p.clone()).collect();
                 let sym_kind = if ctx.current_symbol().is_some() {
                     SymbolKind::Method
                 } else {
@@ -390,15 +415,27 @@ fn extract_swift_items<'t, 'g>(ctx: &mut ExtractCtx<'t, 'g>, items: &[NodeRef<'t
                     modifiers,
                     ctx.span(node),
                     name_span,
-                    Vec::new(),
+                    params,
                     None,
                     Vec::new(),
                 );
                 if let Some(bidx) = body_idx {
                     ctx.push_symbol_context(sym_id, name);
                     ctx.push_scope(ScopeKind::Function, Some(sym_id), ctx.span(items[bidx]));
+                    for (pname, pspan) in param_nodes {
+                        ctx.emit_binding(
+                            pname,
+                            BindingKind::Param,
+                            String::new(),
+                            Vec::new(),
+                            None,
+                            None,
+                            pspan,
+                        );
+                    }
                     let inner = block_inner(items[bidx]);
                     extract_swift_items(ctx, &inner);
+                    ctx.build_function_cfg(sym_id, items[bidx]);
                     ctx.pop_scope();
                     ctx.pop_symbol_context();
                     i = bidx + 1;
@@ -429,22 +466,12 @@ fn extract_swift_items<'t, 'g>(ctx: &mut ExtractCtx<'t, 'g>, items: &[NodeRef<'t
                     } else {
                         BindingKind::Local
                     };
-                    let rhs_lit = if i + 3 < items.len()
-                        && items[i + 2].kind() == "operator_token"
-                        && ctx.text(items[i + 2]).trim() == "="
-                        && matches!(
-                            items[i + 3].kind(),
-                            "string_literal" | "multiline_string_literal"
-                        ) {
-                        Some(unquote_string(ctx.text(items[i + 3])))
-                    } else {
-                        None
-                    };
+                    let (rhs_text, rhs_ids, rhs_lit) = collect_same_line_rhs(ctx, items, i + 2);
                     ctx.emit_binding(
                         ctx.text(name_node).trim().trim_matches('`').to_string(),
                         bkind,
-                        String::new(),
-                        Vec::new(),
+                        rhs_text,
+                        rhs_ids,
                         rhs_lit,
                         None,
                         ctx.span(node),
@@ -481,6 +508,84 @@ fn extract_swift_items<'t, 'g>(ctx: &mut ExtractCtx<'t, 'g>, items: &[NodeRef<'t
         }
         i += 1;
     }
+}
+
+fn extract_colon_params<'t, 'g>(
+    ctx: &ExtractCtx<'t, 'g>,
+    paren_node: NodeRef<'t, 'g>,
+) -> Vec<(String, crate::model::Span)> {
+    let inner = block_inner(paren_node);
+    let mut out = Vec::new();
+    for (idx, &item) in inner.iter().enumerate() {
+        // Matches Kotlin `cmd: String` and Swift `label cmd: String` or `cmd: String`:
+        // the identifier immediately preceding `:` is the internal parameter name.
+        if item.kind() == "identifier"
+            && idx + 1 < inner.len()
+            && ctx.text(inner[idx + 1]).trim() == ":"
+        {
+            let name = ctx.text(item).trim().trim_matches('`').to_string();
+            if !name.is_empty() && !out.iter().any(|(n, _)| n == &name) {
+                out.push((name, ctx.span(item)));
+            }
+        }
+    }
+    out
+}
+
+fn collect_same_line_rhs<'t, 'g>(
+    ctx: &ExtractCtx<'t, 'g>,
+    items: &[NodeRef<'t, 'g>],
+    start: usize,
+) -> (String, Vec<String>, Option<String>) {
+    if start >= items.len() {
+        return (String::new(), Vec::new(), None);
+    }
+    let decl_line = ctx.span(items[start.saturating_sub(1)]).start_line;
+    let mut eq_idx = None;
+    let mut j = start;
+    while j < items.len() && ctx.span(items[j]).start_line == decl_line {
+        if ctx.text(items[j]).trim() == "=" {
+            eq_idx = Some(j);
+            break;
+        }
+        j += 1;
+    }
+    let Some(eq) = eq_idx else {
+        return (String::new(), Vec::new(), None);
+    };
+    let rhs_start = eq + 1;
+    if rhs_start >= items.len() {
+        return (String::new(), Vec::new(), None);
+    }
+    let mut rhs_ids = Vec::new();
+    let mut rhs_lit = None;
+    let mut rhs_end = rhs_start;
+    while rhs_end < items.len()
+        && ctx.span(items[rhs_end]).start_line == decl_line
+        && ctx.text(items[rhs_end]).trim() != ";"
+    {
+        let it = items[rhs_end];
+        if rhs_end == rhs_start
+            && matches!(
+                it.kind(),
+                "string_literal" | "raw_string_literal" | "multiline_string_literal"
+            )
+        {
+            rhs_lit = Some(unquote_string(ctx.text(it)));
+        }
+        rhs_ids.extend(collect_identifiers(ctx, it));
+        rhs_end += 1;
+    }
+    let start_b = items[rhs_start].byte_range().start;
+    let end_b = items[rhs_end.saturating_sub(1)].byte_range().end;
+    let text = ctx
+        .tree
+        .source()
+        .get(start_b..end_b)
+        .unwrap_or("")
+        .trim()
+        .to_string();
+    (text, rhs_ids, rhs_lit)
 }
 
 fn skip_angle_generics(items: &[NodeRef<'_, '_>], start: usize) -> usize {

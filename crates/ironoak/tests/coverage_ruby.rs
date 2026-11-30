@@ -1,7 +1,7 @@
 use ironoak::{Edit, Language, ParallelConfig, ParallelParser, Parser, PrecompiledGrammar, Query};
 
 mod common;
-use common::assert_tree;
+use common::{assert_capacity_guards, assert_tree};
 
 fn parse_ruby(source: &str) -> ironoak::Tree<'static> {
     let tree = Parser::new(Language::ruby()).parse(source).unwrap();
@@ -111,4 +111,65 @@ fn ruby_image_roundtrip_incremental_and_parallel() {
     for res in par.parse_all(&inputs) {
         assert!(!res.unwrap().root().has_error());
     }
+}
+
+#[test]
+fn ruby_capacity_guards_utf8_nesting_and_sequential_reparses() {
+    let corpus = include_str!("../../../grammars/ruby/corpus/valid.rb");
+    assert_capacity_guards(Language::ruby(), corpus);
+
+    let utf8_and_nested = "\
+# UTF-8: 日本語 💎
+module Outer
+  class Inner
+    def greet(name = '世界')
+      data = { a: [1, { b: [2, { c: \"héllo #{name} 🚀\" }] }] }
+      data[:a][1][:b][1][:c]
+    end
+  end
+end
+";
+    let tree = parse_ruby(utf8_and_nested);
+    assert!(
+        !tree.root().has_error(),
+        "UTF-8 / nested Ruby had {} errors",
+        tree.statistics().errors
+    );
+
+    // Sequential multi-edit incremental reparse.
+    let mut parser = Parser::new(Language::ruby());
+    let s0 = "def compute(x)\n  x + 1\nend\n";
+    parser.parse(s0).unwrap();
+    let pos = s0.find("+ 1").unwrap();
+    let s1 = format!("{}* 42 + 7{}", &s0[..pos], &s0[pos + 3..]);
+    let t1 = parser
+        .reparse(
+            &s1,
+            Edit {
+                start_byte: pos as u32,
+                old_end_byte: (pos + 3) as u32,
+                new_end_byte: (pos + 8) as u32,
+            },
+        )
+        .unwrap();
+    assert_eq!(
+        t1.nodes(),
+        Parser::new(Language::ruby()).parse(&s1).unwrap().nodes()
+    );
+
+    let s2 = format!("{}- 2{}", &s1[..pos], &s1[pos + 8..]);
+    let t2 = parser
+        .reparse(
+            &s2,
+            Edit {
+                start_byte: pos as u32,
+                old_end_byte: (pos + 8) as u32,
+                new_end_byte: (pos + 3) as u32,
+            },
+        )
+        .unwrap();
+    assert_eq!(
+        t2.nodes(),
+        Parser::new(Language::ruby()).parse(&s2).unwrap().nodes()
+    );
 }

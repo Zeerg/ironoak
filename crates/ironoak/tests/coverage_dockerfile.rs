@@ -1,7 +1,7 @@
 use ironoak::{Edit, Language, ParallelConfig, ParallelParser, Parser, PrecompiledGrammar, Query};
 
 mod common;
-use common::assert_tree;
+use common::{assert_capacity_guards, assert_tree};
 
 fn parse_dockerfile(source: &str) -> ironoak::Tree<'static> {
     let tree = Parser::new(Language::dockerfile()).parse(source).unwrap();
@@ -121,4 +121,69 @@ fn dockerfile_image_roundtrip_incremental_and_parallel() {
     for res in par.parse_all(&inputs) {
         assert!(!res.unwrap().root().has_error());
     }
+}
+
+#[test]
+fn dockerfile_capacity_guards_utf8_and_sequential_reparses() {
+    let corpus = include_str!("../../../grammars/dockerfile/corpus/valid.Dockerfile");
+    assert_capacity_guards(Language::dockerfile(), corpus);
+
+    let utf8_and_heredoc = "\
+# UTF-8 comment: 日本語 🐳
+FROM alpine:3.20 AS stage_one
+LABEL maintainer=\"héllo@example.com\" desc=\"🚀 build\"
+COPY <<\"EOF\" /etc/motd
+Welcome — 世界
+EOF
+RUN echo \"αβγ\" && printf '%s\\n' ok
+";
+    let tree = parse_dockerfile(utf8_and_heredoc);
+    assert!(
+        !tree.root().has_error(),
+        "UTF-8 / heredoc Dockerfile had {} errors",
+        tree.statistics().errors
+    );
+
+    // Sequential multi-edit incremental reparse.
+    let mut parser = Parser::new(Language::dockerfile());
+    let s0 = "FROM alpine:3.20\nEXPOSE 8080\nCMD [\"/app\"]\n";
+    parser.parse(s0).unwrap();
+    let pos = s0.find("8080").unwrap();
+    let s1 = format!("{}8443/tcp{}", &s0[..pos], &s0[pos + 4..]);
+    let t1 = parser
+        .reparse(
+            &s1,
+            Edit {
+                start_byte: pos as u32,
+                old_end_byte: (pos + 4) as u32,
+                new_end_byte: (pos + 8) as u32,
+            },
+        )
+        .unwrap();
+    assert_eq!(
+        t1.nodes(),
+        Parser::new(Language::dockerfile())
+            .parse(&s1)
+            .unwrap()
+            .nodes()
+    );
+
+    let s2 = format!("{}80{}", &s1[..pos], &s1[pos + 8..]);
+    let t2 = parser
+        .reparse(
+            &s2,
+            Edit {
+                start_byte: pos as u32,
+                old_end_byte: (pos + 8) as u32,
+                new_end_byte: (pos + 2) as u32,
+            },
+        )
+        .unwrap();
+    assert_eq!(
+        t2.nodes(),
+        Parser::new(Language::dockerfile())
+            .parse(&s2)
+            .unwrap()
+            .nodes()
+    );
 }
