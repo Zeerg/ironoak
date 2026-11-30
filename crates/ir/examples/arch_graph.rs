@@ -90,7 +90,17 @@ const CORE_MODULES: &[ModuleSpec] = &[
         match_prefix: "crates/ironoak/asm/python_index_x86_64.S",
         is_dir: false,
     },
-    // L2: Grammar Compiler (ironoak-grammar)
+    // L2: Grammar Compiler (ironoak-grammar) — strict acyclic DAG
+    ModuleSpec {
+        id: "gram_types",
+        label: "grammar/types.rs",
+        layer: 2,
+        layer_name: "L2 Compiler",
+        kind: "rust",
+        hot_role: "build_cold",
+        match_prefix: "crates/grammar/src/types.rs",
+        is_dir: false,
+    },
     ModuleSpec {
         id: "gram_regex",
         label: "grammar/regex.rs",
@@ -122,6 +132,26 @@ const CORE_MODULES: &[ModuleSpec] = &[
         is_dir: false,
     },
     ModuleSpec {
+        id: "gram_owned",
+        label: "grammar/owned.rs",
+        layer: 2,
+        layer_name: "L2 Compiler",
+        kind: "rust",
+        hot_role: "runtime_hot",
+        match_prefix: "crates/grammar/src/owned.rs",
+        is_dir: false,
+    },
+    ModuleSpec {
+        id: "gram_codec",
+        label: "grammar/codec.rs",
+        layer: 2,
+        layer_name: "L2 Compiler",
+        kind: "rust",
+        hot_role: "runtime_hot",
+        match_prefix: "crates/grammar/src/codec.rs",
+        is_dir: false,
+    },
+    ModuleSpec {
         id: "gram_fast",
         label: "grammar/fast_tables.rs",
         layer: 2,
@@ -132,8 +162,18 @@ const CORE_MODULES: &[ModuleSpec] = &[
         is_dir: false,
     },
     ModuleSpec {
+        id: "gram_builder",
+        label: "grammar/builder.rs",
+        layer: 2,
+        layer_name: "L2 Compiler",
+        kind: "rust",
+        hot_role: "build_cold",
+        match_prefix: "crates/grammar/src/builder.rs",
+        is_dir: false,
+    },
+    ModuleSpec {
         id: "gram_lib",
-        label: "grammar/lib.rs",
+        label: "grammar/lib.rs (facade)",
         layer: 2,
         layer_name: "L2 Compiler",
         kind: "rust",
@@ -633,6 +673,9 @@ fn extract_import_targets(from_idx: usize, module_path: &str) -> Vec<usize> {
 
     // Intra-crate imports in ironoak-grammar
     if from_id.starts_with("gram_") {
+        if clean.contains("types") {
+            targets.push(mod_idx("gram_types"));
+        }
         if clean.contains("regex") {
             targets.push(mod_idx("gram_regex"));
         }
@@ -642,15 +685,21 @@ fn extract_import_targets(from_idx: usize, module_path: &str) -> Vec<usize> {
         if clean.contains("parser") {
             targets.push(mod_idx("gram_parser"));
         }
+        if clean.contains("owned") {
+            targets.push(mod_idx("gram_owned"));
+        }
+        if clean.contains("codec") {
+            targets.push(mod_idx("gram_codec"));
+        }
         if clean.contains("fast_tables") || clean.contains("FastTables") {
             targets.push(mod_idx("gram_fast"));
         }
+        if clean.contains("builder") {
+            targets.push(mod_idx("gram_builder"));
+        }
         if (clean.starts_with("crate::") || clean.starts_with("super::"))
             && from_id != "gram_lib"
-            && !clean.contains("regex")
-            && !clean.contains("lexer")
-            && !clean.contains("parser")
-            && !clean.contains("fast_tables")
+            && targets.is_empty()
         {
             targets.push(mod_idx("gram_lib"));
         }
@@ -894,15 +943,24 @@ fn main() {
     matrix[io_py_i][py_arm_i].ffi_links += 2; // 2 Python indexer entrypoints
     matrix[io_py_i][py_x86_i].ffi_links += 2;
 
-    // `grammar/lib.rs` declares & wires `regex`, `lexer`, `parser`, `fast_tables`
-    for sub in [gram_reg_i, gram_lex_i, gram_par_i, gram_fast_i] {
+    // `grammar/lib.rs` declares & re-exports its acyclic L2 submodules
+    for sub in [
+        mod_idx("gram_types"),
+        gram_reg_i,
+        gram_lex_i,
+        gram_par_i,
+        mod_idx("gram_owned"),
+        mod_idx("gram_codec"),
+        gram_fast_i,
+        mod_idx("gram_builder"),
+    ] {
         if matrix[gram_lib_i][sub].imports == 0 {
             matrix[gram_lib_i][sub].imports += 1;
         }
     }
-    // `grammar/lexer.rs` uses `regex.rs`
-    if matrix[gram_lex_i][gram_reg_i].imports == 0 {
-        matrix[gram_lex_i][gram_reg_i].imports += 1;
+    // `grammar/regex.rs` uses `types::CompileError` via qualified path
+    if matrix[gram_reg_i][mod_idx("gram_types")].imports == 0 {
+        matrix[gram_reg_i][mod_idx("gram_types")].imports += 1;
     }
 
     // Tag known architectural hot-path edges for visual highlighting
@@ -911,6 +969,11 @@ fn main() {
         ("io_lib", "asm_x86_64"),
         ("io_lib", "abi"),
         ("io_lib", "gram_fast"),
+        ("io_lib", "gram_owned"),
+        ("io_lib", "gram_codec"),
+        ("gram_fast", "gram_owned"),
+        ("gram_codec", "gram_owned"),
+        ("gram_owned", "abi"),
         ("asm_aarch64", "abi"),
         ("asm_x86_64", "abi"),
         ("io_pyidx", "asm_py_arm"),
@@ -952,11 +1015,23 @@ fn main() {
         ("io_build", "asm_x86_64"),
         ("grammars_21", "gram_lib"),
         ("grammars_21", "abi"),
+        ("gram_lib", "gram_types"),
         ("gram_lib", "gram_regex"),
         ("gram_lib", "gram_lexer"),
         ("gram_lib", "gram_parser"),
+        ("gram_lib", "gram_owned"),
+        ("gram_lib", "gram_codec"),
         ("gram_lib", "gram_fast"),
+        ("gram_lib", "gram_builder"),
+        ("gram_builder", "gram_types"),
+        ("gram_builder", "gram_regex"),
+        ("gram_builder", "gram_lexer"),
+        ("gram_builder", "gram_parser"),
+        ("gram_builder", "gram_owned"),
         ("gram_lexer", "gram_regex"),
+        ("gram_lexer", "gram_types"),
+        ("gram_parser", "gram_types"),
+        ("gram_regex", "gram_types"),
         ("io_lib", "io_build"),
     ];
     for (from_id, to_id) in build_edges {

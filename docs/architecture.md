@@ -1,6 +1,6 @@
 # Ironoak Core Architecture, DSM & Hot-Path Graphs
 
-> **100% self-hosted architectural analysis:** Every matrix cell, module metric, assembly control-flow edge, and crate dependency in this document was extracted by **Ironoak itself** (`ironoak` + `ironoak-ir`) parsing its own Rust, AArch64/x86_64 Assembly (`.S`), C (`include/ironoak.h`), and TOML (`Cargo.toml`) codebase — **210 files (3.75 MB), 3,720 symbols, 41,299 calls, and 1,993 CFGs in 127.9 ms with 0 parse errors**.
+> **100% self-hosted architectural analysis:** Every matrix cell, module metric, assembly control-flow edge, and crate dependency in this document was extracted by **Ironoak itself** (`ironoak` + `ironoak-ir`) parsing its own Rust, AArch64/x86_64 Assembly (`.S`), C (`include/ironoak.h`), and TOML (`Cargo.toml`) codebase — **214 files (3.76 MB), 3,733 symbols, 41,363 calls, and 1,998 CFGs in 155.9 ms with 0 parse errors**.
 
 Raw machine-readable graph data lives in [`docs/architecture/graph_data.json`](architecture/graph_data.json) and can be regenerated at any time with:
 
@@ -18,43 +18,47 @@ python3 tools/render_arch_graphs.py
 ### How to Read This DSM
 
 - **Rows depend on Columns:** A cell at `(row r, col c)` reports the Ironoak-extracted coupling weight from module `r` to module `c` (`imports + resolved cross-module symbol calls + ABI/FFI links + build-time codegen edges`).
-- **Strict Layered Acyclicity (0 Cross-Layer Violations):** Modules are ordered bottom-up across 6 layers (`L0 ABI` → `L1 ASM` → `L2 Compiler` → `L3 Grammars` → `L4 Host` → `L5 Semantic IR`). Every cross-layer dependency falls strictly in the **lower triangle**, proving there are **0 upward architectural violations**.
-- **Intra-Crate Mutual Coupling (5 Dashed Amber Cells):** The only 5 entries above the diagonal live strictly *within* their own crate boundary — Rust submodules referencing shared types defined in their parent `lib.rs` via `use crate::...` (`grammar/{lexer,parser,fast_tables} → grammar/lib.rs` and `ironoak/{extension,parallel} → ironoak/lib.rs`).
+- **Strict Layered Acyclicity (0 Cross-Layer Violations):** Modules are ordered bottom-up across 6 layers (`L0 ABI` → `L1 ASM` → `L2 Compiler` → `L3 Grammars` → `L4 Host` → `L5 Semantic IR`). Every cross-layer dependency — and every single edge inside the 9-module `L2 Compiler` (`ironoak-grammar`) crate — falls strictly in the **lower triangle**, proving **0 upward architectural violations** and **0 L2 cycles**.
+- **Intra-Crate Mutual Coupling (2 Dashed Amber Cells):** The only 2 entries above the diagonal live strictly *within* `L4 Host` — Rust submodules referencing shared types in their parent `ironoak/lib.rs` via `use crate::...` (`ironoak/{extension,parallel} → ironoak/lib.rs`).
 - **Hot-Path Highlighting:**
-  - **Orange (`runtime_hot`):** Zero-allocation parse hot path (`ironoak/lib.rs → aarch64.S / x86_64.S → ironoak-abi`, `python_index.rs → python_index*.S`).
+  - **Orange (`runtime_hot`):** Zero-allocation parse hot path (`ironoak/lib.rs → aarch64.S / x86_64.S → ironoak-abi`, `python_index.rs → python_index*.S`, plus cold-boot `owned.rs`/`codec.rs`/`fast_tables.rs`).
   - **Teal (`ir_hot`):** Multi-core polyglot indexing, CST→IR lowering, intra-procedural CFG/taint, and `.ioq` DSL query engine.
   - **Blue (`build_cold`):** Ahead-of-time build-time grammar compilation (`build.rs → 21 grammars/* → ironoak-grammar`).
 
 ### Module Coupling & Martin Stability Telemetry (Ironoak-Extracted)
 
-Instability is Robert C. Martin's metric $I = C_e / (C_a + C_e)$ where $C_a$ is afferent coupling (fan-in) and $C_e$ is efferent coupling (fan-out). Foundation contracts (`ironoak-abi`, `grammar/regex.rs`, `ir/model.rs`) sit at $I = 0.00$ (maximally stable); leaf CLIs sit at $I = 1.00$.
+Instability is Robert C. Martin's metric $I = C_e / (C_a + C_e)$ where $C_a$ is afferent coupling (fan-in) and $C_e$ is efferent coupling (fan-out). Foundation contracts (`ironoak-abi`, `grammar/types.rs`, `ir/model.rs`) sit at $I = 0.00$ (maximally stable); leaf CLIs sit at $I = 1.00$.
 
 | # | Layer | Module | LOC | Symbols | Calls | Fan-In ($C_a$) | Fan-Out ($C_e$) | Instability ($I$) | Path Role |
 | :-: | :--- | :--- | ---: | ---: | ---: | ---: | ---: | :-: | :--- |
-| 01 | L0 ABI | `ironoak-abi (lib.rs)` | 455 | 94 | 0 | **11** | 0 | `0.00` | `abi_core` |
+| 01 | L0 ABI | `ironoak-abi (lib.rs)` | 455 | 94 | 0 | **14** | 0 | `0.00` | `abi_core` |
 | 02 | L0 ABI | `include/ironoak.h` | 191 | 0 | 0 | 0 | 1 | `1.00` | `abi_core` |
 | 03 | L1 ASM | `asm/aarch64.S` | 3,473 | 337 | 483 | 2 | 1 | `0.33` | `runtime_hot` |
 | 04 | L1 ASM | `asm/x86_64.S` | 4,335 | 424 | 157 | 2 | 1 | `0.33` | `runtime_hot` |
 | 05 | L1 ASM | `asm/python_index.S` | 690 | 69 | 158 | 2 | 1 | `0.33` | `runtime_hot` |
 | 06 | L1 ASM | `asm/python_index_x86_64.S` | 784 | 87 | 35 | 2 | 1 | `0.33` | `runtime_hot` |
-| 07 | L2 Compiler | `grammar/regex.rs` | 110 | 14 | 41 | 2 | 0 | `0.00` | `build_cold` |
-| 08 | L2 Compiler | `grammar/lexer.rs` | 239 | 8 | 99 | 1 | 2 | `0.67` | `build_cold` |
-| 09 | L2 Compiler | `grammar/parser.rs` | 755 | 12 | 277 | 1 | 1 | `0.50` | `build_cold` |
-| 10 | L2 Compiler | `grammar/fast_tables.rs` | 850 | 27 | 302 | 1 | 2 | `0.67` | `runtime_hot` |
-| 11 | L2 Compiler | `grammar/lib.rs` | 2,283 | 87 | 1,001 | **5** | 5 | `0.50` | `build_cold` |
-| 12 | L3 Grammars | `grammars/* (21 crates)` | 42,007 | 344 | 22,186 | 1 | 2 | `0.67` | `build_cold` |
-| 13 | L4 Host | `ironoak/build.rs` | 250 | 4 | 108 | 1 | 6 | `0.86` | `build_cold` |
-| 14 | L4 Host | `ironoak/extension.rs` | 296 | 28 | 99 | 2 | 2 | `0.50` | `tool` |
-| 15 | L4 Host | `ironoak/python_index.rs` | 89 | 8 | 26 | 2 | 3 | `0.60` | `runtime_hot` |
-| 16 | L4 Host | `ironoak/parallel.rs` | 378 | 23 | 133 | 2 | 1 | `0.33` | `ir_hot` |
-| 17 | L4 Host | `ironoak/lib.rs` | 2,816 | 169 | 987 | **5** | **7** | `0.58` | `runtime_hot` |
-| 18 | L4 Host | `ironoak/main.rs (CLI)` | 308 | 6 | 142 | 0 | 3 | `1.00` | `tool` |
-| 19 | L5 Semantic IR | `ir/model.rs` | 487 | 68 | 95 | **4** | 0 | `0.00` | `ir_hot` |
-| 20 | L5 Semantic IR | `ir/cfg.rs (CFG+Taint)` | 350 | 14 | 108 | 3 | 1 | `0.25` | `ir_hot` |
-| 21 | L5 Semantic IR | `ir/extract/* (23 langs)` | 5,635 | 165 | 2,934 | 1 | 3 | `0.75` | `ir_hot` |
-| 22 | L5 Semantic IR | `ir/dsl.rs (.ioq DSL)` | 1,546 | 70 | 719 | 2 | 2 | `0.50` | `ir_hot` |
-| 23 | L5 Semantic IR | `ir/lib.rs` | 440 | 16 | 119 | 1 | 6 | `0.86` | `ir_hot` |
-| 24 | L5 Semantic IR | `ir/main.rs (CLI)` | 228 | 3 | 100 | 0 | 2 | `1.00` | `tool` |
+| 07 | L2 Compiler | `grammar/types.rs` | 151 | 18 | 11 | **7** | 0 | `0.00` | `build_cold` |
+| 08 | L2 Compiler | `grammar/regex.rs` | 110 | 14 | 41 | 3 | 1 | `0.25` | `build_cold` |
+| 09 | L2 Compiler | `grammar/lexer.rs` | 278 | 8 | 110 | 2 | 2 | `0.50` | `build_cold` |
+| 10 | L2 Compiler | `grammar/parser.rs` | 804 | 15 | 289 | 2 | 1 | `0.33` | `build_cold` |
+| 11 | L2 Compiler | `grammar/owned.rs` | 402 | 28 | 114 | **4** | 2 | `0.33` | `runtime_hot` |
+| 12 | L2 Compiler | `grammar/codec.rs` | 869 | 9 | 525 | 1 | 3 | `0.75` | `runtime_hot` |
+| 13 | L2 Compiler | `grammar/fast_tables.rs` | 852 | 27 | 312 | 1 | 2 | `0.67` | `runtime_hot` |
+| 14 | L2 Compiler | `grammar/builder.rs` | 921 | 33 | 367 | 1 | 6 | `0.86` | `build_cold` |
+| 15 | L2 Compiler | `grammar/lib.rs (facade)` | 54 | 9 | 0 | 2 | 9 | `0.82` | `build_cold` |
+| 16 | L3 Grammars | `grammars/* (21 crates)` | 42,007 | 344 | 22,186 | 1 | 2 | `0.67` | `build_cold` |
+| 17 | L4 Host | `ironoak/build.rs` | 250 | 4 | 108 | 1 | 6 | `0.86` | `build_cold` |
+| 18 | L4 Host | `ironoak/extension.rs` | 296 | 28 | 99 | 2 | 2 | `0.50` | `tool` |
+| 19 | L4 Host | `ironoak/python_index.rs` | 89 | 8 | 26 | 2 | 3 | `0.60` | `runtime_hot` |
+| 20 | L4 Host | `ironoak/parallel.rs` | 378 | 23 | 133 | 2 | 1 | `0.33` | `ir_hot` |
+| 21 | L4 Host | `ironoak/lib.rs` | 2,816 | 169 | 987 | **5** | **7** | `0.58` | `runtime_hot` |
+| 22 | L4 Host | `ironoak/main.rs (CLI)` | 308 | 6 | 142 | 0 | 3 | `1.00` | `tool` |
+| 23 | L5 Semantic IR | `ir/model.rs` | 487 | 68 | 95 | **4** | 0 | `0.00` | `ir_hot` |
+| 24 | L5 Semantic IR | `ir/cfg.rs (CFG+Taint)` | 350 | 14 | 108 | 3 | 1 | `0.25` | `ir_hot` |
+| 25 | L5 Semantic IR | `ir/extract/* (23 langs)` | 5,635 | 165 | 2,934 | 1 | 3 | `0.75` | `ir_hot` |
+| 26 | L5 Semantic IR | `ir/dsl.rs (.ioq DSL)` | 1,546 | 70 | 719 | 2 | 2 | `0.50` | `ir_hot` |
+| 27 | L5 Semantic IR | `ir/lib.rs` | 440 | 16 | 119 | 1 | 6 | `0.86` | `ir_hot` |
+| 28 | L5 Semantic IR | `ir/main.rs (CLI)` | 228 | 3 | 100 | 0 | 2 | `1.00` | `tool` |
 
 ---
 
@@ -111,9 +115,9 @@ Generated directly by Ironoak's own TOML parser (`Language::toml()`) reading all
 
 ```mermaid
 flowchart LR
-    SRC["Ironoak Workspace\n210 files · 3.75 MB\n(Rust + ASM + C + TOML)"]
-    IO["ironoak + ironoak-ir\nparse_polyglot_map()\n127.9 ms · 0 errors"]
-    JSON["docs/architecture/graph_data.json\n3,720 symbols · 41,299 calls · 1,993 CFGs"]
+    SRC["Ironoak Workspace\n214 files · 3.76 MB\n(Rust + ASM + C + TOML)"]
+    IO["ironoak + ironoak-ir\nparse_polyglot_map()\n155.9 ms · 0 errors"]
+    JSON["docs/architecture/graph_data.json\n3,733 symbols · 41,363 calls · 1,998 CFGs"]
     PY["tools/render_arch_graphs.py\n(zero-dep Python stdlib)"]
     SVG["4 SVG Graphs\ndsm_modules · architecture_hotpaths\nasm_hotpath · dsm_crates"]
 

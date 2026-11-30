@@ -1,4 +1,5 @@
 use super::*;
+use ironoak_abi::{Grammar, PrefixAlternative, PrefixGrammar};
 
 fn lr_context_grammar(
     merge: bool,

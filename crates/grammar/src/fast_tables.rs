@@ -5,7 +5,7 @@ use std::collections::HashMap;
 
 use ironoak_abi::{ACCEPT, AMBIGUITY_ABI_VERSION, Grammar, NONE, PREFIX_ABI_VERSION};
 
-use crate::OwnedGrammar;
+use crate::owned::OwnedGrammar;
 
 /// C-ABI sidecar passed to the assembly runtime via `ResumeControl.reserved1`.
 /// All pointers remain valid and immutable for the lifetime of `OwnedFastTables`.
@@ -425,7 +425,7 @@ fn build_comb_tables(owned: &OwnedGrammar) -> Option<CombTables> {
         *slot = id;
     }
 
-    let (act_row_bases, act_comb) = pack_comb(act_rows, terms);
+    let (act_row_bases, act_comb) = pack_comb(act_rows, terms)?;
     let mut act_meta = Vec::with_capacity(states);
     for &rid in &state_act_row {
         if rid == EMPTY_CHECK_ID {
@@ -468,7 +468,7 @@ fn build_comb_tables(owned: &OwnedGrammar) -> Option<CombTables> {
         *slot = id;
     }
 
-    let (goto_row_bases, goto_comb) = pack_comb(goto_rows, nonterms);
+    let (goto_row_bases, goto_comb) = pack_comb(goto_rows, nonterms)?;
     let mut goto_meta = Vec::with_capacity(states);
     for &rid in &state_goto_row {
         if rid == EMPTY_CHECK_ID {
@@ -482,7 +482,10 @@ fn build_comb_tables(owned: &OwnedGrammar) -> Option<CombTables> {
 }
 
 /// Fast `u64`-bitset greedy comb packer with `trailing_zeros` free-slot skipping.
-fn pack_comb(mut rows: Vec<(u16, Vec<(usize, u16)>)>, col_count: usize) -> (Vec<u32>, Vec<u32>) {
+fn pack_comb(
+    mut rows: Vec<(u16, Vec<(usize, u16)>)>,
+    col_count: usize,
+) -> Option<(Vec<u32>, Vec<u32>)> {
     let row_count = rows.len();
     let mut row_bases = vec![0u32; row_count];
     rows.sort_by(|a, b| {
@@ -602,11 +605,11 @@ fn pack_comb(mut rows: Vec<(u16, Vec<(usize, u16)>)>, col_count: usize) -> (Vec<
             search_p = cand_p + 1;
         };
 
-        row_bases[*row_id as usize] = placed_base as u32;
+        row_bases[*row_id as usize] = u32::try_from(placed_base).ok()?;
         if placed_base > max_base {
             max_base = placed_base;
         }
-        let end_needed = placed_base + max_c + 1;
+        let end_needed = placed_base.checked_add(max_c)?.checked_add(1)?;
         if end_needed > comb.len() {
             comb.resize(end_needed, UNUSED_COMB_CELL);
         }
@@ -616,11 +619,12 @@ fn pack_comb(mut rows: Vec<(u16, Vec<(usize, u16)>)>, col_count: usize) -> (Vec<
         }
     }
 
-    let final_len = (max_base + col_count).max(col_count.max(1));
+    let final_len = max_base.checked_add(col_count)?.max(col_count.max(1));
+    u32::try_from(final_len).ok()?;
     if comb.len() < final_len {
         comb.resize(final_len, UNUSED_COMB_CELL);
     }
-    (row_bases, comb)
+    Some((row_bases, comb))
 }
 
 fn encode_comb_blob(
@@ -808,9 +812,7 @@ fn decode_comb_blob(bytes: &[u8]) -> Option<CombTables> {
             if !rem.is_empty() {
                 return None;
             }
-            for &chunk in chunks {
-                words.push(u32::from_le_bytes(chunk));
-            }
+            words.extend(chunks.iter().map(|&chunk| u32::from_le_bytes(chunk)));
         }
     }
     if pos != bytes.len() || words.len() < 4 {

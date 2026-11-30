@@ -1,6 +1,6 @@
 use std::collections::{BTreeMap, HashMap, VecDeque};
 
-use crate::{CompileError, Limits, check_limit, check_table};
+use crate::types::{CompileError, Limits, check_limit, check_table};
 
 pub(crate) struct Rule {
     pub lhs: u32,
@@ -44,14 +44,38 @@ struct Context<'a> {
     initial_nt_adds: Vec<Vec<(usize, Vec<u64>)>>,
     nullable_nt_edges: Vec<Vec<usize>>,
     terminal_count: usize,
-    nt_count: usize,
     words: usize,
-    rule_words: usize,
     limits: &'a Limits,
 }
 
+struct ClosureScratch {
+    nt_lookaheads: Vec<u64>,
+    nt_active: Vec<bool>,
+    nt_initialized: Vec<bool>,
+    active_nts: Vec<usize>,
+    active_rules: Vec<u64>,
+    queue: VecDeque<usize>,
+}
+
+impl ClosureScratch {
+    fn new(nt_count: usize, words: usize, rule_words: usize) -> Self {
+        Self {
+            nt_lookaheads: vec![0u64; nt_count * words],
+            nt_active: vec![false; nt_count],
+            nt_initialized: vec![false; nt_count],
+            active_nts: Vec::with_capacity(nt_count),
+            active_rules: vec![0u64; rule_words],
+            queue: VecDeque::with_capacity(nt_count),
+        }
+    }
+}
+
 impl Context<'_> {
-    fn closure(&self, seeds: &[Item]) -> Result<Vec<Item>, CompileError> {
+    fn closure(
+        &self,
+        seeds: &[Item],
+        scratch: &mut ClosureScratch,
+    ) -> Result<Vec<Item>, CompileError> {
         let has_nt_seed = seeds.iter().any(|item| {
             self.dot_meta
                 .get(item.rule)
@@ -63,9 +87,8 @@ impl Context<'_> {
             return Ok(seeds.to_vec());
         }
 
-        let mut nt_lookaheads = vec![0u64; self.nt_count * self.words];
-        let mut nt_active = vec![false; self.nt_count];
-        let mut queue = VecDeque::new();
+        scratch.active_nts.clear();
+        scratch.queue.clear();
 
         for &item in seeds {
             if let Some(Some(meta)) = self
@@ -73,7 +96,7 @@ impl Context<'_> {
                 .get(item.rule)
                 .and_then(|row| row.get(item.dot))
             {
-                let dst = &mut nt_lookaheads
+                let dst = &mut scratch.nt_lookaheads
                     [meta.target_nt * self.words..(meta.target_nt + 1) * self.words];
                 let mut added = false;
                 for (d, &s) in dst.iter_mut().zip(&meta.tail_first) {
@@ -88,32 +111,30 @@ impl Context<'_> {
                     dst[la / 64] |= mask;
                     added |= dst[la / 64] != prev;
                 }
-                if added && !nt_active[meta.target_nt] {
-                    nt_active[meta.target_nt] = true;
-                    queue.push_back(meta.target_nt);
+                if added && !scratch.nt_active[meta.target_nt] {
+                    scratch.nt_active[meta.target_nt] = true;
+                    scratch.queue.push_back(meta.target_nt);
                 }
             }
         }
 
-        let mut nt_initialized = vec![false; self.nt_count];
-        let mut active_nts = Vec::new();
-        while let Some(nt) = queue.pop_front() {
-            nt_active[nt] = false;
-            if !nt_initialized[nt] {
-                nt_initialized[nt] = true;
-                active_nts.push(nt);
+        while let Some(nt) = scratch.queue.pop_front() {
+            scratch.nt_active[nt] = false;
+            if !scratch.nt_initialized[nt] {
+                scratch.nt_initialized[nt] = true;
+                scratch.active_nts.push(nt);
                 for (target_nt, tail_first) in &self.initial_nt_adds[nt] {
-                    let dst =
-                        &mut nt_lookaheads[*target_nt * self.words..(*target_nt + 1) * self.words];
+                    let dst = &mut scratch.nt_lookaheads
+                        [*target_nt * self.words..(*target_nt + 1) * self.words];
                     let mut changed = false;
                     for (d, &s) in dst.iter_mut().zip(tail_first) {
                         let prev = *d;
                         *d |= s;
                         changed |= *d != prev;
                     }
-                    if changed && !nt_active[*target_nt] {
-                        nt_active[*target_nt] = true;
-                        queue.push_back(*target_nt);
+                    if changed && !scratch.nt_active[*target_nt] {
+                        scratch.nt_active[*target_nt] = true;
+                        scratch.queue.push_back(*target_nt);
                     }
                 }
             }
@@ -123,50 +144,62 @@ impl Context<'_> {
                 }
                 let mut changed = false;
                 for w in 0..self.words {
-                    let src_word = nt_lookaheads[nt * self.words + w];
-                    let dst_word = &mut nt_lookaheads[target_nt * self.words + w];
+                    let src_word = scratch.nt_lookaheads[nt * self.words + w];
+                    let dst_word = &mut scratch.nt_lookaheads[target_nt * self.words + w];
                     let prev = *dst_word;
                     *dst_word |= src_word;
                     changed |= *dst_word != prev;
                 }
-                if changed && !nt_active[target_nt] {
-                    nt_active[target_nt] = true;
-                    queue.push_back(target_nt);
+                if changed && !scratch.nt_active[target_nt] {
+                    scratch.nt_active[target_nt] = true;
+                    scratch.queue.push_back(target_nt);
                 }
             }
         }
 
         let mut total_items = seeds.len();
-        let mut active_rules = vec![0u64; self.rule_words];
-        for &nt in &active_nts {
-            let pop: usize = nt_lookaheads[nt * self.words..(nt + 1) * self.words]
+        scratch.active_rules.fill(0);
+        let mut limit_err = None;
+        for &nt in &scratch.active_nts {
+            let pop: usize = scratch.nt_lookaheads[nt * self.words..(nt + 1) * self.words]
                 .iter()
                 .map(|w| w.count_ones() as usize)
                 .sum();
             if pop > 0 {
-                for (dst, &src) in active_rules.iter_mut().zip(&self.nt_rule_bits[nt]) {
+                for (dst, &src) in scratch.active_rules.iter_mut().zip(&self.nt_rule_bits[nt]) {
                     *dst |= src;
                 }
-                let count = pop
+                match pop
                     .checked_mul(self.by_lhs[self.terminal_count + nt].len())
-                    .ok_or(CompileError::LimitExceeded {
-                        resource: "LR items",
-                        limit: self.limits.max_lr_items,
-                    })?;
-                total_items =
-                    total_items
-                        .checked_add(count)
-                        .ok_or(CompileError::LimitExceeded {
+                    .and_then(|c| total_items.checked_add(c))
+                {
+                    Some(next_total) => total_items = next_total,
+                    None => {
+                        limit_err = Some(CompileError::LimitExceeded {
                             resource: "LR items",
                             limit: self.limits.max_lr_items,
-                        })?;
+                        });
+                        break;
+                    }
+                }
             }
         }
-        check_limit(total_items, self.limits.max_lr_items, "LR items")?;
+        if limit_err.is_none()
+            && let Err(e) = check_limit(total_items, self.limits.max_lr_items, "LR items")
+        {
+            limit_err = Some(e);
+        }
+        if let Some(err) = limit_err {
+            for &nt in &scratch.active_nts {
+                scratch.nt_lookaheads[nt * self.words..(nt + 1) * self.words].fill(0);
+                scratch.nt_initialized[nt] = false;
+            }
+            return Err(err);
+        }
 
         let mut result = Vec::with_capacity(total_items);
         let mut seed_idx = 0;
-        for (rw_idx, &rword) in active_rules.iter().enumerate() {
+        for (rw_idx, &rword) in scratch.active_rules.iter().enumerate() {
             let mut rbits = rword;
             while rbits != 0 {
                 let rbit = rbits.trailing_zeros() as usize;
@@ -177,7 +210,7 @@ impl Context<'_> {
                 }
                 let lhs = self.rules[rule_idx].lhs as usize;
                 let nt = lhs - self.terminal_count;
-                let slice = &nt_lookaheads[nt * self.words..(nt + 1) * self.words];
+                let slice = &scratch.nt_lookaheads[nt * self.words..(nt + 1) * self.words];
                 for (w_idx, &word) in slice.iter().enumerate() {
                     let mut bits = word;
                     while bits != 0 {
@@ -210,12 +243,17 @@ impl Context<'_> {
             result.push(seeds[seed_idx]);
             seed_idx += 1;
         }
+        // Reset only the touched nonterminals in O(|active_nts| * words).
+        for &nt in &scratch.active_nts {
+            scratch.nt_lookaheads[nt * self.words..(nt + 1) * self.words].fill(0);
+            scratch.nt_initialized[nt] = false;
+        }
         Ok(result)
     }
 }
 
-fn compatible_union(left: &[Item], right: &[Item], terminals: usize) -> Option<Vec<Item>> {
-    let mut differences = vec![0u8; terminals];
+fn compatible_union(left: &[Item], right: &[Item], differences: &mut [u8]) -> Option<Vec<Item>> {
+    differences.fill(0);
     let mut merged = Vec::with_capacity(left.len().max(right.len()));
     let (mut l, mut r) = (0, 0);
     loop {
@@ -309,11 +347,19 @@ pub(crate) fn compile(
             let mut all_nullable = true;
             for &symbol in &rule.rhs {
                 let sym = symbol as usize;
-                let sym_first = first[sym].clone();
-                for (dst, &s) in first[lhs].iter_mut().zip(&sym_first) {
-                    let prev = *dst;
-                    *dst |= s;
-                    changed |= *dst != prev;
+                if sym != lhs {
+                    let (src_row, dst_row) = if sym < lhs {
+                        let (lo, hi) = first.split_at_mut(lhs);
+                        (&lo[sym], &mut hi[0])
+                    } else {
+                        let (lo, hi) = first.split_at_mut(sym);
+                        (&hi[0], &mut lo[lhs])
+                    };
+                    for (dst, &s) in dst_row.iter_mut().zip(src_row.iter()) {
+                        let prev = *dst;
+                        *dst |= s;
+                        changed |= *dst != prev;
+                    }
                 }
                 if !nullable[sym] {
                     all_nullable = false;
@@ -388,16 +434,19 @@ pub(crate) fn compile(
         initial_nt_adds,
         nullable_nt_edges,
         terminal_count,
-        nt_count,
         words,
-        rule_words,
         limits,
     };
-    let initial = context.closure(&[Item {
-        rule: augmented,
-        dot: 0,
-        lookahead: ironoak_abi::EOF,
-    }])?;
+    let mut closure_scratch = ClosureScratch::new(nt_count, words, rule_words);
+    let mut union_scratch = vec![0u8; terminal_count];
+    let initial = context.closure(
+        &[Item {
+            rule: augmented,
+            dot: 0,
+            lookahead: ironoak_abi::EOF,
+        }],
+        &mut closure_scratch,
+    )?;
     check_limit(1, limits.max_lr_states, "LR states")?;
     check_table(1, symbol_count, limits)?;
     let mut item_count = initial.len();
@@ -433,12 +482,12 @@ pub(crate) fn compile(
         }
         let mut row = Vec::with_capacity(seeds.len());
         for (symbol, seeds) in seeds {
-            let next = context.closure(&seeds)?;
+            let next = context.closure(&seeds, &mut closure_scratch)?;
             let key = merge_compatible_states.then(|| core(&next));
             let merged = key.as_ref().and_then(|key| {
                 core_ids.get(key).and_then(|candidates| {
                     candidates.iter().find_map(|&id| {
-                        compatible_union(&states[id as usize], &next, terminal_count)
+                        compatible_union(&states[id as usize], &next, &mut union_scratch)
                             .map(|items| (id, items))
                     })
                 })

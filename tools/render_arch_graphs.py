@@ -272,7 +272,8 @@ def render_dsm_modules(data: dict) -> None:
             parts.append(f'<rect x="{bar_x}" y="{y + 8}" width="{max(inst * bar_w, 3):.1f}" height="9" rx="3" fill="{bar_col}"/>')
         parts.append(f'<text x="{bar_x + bar_w + 6}" y="{y + 16.5}" font-family="{MONO}" font-size="9" fill="{PAL["subtle"]}">{inst:.2f}</text>')
 
-    footnote = "Cell = Ironoak imports + symbol refs + ABI/FFI + build links · 0 cross-layer violations · 5 dashed amber cells = intra-crate `crate::` refs"
+    upper_cnt = sum(1 for e in edges if e["upper_triangular"])
+    footnote = f"Cell = Ironoak imports + symbol refs + ABI/FFI + build links · {cross_v} cross-layer violations · {upper_cnt} dashed amber cells = intra-crate `crate::` refs"
     (ARCH_DIR / "dsm_modules.svg").write_text(svg_footer(parts, w, h, footnote))
 
 
@@ -329,11 +330,9 @@ def render_architecture_hotpaths(data: dict) -> None:
     parts.append(f'<text x="42" y="114" font-family="{FONT}" font-size="11" font-weight="700" fill="#1d4ed8">PATH D · BUILD-TIME AOT PIPELINE (ZERO RUNTIME GRAMMAR COMPILATION)</text>')
 
     g21 = mods["grammars_21"]
-    gl = mods["gram_lib"]
-    gf = mods["gram_fast"]
-    bld = mods["io_build"]
+    l2_loc = sum(m["lines"] for m in data["modules"] if m["layer"] == 2)
     box(44, 126, 232, 74, "21 Grammar Crates (23 Modes)", f"{g21['files']} files · {g21['lines']:,} LOC", f"{g21['symbols']:,} symbols · 0 errors", "#f5f3ff", "#c4b5fd", "#6d28d9")
-    box(322, 126, 250, 74, "ironoak-grammar Compiler", f"regex → NFA/DFA → LR(1) + FastTables", f"{gl['lines'] + mods['gram_regex']['lines'] + mods['gram_lexer']['lines'] + mods['gram_parser']['lines'] + gf['lines']:,} LOC · IRONOAK2 word-RLE", "#eff6ff", "#93c5fd", "#2563eb")
+    box(322, 126, 250, 74, "ironoak-grammar Compiler", "regex → NFA/DFA → LR(1) + FastTables", f"{l2_loc:,} LOC (9 DAG mods) · IRONOAK2", "#eff6ff", "#93c5fd", "#2563eb")
     box(618, 126, 224, 74, "crates/ironoak/build.rs", f"Parallel compile 21 .ir2 images", f"clang + ar → libironoak_runtime.a", "#eff6ff", "#93c5fd", "#2563eb")
     box(888, 126, 208, 74, "Embedded Binary Assets", "21 × include_bytes!(*.ir2)", "LazyLock RLE decompress (0.5–31ms)", "#eff6ff", "#93c5fd", "#2563eb", "AOT")
 

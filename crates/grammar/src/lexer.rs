@@ -1,6 +1,7 @@
 use std::collections::HashMap;
 
-use crate::{CompileError, Limits, Regex, check_limit, check_table};
+use crate::regex::Regex;
+use crate::types::{CompileError, Limits, check_limit, check_table};
 
 pub(crate) struct Tables {
     pub transitions: Vec<u32>,
@@ -118,27 +119,30 @@ impl Nfa<'_> {
         Ok((start, end))
     }
 
-    fn closure(&self, seeds: &[usize]) -> Vec<usize> {
-        let mut seen = vec![false; self.states.len()];
-        let mut pending = Vec::new();
-        for &seed in seeds {
-            if !seen[seed] {
-                seen[seed] = true;
-                pending.push(seed);
-            }
-        }
+    /// Computes epsilon-closure from `seed` using reusable generation-stamped scratch buffers
+    /// (zero per-call heap allocations and O(reachable) time).
+    fn closure_with_scratch(
+        &self,
+        seed: usize,
+        mark: &mut [u32],
+        epoch: u32,
+        pending: &mut Vec<usize>,
+        out: &mut Vec<usize>,
+    ) {
+        pending.clear();
+        out.clear();
+        mark[seed] = epoch;
+        pending.push(seed);
+        out.push(seed);
         while let Some(state) = pending.pop() {
             for &next in &self.states[state].epsilon {
-                if !seen[next] {
-                    seen[next] = true;
+                if mark[next] != epoch {
+                    mark[next] = epoch;
                     pending.push(next);
+                    out.push(next);
                 }
             }
         }
-        seen.iter()
-            .enumerate()
-            .filter_map(|(i, &present)| present.then_some(i))
-            .collect()
     }
 }
 
@@ -152,34 +156,65 @@ pub(crate) fn compile(
         limits,
     };
     let root = nfa.state()?;
+    let mut mark: Vec<u32> = Vec::new();
+    let mut epoch = 0u32;
+    let mut pending = Vec::new();
+    let mut reached = Vec::new();
+
     for &(symbol, name, pattern) in tokens {
         let (start, end) = nfa.pattern(pattern, name, 1)?;
-        if nfa.closure(&[start]).binary_search(&end).is_ok() {
+        if mark.len() < nfa.states.len() {
+            mark.resize(nfa.states.len(), 0);
+        }
+        epoch = epoch.wrapping_add(1);
+        if epoch == 0 {
+            mark.fill(0);
+            epoch = 1;
+        }
+        nfa.closure_with_scratch(start, &mut mark, epoch, &mut pending, &mut reached);
+        if mark[end] == epoch {
             return Err(CompileError::NullableToken { token: name.into() });
         }
         nfa.states[root].epsilon.push(start);
         nfa.states[end].accept = Some(symbol);
     }
+
     check_limit(1, limits.max_dfa_states, "DFA states")?;
     check_table(1, 256, limits)?;
     let nfa_count = nfa.states.len();
     let words = nfa_count.div_ceil(64).max(1);
+    if mark.len() < nfa_count {
+        mark.resize(nfa_count, 0);
+    }
     let mut eps_closures = vec![vec![0u64; words]; nfa_count];
     for (s, closure) in eps_closures.iter_mut().enumerate() {
-        for i in nfa.closure(&[s]) {
+        epoch = epoch.wrapping_add(1);
+        if epoch == 0 {
+            mark.fill(0);
+            epoch = 1;
+        }
+        nfa.closure_with_scratch(s, &mut mark, epoch, &mut pending, &mut reached);
+        for &i in &reached {
             closure[i / 64] |= 1u64 << (i % 64);
         }
     }
+
     let initial = eps_closures[root].clone();
     let mut ids = HashMap::from([(initial.clone(), 0u32)]);
     let mut subsets = vec![initial];
     let mut transitions = Vec::new();
     let mut accepts = Vec::new();
+
+    // Reusable per-DFA-state scratch: only bytes touched by active edges are cleared & hashed.
+    let mut targets = vec![0u64; 256 * words];
+    let mut byte_touched = [false; 256];
+    let mut touched_bytes: Vec<usize> = Vec::with_capacity(256);
+
     let mut index = 0;
     while index < subsets.len() {
         // The smallest terminal ID is the earliest declaration.
         let mut best_accept = None::<u32>;
-        let mut targets = vec![0u64; 256 * words];
+        touched_bytes.clear();
         for (w_idx, &word) in subsets[index].iter().enumerate() {
             let mut state_bits = word;
             while state_bits != 0 {
@@ -195,6 +230,10 @@ pub(crate) fn compile(
                         while bits != 0 {
                             let bit = bits.trailing_zeros() as usize;
                             let byte = word_index * 64 + bit;
+                            if !byte_touched[byte] {
+                                byte_touched[byte] = true;
+                                touched_bytes.push(byte);
+                            }
                             let dst = &mut targets[byte * words..(byte + 1) * words];
                             for (d, &c) in dst.iter_mut().zip(target_closure) {
                                 *d |= c;
@@ -207,12 +246,10 @@ pub(crate) fn compile(
             }
         }
         accepts.push(best_accept.unwrap_or(ironoak_abi::NONE));
-        for byte in 0..256 {
+        let row_start = transitions.len();
+        transitions.resize(row_start + 256, ironoak_abi::NONE);
+        for &byte in &touched_bytes {
             let slice = &targets[byte * words..(byte + 1) * words];
-            if slice.iter().all(|&w| w == 0) {
-                transitions.push(ironoak_abi::NONE);
-                continue;
-            }
             let target = if let Some(&id) = ids.get(slice) {
                 id
             } else {
@@ -228,7 +265,9 @@ pub(crate) fn compile(
                 subsets.push(subset);
                 id
             };
-            transitions.push(target);
+            transitions[row_start + byte] = target;
+            targets[byte * words..(byte + 1) * words].fill(0);
+            byte_touched[byte] = false;
         }
         index += 1;
     }

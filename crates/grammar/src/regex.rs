@@ -18,7 +18,7 @@ impl Regex {
     pub(crate) fn minimum_len(
         &self,
         max_depth: usize,
-    ) -> Result<Option<usize>, crate::CompileError> {
+    ) -> Result<Option<usize>, crate::types::CompileError> {
         self.minimum_len_inner(0, max_depth)
     }
 
@@ -26,9 +26,9 @@ impl Regex {
         &self,
         depth: usize,
         max_depth: usize,
-    ) -> Result<Option<usize>, crate::CompileError> {
+    ) -> Result<Option<usize>, crate::types::CompileError> {
         if depth > max_depth {
-            return Err(crate::CompileError::LimitExceeded {
+            return Err(crate::types::CompileError::LimitExceeded {
                 resource: "regex depth",
                 limit: max_depth,
             });
