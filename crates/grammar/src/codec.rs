@@ -1,6 +1,6 @@
 //! `IRONOAK1` and word-RLE `IRONOAK2` binary grammar image serialization & fast safe decoding.
 //!
-//! Zero `unsafe` blocks: bulk slice conversions (`chunks_exact(4)`) auto-vectorize to
+//! Zero `unsafe` blocks: bulk slice conversions (`as_chunks::<4>()`) auto-vectorize to
 //! `memcpy` on little-endian hosts while preserving full bounds and ABI invariant validation.
 
 use std::collections::BTreeSet;
@@ -33,8 +33,11 @@ fn read_u32_vec(buf: &[u8], pos: &mut usize, count: usize) -> Result<Vec<u32>, C
     })?;
     *pos = end;
     Ok(slice
-        .chunks_exact(4)
-        .map(|c| u32::from_le_bytes([c[0], c[1], c[2], c[3]]))
+        .as_chunks::<4>()
+        .0
+        .iter()
+        .copied()
+        .map(u32::from_le_bytes)
         .collect())
 }
 
@@ -50,8 +53,11 @@ fn read_i32_vec(buf: &[u8], pos: &mut usize, count: usize) -> Result<Vec<i32>, C
     })?;
     *pos = end;
     Ok(slice
-        .chunks_exact(4)
-        .map(|c| i32::from_le_bytes([c[0], c[1], c[2], c[3]]))
+        .as_chunks::<4>()
+        .0
+        .iter()
+        .copied()
+        .map(i32::from_le_bytes)
         .collect())
 }
 
@@ -294,9 +300,7 @@ impl OwnedGrammar {
                     } else {
                         raw.resize(start + add_bytes, 0);
                         let v: [u8; 4] = [val_bytes[0], val_bytes[1], val_bytes[2], val_bytes[3]];
-                        for slot in raw[start..].chunks_exact_mut(4) {
-                            slot.copy_from_slice(&v);
-                        }
+                        raw[start..].as_chunks_mut::<4>().0.fill(v);
                     }
                 } else {
                     let byte_len = count
@@ -416,7 +420,9 @@ impl OwnedGrammar {
             .ok_or_else(|| invalid("unexpected EOF in productions"))?;
         cursor = prod_end;
         let productions: Vec<Production> = prod_slice
-            .chunks_exact(8)
+            .as_chunks::<8>()
+            .0
+            .iter()
             .map(|c| Production {
                 lhs: u32::from_le_bytes([c[0], c[1], c[2], c[3]]),
                 rhs_len: u32::from_le_bytes([c[4], c[5], c[6], c[7]]),
@@ -457,7 +463,9 @@ impl OwnedGrammar {
                 .ok_or_else(|| invalid("unexpected EOF in mode actions"))?;
             cursor = ma_end;
             let actions: Vec<ModeAction> = ma_slice
-                .chunks_exact(8)
+                .as_chunks::<8>()
+                .0
+                .iter()
                 .map(|c| ModeAction {
                     operation: u32::from_le_bytes([c[0], c[1], c[2], c[3]]),
                     target: u32::from_le_bytes([c[4], c[5], c[6], c[7]]),
@@ -622,7 +630,9 @@ impl OwnedGrammar {
                 .ok_or_else(|| invalid("truncated context metadata"))?;
             cursor = red_end;
             let reductions: Vec<ReductionAction> = red_slice
-                .chunks_exact(16)
+                .as_chunks::<16>()
+                .0
+                .iter()
                 .map(|c| ReductionAction {
                     operation: u32::from_le_bytes([c[0], c[1], c[2], c[3]]),
                     child_index: u32::from_le_bytes([c[4], c[5], c[6], c[7]]),
@@ -672,7 +682,9 @@ impl OwnedGrammar {
                 .ok_or_else(|| invalid("truncated ambiguity metadata"))?;
             cursor = cell_end;
             let conflicts: Vec<ConflictCell> = cell_slice
-                .chunks_exact(16)
+                .as_chunks::<16>()
+                .0
+                .iter()
                 .map(|c| ConflictCell {
                     state: u32::from_le_bytes([c[0], c[1], c[2], c[3]]),
                     terminal: u32::from_le_bytes([c[4], c[5], c[6], c[7]]),
@@ -701,7 +713,9 @@ impl OwnedGrammar {
             let slice = &bytes[cursor..end];
             cursor = end;
             let alternatives: Vec<PrefixAlternative> = slice
-                .chunks_exact(8)
+                .as_chunks::<8>()
+                .0
+                .iter()
                 .map(|c| PrefixAlternative {
                     symbol: u32::from_le_bytes([c[0], c[1], c[2], c[3]]),
                     prefix_bytes: u32::from_le_bytes([c[4], c[5], c[6], c[7]]),
