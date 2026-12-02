@@ -43,17 +43,7 @@ pub const DEFAULT_SKIP_DIRS: &[&str] = &[
 ];
 
 fn limits_for_source(len: usize) -> Limits {
-    let default = Limits::default();
-    if len <= 32_768 {
-        return default;
-    }
-    Limits {
-        nodes: len
-            .saturating_mul(3)
-            .clamp(default.nodes as usize, 16_777_216) as u32,
-        stack: (len / 2).clamp(default.stack as usize, 1_048_576) as u32,
-        tokens: len.clamp(default.tokens as usize, 8_388_608) as u32,
-    }
+    Limits::for_source_len(len)
 }
 
 /// Parse and lower a single in-memory source string into [`FileIr`].
@@ -65,7 +55,7 @@ pub fn lower_source(
 ) -> Result<FileIr, ironoak::Error> {
     let lang = Language::by_name(language_name)
         .ok_or_else(|| ironoak::Error(format!("unknown language: {language_name}")))?;
-    let mut parser = Parser::with_limits(lang, limits_for_source(source.len()));
+    let mut parser = Parser::new(lang);
     let tree = parser.parse(source)?;
     Ok(lower_tree(file, path, language_name, &tree))
 }

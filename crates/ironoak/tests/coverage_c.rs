@@ -2806,3 +2806,126 @@ fn inline_enum_definitions_keep_complete_trees_and_reparse() {
         assert_tree(&tree);
     }
 }
+
+#[test]
+fn c_extended_declarations_conditionals_and_for_declarators_parse_and_reparse() {
+    for (source, kind, text, old, new) in [
+        (
+            "int reverse_sum(int *arr, long n) {\n    long acc = 0;\n    for (long i = 0, j = n - 1; i < j; i++, j--) {\n        acc += arr[i] + arr[j];\n    }\n    return (int)acc;\n}\n",
+            "for_statement",
+            "for (long i = 0, j = n - 1; i < j; i++, j--) {\n        acc += arr[i] + arr[j];\n    }",
+            "n - 1",
+            "n - 2",
+        ),
+        (
+            "const char *banner(void) {\n    return \"prefix \"\n#if defined(EXTRA_MSG)\n        \"middle \"\n#endif\n        \"suffix\";\n}\n",
+            "return_statement",
+            "return \"prefix \"\n#if defined(EXTRA_MSG)\n        \"middle \"\n#endif\n        \"suffix\";",
+            "EXTRA_MSG",
+            "ALT_MSG",
+        ),
+        (
+            "const char *limit_msg(void) {\n    return \"must be under \" STRINGIFY(MAX_LEN) \" bytes\";\n}\n",
+            "string_literal",
+            "\"must be under \" STRINGIFY(MAX_LEN) \" bytes\"",
+            "MAX_LEN",
+            "MIN_LEN",
+        ),
+        (
+            "static __attribute__((always_inline)) inline int fast_add(int a, int b) {\n    return a + b;\n}\n",
+            "function_definition",
+            "static __attribute__((always_inline)) inline int fast_add(int a, int b) {\n    return a + b;\n}",
+            "a + b",
+            "a - b",
+        ),
+        (
+            "static INLINE_HINT int helper(int x) { return x + 1; }\nstatic ATOMIC_QUAL unsigned long long counter = 0;\n",
+            "declaration",
+            "static ATOMIC_QUAL unsigned long long counter = 0;",
+            "= 0",
+            "= 1",
+        ),
+        (
+            "struct Metrics {\n    ATOMIC_QUAL int active;\n    ATOMIC_QUAL long long processed;\n};\n",
+            "struct_specifier",
+            "struct Metrics {\n    ATOMIC_QUAL int active;\n    ATOMIC_QUAL long long processed;\n};",
+            "processed",
+            "completed",
+        ),
+        (
+            "size_t copy_bytes(const void *const src, void *const dst, size_t len) {\n    return len;\n}\n",
+            "parameter_declaration",
+            "const void *const src",
+            "return len;",
+            "return len + 1;",
+        ),
+        (
+            "int store_entry(void *ctx, const void *key OWNED_KEY, int flags);\n",
+            "parameter_declaration",
+            "const void *key OWNED_KEY",
+            "flags",
+            "mode",
+        ),
+        (
+            "#if defined(ALIGN_HOT)\n__attribute__((aligned(64)))\n#endif\nsize_t compress_block(const void *const src, size_t n\n#if WITH_STATE\n    , StateBuf state\n#endif\n) {\n    if (1\n#if CHECK_RANGE\n        && n > 0\n#endif\n        && src != 0\n#if STRICT_MODE\n        && n < 1024\n#else\n        && n < 4096\n#endif\n    ) {\n        return n;\n    }\n    return 0;\n}\n",
+            "function_definition",
+            "__attribute__((aligned(64)))\n#endif\nsize_t compress_block(const void *const src, size_t n\n#if WITH_STATE\n    , StateBuf state\n#endif\n) {\n    if (1\n#if CHECK_RANGE\n        && n > 0\n#endif\n        && src != 0\n#if STRICT_MODE\n        && n < 1024\n#else\n        && n < 4096\n#endif\n    ) {\n        return n;\n    }\n    return 0;\n}",
+            "4096",
+            "8192",
+        ),
+        (
+            "static const int a = 1,\n    __attribute__((deprecated))\n    b = 2;\n",
+            "declaration",
+            "static const int a = 1,\n    __attribute__((deprecated))\n    b = 2;",
+            "b = 2",
+            "b = 3",
+        ),
+        (
+            "static const unsigned char table[4] = {\n#define ROW(x) x, x + 1\n    ROW(0), ROW(2)\n#undef ROW\n};\n",
+            "declaration",
+            "static const unsigned char table[4] = {\n#define ROW(x) x, x + 1\n    ROW(0), ROW(2)\n#undef ROW\n};",
+            "ROW(2)",
+            "ROW(4)",
+        ),
+    ] {
+        assert_complete_edit(source, &[(kind, text)], old, new);
+    }
+}
+
+#[test]
+fn parser_new_auto_grows_for_dense_tables_while_with_limits_stays_strict() {
+    let language = Language::c();
+    let mut dense = String::from("static const char *const table[] = {\n");
+    for i in 0..8_000 {
+        dense.push_str(&format!("\"s{i}\", "));
+        if i % 16 == 15 {
+            dense.push('\n');
+        }
+    }
+    dense.push_str("};\n");
+
+    // Dense table needs >160k nodes, exceeding Limits::default().nodes (65_536)
+    // and exceeding dense.len() * 3.
+    let mut auto_parser = Parser::new(language);
+    let tree = auto_parser.parse(&dense).unwrap();
+    assert_eq!(tree.statistics().errors, 0);
+    assert!(tree.nodes().len() > Limits::default().nodes as usize);
+    assert_tree(&tree);
+
+    // Explicit caller limits MUST still fail cleanly without auto-growing.
+    let mut strict_parser = Parser::with_limits(language, Limits::default());
+    let err = strict_parser
+        .parse(&dense)
+        .err()
+        .expect("explicit limits must fail");
+    assert!(
+        err.to_string().contains("node arena exhausted"),
+        "unexpected error: {err}",
+    );
+
+    // Limits::for_source_len scales proportionally above 16 KiB.
+    assert_eq!(Limits::for_source_len(1024), Limits::default());
+    let scaled = Limits::for_source_len(120_000);
+    assert!(scaled.nodes >= 480_000);
+    assert!(scaled.tokens >= 240_000);
+}

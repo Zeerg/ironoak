@@ -1,6 +1,6 @@
 use ironoak::{
-    Extension, Language, Limits, PY_ASYNC_FUNCTION, PY_CLASS, PY_FUNCTION, Parser,
-    PrecompiledGrammar, PythonIndexer, Query,
+    Extension, Language, PY_ASYNC_FUNCTION, PY_CLASS, PY_FUNCTION, Parser, PrecompiledGrammar,
+    PythonIndexer, Query,
 };
 use std::{
     ffi::OsString,
@@ -46,20 +46,6 @@ fn read_bounded_utf8(mut reader: impl Read) -> Result<String, Box<dyn std::error
         return Err("input exceeds the 32-bit byte-offset limit".into());
     }
     Ok(String::from_utf8(buf)?)
-}
-
-fn limits_for_source(len: usize) -> Limits {
-    let default = Limits::default();
-    if len <= 32_768 {
-        return default;
-    }
-    Limits {
-        nodes: len
-            .saturating_mul(3)
-            .clamp(default.nodes as usize, 16_777_216) as u32,
-        stack: (len / 2).clamp(default.stack as usize, 1_048_576) as u32,
-        tokens: len.clamp(default.tokens as usize, 8_388_608) as u32,
-    }
 }
 
 fn run() -> Result<bool, Box<dyn std::error::Error>> {
@@ -254,7 +240,7 @@ fn run() -> Result<bool, Box<dyn std::error::Error>> {
         return Ok(false);
     }
 
-    let tree = Parser::with_limits(language, limits_for_source(source.len())).parse(&source)?;
+    let tree = Parser::new(language).parse(&source)?;
     if let Some(query) = &query {
         writeln!(
             stdout,

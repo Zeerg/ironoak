@@ -538,6 +538,7 @@ fn build() -> OwnedGrammar {
     let abstract_parameter_declarator = g.nonterminal("abstract_parameter_declarator", false);
     let parameter_array = g.nonterminal("parameter_array_declarator", false);
     let for_declarator = g.nonterminal("for_declarator", false);
+    let for_declarator_list = g.nonterminal("for_declarator_list", false);
     let preproc_replacement = g.nonterminal("preprocessor_replacement", false);
     let primary = g.nonterminal("primary_expression", false);
     let args = g.nonterminal("argument_list", true);
@@ -715,10 +716,10 @@ fn build() -> OwnedGrammar {
     g.production(attribute_list, [attribute_list, comma, attribute]);
     let attribute_sequence_rule = g.production_id(attributes, [attribute_group]);
     g.production(attributes, [attributes, attribute_group]);
-    g.production(optional_attributes, []);
+    let empty_optional_attributes_rule = g.production_id(optional_attributes, []);
     g.production(optional_attributes, [attributes]);
     g.production(optional_attributes, [conditional_attributes]);
-    g.production(
+    let conditional_attributes_rule = g.production_id(
         conditional_attributes,
         [preproc_lines, attributes, preproc_lines],
     );
@@ -901,6 +902,10 @@ fn build() -> OwnedGrammar {
     for &(_, lookahead) in &conditional_shift_rules {
         g.allow_conflict(conditional_line_rule, ordinary_conditional_line, lookahead);
     }
+    for &(shift_rule, lookahead) in &conditional_shift_rules {
+        g.allow_conflict(empty_optional_attributes_rule, shift_rule, lookahead);
+        g.allow_conflict(conditional_attributes_rule, shift_rule, lookahead);
+    }
     g.production(preproc_undef, [preproc_undef_tok, pp_id]);
     g.production(preproc_pragma, [preproc_pragma_tok, preproc_replacement]);
 
@@ -1022,9 +1027,13 @@ fn build() -> OwnedGrammar {
     g.production(base_type, [kunsigned, type_qualifiers, kchar]);
     g.production(type_atom, [base_type]);
     let known_type_rule = g.production_id(type_atom, [type_id]);
-    for tag in [kstruct, kenum, kunion] {
-        g.production(type_atom, [tag, name_token]);
+    for tag in [kstruct, kunion] {
+        let tag_type_rule = g.production_id(type_atom, [tag, name_token]);
+        for &(shift_rule, lookahead) in &conditional_shift_rules {
+            g.allow_conflict(tag_type_rule, shift_rule, lookahead);
+        }
     }
+    g.production(type_atom, [kenum, name_token]);
     let inline_struct_type_rule = g.production_id(type_atom, [inline_struct]);
     g.production(type_atom, [macro_type]);
     g.production(type_atom, [atomic_type]);
@@ -1113,16 +1122,28 @@ fn build() -> OwnedGrammar {
         );
         g.production(inline_struct, [tag, attributes, lb, field_decls, rb]);
     }
-    g.production(
+    let conditional_struct_body_rule = g.production_id(
         conditional_struct_body,
         [preproc_lines, lb, field_decls, rb, preproc_lines],
     );
+    for &(shift_rule, lookahead) in &conditional_shift_rules {
+        g.allow_conflict(conditional_struct_body_rule, shift_rule, lookahead);
+    }
     g.production(struct_def, [inline_struct, semi]);
     g.production(struct_def, [inline_struct, attributes, semi]);
     g.production(field_decls, []);
     g.production(field_decls, [field_decls, field_decl]);
     g.production(field_decls, [field_decls, preproc_line]);
     g.production(field_decl, [declaration_type_spec, field_declarators, semi]);
+    g.production(
+        field_decl,
+        [
+            unresolved_modifiers,
+            declaration_type_spec,
+            field_declarators,
+            semi,
+        ],
+    );
     g.production(field_decl, [enum_field_spec, name_token, semi]);
     g.production(field_declarators, [field_declarator]);
     g.production(
@@ -1327,9 +1348,30 @@ fn build() -> OwnedGrammar {
     );
     g.production(
         declaration_base,
+        [storage, type_qualifiers, storage, declaration_type_spec],
+    );
+    g.production(
+        declaration_base,
+        [storage, unresolved_modifiers, declaration_type_spec],
+    );
+    g.production(
+        declaration_base,
+        [
+            storage,
+            unresolved_modifiers,
+            storage,
+            declaration_type_spec,
+        ],
+    );
+    g.production(
+        declaration_base,
         [k_extension, storage, declaration_type_spec],
     );
     g.production(declaration_specifiers, [declaration_base]);
+    g.production(
+        declaration_specifiers,
+        [gnu_attribute, preproc_lines, declaration_base],
+    );
     g.production(
         declaration_specifiers,
         [unresolved_modifiers, declaration_base],
@@ -1389,6 +1431,7 @@ fn build() -> OwnedGrammar {
     g.production(definition_params, [params, unresolved_attributes]);
     g.production(param_items, [param]);
     g.production(param_items, [param_items, comma, param]);
+    g.production(param_items, [param_items, conditional_line]);
     g.production(variadic_param_items, [param_items, comma, ellipsis]);
     g.production(variadic_param_items, [ellipsis]);
     g.production(param, [param_type_spec, named_parameter_declarator]);
@@ -1411,6 +1454,14 @@ fn build() -> OwnedGrammar {
     for rule in [
         g.production_id(param, [kvoid, star, named_parameter_declarator]),
         g.production_id(param, [kvoid, star, abstract_parameter_declarator]),
+        g.production_id(
+            param,
+            [kvoid, star, type_qualifiers, named_parameter_declarator],
+        ),
+        g.production_id(
+            param,
+            [kvoid, star, type_qualifiers, abstract_parameter_declarator],
+        ),
     ] {
         g.allow_conflict(empty_pointer_rule, rule, star);
     }
@@ -1423,8 +1474,41 @@ fn build() -> OwnedGrammar {
         [type_qualifier, kvoid, star, abstract_parameter_declarator],
     );
     g.production(
+        param,
+        [
+            type_qualifier,
+            kvoid,
+            star,
+            type_qualifiers,
+            named_parameter_declarator,
+        ],
+    );
+    g.production(
+        param,
+        [
+            type_qualifier,
+            kvoid,
+            star,
+            type_qualifiers,
+            abstract_parameter_declarator,
+        ],
+    );
+    g.production(
         named_parameter_declarator,
         [ptr_stars, declarator_name, parameter_array],
+    );
+    g.production(
+        named_parameter_declarator,
+        [ptr_stars, declarator_name, parameter_array, attributes],
+    );
+    g.production(
+        named_parameter_declarator,
+        [
+            ptr_stars,
+            declarator_name,
+            parameter_array,
+            unresolved_attributes,
+        ],
     );
     g.production(abstract_parameter_declarator, [ptr_stars, parameter_array]);
     g.production(parameter_array, []);
@@ -1568,6 +1652,10 @@ fn build() -> OwnedGrammar {
         init_declarator_list,
         [init_declarator_list, comma, init_declarator],
     );
+    g.production(
+        init_declarator_list,
+        [init_declarator_list, comma, attributes, init_declarator],
+    );
     g.production(init_declarator, [ordinary_declarator, opt_init]);
     g.production(
         init_declarator,
@@ -1630,6 +1718,9 @@ fn build() -> OwnedGrammar {
     g.production(init_items, [init_item]);
     g.production(init_items, [init_items, comma, init_item]);
     g.production(init_items, [init_items, conditional_line]);
+    for directive in [preproc_def, preproc_undef] {
+        g.production(init_items, [init_items, directive, directive_newline]);
+    }
     g.production(init_list, [lb, init_items, comma, preproc_lines, rb]);
     g.production(init_item, [init_value]);
     g.production(init_item, [preproc_lines, init_list]);
@@ -1862,7 +1953,12 @@ fn build() -> OwnedGrammar {
     g.production(unmatched_for, [for_header, unmatched_stmt]);
     g.production(for_init, []);
     g.production(for_init, [expr]);
-    g.production(for_init, [declaration_type_spec, for_declarator, opt_init]);
+    g.production(for_init, [declaration_type_spec, for_declarator_list]);
+    g.production(for_declarator_list, [for_declarator, opt_init]);
+    g.production(
+        for_declarator_list,
+        [for_declarator_list, comma, for_declarator, opt_init],
+    );
     g.production(opt_expr, []);
     g.production(opt_expr, [expr]);
 
@@ -1935,10 +2031,15 @@ fn build() -> OwnedGrammar {
 
     g.production(cond_expr, [logical_or]);
     g.production(cond_expr, [logical_or, question, expr, colon, cond_expr]);
-    g.production(logical_or, [logical_and]);
-    g.production(logical_or, [logical_or, or, logical_and]);
+    let logical_or_base_rule = g.production_id(logical_or, [logical_and]);
+    let logical_or_chain_rule = g.production_id(logical_or, [logical_or, or, logical_and]);
     g.production(logical_and, [bit_or]);
     g.production(logical_and, [logical_and, and, bit_or]);
+    g.production(logical_and, [logical_and, conditional_line]);
+    for &(shift_rule, lookahead) in &conditional_shift_rules {
+        g.commit_shift(logical_or_base_rule, shift_rule, lookahead);
+        g.commit_shift(logical_or_chain_rule, shift_rule, lookahead);
+    }
     g.production(bit_or, [bit_xor]);
     g.production(bit_or, [bit_or, pipe, bit_xor]);
     g.production(bit_xor, [bit_and]);
@@ -2257,8 +2358,16 @@ fn build() -> OwnedGrammar {
     g.production(string_literal, [string]);
     g.production(string_literal, [string_literal, string]);
     g.production(string_literal, [name_token, string]);
-    g.production(string_literal, [string_literal, name_token]);
-    g.production(primary, [string_literal]);
+    let string_literal_name_rule = g.production_id(string_literal, [string_literal, name_token]);
+    g.production(string_literal, [string_literal, name_token, args]);
+    for rule in argument_start_rules {
+        g.commit_shift(string_literal_name_rule, rule, lp);
+    }
+    g.production(string_literal, [string_literal, conditional_line]);
+    let primary_string_rule = g.production_id(primary, [string_literal]);
+    for &(shift_rule, lookahead) in &conditional_shift_rules {
+        g.commit_shift(primary_string_rule, shift_rule, lookahead);
+    }
     g.production(primary, [char_lit]);
     g.production(primary, [ktrue]);
     g.production(primary, [kfalse]);

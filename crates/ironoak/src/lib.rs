@@ -142,6 +142,10 @@ unsafe extern "C" {
 
 const MAX_RECYCLED_NODES: usize = 262_144; // 8 MiB cap per thread
 const MAX_RECYCLED_SOURCE_BYTES: usize = 4 * 1024 * 1024; // 4 MiB cap per thread
+const MAX_AUTO_NODES: usize = 16_777_216;
+const MAX_AUTO_STACK: usize = 1_048_576;
+const MAX_AUTO_TOKENS: usize = 8_388_608;
+const MAX_AUTO_DECISIONS: usize = 1_048_576;
 const MAX_QUERY_DEPTH: usize = 128;
 const MAX_QUERY_NODES: usize = 1024;
 const MAX_PRECOMPILED_FILE_BYTES: u64 = 256 * 1024 * 1024;
@@ -1265,6 +1269,25 @@ impl Default for Limits {
     }
 }
 
+impl Limits {
+    /// Computes proportional arena limits for a source buffer of `len` bytes.
+    pub fn for_source_len(len: usize) -> Self {
+        let default = Self::default();
+        if len <= 16_384 {
+            return default;
+        }
+        Self {
+            nodes: len
+                .saturating_mul(4)
+                .clamp(default.nodes as usize, MAX_AUTO_NODES) as u32,
+            stack: (len / 2).clamp(default.stack as usize, MAX_AUTO_STACK) as u32,
+            tokens: len
+                .saturating_mul(2)
+                .clamp(default.tokens as usize, MAX_AUTO_TOKENS) as u32,
+        }
+    }
+}
+
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Statistics {
     /// Bytes inspected by the DFA, including lookahead and repeated inspection.
@@ -1279,6 +1302,7 @@ pub struct Parser<'g> {
     generation: u64,
     language: Language<'g>,
     has_layout: bool,
+    auto_grow: bool,
     nodes: Vec<Node>,
     node_capacity: usize,
     stack: Vec<abi::StackEntry>,
@@ -1295,7 +1319,9 @@ pub struct Parser<'g> {
 
 impl<'g> Parser<'g> {
     pub fn new(language: Language<'g>) -> Self {
-        Self::with_limits(language, Limits::default())
+        let mut parser = Self::with_limits(language, Limits::default());
+        parser.auto_grow = true;
+        parser
     }
 
     pub fn with_limits(language: Language<'g>, limits: Limits) -> Self {
@@ -1321,6 +1347,7 @@ impl<'g> Parser<'g> {
             generation: 0,
             language,
             has_layout,
+            auto_grow: false,
             nodes: vec![Node::default(); node_capacity],
             node_capacity,
             stack: vec![abi::StackEntry::default(); limits.stack as usize],
@@ -1401,9 +1428,133 @@ impl<'g> Parser<'g> {
         }
     }
 
-    fn run(&mut self, source: &str, edit: Option<Edit>) -> Result<Tree<'g>, Error> {
+    fn ensure_auto_capacity_for_source(&mut self, source_len: usize) {
+        let target = Limits::for_source_len(source_len);
+        let has_context = self.language.grammar.context().is_some();
+        let has_ambiguity = self.language.has_ambiguity();
+        if self.node_capacity < target.nodes as usize {
+            self.node_capacity = target.nodes as usize;
+        }
+        if self.stack.len() < target.stack as usize {
+            self.stack
+                .resize(target.stack as usize, abi::StackEntry::default());
+        }
+        if self.tokens.len() < target.tokens as usize {
+            self.tokens
+                .resize(target.tokens as usize, abi::Token::default());
+        }
+        if has_context {
+            if self.name_bindings.len() < target.tokens as usize {
+                self.name_bindings
+                    .resize(target.tokens as usize, abi::NameBinding::default());
+            }
+            if self.name_scopes.len() < target.stack as usize {
+                self.name_scopes.resize(target.stack as usize, 0);
+            }
+        }
+        if has_ambiguity {
+            if self.ambiguity_decisions.len() < target.stack as usize {
+                self.ambiguity_decisions
+                    .resize(target.stack as usize, abi::AmbiguityDecision::default());
+            }
+            if self.ambiguity_attempt_capacity < target.tokens {
+                self.ambiguity_attempt_capacity = target.tokens;
+            }
+        }
+    }
+
+    fn try_grow_for_status(&mut self, status: u32, ambiguity: &abi::AmbiguityState) -> bool {
+        if !self.auto_grow {
+            return false;
+        }
+        match status {
+            abi::NODE_CAPACITY => {
+                if self.node_capacity >= MAX_AUTO_NODES {
+                    return false;
+                }
+                let next = self
+                    .node_capacity
+                    .saturating_mul(2)
+                    .clamp(65_536, MAX_AUTO_NODES);
+                self.node_capacity = next;
+                self.nodes.resize(next, Node::default());
+                true
+            }
+            abi::STACK_CAPACITY => {
+                if self.stack.len() >= MAX_AUTO_STACK {
+                    return false;
+                }
+                let next = self
+                    .stack
+                    .len()
+                    .saturating_mul(2)
+                    .clamp(16_384, MAX_AUTO_STACK);
+                self.stack.resize(next, abi::StackEntry::default());
+                true
+            }
+            abi::TOKEN_CAPACITY => {
+                if self.tokens.len() >= MAX_AUTO_TOKENS {
+                    return false;
+                }
+                let next = self
+                    .tokens
+                    .len()
+                    .saturating_mul(2)
+                    .clamp(65_536, MAX_AUTO_TOKENS);
+                self.tokens.resize(next, abi::Token::default());
+                true
+            }
+            abi::NAME_BINDING_CAPACITY => {
+                if self.name_bindings.len() >= MAX_AUTO_TOKENS {
+                    return false;
+                }
+                let next = self
+                    .name_bindings
+                    .len()
+                    .saturating_mul(2)
+                    .clamp(65_536, MAX_AUTO_TOKENS);
+                self.name_bindings.resize(next, abi::NameBinding::default());
+                true
+            }
+            abi::NAME_SCOPE_CAPACITY => {
+                if self.name_scopes.len() >= MAX_AUTO_STACK {
+                    return false;
+                }
+                let next = self
+                    .name_scopes
+                    .len()
+                    .saturating_mul(2)
+                    .clamp(16_384, MAX_AUTO_STACK);
+                self.name_scopes.resize(next, 0);
+                true
+            }
+            abi::AMBIGUITY_CAPACITY => {
+                // Only grow the decision table when decision slots ran out; do not
+                // expand exponential backtracking attempt budgets unboundedly.
+                if ambiguity.attempts >= ambiguity.attempt_capacity
+                    || self.ambiguity_decisions.len() >= MAX_AUTO_DECISIONS
+                {
+                    return false;
+                }
+                let next = self
+                    .ambiguity_decisions
+                    .len()
+                    .saturating_mul(2)
+                    .clamp(16_384, MAX_AUTO_DECISIONS);
+                self.ambiguity_decisions
+                    .resize(next, abi::AmbiguityDecision::default());
+                true
+            }
+            _ => false,
+        }
+    }
+
+    fn run(&mut self, source: &str, mut edit: Option<Edit>) -> Result<Tree<'g>, Error> {
         if source.len() > u32::MAX as usize {
             return Err(Error("source exceeds the 32-bit byte-offset limit".into()));
+        }
+        if self.auto_grow {
+            self.ensure_auto_capacity_for_source(source.len());
         }
         let has_ambiguity = self.language.has_ambiguity();
         let has_context = self.language.grammar.context().is_some();
@@ -1432,159 +1583,12 @@ impl<'g> Parser<'g> {
                 }
             });
         }
-        let mut context = abi::Context {
-            grammar: self.language.grammar.as_raw_ptr(),
-            source: source.as_ptr(),
-            source_len: source.len() as u64,
-            nodes: self.nodes.as_mut_ptr(),
-            node_capacity: self.node_capacity as u32,
-            node_count: 0,
-            stack: self.stack.as_mut_ptr(),
-            stack_capacity: self.stack.len() as u32,
-            stack_len: 0,
-            tokens: self.tokens.as_mut_ptr(),
-            token_capacity: self.tokens.len() as u32,
-            token_count: if edit.is_some() && !has_ambiguity && !self.has_layout {
-                self.token_count
-            } else {
-                0
-            },
-            root: abi::NONE,
-            error_count: 0,
-            status: 0,
-            lexed_bytes: 0,
-            reused_tokens: 0,
-            last_error_byte: abi::NONE,
-        };
-        if let Some(edit) = edit.filter(|_| !has_ambiguity && !self.has_layout) {
-            context.source_len = self.previous_source.as_ref().unwrap().len() as u64;
-            // Source bytes are not read during cache invalidation.
-            let status = unsafe { abi::ironoak_invalidate(&mut context, &edit) };
-            if status != abi::OK {
-                self.token_count = 0;
-                self.previous_source = None;
-                self.prefix_snap_count = 0;
-                return Err(runtime_error(status));
-            }
-            context.source_len = source.len() as u64;
-        }
-        let saved_valid_tokens = context.token_count;
-        // Buffers are disjoint, initialized, and correctly sized. Tables were validated.
-        let mut names = abi::NameState {
-            bindings: self.name_bindings.as_mut_ptr(),
-            binding_capacity: self.name_bindings.len() as u32,
-            binding_count: 0,
-            scopes: self.name_scopes.as_mut_ptr(),
-            scope_capacity: self.name_scopes.len() as u32,
-            scope_count: 0,
-        };
-        let mut ambiguity = abi::AmbiguityState {
-            decisions: self.ambiguity_decisions.as_mut_ptr(),
-            decision_capacity: self.ambiguity_decisions.len() as u32,
-            decision_count: 0,
-            active_depth: 0,
-            attempt_capacity: self.ambiguity_attempt_capacity,
-            attempts: 0,
-            reserved: 0,
-        };
         let capture_eligible = source.len() >= 4096;
         if capture_eligible && self.prefix_snaps.len() < MAX_PREFIX_SNAPS {
             self.prefix_snaps
                 .resize(MAX_PREFIX_SNAPS, PrefixSnapshot::default());
         }
         let capture_stride = ((source.len() / 220) as u32).clamp(256, 4096);
-        let mut resume = ResumeControl {
-            snaps: if capture_eligible {
-                self.prefix_snaps.as_mut_ptr()
-            } else {
-                std::ptr::null_mut()
-            },
-            snap_cap: if capture_eligible {
-                MAX_PREFIX_SNAPS as u32
-            } else {
-                0
-            },
-            snap_count: 0,
-            capture_stride,
-            next_capture_tok: capture_stride,
-            last_snap_tok: 0,
-            max_lookahead: 0,
-            resume_active: 0,
-            resume_snap_idx: 0,
-            resume_reused_tokens: 0,
-            resume_is_layout: u32::from(self.has_layout),
-            reserved0: u64::from(has_context && !self.language.has_context_actions),
-            reserved1: self
-                .language
-                .fast_tables
-                .map_or(0, |ft| ft as *const ironoak_grammar::FastTablesAbi as u64),
-        };
-        if let Some(edit) = edit
-            && nodes_intact
-            && capture_eligible
-            && self.prefix_snap_count > 0
-        {
-            // Compute the exact safe token prefix with NEON ironoak_invalidate lazily on reparse.
-            let safe_prefix_tokens = if !has_ambiguity && !self.has_layout {
-                saved_valid_tokens
-            } else {
-                let mut probe = abi::Context {
-                    source_len: self.previous_source.as_ref().unwrap().len() as u64,
-                    token_count: self.token_count,
-                    ..context
-                };
-                if unsafe { abi::ironoak_invalidate(&mut probe, &edit) } == abi::OK {
-                    probe.token_count
-                } else {
-                    0
-                }
-            };
-            let count = (self.prefix_snap_count as usize).min(self.prefix_snaps.len());
-            let mut best_idx = None;
-            for i in (0..count).rev() {
-                let s = &self.prefix_snaps[i];
-                if s.tok_idx <= safe_prefix_tokens
-                    && s.src_pos < edit.start_byte
-                    && s.tok_idx < self.tokens.len() as u32
-                    && s.stack_len >= 1
-                    && (s.stack_len as usize) <= MAX_SNAP_STACK
-                    && (s.stack_len as usize) <= self.stack.len()
-                    && s.node_count <= self.node_capacity as u32
-                    && s.binding_count <= self.name_bindings.len() as u32
-                    && s.decision_count <= self.ambiguity_decisions.len() as u32
-                {
-                    best_idx = Some(i);
-                    break;
-                }
-            }
-            if let Some(idx) = best_idx {
-                let snap = self.prefix_snaps[idx];
-                let slen = snap.stack_len as usize;
-                self.stack[..slen].copy_from_slice(&snap.stack[..slen]);
-                for entry in &snap.stack[1..slen] {
-                    if let Some(node) = self.nodes.get_mut(entry.node as usize) {
-                        node.next_sibling = abi::NONE;
-                        node.parent = abi::NONE;
-                    }
-                }
-                if has_ambiguity {
-                    context.token_count = snap.tok_idx;
-                    ambiguity.decision_count = snap.decision_count;
-                    ambiguity.active_depth = snap.decision_count;
-                } else if self.has_layout {
-                    context.token_count = snap.tok_idx;
-                }
-                resume.snap_count = (idx + 1) as u32;
-                resume.next_capture_tok = snap.tok_idx.saturating_add(capture_stride);
-                resume.resume_active = 1;
-                resume.resume_snap_idx = idx as u32;
-                resume.resume_reused_tokens = if has_ambiguity || self.has_layout {
-                    0
-                } else {
-                    snap.tok_idx
-                };
-            }
-        }
         let mode_kind = if has_ambiguity {
             3
         } else if has_context {
@@ -1594,43 +1598,155 @@ impl<'g> Parser<'g> {
         } else {
             0
         };
-        let mut status = unsafe {
-            ironoak_parse_with_resume(
-                &mut context,
-                if has_context {
-                    &mut names as *mut abi::NameState
+        let (context, resume) = loop {
+            let mut context = abi::Context {
+                grammar: self.language.grammar.as_raw_ptr(),
+                source: source.as_ptr(),
+                source_len: source.len() as u64,
+                nodes: self.nodes.as_mut_ptr(),
+                node_capacity: self.node_capacity as u32,
+                node_count: 0,
+                stack: self.stack.as_mut_ptr(),
+                stack_capacity: self.stack.len() as u32,
+                stack_len: 0,
+                tokens: self.tokens.as_mut_ptr(),
+                token_capacity: self.tokens.len() as u32,
+                token_count: if edit.is_some() && !has_ambiguity && !self.has_layout {
+                    self.token_count
+                } else {
+                    0
+                },
+                root: abi::NONE,
+                error_count: 0,
+                status: 0,
+                lexed_bytes: 0,
+                reused_tokens: 0,
+                last_error_byte: abi::NONE,
+            };
+            if let Some(active_edit) = edit.filter(|_| !has_ambiguity && !self.has_layout) {
+                context.source_len = self.previous_source.as_ref().unwrap().len() as u64;
+                // Source bytes are not read during cache invalidation.
+                let status = unsafe { abi::ironoak_invalidate(&mut context, &active_edit) };
+                if status != abi::OK {
+                    self.token_count = 0;
+                    self.previous_source = None;
+                    self.prefix_snap_count = 0;
+                    return Err(runtime_error(status));
+                }
+                context.source_len = source.len() as u64;
+            }
+            let saved_valid_tokens = context.token_count;
+            // Buffers are disjoint, initialized, and correctly sized. Tables were validated.
+            let mut names = abi::NameState {
+                bindings: self.name_bindings.as_mut_ptr(),
+                binding_capacity: self.name_bindings.len() as u32,
+                binding_count: 0,
+                scopes: self.name_scopes.as_mut_ptr(),
+                scope_capacity: self.name_scopes.len() as u32,
+                scope_count: 0,
+            };
+            let mut ambiguity = abi::AmbiguityState {
+                decisions: self.ambiguity_decisions.as_mut_ptr(),
+                decision_capacity: self.ambiguity_decisions.len() as u32,
+                decision_count: 0,
+                active_depth: 0,
+                attempt_capacity: self.ambiguity_attempt_capacity,
+                attempts: 0,
+                reserved: 0,
+            };
+            let mut resume = ResumeControl {
+                snaps: if capture_eligible {
+                    self.prefix_snaps.as_mut_ptr()
                 } else {
                     std::ptr::null_mut()
                 },
-                if has_ambiguity {
-                    &mut ambiguity as *mut abi::AmbiguityState
+                snap_cap: if capture_eligible {
+                    MAX_PREFIX_SNAPS as u32
                 } else {
-                    std::ptr::null_mut()
+                    0
                 },
-                mode_kind,
-                &mut resume as *mut ResumeControl,
-            )
-        };
-        if status == STATUS_RESUME_FALLBACK {
-            context.node_count = 0;
-            context.stack_len = 0;
-            context.token_count = saved_valid_tokens;
-            context.root = abi::NONE;
-            context.error_count = 0;
-            context.status = 0;
-            context.lexed_bytes = 0;
-            context.reused_tokens = 0;
-            context.last_error_byte = abi::NONE;
-            ambiguity.decision_count = 0;
-            ambiguity.active_depth = 0;
-            ambiguity.attempts = 0;
-            ambiguity.reserved = 0;
-            resume.resume_active = 0;
-            resume.snap_count = 0;
-            resume.next_capture_tok = capture_stride;
-            resume.last_snap_tok = 0;
-            resume.max_lookahead = 0;
-            status = unsafe {
+                snap_count: 0,
+                capture_stride,
+                next_capture_tok: capture_stride,
+                last_snap_tok: 0,
+                max_lookahead: 0,
+                resume_active: 0,
+                resume_snap_idx: 0,
+                resume_reused_tokens: 0,
+                resume_is_layout: u32::from(self.has_layout),
+                reserved0: u64::from(has_context && !self.language.has_context_actions),
+                reserved1: self
+                    .language
+                    .fast_tables
+                    .map_or(0, |ft| ft as *const ironoak_grammar::FastTablesAbi as u64),
+            };
+            if let Some(active_edit) = edit
+                && nodes_intact
+                && capture_eligible
+                && self.prefix_snap_count > 0
+            {
+                // Compute the exact safe token prefix with NEON ironoak_invalidate lazily on reparse.
+                let safe_prefix_tokens = if !has_ambiguity && !self.has_layout {
+                    saved_valid_tokens
+                } else {
+                    let mut probe = abi::Context {
+                        source_len: self.previous_source.as_ref().unwrap().len() as u64,
+                        token_count: self.token_count,
+                        ..context
+                    };
+                    if unsafe { abi::ironoak_invalidate(&mut probe, &active_edit) } == abi::OK {
+                        probe.token_count
+                    } else {
+                        0
+                    }
+                };
+                let count = (self.prefix_snap_count as usize).min(self.prefix_snaps.len());
+                let mut best_idx = None;
+                for i in (0..count).rev() {
+                    let s = &self.prefix_snaps[i];
+                    if s.tok_idx <= safe_prefix_tokens
+                        && s.src_pos < active_edit.start_byte
+                        && s.tok_idx < self.tokens.len() as u32
+                        && s.stack_len >= 1
+                        && (s.stack_len as usize) <= MAX_SNAP_STACK
+                        && (s.stack_len as usize) <= self.stack.len()
+                        && s.node_count <= self.node_capacity as u32
+                        && s.binding_count <= self.name_bindings.len() as u32
+                        && s.decision_count <= self.ambiguity_decisions.len() as u32
+                    {
+                        best_idx = Some(i);
+                        break;
+                    }
+                }
+                if let Some(idx) = best_idx {
+                    let snap = self.prefix_snaps[idx];
+                    let slen = snap.stack_len as usize;
+                    self.stack[..slen].copy_from_slice(&snap.stack[..slen]);
+                    for entry in &snap.stack[1..slen] {
+                        if let Some(node) = self.nodes.get_mut(entry.node as usize) {
+                            node.next_sibling = abi::NONE;
+                            node.parent = abi::NONE;
+                        }
+                    }
+                    if has_ambiguity {
+                        context.token_count = snap.tok_idx;
+                        ambiguity.decision_count = snap.decision_count;
+                        ambiguity.active_depth = snap.decision_count;
+                    } else if self.has_layout {
+                        context.token_count = snap.tok_idx;
+                    }
+                    resume.snap_count = (idx + 1) as u32;
+                    resume.next_capture_tok = snap.tok_idx.saturating_add(capture_stride);
+                    resume.resume_active = 1;
+                    resume.resume_snap_idx = idx as u32;
+                    resume.resume_reused_tokens = if has_ambiguity || self.has_layout {
+                        0
+                    } else {
+                        snap.tok_idx
+                    };
+                }
+            }
+            let mut status = unsafe {
                 ironoak_parse_with_resume(
                     &mut context,
                     if has_context {
@@ -1647,13 +1763,58 @@ impl<'g> Parser<'g> {
                     &mut resume as *mut ResumeControl,
                 )
             };
-        }
-        if status != abi::OK {
+            if status == STATUS_RESUME_FALLBACK {
+                context.node_count = 0;
+                context.stack_len = 0;
+                context.token_count = saved_valid_tokens;
+                context.root = abi::NONE;
+                context.error_count = 0;
+                context.status = 0;
+                context.lexed_bytes = 0;
+                context.reused_tokens = 0;
+                context.last_error_byte = abi::NONE;
+                ambiguity.decision_count = 0;
+                ambiguity.active_depth = 0;
+                ambiguity.attempts = 0;
+                ambiguity.reserved = 0;
+                resume.resume_active = 0;
+                resume.snap_count = 0;
+                resume.next_capture_tok = capture_stride;
+                resume.last_snap_tok = 0;
+                resume.max_lookahead = 0;
+                status = unsafe {
+                    ironoak_parse_with_resume(
+                        &mut context,
+                        if has_context {
+                            &mut names as *mut abi::NameState
+                        } else {
+                            std::ptr::null_mut()
+                        },
+                        if has_ambiguity {
+                            &mut ambiguity as *mut abi::AmbiguityState
+                        } else {
+                            std::ptr::null_mut()
+                        },
+                        mode_kind,
+                        &mut resume as *mut ResumeControl,
+                    )
+                };
+            }
+            if status == abi::OK {
+                break (context, resume);
+            }
+            if self.try_grow_for_status(status, &ambiguity) {
+                edit = None;
+                nodes_intact = false;
+                self.token_count = 0;
+                self.prefix_snap_count = 0;
+                continue;
+            }
             self.token_count = 0;
             self.previous_source = None;
             self.prefix_snap_count = 0;
             return Err(runtime_error(status));
-        }
+        };
         self.token_count = context.token_count;
         self.prefix_snap_count = if capture_eligible && context.error_count == 0 {
             resume.snap_count
